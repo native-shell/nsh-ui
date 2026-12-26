@@ -38,10 +38,7 @@ env:
 jobs:
   test:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
-    # The organization's `public` runners, as nsh's workflows use them. They
-    # don't take pull requests from forks, which run on GitHub's hosted runner
-    # instead (as in `ci.yml`).
-    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["public", "Linux", "X64"]') }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -195,7 +192,7 @@ jobs:
       # The runner forbids the unprivileged user namespaces Chrome's sandbox
       # is built on, so Chrome aborts as it starts ("No usable sandbox!").
       # Start this job's Chrome without it, through a script in the job's own
-      # temporary folder, rather than change the shared runner's settings.
+      # temporary folder, rather than change the runner's settings.
       - id: browser
         env:
           CHROME: ${{ steps.chrome.outputs.chrome-path }}
