@@ -58,8 +58,8 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  # The self-hosted runners are shared: the toolchain below is installed
-  # without becoming the machine's default, and this picks it.
+  # The toolchain below is installed without becoming the machine's default,
+  # and this picks it.
   RUSTUP_TOOLCHAIN: stable
   # Each test file links its own binary with the engine in it (some 40 of
   # them): without debug info and incremental state they fit the runner's
@@ -71,10 +71,7 @@ env:
 jobs:
   check:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
-    # The organization's `public` runners, as the Pages workflow and nsh's
-    # own use them. They don't take pull requests from forks, which run on
-    # GitHub's hosted runner instead.
-    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["public", "Linux", "X64"]') }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
 
