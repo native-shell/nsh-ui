@@ -210,14 +210,14 @@ fn compact_cells_stay_square() {
 
 /// The library's drawing in a day: its band's two halves (toward the
 /// week's start, toward its end), then its square's layers (today, under
-/// the pointer, selected).
+/// the pointer, selected) and the keyboard's ring over them.
 struct Drawing {
     band_start: NodeId,
     band_end: NodeId,
-    square: NodeId,
     today: NodeId,
     hover: NodeId,
     selected: NodeId,
+    ring: NodeId,
 }
 
 fn drawing(app: &Headless, iso: &str) -> Drawing {
@@ -245,10 +245,10 @@ fn drawing(app: &Headless, iso: &str) -> Drawing {
     Drawing {
         band_start,
         band_end,
-        square,
         today: layers[0],
         hover: layers[1],
         selected: layers[2],
+        ring: *layers.last().unwrap(),
     }
 }
 
@@ -592,7 +592,8 @@ fn a_narrow_window_shows_one_month() {
 /// The keyboard's day shows wherever there is a keyboard: the ring with a
 /// pointer; on a touch screen (a tablet's hardware keyboard), where no
 /// ring is drawn, an edge of `border-width` in `ring` around the square,
-/// which has no edge of its own to color.
+/// which has no edge of its own to color. Either is inside the square, so
+/// the next day, which touches it, covers none of it.
 #[test]
 fn the_keyboards_day_shows_with_a_pointer_and_on_touch_screens() {
     for desktop in [true, false] {
@@ -614,26 +615,99 @@ fn the_keyboards_day_shows_with_a_pointer_and_on_touch_screens() {
             side,
             "a touch screen's cells"
         );
-        // The first calendar's stop of Tab: its selected day.
-        let square = drawing(&app, "2026-10-05").square;
-        assert!(common::focus_ring(&styles, square).is_none(), "{desktop}");
-        for _ in 0..4 {
+        // The first calendar's last stop of Tab, after the arrows and the
+        // toggles: its selected day.
+        let place = drawing(&app, "2026-10-05").ring;
+        assert!(common::focus_ring(&styles, place).is_none(), "{desktop}");
+        for _ in 0..5 {
             app.press_key("Tab").unwrap();
             app.run_for(std::time::Duration::from_millis(100)).unwrap();
-            if common::focus_ring(&styles, square).is_some() {
+            if common::focus_ring(&styles, place).is_some() {
                 break;
             }
         }
-        let ring = common::focus_ring(&styles, square)
+        let ring = common::focus_ring(&styles, place)
             .unwrap_or_else(|| panic!("no focus look, desktop {desktop}"));
         let (width, color) = if desktop {
             (3.0, light(BUTTON_RING))
         } else {
             (1.0, light(RING))
         };
+        assert!(ring.inset, "desktop {desktop}");
         assert_eq!(ring.spread.0, width, "desktop {desktop}");
         assert_eq!(Some(ring.color.0), color, "desktop {desktop}");
     }
+}
+
+const PREVIOUS: &str = "Go to the previous month";
+const NEXT: &str = "Go to the next month";
+
+/// Tab stops at `stops` in turn, around the end, and Shift+Tab at the same
+/// ones backwards; screen readers meet the buttons in one order whichever
+/// has the focus.
+fn assert_stops<C: Component<Props = ()>>(open: Option<&str>, stops: &[&str]) {
+    let (mut app, styles) = common::start_styled::<C>(true);
+    if let Some(toggle) = open {
+        app.press(&format!("text:{toggle}")).unwrap();
+        app.run_for(std::time::Duration::from_millis(300)).unwrap();
+    }
+    let order = common::button_order(&app);
+    let back = stops.iter().rev().skip(1).chain(stops.last());
+    let there = stops.iter().map(|stop| ("Tab", stop));
+    let walk = there.clone().chain(there);
+    let walk = walk.chain(back.clone().chain(back).map(|stop| ("shift+tab", stop)));
+    for (key, stop) in walk {
+        common::press_for_focus(&mut app, key);
+        let ringed = common::ringed_button(&app, &styles);
+        assert_eq!(ringed.as_deref(), Some(*stop), "{open:?} {key}");
+        assert_eq!(common::button_order(&app), order, "{open:?} {key} {stop}");
+    }
+}
+
+/// A focused item raised over its neighbours (a `zIndex`) would move last
+/// among them: Tab went from Previous to the day and back.
+#[test]
+fn the_focus_keeps_the_order_in_every_view() {
+    let day = "2026-10-05";
+    assert_stops::<OneMonth>(None, &[PREVIOUS, "10", "2026", NEXT, day]);
+    // The month view turns no page: its arrows are disabled.
+    assert_stops::<OneMonth>(Some("Oct"), &["10", "2026", "10"]);
+    assert_stops::<OneMonth>(Some("2026"), &[PREVIOUS, "10", "2026", NEXT, "2026"]);
+    assert_stops::<TwoMonths>(None, &[PREVIOUS, NEXT, day]);
+}
+
+/// The arrows move the ring among the days, and over the month's end turn
+/// it, the order kept.
+#[test]
+fn the_arrows_move_the_focus_and_keep_the_order() {
+    let (mut app, styles) = common::start_styled::<OneMonth>(true);
+    common::press_for_focus(&mut app, "shift+tab");
+    for (key, to) in [
+        ("ArrowRight", "2026-10-06"),
+        ("ArrowDown", "2026-10-13"),
+        ("ArrowLeft", "2026-10-12"),
+        ("ArrowUp", "2026-10-05"),
+        ("PageDown", "2026-11-05"),
+        ("ArrowLeft", "2026-11-04"),
+    ] {
+        common::press_for_focus(&mut app, key);
+        let ringed = common::ringed_button(&app, &styles);
+        assert_eq!(ringed.as_deref(), Some(to), "{key}");
+        let mut days = common::button_order(&app);
+        days.retain(|name| name.starts_with("202") && name.len() == 10);
+        assert!(days.is_sorted(), "{key}: {days:?}");
+    }
+}
+
+/// Two months side by side.
+#[component]
+fn TwoMonths() -> impl IntoElement {
+    view().child(
+        calendar()
+            .number_of_months(2)
+            .default_value(Date::Single(Some(d(2026, 10, 5))))
+            .value(CalendarValue::Uncontrolled),
+    )
 }
 
 /// One calendar on October 2026, for the month view's keys.
@@ -655,9 +729,9 @@ fn the_month_view_is_one_stop_the_arrows_move_in() {
     app.press("text:Oct").unwrap();
     app.run_for(std::time::Duration::from_millis(300)).unwrap();
     assert!(app.shows("Jan"), "the month view is open");
-    // A press does not take the focus on a Mac: the month toggle, then
-    // the months' one stop, on October (the stop of each month before).
-    for _ in 0..2 {
+    // A press does not take the focus on a Mac: the month and year toggles,
+    // then the months' one stop, on October (the stop of each month before).
+    for _ in 0..3 {
         app.press_key("Tab").unwrap();
     }
     app.press_key("ArrowRight").unwrap();

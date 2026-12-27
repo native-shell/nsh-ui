@@ -2018,3 +2018,95 @@ fn end_icon_date_picker_hides_calendar_icon_behind_clear_button() {
     assert_eq!(app.screen().count("role:button[Clear]").unwrap(), 0);
     assert!(app.shows("Pick a date"));
 }
+
+/// One picker alone on the page.
+#[component]
+fn Alone() -> impl IntoElement {
+    view().items_start().child(
+        date_picker()
+            .default_value(DateTime::from(d(2026, 10, 5)))
+            .accessibility_label("Alone"),
+    )
+}
+
+/// In the popup Tab goes through the calendar's arrows, toggles and days in
+/// the order they are laid out, and screen readers meet them in it
+/// whichever has the focus.
+#[test]
+fn the_popups_calendar_keeps_the_order_while_focused() {
+    let (mut app, styles) = start_styled::<Alone>(true);
+    open(&mut app, "Alone");
+    let order = common::button_order(&app);
+    let names = [
+        "Go to the previous month",
+        "10",
+        "2026",
+        "Go to the next month",
+        "2026-10-05",
+    ];
+    // It opens on the day; the field comes between it and the arrows.
+    common::press_for_focus(&mut app, "Tab");
+    for name in names {
+        common::press_for_focus(&mut app, "Tab");
+        let ringed = common::ringed_button(&app, &styles);
+        assert_eq!(ringed.as_deref(), Some(name));
+        assert_eq!(common::button_order(&app), order, "{name}");
+    }
+}
+
+/// A picker with a clear button, applied by Apply if `confirm`.
+fn clearable(confirm: bool) -> impl IntoElement {
+    view().items_start().child(
+        date_picker()
+            .cleanable(true)
+            .confirm(confirm)
+            .default_value(DateTime::from(d(2026, 10, 5)))
+            .accessibility_label("Alone"),
+    )
+}
+
+#[component]
+fn Clearable() -> impl IntoElement {
+    clearable(false)
+}
+
+#[component]
+fn ClearableConfirmed() -> impl IntoElement {
+    clearable(true)
+}
+
+/// Tab and Shift+Tab go once around the open popup's `stops` (`None`: a
+/// field, whose ring is not a button's).
+fn assert_clearable_stops<C: Component<Props = ()>>(stops: &[Option<&str>]) {
+    let (mut app, styles) = start_styled::<C>(true);
+    open(&mut app, "Alone");
+    let order = common::button_order(&app);
+    assert_eq!(order[..2], ["Clear", "Go to the previous month"]);
+    let back = stops.iter().rev().skip(1).chain(stops.last());
+    let there = stops.iter().map(|stop| ("Tab", stop));
+    for (key, stop) in there.chain(back.map(|stop| ("Shift+Tab", stop))) {
+        common::press_for_focus(&mut app, key);
+        let ringed = common::ringed_button(&app, &styles);
+        assert_eq!(ringed.as_deref(), *stop, "{key}");
+        assert_eq!(common::button_order(&app), order, "{key} {stop:?}");
+    }
+}
+
+/// The clear button is no stop of Tab, and screen readers meet it between
+/// the field and the popup whichever has the focus.
+#[test]
+fn a_clear_button_keeps_the_popups_order() {
+    let calendar = [
+        Some("Go to the previous month"),
+        Some("10"),
+        Some("2026"),
+        Some("Go to the next month"),
+        Some("2026-10-05"),
+    ];
+    // It opens on the day: the field is next.
+    assert_clearable_stops::<Clearable>(&[&[None], &calendar[..]].concat());
+    // It opens on the typed date: the calendar is next, then the buttons,
+    // the field and the typed date again.
+    let end = [Some("Cancel"), Some("Apply"), None, None];
+    assert_clearable_stops::<ClearableConfirmed>(&[&calendar[..], &end].concat());
+}

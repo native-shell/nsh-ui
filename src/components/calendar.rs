@@ -478,12 +478,13 @@ fn on_item(states: &[&str]) -> String {
     chain
 }
 
-/// The items' classes: the group their content follows, the keyboard's
-/// day over its neighbours (its ring), dimmed while disabled, then the
-/// app's.
+/// The items' classes: the group their content follows, dimmed while
+/// disabled, then the app's. The keyboard's item is not raised over its
+/// neighbours: a `zIndex` that comes with the focus moves it last in the
+/// order of Tab and screen readers.
 fn item_class(t: Theme, app: Option<SharedString>) -> SharedString {
     Classes::new()
-        .push(&format!("group/{ITEM_GROUP} focus-visible:z-10"))
+        .push(&format!("group/{ITEM_GROUP}"))
         .number("disabled", "opacity", t.number(OPACITY_DISABLED))
         .then(app)
 }
@@ -678,11 +679,11 @@ fn content(
 }
 
 /// The keyboard's item: the ring outside it (`ring-width` in
-/// `button-ring`, a button's); on touch screens, which draw no ring
-/// (conventions.md: focus colors the edge there), an edge of
-/// `border-width` in `ring` around it, as the items have no edge of their
-/// own to color: with a hardware keyboard on a tablet the focus stays in
-/// sight.
+/// `button-ring`, a button's), which a day turns inside; on touch screens,
+/// which draw no ring (conventions.md: focus colors the edge there), an
+/// edge of `border-width` in `ring` around it, as the items have no edge of
+/// their own to color: with a hardware keyboard on a tablet the focus stays
+/// in sight.
 fn focus_look(s: StyleRefinement, t: Theme) -> StyleRefinement {
     if pointer() {
         focus_ring(s, t, move || t.color(BUTTON_RING), None)
@@ -887,9 +888,19 @@ fn day(
             radius,
             &selected_shown,
         ))
-        .group_focus_visible_named(ITEM_GROUP, move |s| focus_look(s, t))
         .app_class(move || Some(day_text_class(t)))
-        .child(label);
+        .child(label)
+        // The keyboard's ring, inside the square: the days touch, so the
+        // next one's band or square would cover part of one outside. Over
+        // the square's fills, which would cover it on the square itself.
+        .child(
+            view()
+                .absolute()
+                .inset(px(0.0))
+                .rounded(radius)
+                .ring_inset()
+                .group_focus_visible_named(ITEM_GROUP, move |s| focus_look(s, t)),
+        );
     view()
         .relative()
         .flex_row()

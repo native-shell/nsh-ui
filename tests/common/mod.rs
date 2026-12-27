@@ -340,6 +340,33 @@ pub fn button_order(app: &Headless) -> Vec<String> {
     names
 }
 
+/// Presses `key` and lets the focus it moves show.
+pub fn press_for_focus(app: &mut Headless, key: &str) {
+    app.press_key(key).unwrap();
+    app.run_for(std::time::Duration::from_millis(100)).unwrap();
+}
+
+/// The name of the button with the keyboard's ring, which may be on a view
+/// drawn in the button.
+pub fn ringed_button(app: &Headless, styles: &Styles) -> Option<String> {
+    let nodes = app.screen().layout_nodes();
+    let mut at = nodes
+        .iter()
+        .map(|n| n.id)
+        .find(|id| focus_ring(styles, *id).is_some())?;
+    loop {
+        if let Some(node) = app
+            .screen()
+            .accessibility(Some(&format!("view:{at}")))
+            .unwrap()
+            && node.role == Some(AccessibilityRole::Button)
+        {
+            return Some(node.name);
+        }
+        at = nodes.iter().find(|n| n.id == at && n.parent != at)?.parent;
+    }
+}
+
 /// The parent of the node `selector` names.
 pub fn parent_of(app: &Headless, selector: &str) -> NodeId {
     let id = app.screen().id(selector).unwrap();

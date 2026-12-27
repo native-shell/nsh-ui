@@ -256,7 +256,7 @@ The band fills the cell behind the square; the square is the ghost button. Later
 | Range start / end (`data-range-start` / `-end`) | `calendar-range` from the middle of the cell toward the range (start: its end half; end: its start half) | `calendar-selected` (`primary`) / `calendar-selected-foreground` (`primary-foreground`) |
 | Selected single (`selected:` without a `data-range-*`) | none | `calendar-selected` / `calendar-selected-foreground` |
 | Preview (`data-range-preview-middle` / `-end`, a half range) | `calendar-range` as a range's | as a range's middle; the preview's end square as hover (React Aria's look; `nsh/base` gives the preview) |
-| Focus-visible (keyboard) | — | a ring of `ring-width` (3) in `button-ring` (`ring` at 50%), drawn outside the square and over its neighbours; no edge (the square has none). Touch screens (a tablet's keyboard): a line of `border-width` in `ring` around the square, drawn as a ring (Decisions 11, 13) |
+| Focus-visible (keyboard) | — | a ring of `ring-width` (3) in `button-ring` (`ring` at 50%), drawn inside the square, over its fill, so the next day covers none of it (Decisions 14); no edge (the square has none). Touch screens (a tablet's keyboard): a line of `border-width` in `ring` in its place (Decisions 11, 13) |
 | Disabled (`disabled:`) | — | no hover / `calendar-outside-foreground` at `opacity-disabled` |
 
 - **The band's corners** are `button-radius` where the band ends: at a range's start and end (the square is round
@@ -284,9 +284,9 @@ The day states are above. Elsewhere:
 
 | Item | Hover | Selected | Disabled | Focus-visible |
 |---|---|---|---|---|
-| Previous / Next | ghost hover | — | `opacity-disabled`, no hover (the month view; the year view's ends) | ring as a day's |
-| Month / year toggle | ghost hover | hover fill while its view is open | — | ring as a day's |
-| Month / year of those views | ghost hover | `calendar-selected` / `-foreground` | — | ring as a day's |
+| Previous / Next | ghost hover | — | `opacity-disabled`, no hover (the month view; the year view's ends) | a day's ring, outside it |
+| Month / year toggle | ghost hover | hover fill while its view is open | — | a day's ring, outside it |
+| Month / year of those views | ghost hover | `calendar-selected` / `-foreground` | — | a day's ring, outside it |
 | Weekday, month title | none (labels) | — | — | — |
 
 The cursor is the arrow everywhere (gpui-kit's Design Guides: no pointing hand on buttons). Colors change at once.
@@ -496,5 +496,10 @@ Settled in implementation:
 13. **On a touch screen the keyboard's item has a line around it.** Conventions.md draws no ring there and colors a
     control's edge instead, but the days, the arrows and the toggles have no edge, so a tablet with a hardware
     keyboard showed no focus at all. They take a line of `border-width` in `ring` (the color a focused field's edge
-    takes) around the item, drawn as a ring (outside the square, so the number does not move: Decisions 11), only
-    while the keyboard's focus is on it.
+    takes) around the item, drawn as a ring (so the number does not move: Decisions 11), only while the keyboard's
+    focus is on it.
+14. **A day's ring is inside its square, and no item is raised for the focus.** The ring was outside, the focused item
+    raised over its neighbours. A `zIndex` that changes with the focus moves the item last among its siblings, for
+    screen readers and for Tab ([ButtonGroup](button-group.md)'s NSH gaps 4), which then never reached Next. The days
+    touch, so a ring outside one that is not raised loses its end side under the next day's band or square. The other
+    items stand apart by more than the ring's width and keep it outside.
