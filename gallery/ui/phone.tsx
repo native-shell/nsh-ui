@@ -32,17 +32,23 @@ import { focusRing, ink, Segmented } from "./site-ui";
 
 const PhoneScreen = nativeComponent<{ address: string; label: string }>("gallery/phone-screen", { props: ["address", "label"] });
 
-/** The screen: a current phone's, in points. */
-const SCREEN = { width: 390, height: 844 };
+/** The screen: that of a phone with an island, in points. `web-host.js` gives the page in it that phone's safe area. */
+const SCREEN = { width: 393, height: 852 };
 
 /** The device around it. */
 const DEVICE = { width: SCREEN.width + 2 * EDGE, height: SCREEN.height + 2 * EDGE };
 
 /**
- * How large the device is drawn where it has `width` by `height` to stand in: whole and in its own proportions, a
- * little larger than life in a tall window, and never so small that its text cannot be read.
+ * The largest the device is drawn. A phone's text is a step larger than a desktop's (16 for 14), as it is held closer;
+ * on the page both are read from one distance, so at this scale the phone's text is as large as the page's around it.
  */
-const scaleFor = (width: number, height: number) => Math.min(1.2, Math.max(0.55, Math.min(width / DEVICE.width, height / DEVICE.height)));
+const LARGEST = 14 / 16;
+
+/**
+ * How large the device is drawn where it has `width` by `height` to stand in: whole and in its own proportions, and
+ * never so small that its text cannot be read.
+ */
+const scaleFor = (width: number, height: number) => Math.min(LARGEST, Math.max(0.55, Math.min(width / DEVICE.width, height / DEVICE.height)));
 
 const sizes = [
   { value: "desktop", label: "Desktop" },
@@ -241,7 +247,7 @@ export function StatusBar() {
   return (
     <View
       class="flex-row items-center justify-between"
-      style={{ height: safeArea().top, paddingLeft: 48, paddingRight: 30, paddingTop: 2, backgroundColor: phoneGround() }}
+      style={{ height: safeArea().top, paddingLeft: 48, paddingRight: 30, backgroundColor: phoneGround() }}
       accessibilityElementsHidden
     >
       <Text style={{ fontFamily: DISPLAY, color: site().ink, fontSize: 16, fontWeight: "600", letterSpacing: -0.2 }}>9:41</Text>

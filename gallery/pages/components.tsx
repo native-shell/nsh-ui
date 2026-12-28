@@ -136,6 +136,7 @@ import {
 } from "nsh-ui";
 import { AlignCenter, AlignLeft, AlignRight, ArrowUpRight, Bold, ChevronDown, ChevronLeft, ChevronRight, Italic, MousePointer2, Underline } from "nsh-icon-lucide";
 import { componentPages } from "../catalog";
+import { framed } from "../preview";
 import { navigate } from "../router";
 import { cssColor, numberOf } from "../theme";
 import { Glyph } from "../ui/icons";
@@ -1197,12 +1198,14 @@ function ComponentCard(props: { id: string; label: string; width: number }) {
 
 /** A kind's heading: its name, the count beside it in the faint ink. */
 function KindHeading(props: { kind: string; count: number }) {
+  // On the phone it is a group's title, in line with the page's own (`LargeTitle`).
+  const size = () => (framed() ? 20 : 22);
   return (
-    <View class="flex-row items-baseline gap-2.5">
-      <Text style={{ fontFamily: DISPLAY, color: site().ink, fontSize: 22, lineHeight: 28, fontWeight: "600", letterSpacing: -0.5 }}>
+    <View class={`flex-row items-baseline ${framed() ? "gap-2 px-4" : "gap-2.5"}`}>
+      <Text style={{ fontFamily: DISPLAY, color: site().ink, fontSize: size(), lineHeight: 28, fontWeight: "600", letterSpacing: -0.5 }}>
         {props.kind}
       </Text>
-      <Text style={{ fontFamily: DISPLAY, color: site().faint, fontSize: 22, lineHeight: 28, fontWeight: "400", letterSpacing: -0.5 }}>
+      <Text style={{ fontFamily: DISPLAY, color: site().faint, fontSize: size(), lineHeight: 28, fontWeight: "400", letterSpacing: -0.5 }}>
         {String(props.count)}
       </Text>
     </View>
@@ -1223,9 +1226,9 @@ export function ComponentsPage() {
       description={`${componentPages.length} components, by what they do. Every preview is the component itself, drawn by the theme: pick another one in the Theme menu and they all follow. Try the controls right here.`}
     >
       <ThemeScope tokens={still}>
-        <View class="gap-16">
+        <View class={framed() ? "gap-9" : "gap-16"}>
           {groups.map((g) => (
-            <View class="gap-6">
+            <View class={framed() ? "gap-3" : "gap-6"}>
               <KindHeading kind={g.kind} count={g.pages.length} />
               <View class="flex-row flex-wrap" style={{ gap: GAP }}>
                 {g.pages.map((p) => (

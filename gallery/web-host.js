@@ -21,7 +21,7 @@ export function createHost(player) {
   // area: the element NSH measures it by is given theirs, so a sheet or a toast keeps clear of them.
   if (/[?&]preview=/.test(globalThis.location?.search ?? "")) {
     const insets = document.createElement("style");
-    insets.textContent = ".nsh-probe { padding: 54px 0 24px !important; }";
+    insets.textContent = ".nsh-probe { padding: 59px 0 34px !important; }";
     document.head.append(insets);
   }
 

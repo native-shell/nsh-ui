@@ -12,7 +12,7 @@ export const EDGE = 9;
 /** The screen's corner. */
 export const CORNER = 54;
 /** What the island and the home bar cover of the screen (`web-host.js` tells the app in the frame). */
-const ISLAND = { width: 118, height: 34, top: 11 };
+const ISLAND = { width: 126, height: 37, top: 11 };
 
 /** A corner's points along its sides, for a radius of 1: a continuous curve in three pieces. */
 const CURVE = [1.528665, 1.08849296, 0.86840694, 0.63149379, 0.37282383, 0.16905956, 0.07491139];
