@@ -29,7 +29,7 @@ import { GalleryToaster } from "./toaster";
 import { kinds, pageKind } from "./kinds";
 import { PhonePane, StatusBar } from "./phone";
 import { BAR, NavigationBar, phoneGround } from "./phone-app";
-import { compact, contentWidth, keyboardUsed, narrow, PAGE_WIDTH, pagePadding, pageScroll, pageTop, SIDEBAR_WIDTH, tiny } from "./screen";
+import { compact, keyboardUsed, narrow, PAGE_WIDTH, pagePadding, pageScroll, pageTop, SIDEBAR_WIDTH, tiny } from "./screen";
 import { GitHub, Glyph, Menu, Monitor, Moon, Search, Sun } from "./icons";
 import { DensityTiles, densityLabel, PresetSwatch, PresetSwatches, presetLabel } from "./theme-picker";
 import { DISPLAY, NSH_SITE, REPOSITORY, site } from "./site";
@@ -513,17 +513,50 @@ function Pager(props: { id: string }) {
   );
 }
 
+/** The pages before and after, as the two ends of one line: the pager in the phone preview's column. */
+function PagerLine(props: { id: string }) {
+  const index = () => navPages.findIndex((p) => p.id === props.id);
+  const link = (page: PageEntry | undefined, next: boolean) =>
+    page ? (
+      <View
+        class={`gap-0.5 rounded-md ${next ? "items-end" : "items-start"} ${focusRing}`}
+        role="link"
+        accessibilityLabel={`${next ? "Next" : "Previous"}: ${page.label}`}
+        style={{ cursor: "pointer" }}
+        hoverStyle={{ opacity: 0.7 }}
+        onPress={() => navigate(page.id)}
+      >
+        <Text style={{ color: site().faint, fontSize: 12 }}>{next ? "Next" : "Previous"}</Text>
+        <View class="flex-row items-center gap-1.5">
+          <If when={!next}>
+            <Glyph icon={ArrowLeft} size={13} class={ink(site().muted)} />
+          </If>
+          <Text style={{ color: site().ink, fontSize: 13.5, fontWeight: "550" }}>{page.label}</Text>
+          <If when={next}>
+            <Glyph icon={ArrowRight} size={13} class={ink(site().muted)} />
+          </If>
+        </View>
+      </View>
+    ) : (
+      <View />
+    );
+  return (
+    <View class="flex-row justify-between gap-3">
+      {(() => link(navPages[index() - 1], false))()}
+      {(() => link(navPages[index() + 1], true))()}
+    </View>
+  );
+}
+
 /** The current page's head beside the phone that shows the rest of it, which stays as the visitor moves between pages. */
 function PreviewContent() {
   return (
-    <Scroll class="flex-1" style={{ backgroundColor: site().ground }} contentClass="items-center">
-      <PhonePane width={contentWidth(pageById(route()).wide)} foot={<Pager id={route()} />}>
-        {(() => {
-          const Current = pageById(route()).page;
-          return <Current />;
-        })()}
-      </PhonePane>
-    </Scroll>
+    <PhonePane left={compact() ? 0 : SIDEBAR_WIDTH} foot={<PagerLine id={route()} />}>
+      {(() => {
+        const Current = pageById(route()).page;
+        return <Current />;
+      })()}
+    </PhonePane>
   );
 }
 

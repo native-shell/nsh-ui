@@ -4,7 +4,7 @@
 // windows keep the panel in place while the preview scrolls; narrow ones
 // stack them.
 
-import { Clipboard, Scroll, signal, Text, View, windowSize, type JSX } from "nsh";
+import { Clipboard, computed, Scroll, signal, Text, View, windowSize, type JSX } from "nsh";
 import { Badge, Button, Input, Separator, Slider, Tabs, TabsList, TabsTrigger, ThemeScope } from "nsh-ui";
 import { ChevronDown, ChevronRight, FileText } from "nsh-icon-lucide";
 import {
@@ -52,11 +52,8 @@ const brandScope = {
 
 const PANEL = 372;
 
-/** The space over the preview's head beside the panel. */
-const STUDIO_TOP = 72;
-
 /** The panel beside the preview (wide windows) or above it (narrow ones). */
-const split = () => windowSize().width >= 1080;
+const split = computed(() => windowSize().width >= 1080);
 
 /** The width the preview column has. */
 const mainWidth = () =>
@@ -65,7 +62,7 @@ const mainWidth = () =>
 const phone = () => mainWidth() < 600;
 
 /** Whether the preview is the phone: only beside the panel, which would push it out of sight. */
-const onPhone = () => split() && previewing();
+const onPhone = computed(() => split() && previewing());
 
 // ---------------------------------------------------------------- the file
 
@@ -660,21 +657,20 @@ export function CustomizePage() {
               <PanelBody />
             </Scroll>
           </View>
-          <Scroll class="flex-1" contentClass="items-center">
-            {onPhone() ? (
-              <PhonePane width={mainWidth()} top={STUDIO_TOP}>
-                <Intro />
-              </PhonePane>
-            ) : (
-              <View style={{ width: mainWidth(), paddingTop: STUDIO_TOP, paddingBottom: 96, gap: 56 }}>
+          {onPhone() ? (
+            // The panel says what there is to say: the rest is the stage.
+            <PhonePane left={PANEL} alone />
+          ) : (
+            <Scroll class="flex-1" contentClass="items-center">
+              <View style={{ width: mainWidth(), paddingTop: 72, paddingBottom: 96, gap: 56 }}>
                 <Intro />
                 <PreviewColumn />
-                <View class="absolute right-0" style={{ top: STUDIO_TOP - SWITCH_RISE }}>
+                <View class="absolute right-0" style={{ top: 72 - SWITCH_RISE }}>
                   <ViewportSwitch />
                 </View>
               </View>
-            )}
-          </Scroll>
+            </Scroll>
+          )}
         </View>
       ) : (
         <Scroll class="flex-1" contentClass="items-center">

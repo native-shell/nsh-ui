@@ -40,7 +40,8 @@ export function Page(props: { title: string; description: string; eyebrow?: stri
 
 function PageHead(props: { title: string; description: string; eyebrow?: string }) {
   const kicker = () => (props.eyebrow === "Components" ? pageKind(route()) : props.eyebrow);
-  const size = () => (narrow() ? 32 : 40);
+  // Beside the phone the column is narrow: the longest name still on one line.
+  const size = () => (narrow() ? 32 : previewing() ? 36 : 40);
   return (
     <View class="gap-4">
       <If when={kicker()}>
@@ -59,7 +60,7 @@ function PageHead(props: { title: string; description: string; eyebrow?: string 
         >
           {props.title}
         </Text>
-        <Text style={{ color: site().muted, fontSize: narrow() ? 15.5 : 16.5, lineHeight: narrow() ? 24 : 27, maxWidth: 600 }}>
+        <Text style={{ color: site().muted, fontSize: previewing() ? 15 : narrow() ? 15.5 : 16.5, lineHeight: narrow() || previewing() ? 24 : 27, maxWidth: 600 }}>
           {props.description}
         </Text>
       </View>
