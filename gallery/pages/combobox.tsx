@@ -18,7 +18,7 @@ import {
   type SelectItem,
   type Size,
 } from "nsh-ui";
-import { Demo, Demos, Page, Row, Section } from "../ui/layout";
+import { Demo, Demos, edge, Page, Row, Section, pad } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -88,7 +88,7 @@ export function ComboboxPage() {
       title="Combobox"
       description="A field that filters a list as you type: one value, or several as chips. The field is an Input's, the list a Select's; Arrow keys move through the rows and Enter chooses."
     >
-      <Demo hero>
+      <Demo phone="flush" hero>
         <ProjectDemo />
       </Demo>
 
@@ -132,10 +132,10 @@ export function ComboboxPage() {
         <Demo class="items-stretch">
           {sizes.map((size) => (
             <Row label={size}>
-              <View class="w-52">
+              <View class="w-full sm:w-52">
                 <Combobox size={size} items={frameworks} placeholder="Framework" accessibilityLabel={`Framework, ${size}`} />
               </View>
-              <View class="flex-1 min-w-32 max-w-48">
+              <View class="flex-1 min-w-32 sm:max-w-48">
                 <Input size={size} placeholder="Project name" accessibilityLabel={`Project name, ${size}`} />
               </View>
               <Button size={size}>
@@ -149,12 +149,12 @@ export function ComboboxPage() {
       <Section title="Groups and long lists" description="Items with a group are listed under its heading. A long list scrolls inside a capped height.">
         <Demos>
           <Demo label="Grouped">
-            <View class="w-full max-w-[280px]">
+            <View class="w-full sm:max-w-[280px]">
               <Combobox items={regions} placeholder="Select a region" accessibilityLabel="Region" />
             </View>
           </Demo>
           <Demo label="46 countries">
-            <View class="w-full max-w-[280px]">
+            <View class="w-full sm:max-w-[280px]">
               <Combobox items={countries} placeholder="Select a country" cleanable accessibilityLabel="Country" />
             </View>
           </Demo>
@@ -205,7 +205,7 @@ function ProjectDemo() {
   const framework = signal<string[]>(["astro"]);
   const region = signal<string[]>([]);
   return (
-    <View class="w-full max-w-[380px] gap-5 rounded-xl border border-border bg-card p-6">
+    <View class={`w-full sm:max-w-[380px] gap-5 ${edge("rounded-xl border border-border bg-card")} ${pad("p-6")}`}>
       <View class="gap-1">
         <Text class="text-base font-semibold text-card-foreground">New project</Text>
         <Text class="text-sm text-muted-foreground">Pick a framework and where it runs. Type to filter.</Text>
@@ -245,7 +245,7 @@ function ProjectDemo() {
 function LabelsDemo() {
   const picked = signal<string[]>(["bug", "perf"]);
   return (
-    <View class="w-full max-w-[400px] gap-2">
+    <View class="w-full sm:max-w-[400px] gap-2">
       <Label>
         <Text>Labels</Text>
       </Label>
@@ -320,7 +320,7 @@ function MatchingDemo() {
   const picked = signal<string[]>(["sin"]);
   return (
     <Demo class="items-stretch justify-start" inView={shown.set}>
-      <View class={`w-full max-w-[340px] gap-2 ${platform.desktop ? "min-h-[300px]" : ""}`}>
+      <View class={`w-full sm:max-w-[340px] gap-2 ${platform.desktop ? "min-h-[300px]" : ""}`}>
         <Label>
           <Text>Destinations</Text>
         </Label>
@@ -349,7 +349,7 @@ function TagsDemo() {
   const items = signal<SelectItem[]>(topics);
   const tags = signal<string[]>(["design"]);
   return (
-    <View class="w-full max-w-[320px] gap-2">
+    <View class="w-full sm:max-w-[320px] gap-2">
       <Label>
         <Text>Topics</Text>
       </Label>
@@ -379,7 +379,7 @@ function FolderDemo() {
   ]);
   const folder = signal<string[]>(["inbox"]);
   return (
-    <View class="w-full max-w-[280px] gap-2">
+    <View class="w-full sm:max-w-[280px] gap-2">
       <Label>
         <Text>Move to</Text>
       </Label>
@@ -413,7 +413,7 @@ function RecentDemo() {
   const recent = signal<string[]>(["sin", "hnd", "lhr"]);
   const airport = signal<string[]>([]);
   return (
-    <View class="w-full max-w-[320px] gap-2">
+    <View class="w-full sm:max-w-[320px] gap-2">
       <Label>
         <Text>Flying from</Text>
       </Label>

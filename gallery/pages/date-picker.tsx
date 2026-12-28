@@ -22,7 +22,7 @@ import {
   type Size,
   ThemeScope,
 } from "nsh-ui";
-import { Demo, Demos, Page, Row, Section } from "../ui/layout";
+import { Demo, Demos, edge, Page, Row, Section, pad } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -75,8 +75,8 @@ export function DatePickerPage() {
         <Demo class="items-stretch">
           {sizes.map((size) => (
             <Row label={size}>
-              <DatePicker class="w-48" size={size} defaultValue="2026-11-26" accessibilityLabel={`Date, ${size}`} />
-              <View class="flex-1 min-w-32 max-w-48">
+              <DatePicker class="w-full sm:w-48" size={size} defaultValue="2026-11-26" accessibilityLabel={`Date, ${size}`} />
+              <View class="flex-1 min-w-32 sm:max-w-48">
                 <Input size={size} placeholder="Title" accessibilityLabel={`Title, ${size}`} />
               </View>
               <Button size={size}>
@@ -129,7 +129,7 @@ export function DatePickerPage() {
           <AnalyticsDemo />
           <Demo label="confirm with timePrecision: the time row, then Apply">
             <DatePicker
-              class="w-64"
+              class="w-full sm:w-64"
               confirm
               timePrecision="minute"
               defaultValue="2026-11-26T14:30"
@@ -146,7 +146,7 @@ export function DatePickerPage() {
         <Demos>
           <Demo label={'hourCycle="h12"'}>
             <DatePicker
-              class="w-64"
+              class="w-full sm:w-64"
               timePrecision="minute"
               hourCycle="h12"
               defaultValue="2026-11-26T14:30"
@@ -155,7 +155,7 @@ export function DatePickerPage() {
           </Demo>
           <Demo label={'hourCycle="h23", seconds, dateFormat="%Y-%m-%d"'}>
             <DatePicker
-              class="w-64"
+              class="w-full sm:w-64"
               timePrecision="second"
               hourCycle="h23"
               dateFormat="%Y-%m-%d"
@@ -237,7 +237,7 @@ export function DatePickerPage() {
                 "menu-sheet-title-font-weight": 600,
               }}
             >
-              <DatePicker class="w-48" defaultValue="2026-11-26" sheetTitle="Delivery date" accessibilityLabel="Delivery" />
+              <DatePicker class="w-full sm:w-48" defaultValue="2026-11-26" sheetTitle="Delivery date" accessibilityLabel="Delivery" />
             </ThemeScope>
           </Demo>
           <Demo label="With Apply">
@@ -248,7 +248,7 @@ export function DatePickerPage() {
                 "menu-sheet-close-button-visible": 1,
               }}
             >
-              <DatePicker class="w-64" range confirm defaultValue={["2026-11-02", "2026-11-08"]} accessibilityLabel="Stay" />
+              <DatePicker class="w-full sm:w-64" range confirm defaultValue={["2026-11-02", "2026-11-08"]} accessibilityLabel="Stay" />
             </ThemeScope>
           </Demo>
         </Demos>
@@ -268,7 +268,7 @@ function MeetingForm() {
   const start = signal<DatePickerValue>("2026-12-03T10:00");
   const room = signal<string | null>("harbor");
   return (
-    <View class="w-full max-w-[420px] gap-5">
+    <View class="w-full sm:max-w-[420px] gap-5">
       <View class="gap-1">
         <Text class="text-sm font-medium text-foreground">New meeting</Text>
         <Text class="text-sm text-muted-foreground">Everyone invited gets the time in their own zone.</Text>
@@ -292,7 +292,7 @@ function MeetingForm() {
             accessibilityLabel="Starts"
           />
         </View>
-        <View class="flex-1 min-w-36 max-w-44 gap-2">
+        <View class="flex-1 min-w-36 sm:max-w-44 gap-2">
           <Label>
             <Text>Room</Text>
           </Label>
@@ -324,7 +324,7 @@ function PeriodDemo() {
   return (
     <Demo label={`value: ${JSON.stringify(period())}`}>
       <DatePicker
-        class="w-[300px]"
+        class="w-full sm:w-[300px]"
         range
         numberOfMonths={2}
         value={period()}
@@ -351,15 +351,15 @@ function AnalyticsDemo() {
     { label: "Year to date", value: [`${today.slice(0, 4)}-01-01`, today] },
   ];
   return (
-    <Demo label={`reloaded ${reloads()} time${reloads() === 1 ? "" : "s"}`}>
-      <View class="w-full max-w-[560px] gap-4 rounded-xl border border-border bg-card p-5">
+    <Demo phone="flush" label={`reloaded ${reloads()} time${reloads() === 1 ? "" : "s"}`}>
+      <View class={`w-full sm:max-w-[560px] gap-4 ${edge("rounded-xl border border-border bg-card")} ${pad("p-5")}`}>
         <View class="flex-row items-start justify-between gap-4 flex-wrap">
           <View class="gap-1">
             <Text class="text-sm text-muted-foreground">Revenue</Text>
             <Text class="text-2xl font-semibold text-foreground">$48,210.00</Text>
           </View>
           <DatePicker
-            class="w-[260px]"
+            class="w-full sm:w-[260px]"
             range
             confirm
             numberOfMonths={2}

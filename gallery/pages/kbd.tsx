@@ -3,7 +3,7 @@
 
 import { keymap, signal, Text, View } from "nsh";
 import { Button, Kbd, KbdGroup, Separator, Tooltip } from "nsh-ui";
-import { Demo, Demos, Page, Section } from "../ui/layout";
+import { Demo, Demos, edge, Page, Section } from "../ui/layout";
 import { Glyph, Search } from "../ui/icons";
 import { TokensSection } from "../ui/tokens";
 
@@ -41,7 +41,7 @@ export function KbdPage() {
       title="Kbd"
       description="Key caps for shortcuts in menus, buttons and tooltips. It shows the text it is given: write keys with keymap.label so each platform reads its own."
     >
-      <Demo hero>
+      <Demo phone="flush" hero>
         <CommandMenu />
       </Demo>
 
@@ -116,7 +116,7 @@ export function KbdPage() {
 /** A command menu: actions with their shortcuts on the right. */
 function CommandMenu() {
   return (
-    <View class="w-full max-w-[380px] rounded-lg border border-border bg-popover shadow-md">
+    <View class={`w-full sm:max-w-[380px] ${edge("rounded-lg border border-border bg-popover shadow-md")}`}>
       <View class="h-11 flex-row items-center gap-2 border-b border-border px-3">
         <Glyph icon={Search} size={16} class="text-muted-foreground" />
         <Text class="flex-1 text-sm text-muted-foreground">Type a command or search…</Text>

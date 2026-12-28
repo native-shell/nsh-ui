@@ -4,7 +4,7 @@
 import { signal, Text, View, type JSX } from "nsh";
 import { type Size, Toggle, type ToggleVariant } from "nsh-ui";
 import { Bold, Bookmark, Glyph, Heart, Italic, Star, Strikethrough, Underline } from "../ui/icons";
-import { Demo, Demos, Page, Row, Section } from "../ui/layout";
+import { Demo, Demos, edge, Page, Row, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -25,7 +25,7 @@ export function TogglePage() {
       title="Toggle"
       description="A button that stays on or off: a format, a filter, a view option. Two variants, four sizes; on, it takes the accent fill."
     >
-      <Demo hero>
+      <Demo phone="flush" hero>
         <EditorDemo />
       </Demo>
 
@@ -101,7 +101,7 @@ function EditorDemo() {
       underline() ? "underline" : strike() ? "line-through" : "",
     ].join(" ");
   return (
-    <View class="w-full max-w-[460px] rounded-xl border border-border bg-card">
+    <View class={`w-full sm:max-w-[460px] ${edge("rounded-xl border border-border bg-card")}`}>
       <View class="flex-row items-center gap-1 border-b border-border p-2">
         <Toggle size="sm" pressed={bold()} onChange={(e) => bold.set(e.pressed)} accessibilityLabel="Bold">
           <Glyph icon={Bold} size={14} />

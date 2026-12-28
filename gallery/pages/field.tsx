@@ -26,7 +26,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "nsh-ui";
-import { Demo, Demos, Page, Section } from "../ui/layout";
+import { Demo, Demos, edge, Page, Section, pad } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
 const months: SelectItem[] = Array.from({ length: 12 }, (_, i) => {
@@ -57,7 +57,7 @@ export function FieldPage() {
       title="Field"
       description="The layout of a form: a control with its label, its help and its error, in groups and titled sets. A Field hands its invalid and disabled state, and its help or error for screen readers, to the control inside it."
     >
-      <Demo hero>
+      <Demo phone="flush" hero>
         <PaymentDemo />
       </Demo>
 
@@ -71,6 +71,7 @@ export function FieldPage() {
       </Section>
 
       <Section
+        desktop
         title="Responsive"
         description="Vertical while its FieldGroup is narrower than field-responsive-width (448), horizontal from it. Change the group's width."
       >
@@ -125,7 +126,7 @@ function PaymentDemo() {
   const numberError = () =>
     tried() && number().replace(/\s/g, "").length !== 16 ? "Enter the 16 digits of the card number." : null;
   return (
-    <View class="w-full max-w-[420px] rounded-xl border border-border bg-card p-6">
+    <View class={`w-full sm:max-w-[420px] ${edge("rounded-xl border border-border bg-card")} ${pad("p-6")}`}>
       <FieldGroup>
         <FieldSet accessibilityLabel="Payment method">
           <FieldLegend>
@@ -225,7 +226,7 @@ function SettingsDemo() {
   const updates = signal(false);
   const volume = signal(60);
   return (
-    <View class="w-full max-w-[480px]">
+    <View class="w-full sm:max-w-[480px]">
       <FieldGroup>
         <Field orientation="horizontal">
           <FieldContent>
@@ -318,7 +319,7 @@ function EmailDemo() {
   const email = signal("ada@");
   const valid = () => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email());
   return (
-    <View class="w-full max-w-[320px]">
+    <View class="w-full sm:max-w-[320px]">
       <Field invalid={!valid()}>
         <FieldLabel>
           <Text>Email</Text>
@@ -337,7 +338,7 @@ function PasswordDemo() {
   const password = signal("secret");
   const issues = () => rules.filter((r) => !r.test(password())).map((r) => ({ message: r.message }));
   return (
-    <View class="w-full max-w-[320px]">
+    <View class="w-full sm:max-w-[320px]">
       <Field invalid={issues().length > 0}>
         <FieldLabel>
           <Text>Password</Text>
@@ -357,7 +358,7 @@ function PasswordDemo() {
 function PlanDemo() {
   const plan = signal("kubernetes");
   return (
-    <View class="w-full max-w-[380px]">
+    <View class="w-full sm:max-w-[380px]">
       <FieldSet accessibilityLabel="Compute environment">
         <FieldLegend variant="label">
           <Text>Compute environment</Text>
@@ -391,7 +392,7 @@ function BackupDemo() {
   const backup = signal(true);
   const alerts = signal(false);
   return (
-    <View class="w-full max-w-[380px] gap-3">
+    <View class="w-full sm:max-w-[380px] gap-3">
       <FieldLabel>
         <Field orientation="horizontal">
           <Checkbox checked={backup()} onChange={(e) => backup.set(e.checked)} accessibilityLabel="Daily backups" />
@@ -424,7 +425,7 @@ function BackupDemo() {
 
 function DisabledDemo() {
   return (
-    <View class="w-full max-w-[420px]">
+    <View class="w-full sm:max-w-[420px]">
       <FieldSet disabled accessibilityLabel="Organization">
         <FieldLegend>
           <Text>Organization</Text>

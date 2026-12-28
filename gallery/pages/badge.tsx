@@ -2,7 +2,7 @@
 
 import { Text, View } from "nsh";
 import { Badge, type BadgeVariant, Icon } from "nsh-ui";
-import { Demo, Demos, Page, Section } from "../ui/layout";
+import { Demo, Demos, edge, Page, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
 const variants: { variant: BadgeVariant; label: string }[] = [
@@ -42,8 +42,8 @@ export function BadgePage() {
       description="A small mark: a status, a category, a version or a count. Four variants, one size, not interactive."
     >
       <Demo hero>
-        <View class="w-full max-w-[480px] gap-8">
-          <View class="gap-3 rounded-xl border border-border p-5">
+        <View class="w-full sm:max-w-[480px] gap-6 sm:gap-8">
+          <View class={`gap-3 ${edge("rounded-xl border border-border p-5")}`}>
             <View class="flex-row items-center gap-2">
               <Badge>
                 <Icon name="check" />
@@ -78,8 +78,8 @@ export function BadgePage() {
       </Demo>
 
       <Section title="Statuses" description="Beside a row's title. Domain colors (a market's up and down) are scoped tokens, not variants.">
-        <Demo class="items-stretch">
-          <View class="w-full max-w-[460px] self-center rounded-lg border border-border">
+        <Demo phone="flush" class="items-stretch">
+          <View class={`w-full sm:max-w-[460px] self-center ${edge("rounded-lg border border-border")}`}>
             {releases.map((r, i) => (
               <View class={`flex-row items-center gap-3 px-4 py-3 ${i > 0 ? "border-t border-border" : ""}`}>
                 <Text class="flex-1 font-mono text-sm text-foreground">{r.name}</Text>
@@ -97,8 +97,8 @@ export function BadgePage() {
 
       <Section title="Status tints and dots" description="success, warning and info are tints: the status color faint, the text a shade of it. The dot presentation puts the color in a dot before neutral text, for a dense column.">
         <Demos>
-          <Demo label="Tints" class="items-stretch">
-            <View class="w-full max-w-[460px] self-center rounded-lg border border-border">
+          <Demo phone="flush" label="Tints" class="items-stretch">
+            <View class={`w-full sm:max-w-[460px] self-center ${edge("rounded-lg border border-border")}`}>
               {tickets.map((r, i) => (
                 <View class={`flex-row items-center gap-3 px-4 py-3 ${i > 0 ? "border-t border-border" : ""}`}>
                   <Text class="font-mono text-sm text-muted-foreground">{r.id}</Text>
@@ -112,8 +112,8 @@ export function BadgePage() {
               ))}
             </View>
           </Demo>
-          <Demo label="dot" class="items-stretch">
-            <View class="w-full max-w-[460px] self-center rounded-lg border border-border">
+          <Demo phone="flush" label="dot" class="items-stretch">
+            <View class={`w-full sm:max-w-[460px] self-center ${edge("rounded-lg border border-border")}`}>
               {tickets.map((r, i) => (
                 <View class={`flex-row items-center gap-3 px-4 py-3 ${i > 0 ? "border-t border-border" : ""}`}>
                   <Text class="font-mono text-sm text-muted-foreground">{r.id}</Text>
@@ -147,7 +147,7 @@ export function BadgePage() {
             </Badge>
           </Demo>
           <Demo label="Counts beside a list">
-            <View class="w-48 gap-1">
+            <View class="w-full sm:w-48 gap-1">
               {inbox.map((item) => (
                 <View class="h-8 flex-row items-center justify-between rounded-md px-2">
                   <Text class="text-sm text-foreground">{item.label}</Text>

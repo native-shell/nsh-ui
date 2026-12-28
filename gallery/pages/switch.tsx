@@ -3,7 +3,7 @@
 
 import { signal, Text, View } from "nsh";
 import { Badge, Separator, type Size, Switch, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "nsh-ui";
-import { Demo, Demos, Page, Row, Section } from "../ui/layout";
+import { Demo, Demos, edge, Page, Row, Section } from "../ui/layout";
 import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
 
@@ -35,7 +35,7 @@ export function SwitchPage() {
       title="Switch"
       description="A setting that takes effect at once. Four sizes, the label pressable, the thumb stretching while held."
     >
-      <Demo hero>
+      <Demo phone="flush" hero>
         <SettingsDemo />
       </Demo>
 
@@ -66,7 +66,7 @@ export function SwitchPage() {
 function SettingsDemo() {
   const on = signal<string[]>(["sync", "updates"]);
   return (
-    <View class="w-full max-w-[440px] rounded-xl border border-border bg-card">
+    <View class={`w-full sm:max-w-[440px] ${edge("rounded-xl border border-border bg-card")}`}>
       {settings.map((s, i) => (
         <View>
           <If when={i > 0}>
@@ -99,15 +99,17 @@ function SettingsDemo() {
 function StatesDemo() {
   const on = signal(states.filter((s) => s.checked).map((s) => s.label));
   return (
-    <Demo row class="gap-x-10 gap-y-4">
+    <Demo row class={narrow() ? "gap-x-0 gap-y-4" : "gap-x-10 gap-y-4"}>
       {states.map((s) => (
-        <Switch
-          checked={on().includes(s.label)}
-          disabled={s.disabled}
-          onChange={(e) => on.set(e.checked ? [...on(), s.label] : on().filter((x) => x !== s.label))}
-        >
-          <Text>{s.label}</Text>
-        </Switch>
+        <View class="w-1/2 sm:w-auto">
+          <Switch
+            checked={on().includes(s.label)}
+            disabled={s.disabled}
+            onChange={(e) => on.set(e.checked ? [...on(), s.label] : on().filter((x) => x !== s.label))}
+          >
+            <Text>{s.label}</Text>
+          </Switch>
+        </View>
       ))}
     </Demo>
   );
@@ -161,8 +163,8 @@ function PartsDemo() {
 function FlagsDemo() {
   const on = signal(flags.filter((f) => f.on).map((f) => f.name));
   return (
-    <Demo class="items-stretch">
-      <View class="w-full max-w-[520px] self-center overflow-hidden rounded-lg border border-border">
+    <Demo phone="flush" class="items-stretch">
+      <View class={`w-full sm:max-w-[520px] self-center ${edge("overflow-hidden rounded-lg border border-border")}`}>
         <Table size="lg" accessibilityLabel="Feature flags">
           <TableHeader>
             <TableRow>

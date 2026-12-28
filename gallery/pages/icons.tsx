@@ -3,7 +3,7 @@
 
 import { Text, View } from "nsh";
 import { Badge, Button, Icon, type IconName, type Size } from "nsh-ui";
-import { Demo, Demos, Page, Section } from "../ui/layout";
+import { Demo, Demos, Page, panel, Section } from "../ui/layout";
 import { columnWidth, contentWidth } from "../ui/screen";
 
 const icons: { name: IconName; for: string }[] = [
@@ -59,7 +59,7 @@ export function IconsPage() {
       <Section title="The set" description="Each icon the library ships and what it is for. Any of them goes in an Icon, or in a Button's icon or iconEnd.">
         <View class="flex-row flex-wrap gap-4">
           {icons.map((i) => (
-            <View class="items-center gap-4 rounded-xl border border-border px-3 py-6" style={{ width: tileWidth() }}>
+            <View class={`items-center gap-4 ${panel()} px-3 py-6`} style={{ width: tileWidth() }}>
               <View class="size-10 items-center justify-center rounded-lg bg-muted">
                 <Icon name={i.name} size="lg" spin={i.name === "loader-circle"} />
               </View>
@@ -73,7 +73,7 @@ export function IconsPage() {
       </Section>
 
       <Section title="Sizes" description="The icon-size-xs to lg tokens: 12, 14, 16 and 16 points with the default text-control seed.">
-        <View class="rounded-xl border border-border">
+        <View class={`${panel()}`}>
           {sizes.map((size, i) => (
             <View class={`min-h-14 flex-row items-center gap-6 px-5 ${i > 0 ? "border-t border-border" : ""}`}>
               <Text class="w-8 font-mono text-xs text-muted-foreground">{size}</Text>

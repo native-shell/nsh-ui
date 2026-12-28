@@ -44,7 +44,7 @@ function Pair(props: { term: string; details: string }) {
 
 function OrderCard() {
   return (
-    <Card class="w-full max-w-[440px]">
+    <Card class="w-full sm:max-w-[440px]">
       <CardHeader>
         <CardTitle>
           <Text>Order A-1024</Text>
@@ -110,7 +110,7 @@ export function DescriptionListPage() {
       title="Description List"
       description="Read-only term and details pairs: each term beside its details or above them, in one column or several. Not interactive."
     >
-      <Demo hero>
+      <Demo phone="flush" hero>
         <OrderCard />
       </Demo>
 
@@ -137,7 +137,7 @@ export function DescriptionListPage() {
         <Demos>
           {sizes.map((size) => (
             <Demo label={size}>
-              <DescriptionList class="w-[256px]" size={size}>
+              <DescriptionList class="w-full sm:w-[256px]" size={size}>
                 <Pair term="Size" details="2.4 MB" />
                 <Pair term="Modified" details="Dec 1, 2026" />
               </DescriptionList>
@@ -163,10 +163,10 @@ export function DescriptionListPage() {
         </Demo>
       </Section>
 
-      <Section title="Scoped tokens" description="Narrow terms and tight rows for a side panel: two tokens in a ThemeScope around it.">
+      <Section desktop title="Scoped tokens" description="Narrow terms and tight rows for a side panel: two tokens in a ThemeScope around it.">
         <Demos>
           <Demo label="Default">
-            <DescriptionList class="w-[280px]">
+            <DescriptionList class="w-full sm:w-[280px]">
               {file.map((f) => (
                 <Pair term={f.term} details={f.details} />
               ))}
@@ -174,7 +174,7 @@ export function DescriptionListPage() {
           </Demo>
           <Demo label="description-list-term-width 80, description-list-row-gap 4">
             <ThemeScope tokens={{ "description-list-term-width": "80px", "description-list-row-gap": "4px" }}>
-              <DescriptionList class="w-[280px]">
+              <DescriptionList class="w-full sm:w-[280px]">
                 {file.map((f) => (
                   <Pair term={f.term} details={f.details} />
                 ))}

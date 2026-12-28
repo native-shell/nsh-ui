@@ -111,7 +111,7 @@ export function AvatarPage() {
 function HeroDemo() {
   return (
     <Demo hero>
-      <View class="w-full max-w-[420px] gap-5">
+      <View class="w-full sm:max-w-[420px] gap-5">
         <View class="flex-row items-center justify-between">
           <Text class="text-sm font-medium text-foreground">Team members</Text>
           <AvatarGroup

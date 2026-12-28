@@ -43,7 +43,7 @@ export function LabelPage() {
         <LockedDemo />
       </Section>
 
-      <Section title="Line height" description="The line, shaded here, is exactly as tall as the text, checked with descenders and CJK text.">
+      <Section desktop title="Line height" description="The line, shaded here, is exactly as tall as the text, checked with descenders and CJK text.">
         <Demo row class="gap-10">
           {lineHeightSamples.map((t) => (
             <View class="bg-muted">
@@ -66,7 +66,7 @@ function ProjectForm() {
   const slug = signal<InputRef>();
   const about = signal<TextareaRef>();
   return (
-    <View class="w-full max-w-[400px] gap-5">
+    <View class="w-full sm:max-w-[400px] gap-5">
       <View class="gap-2">
         <Label htmlFor={name()}>
           <Text>Project name</Text>
@@ -97,7 +97,7 @@ function LockedDemo() {
   return (
     <Demos>
       <Demo label={locked() ? "Locked: the label and the field dim" : "Unlocked"}>
-        <View class="w-full max-w-72 gap-2">
+        <View class="w-full sm:max-w-72 gap-2">
           <Label htmlFor={field()} disabled={locked()}>
             <Text>Account ID</Text>
           </Label>

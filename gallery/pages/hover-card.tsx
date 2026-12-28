@@ -3,7 +3,7 @@
 
 import { signal, Text, View } from "nsh";
 import { Avatar, Badge, Button, HoverCard, Switch } from "nsh-ui";
-import { Demo, Demos, Page, Section } from "../ui/layout";
+import { Demo, Demos, edge, Page, Section } from "../ui/layout";
 import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
 
@@ -25,7 +25,7 @@ export function HoverCardPage() {
       title="Hover Card"
       description="A preview of what a mention or a link points at, next to it while the pointer rests on it. The keyboard focus opens nothing; on touch screens a press opens it."
     >
-      <Demo hero class="pb-48 justify-start pt-16" inView={heroShown.set}>
+      <Demo hero class={`justify-start ${narrow() ? "pb-56 pt-10" : "pb-48 pt-16"}`} inView={heroShown.set}>
         <HoverCard
           open={heroShown()}
           trigger={
@@ -39,9 +39,9 @@ export function HoverCardPage() {
       </Demo>
 
       <Section title="Mentions and links" description="Rest the pointer on a mention or on the link: the card opens after openDelay (600) and stays while the pointer moves onto it, closing closeDelay (300) after it left both.">
-        <Demo class="items-stretch">
+        <Demo phone="flush" class="items-stretch">
           {/* Gaps, not spaces, part the labels from the triggers: separate texts in a row trim their spaces. */}
-          <View class="w-full max-w-[560px] gap-3 rounded-lg border border-border p-4">
+          <View class={`w-full sm:max-w-[560px] gap-3 ${edge("rounded-lg border border-border")} p-4`}>
             <View class="flex-row flex-wrap items-center gap-x-3 gap-y-1">
               <Text class="text-sm text-muted-foreground">Reviewed by</Text>
               <Mention person={people.ada} />
@@ -53,7 +53,7 @@ export function HoverCardPage() {
                 placement="top"
                 align="start"
                 class="w-80"
-                trigger={<Text class="text-sm font-medium underline">Search, rebuilt: the design</Text>}
+                trigger={<Text class="text-sm font-medium text-foreground underline">Search, rebuilt: the design</Text>}
               >
                 <LinkPreview />
               </HoverCard>
@@ -82,7 +82,7 @@ export function HoverCardPage() {
         </Demo>
       </Section>
 
-      <Section title="Delays" description="openDelay and closeDelay, in milliseconds. Infinity: only Escape, a press outside or the app close it.">
+      <Section desktop title="Delays" description="openDelay and closeDelay, in milliseconds. Infinity: only Escape, a press outside or the app close it.">
         <Demos>
           {[
             { label: "At once", open: 0, close: 300 },
@@ -153,7 +153,7 @@ function ControlledDemo() {
   const open = signal(false);
   const reason = signal("—");
   return (
-    <Demo row class="gap-6 pb-48 pt-12" label={`open: ${open()} · last change: ${reason()}`}>
+    <Demo row class={`gap-6 ${narrow() ? "" : "pb-48 pt-12"}`} label={`open: ${open()} · last change: ${reason()}`}>
       <HoverCard
         open={open()}
         onOpenChange={(e) => {

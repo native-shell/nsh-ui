@@ -59,7 +59,7 @@ const tiers = [
 /** A language list; `atEnd` puts the mark at the row's end, as an option list of a mobile app does. */
 function LanguageList(props: { atEnd?: boolean }) {
   return (
-    <RadioGroup accessibilityLabel="Language" value="en" class="w-56 gap-0">
+    <RadioGroup accessibilityLabel="Language" value="en" class="w-full gap-0 sm:w-56">
       {languages.map((l) => (
         <RadioGroupItem
           value={l.value}
@@ -166,7 +166,7 @@ export function RadioGroupPage() {
 function ShippingDemo() {
   const choice = signal<string | undefined>("express");
   return (
-    <View class="w-full max-w-[380px] gap-4">
+    <View class="w-full sm:max-w-[380px] gap-4">
       <View class="gap-1">
         <Text class="text-sm font-medium text-foreground">Delivery</Text>
         <Text class="text-sm text-muted-foreground">Arrives at 221B Baker Street.</Text>

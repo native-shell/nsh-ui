@@ -14,7 +14,7 @@ export const narrow = () => windowSize().width < 640;
 export const tiny = () => windowSize().width < 380;
 
 /** The page's side margins, the sidebar's width and a page's widest column (its margins in it), as the shell lays them out. */
-export const pagePadding = () => (compact() ? 20 : 48);
+export const pagePadding = () => (framed() ? 16 : compact() ? 20 : 48);
 export const SIDEBAR_WIDTH = 248;
 export const PAGE_WIDTH = 1040;
 
@@ -22,7 +22,7 @@ export const PAGE_WIDTH = 1040;
 export const HEADER = 56;
 
 /** The space over a page's head. */
-export const pageTop = () => (framed() ? 12 : compact() ? 36 : 56);
+export const pageTop = () => (framed() ? 0 : compact() ? 36 : 56);
 
 /** How far the preview's switch, at the end of a page's head, rises over it: centered on the head's first line. */
 export const SWITCH_RISE = 6;

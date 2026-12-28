@@ -23,6 +23,7 @@ import { ColorEdit } from "./color-edit";
 import { Stepper } from "./controls";
 import { Glyph, RotateCcw } from "./icons";
 import { Section } from "./layout";
+import { framed } from "../preview";
 import { compact, narrow } from "./screen";
 
 /** The range and step a number token's stepper takes. */
@@ -185,6 +186,8 @@ export function TokensSection(props: {
   /** Prefixes of other components' tokens that start with `prefix` (`toggle-group` on Toggle's page). */
   exclude?: string[];
 }) {
+  // An editor for the desktop's page: on the phone the page is an app.
+  if (framed()) return null;
   const excluded = (n: string) => (props.exclude ?? []).some((p) => n === p || n.startsWith(`${p}-`));
   const names = [...componentTokens(props.prefix).filter((n) => !excluded(n)), ...(props.extra ?? [])];
   const colors = names.filter((n) => kindOf(n) === "color");

@@ -109,12 +109,12 @@ export function TimeFieldPage() {
 
       <Section title="Light and dark" description="Dark has its own fill (input at 30%) and edge, not an inverted light.">
         <Demos>
-          <Demo label="Light">
+          <Demo phone="bare" label="Light">
             <ThemeScope appearance="light" surface class="rounded-lg p-6 gap-3">
               <Sample />
             </ThemeScope>
           </Demo>
-          <Demo label="Dark">
+          <Demo phone="bare" label="Dark">
             <ThemeScope appearance="dark" surface class="rounded-lg p-6 gap-3">
               <Sample />
             </ThemeScope>
@@ -135,7 +135,7 @@ export function TimeFieldPage() {
 function ReminderForm() {
   const time = signal("08:30");
   return (
-    <View class="w-full max-w-80 gap-4">
+    <View class="w-full sm:max-w-80 gap-4">
       <Field>
         <FieldLabel>
           <Text>Daily reminder</Text>
@@ -161,7 +161,7 @@ function ReminderForm() {
 function OpeningHours() {
   const opens = signal("07:30");
   return (
-    <View class="w-full max-w-80">
+    <View class="w-full sm:max-w-80">
       <Field invalid={opens() < "08:00"}>
         <FieldLabel>
           <Text>Opens at</Text>

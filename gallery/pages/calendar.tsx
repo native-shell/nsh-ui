@@ -61,7 +61,7 @@ export function CalendarPage() {
       title="Calendar"
       description="A month's days to pick a date or a range from, on the page itself: months side by side, days that cannot be picked, the month and year views behind the toggles, and the week starting on the user's day."
     >
-      <Demo hero class={narrow() ? "p-0" : ""}>
+      <Demo phone="flush" hero class={narrow() ? "p-0" : ""}>
         <StayCard />
       </Demo>
 
@@ -71,7 +71,7 @@ export function CalendarPage() {
       >
         <Demo class={`items-stretch ${sides()}`}>
           <View class={`w-full ${narrow() ? "items-center" : "flex-row flex-wrap items-start"} gap-6`}>
-            {sizes.map((size) => (
+            {(narrow() ? sizes.slice(2) : sizes).map((size) => (
               <View class="gap-2">
                 <Text class="text-xs text-muted-foreground">{size}</Text>
                 <Calendar class={edge(size)} size={size} defaultValue="2026-11-12" />
@@ -104,7 +104,7 @@ export function CalendarPage() {
         title="In a card"
         description="Inside a Card or a Popover the calendar has no fill of its own: the surface around it shows through."
       >
-        <Demo class={narrow() ? "p-0" : ""}>
+        <Demo phone="flush" class={narrow() ? "p-0" : ""}>
           <Card class={card()}>
             <CardHeader>
               <CardTitle>

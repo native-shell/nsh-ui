@@ -14,7 +14,7 @@ import {
   Select,
   type Size,
 } from "nsh-ui";
-import { Demo, Demos, Page, Row, Section } from "../ui/layout";
+import { Demo, Demos, edge, Page, Row, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -38,7 +38,7 @@ export function ButtonGroupPage() {
       title="Button Group"
       description="Related buttons, a split button, a field and its action joined into one row or column: the outer corners shared, one line between items."
     >
-      <Demo hero>
+      <Demo phone="flush" hero>
         <HeaderDemo />
       </Demo>
 
@@ -85,7 +85,7 @@ export function ButtonGroupPage() {
       >
         <Demos>
           <Demo label="A search field and its button">
-            <ButtonGroup class="w-full max-w-80" accessibilityLabel="Search">
+            <ButtonGroup class="w-full sm:max-w-80" accessibilityLabel="Search">
               <Input placeholder="Search issues…" accessibilityLabel="Search issues" />
               <Button variant="outline" iconOnly icon="search" accessibilityLabel="Search" />
             </ButtonGroup>
@@ -151,7 +151,7 @@ export function ButtonGroupPage() {
 function HeaderDemo() {
   const saved = signal("Draft");
   return (
-    <View class="w-full max-w-[560px] flex-row items-center gap-3 rounded-xl border border-border bg-card p-3">
+    <View class={`w-full sm:max-w-[560px] flex-row items-center gap-3 ${edge("rounded-xl border border-border bg-card")} p-3`}>
       <Text class="flex-1 text-sm font-medium text-foreground">{`Quarterly report · ${saved()}`}</Text>
       <ButtonGroup accessibilityLabel="Navigate">
         <Button variant="outline" size="sm" iconOnly icon="chevron-left" accessibilityLabel="Previous" />
@@ -229,7 +229,7 @@ function SplitDemo(props: { variant: ButtonVariant }) {
 function AmountDemo() {
   const currency = signal("usd");
   return (
-    <ButtonGroup class="w-full max-w-72" accessibilityLabel="Amount">
+    <ButtonGroup class="w-full sm:max-w-72" accessibilityLabel="Amount">
       <Input placeholder="0.00" keyboardType="decimal-pad" accessibilityLabel="Amount" />
       <Select items={currencies} value={currency()} onChange={(e) => currency.set(e.value ?? currency())} accessibilityLabel="Currency" />
     </ButtonGroup>

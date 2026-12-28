@@ -40,16 +40,16 @@ export function CardPage() {
       title="Card"
       description="A bordered surface with a light shadow, laid out as a header (title, description, action), content and footer. Not interactive."
     >
-      <Demo hero>
-        <View class="w-full max-w-[380px]">
+      <Demo phone="flush" hero>
+        <View class="w-full sm:max-w-[380px]">
           <SignInCard />
         </View>
       </Demo>
 
       <Section title="Figures" description="A figure as the title, its trend as the action, a footer and no content. The description may come before the title.">
-        <Demo row class="gap-4">
+        <Demo phone="bare" row class="gap-4">
           {stats.map((s) => (
-            <Card class="w-[260px]">
+            <Card class="w-full sm:w-[260px]">
               <CardHeader>
                 <CardDescription>
                   <Text>{s.title}</Text>
@@ -72,8 +72,8 @@ export function CardPage() {
       </Section>
 
       <Section title="Dividers" description="A divider takes its padding along with its edge: border-b and pb-6 on the header, border-t and pt-6 on the footer.">
-        <Demo>
-          <Card class="w-full max-w-[380px]">
+        <Demo phone="flush">
+          <Card class="w-full sm:max-w-[380px]">
             <CardHeader class="border-b border-border pb-6">
               <CardTitle>
                 <Text>Notifications</Text>
@@ -109,12 +109,12 @@ export function CardPage() {
         </Demo>
       </Section>
 
-      <Section title="Scoped tokens" description="No variants: a flat, dense card is three tokens in a ThemeScope around it.">
+      <Section desktop title="Scoped tokens" description="No variants: a flat, dense card is three tokens in a ThemeScope around it.">
         <Demos>
-          <Demo label="Default">
+          <Demo phone="flush" label="Default">
             <ProjectsCard />
           </Demo>
-          <Demo label="card-shadow 0, card-padding 16, card-gap 12">
+          <Demo phone="flush" label="card-shadow 0, card-padding 16, card-gap 12">
             <ThemeScope tokens={{ "card-shadow": 0, "card-padding": "16px", "card-gap": "12px" }}>
               <ProjectsCard />
             </ThemeScope>
@@ -129,7 +129,7 @@ export function CardPage() {
 
 function ProjectsCard() {
   return (
-    <Card class="w-[260px]">
+    <Card class="w-full sm:w-[260px]">
       <CardHeader>
         <CardTitle>
           <Text>Projects</Text>

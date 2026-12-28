@@ -6,6 +6,7 @@ pages and the theme studio are the gallery itself, at their usual addresses.
 
 "Desktop / Mobile" by a page's title shows the page on a phone: a frame of the same page at
 `<page>?solo&idiom=phone&preview=<id>`, where NSH runs as on a phone (`gallery/preview.ts`, `gallery/web-host.js`).
+There the page is laid out as an app's, its scenes groups on a muted ground (`gallery/ui/phone-app.tsx`, `gallery/ui/layout.tsx`).
 `?view=mobile` opens a page that way. `nsh run --target web` serves no page but `/`, so there the phone stays empty:
 preview a build with `serve.mjs`, below.
 

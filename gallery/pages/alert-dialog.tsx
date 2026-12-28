@@ -2,7 +2,7 @@
 // alerts to open (a destructive one, one whose action takes time, one
 // presented as a bottom sheet).
 
-import { signal, Text } from "nsh";
+import { signal, Text, View } from "nsh";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,7 +28,7 @@ export function AlertDialogPage() {
       title="Alert Dialog"
       description="A modal question that must be answered: a title, what it does, Cancel and an action. A press outside does not close it, and it opens with the focus on Cancel."
     >
-      <Demo hero class="bg-muted/40">
+      <Demo phone="bare" hero class="bg-muted/40">
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
@@ -54,10 +54,12 @@ export function AlertDialogPage() {
         description="At size sm (and xs) it is 320 wide, centered, its two buttons side by side at every width. A media tile sits above the title, or beside it in a wide md alert."
       >
         <Demos>
-          <Demo label="sm, with media" class="bg-muted/40">
-            <DeleteFilesPanel />
+          <Demo phone="bare" label="sm, with media" class="bg-muted/40">
+            <View class="w-full items-center">
+              <DeleteFilesPanel />
+            </View>
           </Demo>
-          <Demo label="md, with media" class="bg-muted/40">
+          <Demo phone="bare" label="md, with media" class="bg-muted/40">
             <AlertDialogContent>
               <AlertDialogHeader>
                 <AlertDialogMedia>

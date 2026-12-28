@@ -15,7 +15,7 @@ import {
   LayoutList,
   Underline,
 } from "../ui/icons";
-import { Demo, Demos, Page, Row, Section } from "../ui/layout";
+import { Demo, Demos, edge, Page, Row, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -41,7 +41,7 @@ export function ToggleGroupPage() {
       title="Toggle Group"
       description="A row of toggles sharing one value, or several: an alignment, a view, the formats of a selection. Joined into one shape, or apart."
     >
-      <Demo hero>
+      <Demo phone="flush" hero>
         <ToolbarDemo />
       </Demo>
 
@@ -133,7 +133,7 @@ function ToolbarDemo() {
       align() === "center" ? "text-center" : align() === "right" ? "text-right" : "text-left",
     ].join(" ");
   return (
-    <View class="w-full max-w-[460px] rounded-xl border border-border bg-card">
+    <View class={`w-full sm:max-w-[460px] ${edge("rounded-xl border border-border bg-card")}`}>
       <View class="flex-row items-center gap-2 border-b border-border p-2">
         <ToggleGroup
           multiple

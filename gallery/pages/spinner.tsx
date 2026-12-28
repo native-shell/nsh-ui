@@ -3,7 +3,7 @@
 
 import { Text, View } from "nsh";
 import { Badge, Button, Icon, type Size, Spinner } from "nsh-ui";
-import { Demo, Demos, Page, Section } from "../ui/layout";
+import { Demo, Demos, edge, Page, Section } from "../ui/layout";
 import { FileText, Glyph } from "../ui/icons";
 import { TokensSection } from "../ui/tokens";
 
@@ -27,8 +27,8 @@ export function SpinnerPage() {
       title="Spinner"
       description="Something is going on and how long it takes is unknown. It keeps turning with reduced motion: its turning is what it says."
     >
-      <Demo hero>
-        <View class="w-full max-w-[400px] rounded-lg border border-border">
+      <Demo phone="flush" hero>
+        <View class={`w-full sm:max-w-[400px] ${edge("rounded-lg border border-border")}`}>
           {uploads.map((u, i) => (
             <View class={`h-14 flex-row items-center gap-3 px-4 ${i > 0 ? "border-t border-border" : ""}`}>
               <View class="size-8 items-center justify-center rounded-md bg-muted">

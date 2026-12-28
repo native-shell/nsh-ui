@@ -2,10 +2,10 @@
 
 import { signal, Text, View } from "nsh";
 import { Button, Card, CardContent, CardHeader, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "nsh-ui";
-import { Demo, Demos, Page, Section } from "../ui/layout";
+import { Demo, Demos, edge, Page, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
-const lines = ["w-[250px]", "w-[200px]"];
+const lines = ["w-full sm:w-[250px]", "w-4/5 sm:w-[200px]"];
 const posts = [
   { initials: "OM", name: "Olivia Martin", text: "Shipped the new billing page. Thanks for the reviews, everyone!" },
   { initials: "JL", name: "Jackson Lee", text: "The staging database moves to the new cluster on Friday." },
@@ -19,16 +19,16 @@ export function SkeletonPage() {
       title="Skeleton"
       description="A pulsing block in the shape of content still loading. It has no size of its own and does not pulse with reduced motion."
     >
-      <Demo hero>
+      <Demo phone="flush" hero>
         <FeedDemo />
       </Demo>
 
       <Section title="Shapes" description="Round, a line, a card: the shape of what comes, so nothing jumps when it arrives. Say “loading” on the container; screen readers skip each block.">
         <Demos>
           <Demo label="A profile">
-            <View class="flex-row items-center gap-4" accessibilityLabel="Loading profile" accessibilityState={{ busy: true }}>
+            <View class="w-full flex-row items-center gap-4 sm:w-auto" accessibilityLabel="Loading profile" accessibilityState={{ busy: true }}>
               <Skeleton class="size-12 rounded-full" />
-              <View class="gap-2">
+              <View class="flex-1 gap-2 sm:flex-none">
                 {lines.map((w) => (
                   <Skeleton class={`h-4 ${w}`} />
                 ))}
@@ -36,8 +36,8 @@ export function SkeletonPage() {
             </View>
           </Demo>
           <Demo label="A card">
-            <View class="gap-3" accessibilityLabel="Loading card" accessibilityState={{ busy: true }}>
-              <Skeleton class="h-[125px] w-[250px] rounded-xl" />
+            <View class="w-full gap-3 sm:w-auto" accessibilityLabel="Loading card" accessibilityState={{ busy: true }}>
+              <Skeleton class="h-[125px] w-full sm:w-[250px] rounded-xl" />
               <View class="gap-2">
                 {lines.map((w) => (
                   <Skeleton class={`h-4 ${w}`} />
@@ -49,8 +49,8 @@ export function SkeletonPage() {
       </Section>
 
       <Section title="A table" description="Rows of the table's own height, columns of its own widths.">
-        <Demo class="items-stretch">
-          <View class="w-full max-w-[560px] self-center overflow-hidden rounded-lg border border-border" accessibilityState={{ busy: true }}>
+        <Demo phone="flush" class="items-stretch">
+          <View class={`w-full sm:max-w-[560px] self-center ${edge("overflow-hidden rounded-lg border border-border")}`} accessibilityState={{ busy: true }}>
             <Table size="lg" accessibilityLabel="Loading invoices">
               <TableHeader>
                 <TableRow>
@@ -98,7 +98,7 @@ function FeedDemo() {
     setTimeout(() => loading.set(false), 1800);
   };
   return (
-    <View class="w-full max-w-[400px] gap-4">
+    <View class="w-full sm:max-w-[400px] gap-4">
       <Card class="w-full">
         <CardHeader>
           <View class="flex-row items-center justify-between">

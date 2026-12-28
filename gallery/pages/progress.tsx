@@ -20,7 +20,7 @@ export function ProgressPage() {
         description="A segment crosses the track again and again. With reduced motion it stays still across the track, dimmed, so it reads neither as done nor as not started."
       >
         <Demo class="items-stretch">
-          <View class="w-full max-w-[420px] self-center gap-2">
+          <View class="w-full sm:max-w-[420px] self-center gap-2">
             <Progress indeterminate accessibilityLabel="Connecting to the server" />
             <Text class="text-sm text-muted-foreground">Connecting to the server…</Text>
           </View>
@@ -29,7 +29,7 @@ export function ProgressPage() {
 
       <Section title="With a label" description="Children go under the track, and screen readers read them as its name.">
         <Demo class="items-stretch">
-          <View class="w-full max-w-[420px] self-center gap-6">
+          <View class="w-full sm:max-w-[420px] self-center gap-6">
             <Progress value={66}>
               <View class="flex-row justify-between">
                 <Text class="text-sm text-muted-foreground">2 of 3 files</Text>
@@ -48,7 +48,7 @@ export function ProgressPage() {
         description="One 8-point bar by default; the track's classes set another height, the indicator's another fill."
       >
         <Demo class="items-stretch">
-          <View class="w-full max-w-[420px] self-center gap-6">
+          <View class="w-full sm:max-w-[420px] self-center gap-6">
             <StorageRow label="Photos" value={72} indicator="bg-blue-600" />
             <StorageRow label="Documents" value={38} indicator="bg-green-600" />
             <StorageRow label="Storage used" value={91} indicator="bg-destructive" />
@@ -84,8 +84,8 @@ function HeroDemo() {
   const step = () => done.set(done().map((v, i) => Math.min(100, v + [21, 17, 0][i])));
   const reset = () => done.set([0, 0, 0]);
   return (
-    <Demo hero>
-      <Card class="w-full max-w-[420px]">
+    <Demo phone="flush" hero>
+      <Card class="w-full sm:max-w-[420px]">
         <CardHeader>
           <CardTitle>
             <Text>Uploading</Text>

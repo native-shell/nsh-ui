@@ -2,7 +2,7 @@
 // (a held finger on a touch screen), an area with checkbox and radio items,
 // sizes, and a disabled one.
 
-import { keymap, signal, Text, View } from "nsh";
+import { keymap, signal, Text, View, platform } from "nsh";
 import {
   Badge,
   ContextMenu,
@@ -40,9 +40,9 @@ export function ContextMenuPage() {
       <Demo
         hero
         class="items-stretch"
-        label={last() === "" ? "Right-click a file, or hold a finger on it." : `Chose: ${last()}`}
+        label={last() === "" ? platform.desktop ? "Right-click a file, or hold a finger on it." : "Hold a finger on a file." : `Chose: ${last()}`}
       >
-        <View class="w-full max-w-[560px] self-center">
+        <View class="w-full sm:max-w-[560px] self-center">
           {files.map((f, i) => (
             <FileRow name={f.name} note={f.note} last={i === files.length - 1} onSelect={last.set} />
           ))}
@@ -183,8 +183,8 @@ function CanvasDemo() {
       <ContextMenu
         contentClass="w-52"
         trigger={
-          <View class="h-40 w-full max-w-[480px] items-center justify-center rounded-md border border-dashed border-border">
-            <Text class="text-sm text-muted-foreground">Right-click, or hold a finger, anywhere here</Text>
+          <View class="h-40 w-full sm:max-w-[480px] items-center justify-center rounded-md border border-dashed border-border">
+            <Text class="text-sm text-muted-foreground">{platform.desktop ? "Right-click, or hold a finger, anywhere here" : "Hold a finger anywhere here"}</Text>
           </View>
         }
       >

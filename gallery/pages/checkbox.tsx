@@ -17,8 +17,9 @@ import {
   TableRow,
   ThemeScope,
 } from "nsh-ui";
-import { Demo, Demos, Page, Row, Section } from "../ui/layout";
+import { Demo, Demos, edge, Page, Row, Section } from "../ui/layout";
 import { narrow } from "../ui/screen";
+import { framed } from "../preview";
 import { TokensSection } from "../ui/tokens";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -87,7 +88,7 @@ function HeroDemo() {
   const news = signal(true);
   return (
     <Demo hero>
-      <View class="w-full max-w-[360px] gap-6">
+      <View class="w-full sm:max-w-[360px] gap-6">
         <Checkbox checked={agreed()} onChange={(e) => agreed.set(e.checked)}>
           <Text>Accept terms and conditions</Text>
         </Checkbox>
@@ -115,9 +116,9 @@ function StatesDemo() {
   const indeterminate = signal(states.filter((s) => s.indeterminate).map((s) => s.label));
   return (
     <Demo class="items-stretch">
-      <View class="flex-row flex-wrap gap-x-10 gap-y-4 self-center">
+      <View class={narrow() ? "gap-4" : "flex-row flex-wrap gap-x-10 gap-y-4 self-center"}>
         {states.map((s) => (
-          <View class="w-44">
+          <View class="w-full sm:w-44">
             <Checkbox
               checked={checked().includes(s.label)}
               indeterminate={indeterminate().includes(s.label)}
@@ -165,7 +166,7 @@ function SelectAllDemo() {
     selected.set(on ? [...selected(), item] : selected().filter((s) => s !== item));
   return (
     <Demo>
-      <View class="w-64 gap-3">
+      <View class="w-full sm:w-64 gap-3">
         <Checkbox
           checked={selected().length === notifications.length}
           indeterminate={selected().length > 0 && selected().length < notifications.length}
@@ -189,8 +190,8 @@ function TableDemo() {
   const picked = signal<string[]>(["INV-002"]);
   const all = () => picked().length === rows.length;
   return (
-    <Demo class="items-stretch">
-      <View class="w-full max-w-[560px] self-center overflow-hidden rounded-lg border border-border">
+    <Demo phone="flush" class="items-stretch">
+      <View class={`w-full sm:max-w-[560px] self-center ${edge("overflow-hidden rounded-lg border border-border")}`}>
         <Table size={narrow() ? "md" : "lg"} accessibilityLabel="Invoices">
           <TableHeader>
             <TableRow>
@@ -244,7 +245,7 @@ function TableDemo() {
           </TableBody>
         </Table>
       </View>
-      <Text class="self-center text-xs text-muted-foreground">{`${picked().length} of ${rows.length} selected`}</Text>
+      <Text class={`self-center text-xs text-muted-foreground ${framed() ? "pb-3" : ""}`}>{`${picked().length} of ${rows.length} selected`}</Text>
     </Demo>
   );
 }

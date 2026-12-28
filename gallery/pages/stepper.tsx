@@ -29,7 +29,7 @@ export function StepperPage() {
         description={`orientation="vertical" puts the steps in a column, the line running beside each description: for a side panel, a phone, or steps with long descriptions. icon replaces the number; invalid marks a step whose checks failed.`}
       >
         <Demo class="items-stretch">
-          <View class="w-full max-w-[360px] self-center">
+          <View class="w-full sm:max-w-[360px] self-center">
             <Stepper step={3} orientation="vertical" accessibilityLabel="Import contacts">
               <StepperItem step={1} icon="archive" description="contacts.csv, 1,204 rows">
                 <Text>Upload a file</Text>
@@ -54,7 +54,7 @@ export function StepperPage() {
       >
         <Demo class="items-stretch gap-8">
           {[1, 3, 5].map((at) => (
-            <View class="w-full max-w-[560px] self-center gap-2">
+            <View class="w-full sm:max-w-[560px] self-center gap-2">
               <Text class="text-xs text-muted-foreground">{at > 4 ? "step 5: every step done" : `step ${at}`}</Text>
               <Stepper step={at} orientation={narrow() ? "vertical" : "horizontal"} accessibilityLabel={`Setup, step ${at}`}>
                 <StepperItem step={1}>
@@ -80,7 +80,7 @@ export function StepperPage() {
         description="Without selectable no step takes a press or the focus: a stepper that only reports where something is, as an order's stages."
       >
         <Demo class="items-stretch">
-          <View class="w-full max-w-[560px] self-center">
+          <View class="w-full sm:max-w-[560px] self-center">
             <Stepper step={3} orientation={narrow() ? "vertical" : "horizontal"} accessibilityLabel="Order status">
               <StepperItem step={1} description="Dec 2">
                 <Text>Ordered</Text>
@@ -109,7 +109,7 @@ function Checkout() {
   const done = () => step() > checkout.length;
   const current = () => checkout[Math.min(step(), checkout.length) - 1];
   return (
-    <View class="w-full max-w-[640px] self-center gap-8">
+    <View class="w-full sm:max-w-[640px] self-center gap-8">
       <Stepper
         step={step()}
         selectable

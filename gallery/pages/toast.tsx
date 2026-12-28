@@ -58,7 +58,7 @@ export function ToastPage() {
       title="Toast"
       description="Brief messages at a corner of the window that stack and go by themselves. Place one Toaster at the app's root; call toast() from anywhere."
     >
-      <Demo hero label="Add it to the calendar: the toast shows at the corner of the window, with Undo.">
+      <Demo phone="flush" hero label="Add it to the calendar: the toast shows at the corner of the window, with Undo.">
         <EventCard />
       </Demo>
 
@@ -118,7 +118,7 @@ function EventCard() {
     if (action === "undo") created.set(false);
   };
   return (
-    <Card class="w-full max-w-[360px]">
+    <Card class="w-full sm:max-w-[360px]">
       <CardHeader>
         <CardTitle>
           <Text>Team sync</Text>
@@ -269,7 +269,7 @@ function TimerDemo() {
             </RadioGroupItem>
           ))}
         </RadioGroup>
-        <View class="gap-3">
+        <View class="flex-row gap-3 sm:flex-col">
           <Button variant="outline" onPress={() => toast("Link copied", { duration: 6000 })}>
             <Text>Without a button</Text>
           </Button>

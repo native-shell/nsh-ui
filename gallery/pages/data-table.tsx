@@ -100,7 +100,7 @@ export function DataTablePage() {
         description="Only the rows in view are made and reused while scrolling. The arrows, Home, End and Page Up / Down move the selection once the table has the keyboard."
       >
         <Demo class="items-stretch">
-          <View class="w-full max-w-[560px] self-center">
+          <View class="w-full sm:max-w-[560px] self-center">
             <DataTable
               class="h-[320px]"
               accessibilityLabel="Quotes"
@@ -116,7 +116,7 @@ export function DataTablePage() {
         description="The symbol stays at the start while the others scroll; odd rows striped, rows numbered, titles dragged to move or resize their columns. The volume fits its figures (autoFit), as a double press on a title's edge fits a column."
       >
         <Demo class="items-stretch">
-          <View class="w-full max-w-[640px] self-center">
+          <View class="w-full sm:max-w-[640px] self-center">
             <DataTable
               class="h-[300px]"
               accessibilityLabel="Quotes, wide"
@@ -134,7 +134,7 @@ export function DataTablePage() {
         description="With cellSelectable and cellRangeSelectable, a drag or a Shift press selects a rectangle of cells: a tint over them, an edge around them, their rows' numbers lit."
       >
         <Demo class="items-stretch">
-          <View class="w-full max-w-[640px] self-center">
+          <View class="w-full sm:max-w-[640px] self-center">
             <DataTable
               class="h-[240px]"
               accessibilityLabel="Quotes, cells"
@@ -196,7 +196,7 @@ function HeroDemo() {
   };
   return (
     <Demo hero class="items-stretch">
-      <View class="w-full max-w-[640px] self-center gap-4">
+      <View class="w-full sm:max-w-[640px] self-center gap-4">
         <View class="flex-row items-center justify-between gap-2">
           <View class="min-w-0 max-w-64 flex-1">
             <Input placeholder="Filter emails…" accessibilityLabel="Filter emails" value={filter()} onChange={(e) => filter.set(e.value)} />
@@ -243,7 +243,7 @@ function EmptyDemo() {
   const loading = signal(true);
   return (
     <Demo class="items-stretch">
-      <View class="w-full max-w-[640px] self-center flex-row flex-wrap gap-6">
+      <View class="w-full sm:max-w-[640px] self-center flex-row flex-wrap gap-6">
         <View class="min-w-[260px] flex-1">
           <DataTable
             class="h-[180px]"

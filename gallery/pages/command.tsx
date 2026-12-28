@@ -6,6 +6,7 @@ import { keymap, signal, Text, View } from "nsh";
 import { Button, Command, CommandDialog, type CommandItem, Kbd, type Size, ThemeScope } from "nsh-ui";
 import { Calendar, FileText, Glyph, Search, Star } from "../ui/icons";
 import { Demo, Demos, Page, Row, Section } from "../ui/layout";
+import { framed } from "../preview";
 import { TokensSection } from "../ui/tokens";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -41,8 +42,8 @@ export function CommandPage() {
       title="Command"
       description="A command palette: a search field over the app's commands in groups. Typing filters them by label and keywords; Arrow keys move the highlight, Enter runs it, Escape clears the query. Each command can show its shortcut."
     >
-      <Demo hero>
-        <View class="w-full max-w-[450px]">
+      <Demo phone="bare" hero>
+        <View class="w-full sm:max-w-[450px]">
           <Command items={commands} placeholder="Type a command or search…" accessibilityLabel="Commands" />
         </View>
       </Demo>
@@ -61,8 +62,8 @@ export function CommandPage() {
         description="renderItem draws a row's content (an icon and the label); the library still draws the row, its shortcut and the check of a checked item."
       >
         <Demos>
-          <Demo label="With icons">
-            <View class="w-full max-w-[360px]">
+          <Demo phone="bare" label="With icons">
+            <View class="w-full sm:max-w-[360px]">
               <Command
                 items={commands}
                 placeholder="Search commands"
@@ -76,7 +77,7 @@ export function CommandPage() {
               />
             </View>
           </Demo>
-          <Demo label="A checked choice">
+          <Demo phone="bare" label="A checked choice">
             <ThemeDemo />
           </Demo>
         </Demos>
@@ -86,16 +87,16 @@ export function CommandPage() {
         title="Results the app finds"
         description="filterable={false} leaves the filtering to the app: it hears each query (onQueryChange), sets the items it found and shows a spinner meanwhile (loading)."
       >
-        <Demo>
+        <Demo phone="bare">
           <SearchDemo />
         </Demo>
       </Section>
 
       <Section title="Sizes" description="size sets the rows' height, text and icons, and the search bar's, as a dropdown menu's rows.">
-        <Demo class="items-stretch">
+        <Demo phone="bare" class="items-stretch">
           {sizes.map((size) => (
-            <Row label={size}>
-              <View class="w-full max-w-[360px]">
+            <Row label={size} labelClass={framed() ? "px-4" : ""}>
+              <View class="w-full sm:max-w-[360px]">
                 <Command
                   size={size}
                   items={commands.slice(3)}
@@ -110,13 +111,13 @@ export function CommandPage() {
 
       <Section title="Empty" description="While no command matches, the list shows its empty words, or the app's empty.">
         <Demos>
-          <Demo label="No match">
-            <View class="w-full max-w-[320px]">
+          <Demo phone="bare" label="No match">
+            <View class="w-full sm:max-w-[320px]">
               <Command items={commands} defaultQuery="xyz" accessibilityLabel="No match" />
             </View>
           </Demo>
-          <Demo label="The app's words">
-            <View class="w-full max-w-[320px]">
+          <Demo phone="bare" label="The app's words">
+            <View class="w-full sm:max-w-[320px]">
               <Command items={[]} empty={<Text>No recent files.</Text>} placeholder="Open a recent file" accessibilityLabel="Recent files" />
             </View>
           </Demo>
@@ -127,8 +128,8 @@ export function CommandPage() {
         title="A phone app's rows"
         description="A host's theme draws a line between the rows (menu-item-separator) and a larger check (menu-item-check-size-*); the defaults draw neither."
       >
-        <Demo>
-          <View class="w-full max-w-[360px]">
+        <Demo phone="bare">
+          <View class="w-full sm:max-w-[360px]">
             <ThemeScope tokens={{ "menu-item-separator": "var(--border)", "menu-item-check-size-md": "20px" }}>
               <Command
                 items={[...commands.slice(3), { id: "dark", label: "Dark theme", checked: true }]}
@@ -173,7 +174,7 @@ function ThemeDemo() {
       { id: "system", label: "System" },
     ].map((t) => ({ id: t.id, label: t.label, group: "Theme", checked: t.id === theme() }));
   return (
-    <View class="w-full max-w-[300px]">
+    <View class="w-full sm:max-w-[300px]">
       <Command items={themes()} searchable={false} accessibilityLabel="Theme" onSelect={({ id }) => theme.set(id)} />
     </View>
   );
@@ -205,7 +206,7 @@ function SearchDemo() {
     }, 600);
   };
   return (
-    <View class="w-full max-w-[420px]">
+    <View class="w-full sm:max-w-[420px]">
       <Command
         items={found()}
         filterable={false}

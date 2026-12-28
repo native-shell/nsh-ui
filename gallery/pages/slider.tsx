@@ -5,7 +5,7 @@
 import { signal, Text, View } from "nsh";
 import { Input, Label, Slider } from "nsh-ui";
 import { Glyph, Sun, Volume2 } from "../ui/icons";
-import { Demo, Demos, Page, Section } from "../ui/layout";
+import { Demo, Demos, edge, Page, Section, pad } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
 const bands = [
@@ -45,7 +45,7 @@ export function SliderPage() {
       title="Slider"
       description="A number from a range, picked by dragging: a volume, a size, a price range with two thumbs. Arrow keys step it; on touch screens the thumb grows and the whole height takes presses."
     >
-      <Demo hero>
+      <Demo phone="flush" hero>
         <PanelDemo />
       </Demo>
 
@@ -59,7 +59,7 @@ export function SliderPage() {
         title="A price filter"
         description="histogram draws how many results fall at each price above the track; the bars between the thumbs take the range's color, split exactly where the thumbs are, as they move. The fields below take an exact price: they follow the thumbs, and a typed price moves its thumb, held to the bounds and to the other end on Return or when the field is left."
       >
-        <Demo>
+        <Demo phone="flush">
           <PriceFilterDemo />
         </Demo>
       </Section>
@@ -112,12 +112,12 @@ export function SliderPage() {
       <Section title="States" description="Disabled dims it and takes no drags or keys. Hover or Tab rings the thumb.">
         <Demos>
           <Demo label="Disabled">
-            <View class="w-full max-w-[280px]">
+            <View class="w-full sm:max-w-[280px]">
               <Slider disabled value={40} accessibilityLabel="Locked" />
             </View>
           </Demo>
           <Demo label="Disabled with a histogram and marks: all dimmed">
-            <View class="w-full max-w-[280px]">
+            <View class="w-full sm:max-w-[280px]">
               <Slider
                 disabled
                 min={0}
@@ -132,7 +132,7 @@ export function SliderPage() {
             </View>
           </Demo>
           <Demo label="A quieter range: the app's classes on the parts">
-            <View class="w-full max-w-[280px]">
+            <View class="w-full sm:max-w-[280px]">
               <Slider
                 defaultValue={65}
                 rangeClass="bg-muted-foreground"
@@ -154,7 +154,7 @@ function PanelDemo() {
   const brightness = signal(80);
   const balance = signal(0);
   return (
-    <View class="w-full max-w-[400px] gap-6 rounded-xl border border-border bg-card p-6">
+    <View class={`w-full sm:max-w-[400px] gap-6 ${edge("rounded-xl border border-border bg-card")} ${pad("p-6")}`}>
       <View class="gap-1">
         <Text class="text-base font-semibold text-card-foreground">Sound and display</Text>
         <Text class="text-sm text-muted-foreground">Changes apply as you drag.</Text>
@@ -197,7 +197,7 @@ function PanelDemo() {
 function PriceDemo() {
   const price = signal<[number, number]>([200, 750]);
   return (
-    <View class="w-full max-w-[360px] gap-3">
+    <View class="w-full sm:max-w-[360px] gap-3">
       <View class="flex-row items-center justify-between">
         <Text class="text-sm font-medium text-foreground">Price</Text>
         <Text class="text-sm tabular-nums text-muted-foreground">{`$${price()[0]} – $${price()[1]}`}</Text>
@@ -222,7 +222,7 @@ function PriceDemo() {
 function QualityDemo() {
   const quality = signal(2);
   return (
-    <View class="w-full max-w-[280px] gap-3">
+    <View class="w-full sm:max-w-[280px] gap-3">
       <View class="flex-row items-center justify-between">
         <Text class="text-sm font-medium text-foreground">Export quality</Text>
         <Text class="text-sm text-muted-foreground">{qualities[quality()]}</Text>
@@ -242,7 +242,7 @@ function SavedDemo() {
   const size = signal(14);
   const saved = signal(14);
   return (
-    <View class="w-full max-w-[280px] gap-3">
+    <View class="w-full sm:max-w-[280px] gap-3">
       <View class="flex-row items-center justify-between">
         <Text class="text-sm font-medium text-foreground">Font size</Text>
         <Text class="text-sm tabular-nums text-muted-foreground">{`${size()} pt, saved ${saved()}`}</Text>
@@ -321,7 +321,7 @@ function PriceFilterDemo() {
     else if (end === 0 ? n >= 0 && n <= hi : n >= lo && n <= 1000) range.set(next);
   };
   return (
-    <View class="w-full max-w-[400px] gap-5 rounded-xl border border-border bg-card p-6">
+    <View class={`w-full sm:max-w-[400px] gap-5 ${edge("rounded-xl border border-border bg-card")} ${pad("p-6")}`}>
       <View class="gap-1">
         <Text class="text-base font-semibold text-card-foreground">Price range</Text>
         <Text class="text-sm text-muted-foreground">
@@ -380,7 +380,7 @@ function PriceFilterDemo() {
 function VolumeMarksDemo() {
   const volume = signal(50);
   return (
-    <View class="w-full max-w-[320px] gap-3">
+    <View class="w-full sm:max-w-[320px] gap-3">
       <View class="flex-row items-center justify-between">
         <Text class="text-sm font-medium text-foreground">Alert volume</Text>
         <Text class="text-sm tabular-nums text-muted-foreground">{`${volume()}%`}</Text>
@@ -405,7 +405,7 @@ function VolumeMarksDemo() {
 function TextSizeDemo() {
   const size = signal(16);
   return (
-    <View class="w-full max-w-[320px] gap-3">
+    <View class="w-full sm:max-w-[320px] gap-3">
       <View class="flex-row items-center justify-between">
         <Text class="text-sm font-medium text-foreground">Text size</Text>
         <Text class="text-sm tabular-nums text-muted-foreground">{`${size()} pt`}</Text>
@@ -425,7 +425,7 @@ function TextSizeDemo() {
 
 function OpacityDemo() {
   return (
-    <View class="w-full max-w-[320px] gap-3 pt-8">
+    <View class="w-full sm:max-w-[320px] gap-3 pt-8">
       <Text class="text-sm font-medium text-foreground">Layer opacity</Text>
       <Slider bubble="auto" formatValue={(v) => `${v}%`} defaultValue={80} accessibilityLabel="Layer opacity" />
     </View>
@@ -435,7 +435,7 @@ function OpacityDemo() {
 function HoursDemo() {
   const hours = signal<[number, number]>([9, 17]);
   return (
-    <View class="w-full max-w-[320px] gap-3 pt-8">
+    <View class="w-full sm:max-w-[320px] gap-3 pt-8">
       <Slider
         min={0}
         max={24}

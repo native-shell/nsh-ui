@@ -97,7 +97,7 @@ export function BreadcrumbGalleryPage() {
 
       <Section title="A long trail" description="The row wraps when it does not fit its width; the app decides which levels to leave out.">
         <Demo class="items-stretch">
-          <View class="w-full max-w-[300px] self-center">
+          <View class="w-full sm:max-w-[300px] self-center">
             <Breadcrumb accessibilityLabel="A long trail">
               <BreadcrumbList>
                 {["Organization", "Engineering", "Platform", "Design system", "Components"].flatMap((level, i) => [
@@ -134,7 +134,7 @@ function HeroDemo() {
   const depth = signal(folders.length - 1);
   return (
     <Demo hero class="items-stretch">
-      <View class="w-full max-w-[520px] self-center gap-4">
+      <View class="w-full sm:max-w-[520px] self-center gap-4">
         <Breadcrumb accessibilityLabel="Folders">
           <BreadcrumbList>
             {folders.slice(0, depth() + 1).flatMap((folder, i) =>
@@ -174,7 +174,7 @@ function CollapsedDemo() {
   const opened = signal("");
   return (
     <Demo class="items-stretch">
-      <View class="w-full max-w-[520px] self-center gap-3">
+      <View class="w-full sm:max-w-[520px] self-center gap-3">
         <Breadcrumb accessibilityLabel="Docs">
           <BreadcrumbList>
             <BreadcrumbItem>

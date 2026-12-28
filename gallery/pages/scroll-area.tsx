@@ -3,7 +3,7 @@
 
 import { Text, View } from "nsh";
 import { ScrollArea, Separator } from "nsh-ui";
-import { Demo, Demos, Page, Section } from "../ui/layout";
+import { Demo, Demos, Page, Section, edge } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
 const tags = Array.from({ length: 50 }, (_, i) => `v1.2.0-beta.${50 - i}`);
@@ -41,8 +41,8 @@ export function ScrollAreaPage() {
       title="Scroll Area"
       description="A region that scrolls its content, up and down, sideways or both. On the desktops its bars are thin and round in the theme's colors, shown while it scrolls; touch screens keep the system's own."
     >
-      <Demo hero>
-        <ScrollArea class="h-72 w-48 rounded-md border border-border">
+      <Demo phone="flush" hero>
+        <ScrollArea class={`h-72 w-full sm:w-48 ${edge("rounded-md border border-border")}`}>
           <View class="p-4">
             <Text class="mb-4 text-sm font-medium leading-none text-foreground">Tags</Text>
             {tags.map((tag, i) => (
@@ -99,6 +99,7 @@ export function ScrollAreaPage() {
       </Section>
 
       <Section
+        desktop
         title="When the bars show"
         description="scrolling (the default) shows a bar while the content scrolls; hover also when the pointer reaches its edge, where the bar then takes the pointer; always whenever the content overflows."
       >

@@ -39,7 +39,7 @@ export function DialogPage() {
       title="Dialog"
       description="A modal window over the app: a centered panel over a dimmed page. The focus and screen readers stay inside until it closes, then the focus goes back."
     >
-      <Demo hero class="bg-muted/40">
+      <Demo phone="bare" hero class="bg-muted/40">
         <ProfilePanel />
       </Demo>
 

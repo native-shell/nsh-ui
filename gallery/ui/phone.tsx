@@ -12,6 +12,7 @@ import { route } from "../router";
 import { scheme } from "../theme";
 import { Glyph } from "./icons";
 import { HEADER, pageTop, SWITCH_RISE } from "./screen";
+import { phoneGround } from "./phone-app";
 import { DISPLAY, site } from "./site";
 import { CORNER, EDGE, KEYS, phoneShell } from "./phone-shell";
 import { ink, Segmented } from "./site-ui";
@@ -123,7 +124,7 @@ export function StatusBar() {
   return (
     <View
       class="flex-row items-center justify-between"
-      style={{ height: safeArea().top, paddingLeft: 48, paddingRight: 30, paddingTop: 2, backgroundColor: site().ground }}
+      style={{ height: safeArea().top, paddingLeft: 48, paddingRight: 30, paddingTop: 2, backgroundColor: phoneGround() }}
       accessibilityElementsHidden
     >
       <Text style={{ fontFamily: DISPLAY, color: site().ink, fontSize: 16, fontWeight: "600", letterSpacing: -0.2 }}>9:41</Text>

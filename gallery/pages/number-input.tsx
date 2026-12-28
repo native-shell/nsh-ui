@@ -34,12 +34,12 @@ export function NumberInputPage() {
       >
         <Demos>
           <Demo label="Default">
-            <View class="w-40">
+            <View class="w-full sm:w-40">
               <NumberInput defaultValue={2} min={0} accessibilityLabel="Tickets" />
             </View>
           </Demo>
           <Demo label="controlsRight">
-            <View class="w-48">
+            <View class="w-full sm:w-48">
               <NumberInput controlsRight defaultValue={250} step={50} min={0} accessibilityLabel="Delay" />
             </View>
           </Demo>
@@ -53,13 +53,13 @@ export function NumberInputPage() {
         <Demo class="items-stretch">
           {sizes.map((size) => (
             <Row label={size}>
-              <View class="w-32">
+              <View class="flex-1 min-w-32 sm:flex-none sm:w-32">
                 <NumberInput size={size} defaultValue={1} min={0} accessibilityLabel={`Quantity, ${size}`} />
               </View>
-              <View class="w-36">
+              <View class="flex-1 min-w-32 sm:flex-none sm:w-36">
                 <NumberInput size={size} controlsRight defaultValue={14} accessibilityLabel={`Font size, ${size}`} />
               </View>
-              <View class="w-40">
+              <View class="flex-1 min-w-32 sm:flex-none sm:w-40">
                 <Input size={size} placeholder="Note" accessibilityLabel={`Note, ${size}`} />
               </View>
               <Button size={size} variant="outline">
@@ -77,7 +77,7 @@ export function NumberInputPage() {
         <Demo class="items-stretch">
           <View class="w-full flex-row flex-wrap gap-x-8 gap-y-6">
             {states.map((s) => (
-              <View class="w-44 gap-2">
+              <View class="w-full sm:w-44 gap-2">
                 <Text class="text-sm font-medium text-foreground">{s.label}</Text>
                 <NumberInput
                   defaultValue={s.value}
@@ -98,17 +98,17 @@ export function NumberInputPage() {
       <Section title="Prefix and suffix" description="A currency sign or a unit around the number, muted, inside the buttons. The step sets the decimals shown.">
         <Demos>
           <Demo label="A price">
-            <View class="w-48">
+            <View class="w-full sm:w-48">
               <NumberInput controlsRight defaultValue={9.99} step={0.01} min={0} prefix={<Text>$</Text>} accessibilityLabel="Price" />
             </View>
           </Demo>
           <Demo label="A percentage, the number at its end">
-            <View class="w-40">
+            <View class="w-full sm:w-40">
               <NumberInput defaultValue={50} step={5} min={0} max={100} inputClass="text-right" suffix={<Text>%</Text>} accessibilityLabel="Opacity" />
             </View>
           </Demo>
           <Demo label="A weight">
-            <View class="w-48">
+            <View class="w-full sm:w-48">
               <NumberInput controlsRight defaultValue={2.5} step={0.1} min={0} suffix={<Text>kg</Text>} accessibilityLabel="Weight" />
             </View>
           </Demo>
@@ -117,7 +117,7 @@ export function NumberInputPage() {
 
       <Section title="In a field" description="A Field hands it its label, its description or error, invalid and disabled; the label focuses it.">
         <Demo>
-          <View class="w-full max-w-80">
+          <View class="w-full sm:max-w-80">
             <TimeoutField />
           </View>
         </Demo>

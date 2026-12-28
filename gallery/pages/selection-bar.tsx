@@ -179,10 +179,10 @@ function HeroDemo() {
   return (
     <Demo
       hero
-      class="items-stretch p-6"
+      class="items-stretch sm:p-6"
       label="Check rows to raise the bar; the list scrolls, and its last rows come up above the bar. Escape clears the selection from the bar; in the table, the page listens for it."
     >
-      <View class="h-[340px] w-full max-w-[720px] self-center">
+      <View class="h-[340px] w-full sm:max-w-[720px] self-center">
         {/* Escape in the bar is the bar's; in the table, the page's own. */}
         <View
           class="flex-1"

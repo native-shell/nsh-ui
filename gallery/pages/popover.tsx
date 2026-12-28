@@ -16,7 +16,7 @@ import {
   Separator,
   Switch,
 } from "nsh-ui";
-import { Demo, Demos, Page, Section } from "../ui/layout";
+import { Demo, Demos, edge, Page, Section } from "../ui/layout";
 import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
 
@@ -76,10 +76,10 @@ export function PopoverPage() {
 
       <Section title="In a product" description="A share panel from a document's header, and a filter from a list's toolbar. The panel's class or style changes its width and padding.">
         <Demos>
-          <Demo class="items-stretch">
+          <Demo phone="flush" class="items-stretch">
             <ShareScene />
           </Demo>
-          <Demo class="items-stretch">
+          <Demo phone="flush" class="items-stretch">
             <FilterScene />
           </Demo>
         </Demos>
@@ -148,7 +148,7 @@ function DimensionsPopover(props: { shown: boolean }) {
 
 function ShareScene() {
   return (
-    <View class="w-full gap-3 rounded-lg border border-border p-4">
+    <View class={`w-full gap-3 ${edge("rounded-lg border border-border")} p-4`}>
       <View class="flex-row items-center gap-3">
         <View class="flex-1 gap-0.5">
           <Text class="text-sm font-medium text-foreground">Q3 planning</Text>
@@ -200,7 +200,7 @@ function ShareScene() {
 function FilterScene() {
   const picked = signal<string[]>(["In progress", "In review"]);
   return (
-    <View class="w-full gap-3 rounded-lg border border-border p-4">
+    <View class={`w-full gap-3 ${edge("rounded-lg border border-border")} p-4`}>
       <View class="flex-row items-center gap-2">
         <Text class="flex-1 text-sm font-medium text-foreground">Issues</Text>
         <Popover
@@ -250,7 +250,7 @@ function ControlledDemo() {
   const open = signal(false);
   const reason = signal("—");
   return (
-    <Demo row class="gap-6 pb-40 pt-12" label={`open: ${open()} · last change: ${reason()}`}>
+    <Demo row class={`gap-6 ${narrow() ? "" : "pb-40 pt-12"}`} label={`open: ${open()} · last change: ${reason()}`}>
       <Popover
         open={open()}
         onOpenChange={(e) => {

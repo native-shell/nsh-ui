@@ -70,9 +70,9 @@ function FilterBar() {
     return o.length === 0 ? null : o.length === 1 ? o[0] : `${o.length} selected`;
   };
   return (
-    <View class="w-full max-w-[640px] gap-3">
+    <View class="w-full sm:max-w-[640px] gap-3">
       <View class="flex-row flex-wrap items-center gap-2">
-        <View class="w-56">
+        <View class="w-full sm:w-56">
           <Input size="md" placeholder="Search tickets" />
         </View>
         <DropdownMenu

@@ -3,7 +3,7 @@
 
 import { signal, Text, View } from "nsh";
 import { Icon, type Size, Tree, type TreeEntry, type TreeItem } from "nsh-ui";
-import { Demo, Demos, Page, Row, Section } from "../ui/layout";
+import { Demo, Demos, edge, Page, Row, Section } from "../ui/layout";
 import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
 
@@ -106,7 +106,7 @@ export function TreePage() {
       title="Tree"
       description="Items that hold items: files and folders, a settings sidebar, an outline. Folders expand and collapse with a chevron, one item is selected, guides show the levels, and the keys move through it."
     >
-      <Demo hero>
+      <Demo phone="flush" hero>
         <ExplorerDemo />
       </Demo>
 
@@ -118,7 +118,7 @@ export function TreePage() {
           {sizes.map((size) => (
             <Row label={size}>
               <Tree
-                class={`${narrow() ? "h-[192px]" : "h-[160px]"} w-[240px]`}
+                class={`${narrow() ? (size === "lg" ? "h-[196px]" : "h-[180px]") : "h-[160px]"} w-full sm:w-[240px]`}
                 size={size}
                 items={files}
                 defaultExpanded={["src", "src/theme"]}
@@ -145,7 +145,7 @@ export function TreePage() {
         <Demos>
           <Demo label="Disabled items">
             <Tree
-              class="h-[180px] w-[220px]"
+              class="h-[180px] w-full sm:w-[220px]"
               items={withDisabled}
               defaultExpanded={["drafts"]}
               defaultSelected="drafts/plan"
@@ -154,7 +154,7 @@ export function TreePage() {
           </Demo>
           <Demo label="A disabled tree">
             <Tree
-              class="h-[180px] w-[220px]"
+              class="h-[180px] w-full sm:w-[220px]"
               items={withDisabled}
               defaultExpanded={["drafts"]}
               defaultSelected="drafts/plan"
@@ -171,7 +171,7 @@ export function TreePage() {
       >
         <Demo>
           <Tree
-            class="h-[280px] w-[260px]"
+            class="h-[280px] w-full sm:w-[260px]"
             size="sm"
             items={many}
             defaultExpanded={["f0", "f1"]}
@@ -191,7 +191,7 @@ function ExplorerDemo() {
   const selected = signal<string | null>("src/components/tree.rs");
   const opened = signal("tree.rs");
   return (
-    <View class={`w-full max-w-[560px] rounded-xl border border-border bg-card ${narrow() ? "" : "flex-row"}`}>
+    <View class={`w-full sm:max-w-[560px] ${edge("rounded-xl border border-border bg-card")} ${narrow() ? "" : "flex-row"}`}>
       <View class={`border-border p-1.5 ${narrow() ? "border-b" : "w-[240px] border-r"}`}>
         <Tree
           class="h-[300px]"
@@ -221,9 +221,9 @@ function SettingsDemo() {
   const page = signal<string | null>("security");
   return (
     <Demo>
-      <View class="w-full max-w-[520px] flex-row gap-6">
+      <View class="w-full sm:max-w-[520px] gap-4 sm:flex-row sm:gap-6">
         <Tree
-          class="h-[260px] w-[200px]"
+          class="h-[260px] w-full sm:w-[200px]"
           items={settings}
           defaultExpanded={["account", "workspace"]}
           selected={page()}
@@ -231,7 +231,7 @@ function SettingsDemo() {
           guides={false}
           accessibilityLabel="Settings"
         />
-        <View class="flex-1 gap-1">
+        <View class="gap-1 sm:flex-1">
           <Text class="text-base font-semibold text-foreground">
             {settings.flatMap((s) => [s, ...(s.children ?? [])]).find((s) => s.id === page())?.label ?? ""}
           </Text>

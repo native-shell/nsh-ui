@@ -236,8 +236,8 @@ export function EmptyPage() {
       </Section>
 
       <Section title="In a card" description="It fills the card's content and keeps the card's text color.">
-        <Demo>
-          <Card class="w-full max-w-[420px]">
+        <Demo phone="flush">
+          <Card class="w-full sm:max-w-[420px]">
             <CardHeader>
               <CardTitle>
                 <Text>Recent activity</Text>
@@ -265,7 +265,7 @@ export function EmptyPage() {
         </Demo>
       </Section>
 
-      <Section title="Scoped tokens" description="No size: a denser empty state for a side panel is a few tokens in a ThemeScope around it.">
+      <Section desktop title="Scoped tokens" description="No size: a denser empty state for a side panel is a few tokens in a ThemeScope around it.">
         <Demos>
           <Demo label="Default" class="items-stretch">
             <PanelEmpty />

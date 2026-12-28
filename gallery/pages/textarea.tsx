@@ -69,7 +69,7 @@ export function TextareaPage() {
       <Section title="Height" description="A max-h class caps the growth, past which the text scrolls inside; an h class fixes the height.">
         <Demos>
           <Demo label="Capped at 112: it grows, then scrolls">
-            <View class="w-full max-w-64">
+            <View class="w-full sm:max-w-64">
               <Textarea
                 class="max-h-28"
                 defaultValue={"Monday: plan\nTuesday: build\nWednesday: review\nThursday: fix\nFriday: ship\nSaturday: rest\nSunday: rest"}
@@ -78,7 +78,7 @@ export function TextareaPage() {
             </View>
           </Demo>
           <Demo label="Fixed at 128">
-            <View class="w-full max-w-64">
+            <View class="w-full sm:max-w-64">
               <Textarea class="h-32" placeholder="Fixed at 128" accessibilityLabel="Fixed" />
             </View>
           </Demo>
@@ -103,7 +103,7 @@ function FeedbackForm() {
   const field = signal<TextareaRef>();
   const topic = signal("Bug");
   return (
-    <View class="w-full max-w-[420px] gap-4">
+    <View class="w-full sm:max-w-[420px] gap-4">
       <View class="gap-2">
         <Label htmlFor={field()}>
           <Text>Feedback</Text>
@@ -144,7 +144,7 @@ function Composer() {
   };
   return (
     <Demo class="items-stretch">
-      <View class="w-full max-w-[440px] self-center gap-3">
+      <View class="w-full sm:max-w-[440px] self-center gap-3">
         <View class="gap-2">
           {sent().map((m, i) => (
             <View class={`max-w-[80%] rounded-lg px-3 py-2 ${i === 0 ? "self-start bg-muted" : "self-end bg-primary"}`}>

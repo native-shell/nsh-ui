@@ -3,7 +3,7 @@
 
 import { Text, View } from "nsh";
 import { colorGroups, colorOf, cssColor, formatValue, type Scheme } from "../theme";
-import { Page, Section } from "../ui/layout";
+import { Page, panel, Section } from "../ui/layout";
 import { columnWidth, contentWidth } from "../ui/screen";
 
 /** Two or three tiles a row, by the page's width. */
@@ -71,7 +71,7 @@ function ColorTile(props: { fill: string; text: string | null; width: number }) 
     </View>
   );
   return (
-    <View class="overflow-hidden rounded-xl border border-border" style={{ width: props.width }}>
+    <View class={`${panel()}`} style={{ width: props.width }}>
       <View class="h-24 flex-row">
         {half("light")}
         {half("dark")}

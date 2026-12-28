@@ -42,7 +42,7 @@ export function InputGroupPage() {
       >
         <Demos>
           <Demo label="Hidden, the eye at the end">
-            <View class="w-full max-w-72">
+            <View class="w-full sm:max-w-72">
               <InputGroup>
                 <Input masked defaultValue="correct horse" autoComplete="password" accessibilityLabel="Password" />
                 <InputGroupAddon align="inlineEnd">
@@ -66,7 +66,7 @@ export function InputGroupPage() {
             <SearchField />
           </Demo>
           <Demo label="With a search button">
-            <View class="w-full max-w-80">
+            <View class="w-full sm:max-w-80">
               <InputGroup>
                 <InputGroupAddon>
                   <Icon name="search" />
@@ -89,7 +89,7 @@ export function InputGroupPage() {
       >
         <Demos>
           <Demo label="A URL">
-            <View class="w-full max-w-80">
+            <View class="w-full sm:max-w-80">
               <InputGroup>
                 <InputGroupAddon>
                   <Text>https://</Text>
@@ -99,7 +99,7 @@ export function InputGroupPage() {
             </View>
           </Demo>
           <Demo label="An email at a fixed domain">
-            <View class="w-full max-w-80">
+            <View class="w-full sm:max-w-80">
               <InputGroup>
                 <Input placeholder="ada" autoCapitalize="none" accessibilityLabel="Email name, at example.com" />
                 <InputGroupAddon align="inlineEnd">
@@ -109,7 +109,7 @@ export function InputGroupPage() {
             </View>
           </Demo>
           <Demo label="An amount with its currency">
-            <View class="w-full max-w-64">
+            <View class="w-full sm:max-w-64">
               <InputGroup>
                 <InputGroupAddon>
                   <Text>$</Text>
@@ -122,7 +122,7 @@ export function InputGroupPage() {
             </View>
           </Demo>
           <Demo label="A price range">
-            <View class="w-full max-w-80 flex-row items-center gap-2">
+            <View class="w-full sm:max-w-80 flex-row items-center gap-2">
               <View class="flex-1">
                 <InputGroup>
                   <InputGroupAddon>
@@ -168,7 +168,7 @@ export function InputGroupPage() {
             <MessageBox />
           </Demo>
           <Demo label="A header over it">
-            <View class="w-full max-w-96">
+            <View class="w-full sm:max-w-96">
               <InputGroup>
                 <InputGroupAddon align="blockStart">
                   <Icon name="info" />
@@ -235,7 +235,7 @@ function SignUp() {
   const password = signal("");
   const short = () => password().length > 0 && password().length < 8;
   return (
-    <View class="w-full max-w-[380px] gap-4">
+    <View class="w-full sm:max-w-[380px] gap-4">
       <Field>
         <FieldLabel>
           <Text>Email</Text>
@@ -289,7 +289,7 @@ function SignUp() {
 function ShownPassword() {
   const shown = signal(true);
   return (
-    <View class="w-full max-w-72 gap-1">
+    <View class="w-full sm:max-w-72 gap-1">
       <InputGroup>
         <Input masked defaultValue="correct horse" accessibilityLabel="Password, shown" />
         <InputGroupAddon align="inlineEnd">
@@ -304,7 +304,7 @@ function ShownPassword() {
 function SearchField() {
   const query = signal("");
   return (
-    <View class="w-full max-w-80">
+    <View class="w-full sm:max-w-80">
       <InputGroup>
         <InputGroupAddon>
           <Icon name="search" />
@@ -328,7 +328,7 @@ function CopyField() {
   const copied = signal(false);
   const key = "sk-live-8f2c41d9a7";
   return (
-    <View class="w-full max-w-80">
+    <View class="w-full sm:max-w-80">
       <InputGroup>
         <Input readonly value={key} accessibilityLabel="API key" />
         <InputGroupAddon align="inlineEnd">
@@ -360,7 +360,7 @@ function UserName() {
     timer = setTimeout(() => checking.set(false), 900);
   };
   return (
-    <View class="w-full max-w-72 gap-1">
+    <View class="w-full sm:max-w-72 gap-1">
       <InputGroup>
         <InputGroupAddon>
           <Text>@</Text>
@@ -386,7 +386,7 @@ function UserName() {
 function MessageBox() {
   const message = signal("");
   return (
-    <View class="w-full max-w-96">
+    <View class="w-full sm:max-w-96">
       <InputGroup>
         <Textarea
           value={message()}

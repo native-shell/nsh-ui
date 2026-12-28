@@ -75,7 +75,7 @@ export function DropdownMenuPage() {
         description="An icon-only button opens a row's actions. A submenu opens beside its item (a page of the sheet on a phone); a destructive item turns red when highlighted."
       >
         <Demo class="items-stretch">
-          <View class="w-full max-w-[560px] self-center">
+          <View class="w-full sm:max-w-[560px] self-center">
             {files.map((f, i) => (
               <FileRow name={f.name} note={f.note} last={i === files.length - 1} />
             ))}
@@ -116,7 +116,7 @@ export function DropdownMenuPage() {
         title="Sides"
         description="The placement and align props put the menu on a side of its trigger; it goes to the other side when only that one has room, and slides in from it."
       >
-        <Demo row class="gap-6 py-16">
+        <Demo row class="sm:gap-6 sm:py-16">
           {sides.map((side) => (
             <DropdownMenu
               placement={side}

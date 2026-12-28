@@ -89,7 +89,7 @@ export function FileUploadPage() {
         </Demos>
       </Section>
 
-      <Section title="Scoped tokens" description="A denser dropzone for a side panel: a few tokens in a ThemeScope around it.">
+      <Section desktop title="Scoped tokens" description="A denser dropzone for a side panel: a few tokens in a ThemeScope around it.">
         <Demo label="file-upload-height-md 96, file-upload-padding 8, file-upload-icon-size 16" class="items-stretch">
           <ThemeScope tokens={{ "file-upload-height-md": "96px", "file-upload-padding": "8px", "file-upload-icon-size": "16px" }}>
             <FileUpload onFiles={() => {}}>
@@ -114,7 +114,7 @@ function Attachments() {
   const add = (e: FileUploadFiles) => files.set([...files(), ...names(e)]);
   const remove = (name: string) => files.set(files().filter((f) => f !== name));
   return (
-    <View class="w-full max-w-[480px] gap-2">
+    <View class="w-full sm:max-w-[480px] gap-2">
       <FileUpload
         multiple
         limit={5}

@@ -38,7 +38,7 @@ export function AccordionPage() {
       description="Stacked sections that expand and collapse under their titles: one open at a time, or several. The chevron turns and the content's height grows as one opens."
     >
       <Demo hero>
-        <View class="w-full max-w-[480px]">
+        <View class="w-full sm:max-w-[480px]">
           <Faq open={["shipping"]} />
         </View>
       </Demo>
@@ -49,12 +49,12 @@ export function AccordionPage() {
       >
         <Demos>
           <Demo label="One at a time">
-            <View class="w-[320px]">
+            <View class="w-full sm:w-[320px]">
               <Faq open={["returns"]} />
             </View>
           </Demo>
           <Demo label="multiple">
-            <View class="w-[320px]">
+            <View class="w-full sm:w-[320px]">
               <Filters />
             </View>
           </Demo>
@@ -64,12 +64,12 @@ export function AccordionPage() {
       <Section title="Disabled" description="A disabled item keeps its state and takes no presses; disabled on the accordion disables every item.">
         <Demos>
           <Demo label="One item">
-            <View class="w-[320px]">
+            <View class="w-full sm:w-[320px]">
               <Faq open={[]} disabled="support" />
             </View>
           </Demo>
           <Demo label="The accordion">
-            <View class="w-[320px]">
+            <View class="w-full sm:w-[320px]">
               <Faq open={["shipping"]} all />
             </View>
           </Demo>
@@ -78,7 +78,7 @@ export function AccordionPage() {
 
       <Section title="Rich content" description="Titles take icons and badges beside their words; the content is any layout, its padding and gaps set with class.">
         <Demo>
-          <View class="w-full max-w-[480px]">
+          <View class="w-full sm:max-w-[480px]">
             <Settings />
           </View>
         </Demo>
@@ -87,13 +87,13 @@ export function AccordionPage() {
       <Section title="Cards and scoped tokens" description="A card around each item is the app's class; tokens in a ThemeScope reshape the rows.">
         <Demos>
           <Demo label="class on each item">
-            <View class="w-[320px]">
+            <View class="w-full sm:w-[320px]">
               <Carded />
             </View>
           </Demo>
           <Demo label="accordion-trigger-padding-y 10, accordion-trigger-icon-foreground primary">
             <ThemeScope tokens={{ "accordion-trigger-padding-y": "10px", "accordion-trigger-icon-foreground": "#2563eb" }}>
-              <View class="w-[320px]">
+              <View class="w-full sm:w-[320px]">
                 <Faq open={["shipping"]} />
               </View>
             </ThemeScope>

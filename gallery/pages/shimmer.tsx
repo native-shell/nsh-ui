@@ -47,8 +47,8 @@ export function ShimmerPage() {
               <Shimmer class="text-sm">Syncing 3 of 12 files…</Shimmer>
             </ThemeScope>
           </Demo>
-          <Demo label="In a card">
-            <Card class="w-full max-w-[320px]">
+          <Demo phone="flush" label="In a card">
+            <Card class="w-full sm:max-w-[320px]">
               <CardContent>
                 <Shimmer class="text-sm">Preparing your report…</Shimmer>
               </CardContent>
@@ -76,7 +76,7 @@ function AssistantDemo() {
   });
   const run = () => round.set(round() + 1);
   return (
-    <View class="w-full max-w-[440px] gap-4">
+    <View class="w-full sm:max-w-[440px] gap-4">
       <View class="self-end rounded-lg bg-secondary px-3 py-2">
         <Text class="text-sm text-secondary-foreground">How did revenue change last quarter?</Text>
       </View>

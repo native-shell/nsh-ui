@@ -28,6 +28,7 @@ import { Brand, Logo, PRODUCT, StageBadge } from "./brand";
 import { GalleryToaster } from "./toaster";
 import { kinds, pageKind } from "./kinds";
 import { PhonePane, StatusBar } from "./phone";
+import { NavigationBar, phoneGround } from "./phone-app";
 import { compact, contentWidth, keyboardUsed, narrow, PAGE_WIDTH, pagePadding, pageScroll, pageTop, SIDEBAR_WIDTH, tiny } from "./screen";
 import { GitHub, Glyph, Menu, Monitor, Moon, Search, Sun } from "./icons";
 import { DensityTiles, densityLabel, PresetSwatch, PresetSwatches, presetLabel } from "./theme-picker";
@@ -557,7 +558,7 @@ function Content() {
         return (
           <Scroll
             class="flex-1"
-            style={{ backgroundColor: site().ground }}
+            style={{ backgroundColor: framed() ? phoneGround() : site().ground }}
             contentClass="items-center"
             scrollEventThrottle={100}
             onScroll={(e) => pageScroll.set(e.offset.y)}
@@ -597,13 +598,14 @@ export function Shell(): JSX.Element {
   // Computed, so the phone stays as the page changes: made again, its frame would load the app again.
   const onPhone = computed(() => previewing() && !fullBleed(route()));
   return (
-    <View class="flex-1" style={{ backgroundColor: site().ground }} onKeyDown={() => keyboardUsed.set(true)}>
+    <View class="flex-1" style={{ backgroundColor: framed() ? phoneGround() : site().ground }} onKeyDown={() => keyboardUsed.set(true)}>
       <Head title={titleOf(route())} />
       <If when={!solo()}>
         <Header onMenu={() => menu.set(true)} />
       </If>
       <If when={framed()}>
         <StatusBar />
+        <NavigationBar />
       </If>
       <View class="flex-1 flex-row">
         <If when={!solo() && !compact() && !fullBleed(route())}>

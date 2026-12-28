@@ -136,10 +136,10 @@ export function SelectPage() {
         <Demo class="items-stretch">
           {sizes.map((size) => (
             <Row label={size}>
-              <View class="w-44">
+              <View class="w-full sm:w-44">
                 <Select class="w-full" size={size} items={formats} defaultValue="pdf" accessibilityLabel={`Format, ${size}`} />
               </View>
-              <View class="flex-1 min-w-32 max-w-56">
+              <View class="flex-1 min-w-32 sm:max-w-56">
                 <Input size={size} placeholder="File name" accessibilityLabel={`File name, ${size}`} />
               </View>
               <Button size={size}>
@@ -186,12 +186,12 @@ export function SelectPage() {
       >
         <Demos>
           <Demo label="Time zones in groups">
-            <View class="w-64">
+            <View class="w-full sm:w-64">
               <Select class="w-full" items={zones} placeholder="Select a time zone" accessibilityLabel="Time zone" />
             </View>
           </Demo>
           <Demo label="120 years: type 19 to reach the 1900s">
-            <View class="w-40">
+            <View class="w-full sm:w-40">
               <Select class="w-full" items={years} defaultValue="1990" accessibilityLabel="Year of birth" />
             </View>
           </Demo>
@@ -207,7 +207,7 @@ export function SelectPage() {
             <CountryDemo />
           </Demo>
           <Demo label="10 000 items: only the rows in view are made">
-            <View class="w-56">
+            <View class="w-full sm:w-56">
               <Select class="w-full" items={many} searchable searchPlaceholder="Search items" placeholder="Select an item" accessibilityLabel="Item" />
             </View>
           </Demo>
@@ -223,13 +223,14 @@ export function SelectPage() {
       </Section>
 
       <Section
+        desktop
         title="Over the trigger or beside it"
         description="Without cover, the list takes the platform's way: on macOS the list opens with the chosen row over the trigger, elsewhere below it. cover sets either everywhere."
       >
         <Demos>
           {[true, false].map((cover) => (
             <Demo label={cover ? "cover={true}: the chosen row over the trigger" : "cover={false}: below the trigger"} class="pt-24">
-              <View class="w-48">
+              <View class="w-full sm:w-48">
                 <Select class="w-full" items={fruits} defaultValue="blueberry" cover={cover} accessibilityLabel={cover ? "Covering" : "Below"} />
               </View>
             </Demo>
@@ -284,7 +285,7 @@ function ScheduleForm() {
   const format = signal<string | null>(null);
   const ready = () => zone() !== null && frequency() !== null && format() !== null;
   return (
-    <View class="w-full max-w-[400px] gap-5">
+    <View class="w-full sm:max-w-[400px] gap-5">
       <View class="gap-1">
         <Text class="text-sm font-medium text-foreground">Schedule the revenue report</Text>
         <Text class="text-sm text-muted-foreground">Sent by email to the finance team.</Text>
@@ -332,7 +333,7 @@ function ScheduleForm() {
 function CountryDemo() {
   const country = signal<string | null>("japan");
   return (
-    <View class="w-64 gap-2">
+    <View class="w-full sm:w-64 gap-2">
       <Select
         class="w-full"
         items={countries}
@@ -363,7 +364,7 @@ function FilterBar() {
       <View class="w-full gap-3">
         <View class="flex-row flex-wrap items-center gap-2">
           <Select
-            class="w-44"
+            class="w-full sm:w-44"
             size="sm"
             items={people}
             value={owner()}
@@ -374,8 +375,8 @@ function FilterBar() {
             placeholder="Owner"
             accessibilityLabel="Owner"
           />
-          <Select class="w-36" size="sm" items={issueStatuses} value={status()} onChange={(e) => status.set(e.value)} cleanable placeholder="Status" accessibilityLabel="Status" />
-          <Select class="w-36" size="sm" items={priorities} value={priority()} onChange={(e) => priority.set(e.value)} cleanable placeholder="Priority" accessibilityLabel="Priority" />
+          <Select class="flex-1 min-w-32 sm:flex-none sm:w-36" size="sm" items={issueStatuses} value={status()} onChange={(e) => status.set(e.value)} cleanable placeholder="Status" accessibilityLabel="Status" />
+          <Select class="flex-1 min-w-32 sm:flex-none sm:w-36" size="sm" items={priorities} value={priority()} onChange={(e) => priority.set(e.value)} cleanable placeholder="Priority" accessibilityLabel="Priority" />
         </View>
         <Text class="text-xs text-muted-foreground">{shown()}</Text>
       </View>
@@ -389,7 +390,7 @@ function StatusDemo() {
   const items: SelectItem[] = statuses.map((s) => ({ value: s.value, title: s.title }));
   return (
     <Demo label={`status: ${status() ?? "none"}`}>
-      <View class="w-80">
+      <View class="w-full sm:w-80">
         <Select
           class="w-full"
           items={items}

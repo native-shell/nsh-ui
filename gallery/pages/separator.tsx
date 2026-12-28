@@ -22,7 +22,7 @@ export function SeparatorPage() {
       description="A thin line between sections, or between the items of a row. Decorative: screen readers skip it."
     >
       <Demo hero>
-        <View class="w-full max-w-[360px] gap-4">
+        <View class="w-full sm:max-w-[360px] gap-4">
           <View class="gap-1">
             <Text class="text-sm font-medium leading-none text-foreground">NSH Primitives</Text>
             <Text class="text-sm text-muted-foreground">Unstyled components for native apps.</Text>
@@ -48,7 +48,7 @@ export function SeparatorPage() {
             </View>
           </Demo>
           <Demo label="Between the rows of a list">
-            <View class="w-full max-w-64">
+            <View class="w-full sm:max-w-64">
               {settings.map((s, i) => (
                 <View>
                   <If when={i > 0}>

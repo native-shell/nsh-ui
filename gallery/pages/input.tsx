@@ -61,7 +61,7 @@ export function InputPage() {
       <Section title="Kinds of field" description="The masked prop hides what is typed; keyboardType and autoComplete tell the keyboard and autofill what the field holds.">
         <Demos>
           <Demo label="A password, masked">
-            <View class="w-full max-w-72 gap-2">
+            <View class="w-full sm:max-w-72 gap-2">
               <Label>
                 <Text>Password</Text>
               </Label>
@@ -69,7 +69,7 @@ export function InputPage() {
             </View>
           </Demo>
           <Demo label="A search with its button">
-            <View class="w-full max-w-80 flex-row gap-2">
+            <View class="w-full sm:max-w-80 flex-row gap-2">
               <View class="flex-1">
                 <Input placeholder="Search the docs" accessibilityLabel="Search the docs" />
               </View>
@@ -93,7 +93,7 @@ export function InputPage() {
             <ClearableField />
           </Demo>
           <Demo label="Uncontrolled">
-            <View class="w-full max-w-72">
+            <View class="w-full sm:max-w-72">
               <Input cleanable defaultValue="Frankfurt" placeholder="City" accessibilityLabel="City, uncontrolled" />
             </View>
           </Demo>
@@ -101,17 +101,18 @@ export function InputPage() {
       </Section>
 
       <Section
+        desktop
         title="Against an edge"
         description="The ring is drawn outside the field and takes no room: a container that clips leaves ring-width (3) of padding, or the ring is cut. Click each field."
       >
         <Demos>
           <Demo label="3 points of padding: the ring fits">
-            <View class="w-full max-w-64 overflow-hidden rounded-lg border border-dashed border-border p-[3px]">
+            <View class="w-full sm:max-w-64 overflow-hidden rounded-lg border border-dashed border-border p-[3px]">
               <Input placeholder="Ring fits" accessibilityLabel="Ring fits" />
             </View>
           </Demo>
           <Demo label="No padding: the ring is cut">
-            <View class="w-full max-w-64 overflow-hidden rounded-lg border border-dashed border-border">
+            <View class="w-full sm:max-w-64 overflow-hidden rounded-lg border border-dashed border-border">
               <Input placeholder="Ring cut" accessibilityLabel="Ring cut" />
             </View>
           </Demo>
@@ -132,7 +133,7 @@ export function InputPage() {
 function ClearableField() {
   const query = signal("Analytical engines");
   return (
-    <View class="w-full max-w-72 gap-2">
+    <View class="w-full sm:max-w-72 gap-2">
       <Input
         cleanable
         value={query()}
@@ -150,7 +151,7 @@ function EntryField() {
   const draft = signal("");
   const entries = signal<string[]>([]);
   return (
-    <View class="w-full max-w-72 gap-2">
+    <View class="w-full sm:max-w-72 gap-2">
       <Input
         value={draft()}
         onChange={({ value }) => draft.set(value)}
@@ -203,7 +204,7 @@ function ProfileForm() {
   const address = signal("ada@");
   const invalid = () => address().length > 0 && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address());
   return (
-    <View class="w-full max-w-[400px] gap-4">
+    <View class="w-full sm:max-w-[400px] gap-4">
       <View class="gap-2">
         <Label htmlFor={name()}>
           <Text>Name</Text>
