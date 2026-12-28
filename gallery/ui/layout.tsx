@@ -7,43 +7,61 @@
 import { effect, Text, View, type JSX, type ViewRef, windowSize } from "nsh";
 import { route } from "../router";
 import { pageKind } from "./kinds";
-import { narrow, pageScroll } from "./screen";
+import { canPreview, framed, previewing } from "../preview";
+import { HEADER, narrow, pageScroll, SWITCH_RISE } from "./screen";
+import { ViewportSwitch } from "./phone";
 import { DISPLAY, site } from "./site";
 import { Kicker } from "./site-ui";
 import { cssColor } from "../theme";
 
 /**
  * A page: a short line (the component's kind on a component's page), its
- * title and one sentence under it, then its sections.
+ * title and one sentence under it, then its sections. On the phone
+ * (`preview.ts`) the two are apart: the head stays on the page, the sections
+ * are on the phone's screen.
  */
 export function Page(props: { title: string; description: string; eyebrow?: string; children?: JSX.Element }) {
+  return (
+    <View style={{ gap: narrow() ? 40 : 56 }}>
+      <If when={!framed()}>
+        <PageHead title={props.title} description={props.description} eyebrow={props.eyebrow} />
+      </If>
+      <If when={!previewing()}>{props.children}</If>
+    </View>
+  );
+}
+
+function PageHead(props: { title: string; description: string; eyebrow?: string }) {
   const kicker = () => (props.eyebrow === "Components" ? pageKind(route()) : props.eyebrow);
   const size = () => (narrow() ? 32 : 40);
   return (
-    <View style={{ gap: narrow() ? 40 : 56 }}>
-      <View class="gap-4">
-        <If when={kicker()}>
-          <Kicker>{kicker()!}</Kicker>
-        </If>
-        <View class="gap-3">
-          <Text
-            style={{
-              fontFamily: DISPLAY,
-              color: site().ink,
-              fontSize: size(),
-              lineHeight: Math.round(size() * 1.1),
-              fontWeight: "650",
-              letterSpacing: -size() * 0.03,
-            }}
-          >
-            {props.title}
-          </Text>
-          <Text style={{ color: site().muted, fontSize: narrow() ? 15.5 : 16.5, lineHeight: narrow() ? 24 : 27, maxWidth: 600 }}>
-            {props.description}
-          </Text>
-        </View>
+    <View class="gap-4">
+      <If when={kicker()}>
+        <Kicker>{kicker()!}</Kicker>
+      </If>
+      <View class="gap-3">
+        <Text
+          style={{
+            fontFamily: DISPLAY,
+            color: site().ink,
+            fontSize: size(),
+            lineHeight: Math.round(size() * 1.1),
+            fontWeight: "650",
+            letterSpacing: -size() * 0.03,
+          }}
+        >
+          {props.title}
+        </Text>
+        <Text style={{ color: site().muted, fontSize: narrow() || previewing() ? 15.5 : 16.5, lineHeight: narrow() || previewing() ? 24 : 27, maxWidth: 600 }}>
+          {props.description}
+        </Text>
       </View>
-      {props.children}
+      {/* The phone's pane places its own, where this one was. */}
+      <If when={canPreview() && !previewing()}>
+        <View class="absolute right-0" style={{ top: -SWITCH_RISE }}>
+          <ViewportSwitch />
+        </View>
+      </If>
     </View>
   );
 }
@@ -66,9 +84,6 @@ export function Section(props: { title: string; description?: string; children?:
     </View>
   );
 }
-
-/** The header's height (`h-14`). */
-const HEADER = 56;
 
 /** The scenes' frame: its corner, and a soft neutral shadow under its edge. */
 const RADIUS = 14;

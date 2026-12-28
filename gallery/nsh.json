@@ -10,6 +10,9 @@
     "nsh-icon": "^0.2.2",
     "nsh-icon-lucide": "^0.2.2"
   },
+  "web": {
+    "host": "./web-host.js"
+  },
   "window": {
     "title": "NSH UI",
     "defaultSize": {

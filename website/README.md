@@ -4,6 +4,11 @@ The site's home page, built with [Astro](https://astro.build): HTML and CSS arou
 gallery's web build (`gallery/`, NSH) shown in iframes (`embed/hero`, `embed/tokens`, `embed/sample`). The component
 pages and the theme studio are the gallery itself, at their usual addresses.
 
+"Desktop / Mobile" by a page's title shows the page on a phone: a frame of the same page at
+`<page>?solo&idiom=phone&preview=<id>`, where NSH runs as on a phone (`gallery/preview.ts`, `gallery/web-host.js`).
+`?view=mobile` opens a page that way. `nsh run --target web` serves no page but `/`, so there the phone stays empty:
+preview a build with `serve.mjs`, below.
+
 ## Commands
 
 Uses [Bun](https://bun.sh) (`bun install` once).

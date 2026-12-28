@@ -1,6 +1,7 @@
 // The window's width classes the gallery lays out by.
 
 import { signal, windowSize } from "nsh";
+import { framed } from "../preview";
 import { solo } from "../router";
 
 /** Below this width the sidebar goes behind a button and tables drop a column. */
@@ -16,6 +17,15 @@ export const tiny = () => windowSize().width < 380;
 export const pagePadding = () => (compact() ? 20 : 48);
 export const SIDEBAR_WIDTH = 248;
 export const PAGE_WIDTH = 1040;
+
+/** The header's height (`h-14`). */
+export const HEADER = 56;
+
+/** The space over a page's head. */
+export const pageTop = () => (framed() ? 12 : compact() ? 36 : 56);
+
+/** How far the preview's switch, at the end of a page's head, rises over it: centered on the head's first line. */
+export const SWITCH_RISE = 6;
 
 /** The width a page's content has: the window less the sidebar (none with `?solo`) and the margins (`wide` pages go to 1280). */
 export const contentWidth = (wide = false) =>

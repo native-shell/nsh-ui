@@ -74,14 +74,20 @@ function leaveForHome(replace: boolean): boolean {
   return true;
 }
 
+let follow: ((id: string) => void) | null = null;
+
+/** Hands every later `navigate` to `go` instead: in the phone preview's frame the page around it moves (`preview.ts`). */
+export function handNavigation(go: (id: string) => void) {
+  follow = go;
+}
+
 /**
- * Reads the address once, at launch: the site's base, the page and the
+ * Reads the address (`url`) once, at launch: the site's base, the page and the
  * options. `pageIds`: every page's id, which a path's last segment is
  * matched against. An old `#/…` address is replaced by its path.
  */
-export function startRouter(pageIds: string[]) {
+export function startRouter(pageIds: string[], url: string | null) {
   ids = new Set(pageIds);
-  const url = UrlScheme.url();
   if (!url) return;
   const at = parse(url);
   origin = at.origin;
@@ -101,6 +107,7 @@ export function startRouter(pageIds: string[]) {
 
 /** Shows page `id`, as a new entry of the browser's history. */
 export function navigate(id: string) {
+  if (follow) return follow(id);
   if (id === "home" && leaveForHome(false)) return;
   if (id === route()) return;
   route.set(id);

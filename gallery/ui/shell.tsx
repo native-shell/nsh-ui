@@ -4,7 +4,7 @@
 // (with the way back to Native Shell) and the link to the components, then
 // the theme, the appearance and GitHub.
 
-import { keymap, openUrl, platform, Scroll, signal, Text, View, type JSX } from "nsh";
+import { computed, keymap, openUrl, platform, Scroll, signal, Text, View, type JSX } from "nsh";
 import { TitleBar, Sheet } from "nsh/base";
 import { Head } from "nsh/web";
 import {
@@ -21,12 +21,14 @@ import {
 } from "nsh-ui";
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, ChevronsUpDown } from "nsh-icon-lucide";
 import { catalog, componentPages, type PageEntry, pageById } from "../catalog";
+import { framed, previewing } from "../preview";
 import { navigate, route, solo } from "../router";
 import { appearance, type Appearance, chooseAppearance, colorPreset, cssColor, numberOf } from "../theme";
 import { Brand, Logo, PRODUCT, StageBadge } from "./brand";
 import { GalleryToaster } from "./toaster";
 import { kinds, pageKind } from "./kinds";
-import { compact, keyboardUsed, narrow, PAGE_WIDTH, pagePadding, pageScroll, SIDEBAR_WIDTH, tiny } from "./screen";
+import { PhonePane, StatusBar } from "./phone";
+import { compact, contentWidth, keyboardUsed, narrow, PAGE_WIDTH, pagePadding, pageScroll, pageTop, SIDEBAR_WIDTH, tiny } from "./screen";
 import { GitHub, Glyph, Menu, Monitor, Moon, Search, Sun } from "./icons";
 import { DensityTiles, densityLabel, PresetSwatch, PresetSwatches, presetLabel } from "./theme-picker";
 import { DISPLAY, NSH_SITE, REPOSITORY, site } from "./site";
@@ -510,6 +512,20 @@ function Pager(props: { id: string }) {
   );
 }
 
+/** The current page's head beside the phone that shows the rest of it, which stays as the visitor moves between pages. */
+function PreviewContent() {
+  return (
+    <Scroll class="flex-1" style={{ backgroundColor: site().ground }} contentClass="items-center">
+      <PhonePane width={contentWidth(pageById(route()).wide)}>
+        {(() => {
+          const Current = pageById(route()).page;
+          return <Current />;
+        })()}
+      </PhonePane>
+    </Scroll>
+  );
+}
+
 function Content() {
   return (
     <>
@@ -551,7 +567,7 @@ function Content() {
               style={{
                 maxWidth: entry.wide ? 1280 : PAGE_WIDTH,
                 paddingHorizontal: pagePadding(),
-                paddingTop: compact() ? 36 : 56,
+                paddingTop: pageTop(),
                 paddingBottom: 64,
               }}
             >
@@ -578,11 +594,16 @@ const titleOf = (id: string) => (id === "home" ? PRODUCT : `${pageById(id).label
 
 export function Shell(): JSX.Element {
   const menu = signal(false);
+  // Computed, so the phone stays as the page changes: made again, its frame would load the app again.
+  const onPhone = computed(() => previewing() && !fullBleed(route()));
   return (
     <View class="flex-1" style={{ backgroundColor: site().ground }} onKeyDown={() => keyboardUsed.set(true)}>
       <Head title={titleOf(route())} />
       <If when={!solo()}>
         <Header onMenu={() => menu.set(true)} />
+      </If>
+      <If when={framed()}>
+        <StatusBar />
       </If>
       <View class="flex-1 flex-row">
         <If when={!solo() && !compact() && !fullBleed(route())}>
@@ -590,7 +611,7 @@ export function Shell(): JSX.Element {
             <Sidebar class="flex-1" />
           </View>
         </If>
-        <Content />
+        {onPhone() ? <PreviewContent /> : <Content />}
       </View>
       <If when={!solo() && compact()}>
         <Sheet
