@@ -2055,7 +2055,7 @@ fn the_popups_calendar_keeps_the_order_while_focused() {
 }
 
 /// A picker with a clear button, applied by Apply if `confirm`.
-fn clearable(confirm: bool) -> impl IntoElement {
+fn clearable_picker(confirm: bool) -> impl IntoElement {
     view().items_start().child(
         date_picker()
             .cleanable(true)
@@ -2067,12 +2067,12 @@ fn clearable(confirm: bool) -> impl IntoElement {
 
 #[component]
 fn Clearable() -> impl IntoElement {
-    clearable(false)
+    clearable_picker(false)
 }
 
 #[component]
 fn ClearableConfirmed() -> impl IntoElement {
-    clearable(true)
+    clearable_picker(true)
 }
 
 /// Tab and Shift+Tab go once around the open popup's `stops` (`None`: a
