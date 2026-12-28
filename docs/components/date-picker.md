@@ -37,7 +37,7 @@ trigger and every part on its behavior, which is not rewritten:
 | Opening and closing | A press on the trigger or Return opens and closes it; a press outside, the backdrop, Escape and back close it (`onCancel`) |
 | Picking | A complete date (a day, a range's end) is the value and closes it. With `timePrecision` (a single date): on desktops the popup stays open for the time, every change is reported, a press on the selected day again closes it (and the library's Done, in `nsh/base`'s `footer`); on touch screens a tap on a day picks it at its time and closes the sheet |
 | Presets | `presets` (`{ label, value }`): buttons beside the calendar; a press sets the value and closes it; one stop of Tab before the calendar (after the popup's `header` slot), entered at the preset the focus last left (else the first), Up / Down and Home / End moving between them, Return / Space choosing one as a press does |
-| Clearing | With `cleanable`, its clear button and Delete / Backspace on the closed trigger clear the value (`onChange(null)`); without it nothing does. The library does not take `cleanable` yet (Decisions 7), so no key clears (NSH gaps 16) |
+| Clearing | With `cleanable`, its clear button and Delete / Backspace on the closed trigger clear the value (`onChange({ value: null })`); without it nothing does |
 | Value | `value` (controlled) / `defaultValue`, `onChange({ value })`: ISO dates, `[start, end]`, with `timePrecision` dates and times; `defaultTime` for a date picked before any time |
 | Focus | Opened on a desktop, the keyboard focus goes to the calendar's stop day; closing gives it back to the trigger (opened by a pointer on macOS and iOS: back where it was), except after a press outside |
 | The calendar | Every `Calendar` behavior (keys, views, disabled days, the range's preview) |
@@ -112,7 +112,7 @@ allows, and keeps every behavior it can from them:
 | Motion | Fade and zoom from the middle (no `onPosition`), `popover-animate` | The same classes (no slide) on desktops; the sheet's own motion |
 | Opening | A press on the field or Return on it | The same: a press (`Popover`'s trigger, or the field on touch screens), Return bound on the focused field as `nsh/base` binds it |
 | Closing | A complete pick, a preset, Escape, back, a press outside, the backdrop, the field again; with a time on desktops, Done (or the selected day again) | Apply; Cancel, Escape, back, a press outside, the backdrop, the field again (all dropping the pending value). A pick or a preset does not close it |
-| Clearing | None: Delete and Backspace clear only a `cleanable` picker (NSH gaps 16) | None either: the library binds no clearing key |
+| Clearing | With `cleanable`, its clear button and Delete / Backspace on the closed trigger clear the value (`onChange({ value: null })`) | The same: the clear button and Delete / Backspace on the closed field clear the committed value |
 | Focus | Opened on a desktop: into the calendar's stop day; closing gives it back to the field, except after a press outside; opened by a pointer on macOS and iOS: back where it was | Opened on a desktop: the first typed field (no API moves it into `nsh/base`'s calendar, NSH gaps 13); the rest as `Popover`'s, which follows the same rules |
 | The field's accessibility | `combobox`, `expanded`, `hasPopup`, its value in `dateFormat`, `invalid` | The same, set by the library (the `combobox` role and value) and `Popover` (`expanded`, `hasPopup`) |
 | The popup's accessibility | No role of its own; the calendar's grid, the presets as buttons | The same; the typed fields are named "Start date" / "End date" ("Date" for a single date), Cancel and Apply are buttons, Apply dimmed until there is a value to apply |
@@ -158,6 +158,7 @@ parsing, the presets' column (buttons with their dates) and the footer. It does 
 | `placement` | `placement` | `Placement` | `"bottom"` | Desktops: the side of the field the popup goes on |
 | `align` | `align` | `Align` | `"start"` | Desktops: the alignment along it: the popup starts where the field does |
 | `trigger` | `trigger` | element (slot) | the library's field | The app's own trigger in place of the field (an icon `Button` in a toolbar); it is placed against and announced as the combobox |
+| `cleanable` | `cleanable` | `boolean` | `false` | A clear button at the field's end while a value is set, and Delete / Backspace on the focused closed field: clears to `null` without opening the popup; ignored with a custom `trigger` |
 | `accessibilityLabel` | `accessibility_label` | `string` | — | What screen readers call it; set it even beside a `Label` (Input's G1) |
 | `sheetTitle` | `sheet_title` | `string` / `Option<SharedString>` | `accessibilityLabel`, then `placeholder` | The title of the sheet's header row, shown only in a sheet whose host draws a header (`menu-sheet-header-visible`, The sheet's header); left out, `accessibilityLabel`, then `placeholder` (the app's, not the library's "Pick a date"); with none, the header shows only its "×" (if any) |
 | `timeAccessibilityLabel` | `time_accessibility_label` | `string` | "Time" (`labels`) | What screen readers call the time field |
@@ -166,6 +167,7 @@ parsing, the presets' column (buttons with their dates) and the footer. It does 
 | `triggerClass` / `triggerStyle` | `trigger_class` / `trigger_style` | | | The field, merged over the field look |
 | `valueClass` / `valueStyle` | `value_class` / `value_style` | | | The field's text (the value or the placeholder) |
 | `iconClass` / `iconStyle` | `icon_class` / `icon_style` | | | The field's `calendar` icon |
+| `clearButtonClass` / `clearButtonStyle` | `clear_button_class` / `clear_button_style` | `string` / `Style` | — | The clear button (`cleanable`), after its own look |
 | `contentClass` / `contentStyle` | `content_class` / `content_style` | | | The popup or sheet surface, as Select's: `contentStyle` wins over the library's look, `contentClass` only adds to it |
 | `calendarClass` / `calendarStyle` | `calendar_class` / `calendar_style` | | | The calendar's box in the popup |
 | `itemClass` / `itemStyle` | `item_class` / `item_style` | | | The calendar's items, as Calendar's |
@@ -178,8 +180,7 @@ parsing, the presets' column (buttons with their dates) and the footer. It does 
 | `timeFieldClass` / `timeFieldStyle` | `time_field_class` / `time_field_style` | | | The time field (the field look around the segments) |
 | `segmentClass` / `segmentStyle` | `segment_class` / `segment_style` | | | Each segment of the time (hours, minutes, seconds, AM / PM) |
 
-Not exposed in P3, though `nsh/base` has them: `cleanable` and its clear button (as Select's: added later with a
-look; until then nothing clears the value from the keyboard, NSH gaps 16), `timeLabel` (the library's "Time"),
+Not exposed in P3, though `nsh/base` has them: `timeLabel` (the library's "Time"),
 `renderSegment`, the calendar's `headerClass` … `rowStyle` (the calendar look; `calendarClass` and `itemClass`
 reach what an app restyles), `popupStartingClass` / `popupEndingClass` (the library's motion; `popover-animate` 0 turns
 it off), `backdropClass` (the `overlay` token), `offset` / `margin` (the `popover-offset` / `popover-margin`
@@ -221,6 +222,7 @@ TSX: `ref={due}` gives a `DatePickerRef`, into a variable or a signal (`const du
 | trigger | The field: the icon and the value, or the app's `trigger` | `triggerClass` / `triggerStyle` |
 | value | The value in `dateFormat`, or the placeholder | `valueClass` / `valueStyle` |
 | icon | The `calendar` icon | `iconClass` / `iconStyle` |
+| clear button | With `cleanable`, the clear button at the field's end (`input-clear-button-foreground`, `field-button-*`) | `clearButtonClass` / `clearButtonStyle` |
 | content | The popup or the sheet | `contentClass` / `contentStyle` |
 | calendar | The calendar in it | `calendarClass` / `calendarStyle`, `itemClass` / `itemStyle`, `renderItem` |
 | presets, preset | The presets' column and each button | `presetsClass` / `presetsStyle`, `presetClass` / `presetStyle` |
@@ -594,13 +596,7 @@ date_picker()
 16. **Delete and Backspace clear only a `cleanable` picker (resolved by NSH).** Before longbridge/nsh#4005 (nsh after
     0.8.0) `nsh/base`'s `DatePicker` bound both keys on its focused, closed trigger to clear the value, the app's
     `trigger` included, with no way to turn them off, so a stray Backspace on an app's icon button cleared the date.
-    It now clears with them only when `cleanable` is true, as its clear button. The library does not take `cleanable`
-    yet (Decisions 7), so no key clears a `DatePicker`, and the `confirm` path, which binds the field's keys itself,
-    binds none either: both paths agree. With nsh 0.8.0 itself, which predates the change, the default path still
-    clears with them; the `confirm` path does not. A breaking change of the library's behavior (`onChange(null)` no
-    longer reported for them), recorded in [api-design.md](../api-design.md) "Exceptions": an app
-    that lets the user clear a date gives them a control of its own (a button setting `value` to `null`) until
-    `cleanable` comes.
+    It now clears with them only when `cleanable` is true, as its clear button; the `confirm` path matches it.
 17. **No local today on the web.** The typed fields' example is today in the local time zone, which natively is
     `chrono`'s `Local`. On the web the offset is a call to the host that `nsh/base`'s calendar makes itself
     (`calendar::today`, private), and a component library cannot make it (the library builds without `unsafe`). So
@@ -630,9 +626,10 @@ Settled in review:
    and Sunday.
 6. **Presets beside the calendar on desktops, a row above it in a sheet** (`nsh/base`'s place; the look of the common
    preset buttons).
-7. **`cleanable` waits**, as Select's (Decisions 4), to come with its clear button and look. `nsh/base` clears with
-   Delete and Backspace only a `cleanable` picker, so until then no key clears it, with or without `confirm` (NSH gaps
-   16).
+7. **`cleanable` matches `Input`'s and `Select`'s clear button**: a `field-button-*` square inset 4 at the field's
+   end with the cross in `input-clear-button-foreground`. When `date-picker-icon-side` is `Start` (the default), the
+   trigger's end padding reserves the button plus a 4-point gap so text never collides with it; when `End`, the button
+   replaces the calendar icon in place without shifting width. Works with both the default path and `confirm`.
 8. **It joins `Field`** (`field::join`, kind `focus`) and has a `DatePickerRef` with `focus()`.
 9. **No `TimeField` component in P3.**
 

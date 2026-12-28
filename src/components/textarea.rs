@@ -2,12 +2,17 @@
 //! lines. Foundation's field look with Input's tokens; it grows with its
 //! text from `textarea-min-height`. API: `docs/components/textarea.md`.
 
-use nsh_core::{Size as Extent, element::input as host_input, prelude::*};
+use nsh_core::{
+    Size as Extent,
+    element::{InputPartStyle, Style, input as host_input},
+    prelude::*,
+};
 
 use super::{
+    button_group::Join,
     input::{
-        HostEvent, InputCaretEvent, InputPasteEvent, InputVariant, font_size_token, padding_token,
-        pass_host_events,
+        HostEvent, InputCaretEvent, InputPasteEvent, InputVariant, clear_button, font_size_token,
+        padding_token, pass_host_events,
     },
     input_group,
 };
@@ -16,7 +21,7 @@ use crate::{
         debug,
         field::{
             self, INPUT_BORDER_WIDTH, INPUT_FOREGROUND, INPUT_PLACEHOLDER_FOREGROUND, Joined, Kind,
-            field_look,
+            field_button_inner_inset, field_button_inset, field_look, joined_frame_look,
         },
         field_ref::FieldRef,
         size::Size,
@@ -93,6 +98,33 @@ pub struct TextareaProps {
     /// What screen readers call it. Set it even beside a visible `Label`:
     /// a label does not name its field for screen readers.
     pub accessibility_label: Prop<Option<SharedString>>,
+    /// A button at the field's top end that clears its text, while it holds
+    /// some and takes edits: the clearing is an edit, reported by
+    /// `onChange` with `""`. Read when the textarea is made; not drawn
+    /// inside an `InputGroup` or with `variant="unstyled"`.
+    #[prop(default)]
+    pub cleanable: Prop<bool>,
+    /// The id UI tests find the text input inside the frame by, when the
+    /// field has a clear button (`testID` is then the frame's); unused
+    /// without one. Read when the textarea is made.
+    #[prop(rename = "inputTestID")]
+    pub input_test_id: Prop<Option<SharedString>>,
+    /// Tailwind classes of the text input inside the frame, when the field
+    /// has a clear button (`cleanable`); unused without one (the root is
+    /// the input).
+    pub input_class: Prop<Option<SharedString>>,
+    /// The inline style of the text input inside the frame, when the field
+    /// has a clear button, its text styles too (`color`,
+    /// `placeholderColor`, `caretColor`, `selectionColor`); unused without
+    /// one.
+    #[prop(default)]
+    pub input_style: Prop<InputPartStyle>,
+    /// Tailwind classes of the clear button, after its own look.
+    pub clear_button_class: Prop<Option<SharedString>>,
+    /// The inline style of the clear button, after its own look and
+    /// `clearButtonClass`.
+    #[prop(default)]
+    pub clear_button_style: Prop<Style>,
 }
 
 /// The events of a [`Textarea`].
@@ -233,6 +265,27 @@ pub fn Textarea(props: TextareaProps, cx: Scope<TextareaEvent>) -> impl IntoElem
     });
 
     let controlled = props.value.get_untracked().is_some();
+    // The clear button: asked for on a textarea that draws its own frame.
+    let cleanable = group.is_none() && !bare && props.cleanable.get_untracked();
+    // Whether the field holds text, for the clear button: the app's value
+    // when controlled, else what was typed.
+    let typed = signal(props.default_value.get_untracked().to_string());
+    let held = move || {
+        if controlled {
+            props
+                .value
+                .with(|v| v.as_ref().is_some_and(|s| !s.is_empty()))
+        } else {
+            typed.with(|s| !s.is_empty())
+        }
+    };
+    let min_h = move || {
+        if bare {
+            return line_height(font_size());
+        }
+        t.length(TEXTAREA_MIN_HEIGHT)
+            .max(line_height(font_size()) + t.length(INPUT_BORDER_WIDTH) * 2.0)
+    };
     debug::warn_once_when(
         move || props.value.with(Option::is_some) != controlled,
         "a `Textarea`'s `value` went from unset to set, or back: whether a field is controlled is read when it \
@@ -245,7 +298,10 @@ pub fn Textarea(props: TextareaProps, cx: Scope<TextareaEvent>) -> impl IntoElem
         .when(controlled, |el| {
             el.value(move || props.value.get().map(|s| s.to_string()).unwrap_or_default())
         })
-        .when(!controlled, |el| {
+        // A clear button empties an uncontrolled field through its value:
+        // the field is then held by what was typed.
+        .when(!controlled && cleanable, |el| el.value(move || typed.get()))
+        .when(!controlled && !cleanable, |el| {
             el.default_value(move || props.default_value.get().to_string())
         })
         .placeholder(move || {
@@ -274,7 +330,10 @@ pub fn Textarea(props: TextareaProps, cx: Scope<TextareaEvent>) -> impl IntoElem
             ..AccessibilityState::default()
         })
         .accessibility_described_by_target(move || joined.described_by())
-        .on_change(move |text: &str| cx.emit(TextareaEvent::Change(text.to_owned())))
+        .on_change(move |text: &str| {
+            typed.set(text.to_owned());
+            cx.emit(TextareaEvent::Change(text.to_owned()))
+        })
         .on_submit(move |text: &str| cx.emit(TextareaEvent::Submit(text.to_owned())))
         .on_focus(move || {
             report_focus(true);
@@ -283,15 +342,6 @@ pub fn Textarea(props: TextareaProps, cx: Scope<TextareaEvent>) -> impl IntoElem
         .on_blur(move || {
             report_focus(false);
             cx.emit(TextareaEvent::Blur)
-        })
-        // No height: the host measures its text as it lays out, so the
-        // field grows in the same layout as the edit (no frame late).
-        .min_h(move || {
-            if bare {
-                return line_height(font_size());
-            }
-            t.length(TEXTAREA_MIN_HEIGHT)
-                .max(line_height(font_size()) + t.length(INPUT_BORDER_WIDTH) * 2.0)
         })
         .py(move || {
             if bare {
@@ -317,14 +367,69 @@ pub fn Textarea(props: TextareaProps, cx: Scope<TextareaEvent>) -> impl IntoElem
         // The group draws the frame: a transparent area, the whole width of
         // a column (header, area, footer), or the room inline addons leave.
         Some(g) => el
+            .min_h(min_h)
             .w_full()
             .min_w(px(0.0))
             .style_when(move || !g.column(), |s| s.flex_1().self_stretch())
             .app_class(move || Some(input_group::field_class(t, g)))
             .bg(AdaptiveColor::TRANSPARENT)
-            .text_color(move || t.color(INPUT_FOREGROUND)),
-        None => {
+            .text_color(move || t.color(INPUT_FOREGROUND))
+            .into_element(),
+        None if cleanable => {
+            // A textarea with a clear button: a frame draws the look, the
+            // multiline input inside it is transparent, and the button sits
+            // at the top end with Input's inset and gap. The root is the
+            // frame, so `class` / `style` / `max-h-*` / `h-*` keep landing
+            // on what draws the look; the input takes `inputClass` /
+            // `inputStyle`.
+            let shown = move || held() && !disabled() && !props.readonly.get();
             let el = el
+                .flex_1()
+                .min_w(px(0.0))
+                .min_h(px(0.0))
+                .self_stretch()
+                .ps(move || t.length(padding_token(size())))
+                .pe(move || field_button_inset(t))
+                .bg(AdaptiveColor::TRANSPARENT)
+                .text_color(move || t.color(INPUT_FOREGROUND))
+                .app_class(props.input_class)
+                .inline_style(move || Style::from(props.input_style.get()))
+                .when_some(props.input_test_id.get_untracked(), |el, id| {
+                    el.test_id(&id)
+                });
+            let frame = view()
+                .flex_row()
+                .items_start()
+                .w_full()
+                .min_w(px(0.0))
+                .style_when(move || joined.in_row(), |s| s.flex_1())
+                .min_h(min_h)
+                // From the inner edge, inside the border: as far from the
+                // end as from the top, matching Input's clear button.
+                .pe(move || field_button_inner_inset(t));
+            joined_frame_look(frame, t, invalid, disabled, Join::Alone)
+                .child(el)
+                .child(
+                    clear_button(
+                        t,
+                        size,
+                        shown,
+                        props.clear_button_class,
+                        props.clear_button_style,
+                        move || {
+                            typed.set(String::new());
+                            cx.emit(TextareaEvent::Change(String::new()));
+                        },
+                    )
+                    .mt(move || field_button_inner_inset(t)),
+                )
+                .into_element()
+        }
+        None => {
+            // No height: the host measures its text as it lays out, so the
+            // field grows in the same layout as the edit (no frame late).
+            let el = el
+                .min_h(min_h)
                 .w_full()
                 // Beside a label in a horizontal field: an equal share of
                 // the row.
@@ -332,10 +437,11 @@ pub fn Textarea(props: TextareaProps, cx: Scope<TextareaEvent>) -> impl IntoElem
             if bare {
                 return el
                     .bg(AdaptiveColor::TRANSPARENT)
-                    .text_color(move || t.color(INPUT_FOREGROUND));
+                    .text_color(move || t.color(INPUT_FOREGROUND))
+                    .into_element();
             }
             let el = el.px(move || t.length(padding_token(size())));
-            field_look(el, t, invalid)
+            field_look(el, t, invalid).into_element()
         }
     }
 }
