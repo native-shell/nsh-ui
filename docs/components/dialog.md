@@ -302,7 +302,7 @@ The builder setters follow the props; `trigger` takes any element, as `nsh/base`
 |---|---|---|
 | `placement="center"` (default) | Centered both ways, above a software keyboard | A question, a short form |
 | `placement="top"` | Centered across, its top `dialog-top-offset` (96) below the window's top (its safe area) | A panel whose height changes while it is open (a command palette, a search with its results): centered, it would jump with each result; at the top, its top edge stays where it is and it grows down |
-| `placement="fullScreen"` | The layer's whole box: no `dialog-margin`, no `dialog-max-width`, corners 0, no border, no shadow; its padding `dialog-padding` inside the window's safe area | An editor, a preview, a flow that needs the whole window. It is still a modal (Escape, back and the "×" close it); a page the user navigates to is `nsh/base`'s `NavStack` |
+| `placement="fullScreen"` | The layer's whole box: no `dialog-margin`, no `dialog-max-width`, corners 0, no border, no shadow; its padding `dialog-padding` inside the window's safe area, and the "×" with it, in the header's row | An editor, a preview, a flow that needs the whole window. It is still a modal (Escape, back and the "×" close it); a page the user navigates to is `nsh/base`'s `NavStack` |
 
 - It is read as the panel is laid out, so an app may switch it while the dialog is open (a panel that goes
   full screen on a narrow window: `placement={narrow() ? "fullScreen" : "center"}`); the entrance is chosen as the

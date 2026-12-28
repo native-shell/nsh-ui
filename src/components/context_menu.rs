@@ -15,7 +15,7 @@ use nsh_core::{
     prelude::*,
 };
 
-use super::dropdown_menu::{menu_content, popup_surface, sheet_look};
+use super::dropdown_menu::{menu_content, popup_surface, sheet_look, sheet_style};
 use crate::{
     foundation::{
         menu::{menu_as_sheet, menu_presentation, provide_menu_look},
@@ -52,7 +52,7 @@ pub struct ContextMenuProps {
     /// `ThemeScope` or `contentStyle`.
     pub content_class: Prop<Option<SharedString>>,
     /// The inline style of the popup (or sheet), over the library's look
-    /// (`{ width: 224 }`).
+    /// (`{ width: 224 }`, the popup's: a sheet is as wide as the window).
     #[prop(default)]
     pub content_style: Prop<Style>,
     /// The items (`DropdownMenu`'s parts: `DropdownMenuItem`, checkbox and
@@ -160,11 +160,10 @@ pub fn ContextMenu(props: ContextMenuProps, cx: Scope<ContextMenuEvents>) -> imp
             .backdrop_style(move |s| s.bg(move || t.color(OVERLAY)));
         let content_style = props.content_style;
         set_popup_style(&mut root, move || {
-            let look = if menu_as_sheet() {
-                sheet_look(t)
-            } else {
-                at_pointer(popup_surface(t), side.get())
-            };
+            if menu_as_sheet() {
+                return sheet_style(sheet_look(t), &content_style.get());
+            }
+            let look = at_pointer(popup_surface(t), side.get());
             Style::from(look).then(&content_style.get())
         });
     }

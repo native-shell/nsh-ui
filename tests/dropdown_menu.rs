@@ -926,6 +926,44 @@ fn the_look_is_the_presentations_on_every_device() {
     }
 }
 
+/// Menus whose app gives the popup a width, as a class and as a style.
+#[component]
+fn WithAWidth() -> impl IntoElement {
+    view()
+        .child(
+            dropdown_menu()
+                .content_class(Some("w-56 max-w-[224px]".into()))
+                .trigger(button().child("By class"))
+                .child(dropdown_menu_item().child("One")),
+        )
+        .child(
+            dropdown_menu()
+                .content_style(|s| s.w(px(224.0)).min_w(px(900.0)))
+                .trigger(button().child("By style"))
+                .child(dropdown_menu_item().child("Two")),
+        )
+}
+
+/// The app's width is the popup's: on a phone the same menu's sheet spans
+/// the window.
+#[test]
+fn a_width_of_the_popup_leaves_the_sheet_across_the_window() {
+    for (trigger, item) in [("By class", "One"), ("By style", "Two")] {
+        let mut app = start::<WithAWidth>(false);
+        app.press(&format!("role:button[{trigger}]")).unwrap();
+        app.run_for(Duration::from_millis(600)).unwrap();
+        let sheet = popup_of_item(&app, &format!("role:menuitem[{item}]"));
+        let b = common::bounds(&app, &format!("view:{sheet}"));
+        assert_eq!((b.origin.x.0, b.size.width.0), (0.0, 800.0), "{trigger}");
+    }
+    let mut desktop = start::<WithAWidth>(true);
+    desktop.press("role:button[By class]").unwrap();
+    desktop.run_for(Duration::from_millis(600)).unwrap();
+    let popup = popup_of_item(&desktop, "role:menuitem[One]");
+    let width = common::size(&desktop, &format!("view:{popup}")).0;
+    assert_eq!(width, 224.0);
+}
+
 /// A menu closed at first, to watch its sheet's style as it opens.
 #[component]
 fn Closed() -> impl IntoElement {

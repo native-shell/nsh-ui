@@ -1020,6 +1020,26 @@ fn a_long_panel_keeps_clear_of_the_safe_area_and_the_keyboard() {
     assert_fits(&app, 63.0, 445.0);
 }
 
+/// Filling a phone's window, the "×" is in the header's row, below the
+/// status bar: centered on the title's first line, as on a centered panel.
+#[test]
+fn full_screen_the_close_button_keeps_clear_of_the_status_bar() {
+    let mut app = phone::<FullScreen>();
+    app.set_environment("insets", |e| e.safe_area.right = px(20.0))
+        .unwrap();
+    open(&mut app);
+    let close = bounds(&app, "role:button[Close]");
+    let title = bounds(&app, "text:Search");
+    let middle = |b: nsh_core::geometry::Bounds<Points>| b.origin.y.0 + b.size.height.0 / 2.0;
+    assert!(close.origin.y.0 >= 47.0, "{close:?}");
+    assert!(
+        (middle(close) - middle(title)).abs() <= 1.0,
+        "{close:?} {title:?}"
+    );
+    // `dialog-padding` (24) inside the right safe area.
+    assert_eq!(close.origin.x.0 + close.size.width.0, 390.0 - 20.0 - 24.0);
+}
+
 /// A dialog with no control focused as it opens, logging the focus its
 /// trigger and buttons take and the presses of its "Open" action.
 #[component]

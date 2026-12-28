@@ -38,7 +38,7 @@ use crate::{
         button_group::Join,
         calendar::{self, CALENDAR_PADDING, CalendarEntry, LookConfig, Matcher, Parts, YearRange},
         dialog::{CloseLook, close_button},
-        dropdown_menu::sheet_panel,
+        dropdown_menu::{sheet_panel, sheet_style},
         input::{self, input, vertical_hit_slop},
         select::SELECT_TRIGGER_HOVER,
         sheet::{
@@ -659,11 +659,10 @@ pub fn DatePicker(props: DatePickerProps, cx: Scope<DatePickerEvent>) -> impl In
         }));
     let content_style = props.content_style;
     set_popup_style(&mut root, move || {
-        let look = if list_as_sheet() {
-            sheet_panel(t)
-        } else {
-            popup::surface(StyleRefinement::default(), t)
-        };
+        if list_as_sheet() {
+            return sheet_style(sheet_panel(t), &content_style.get());
+        }
+        let look = popup::surface(StyleRefinement::default(), t);
         Style::from(look).then(&content_style.get())
     });
 
@@ -1639,7 +1638,7 @@ fn confirmed(
             .on_cancel(move || cx.emit(DatePickerEvent::Cancel))
             .child(dynamic(panel));
         layer.__element().__props_mut().popup_style =
-            bound(move || Style::from(sheet_panel(t)).then(&props.content_style.get()));
+            bound(move || sheet_style(sheet_panel(t), &props.content_style.get()));
         return view()
             .app_class(root_class)
             .child(trigger)

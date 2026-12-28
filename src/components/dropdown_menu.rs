@@ -13,6 +13,7 @@ use nsh_base::{
     submenu as base_submenu, terminal::is_terminal,
 };
 use nsh_core::{
+    StyleKey, StyleValue,
     element::{ElementRef, Slot, Style, StyleRefinement, TextPartStyle, safe_area},
     prelude::*,
 };
@@ -75,10 +76,11 @@ pub struct DropdownMenuProps {
     pub size: Prop<Size>,
     /// Tailwind classes of the popup (or sheet): they add to the library's
     /// look (`w-56`) but cannot override what it sets inline (fill, edge,
-    /// corners, padding, shadow).
+    /// corners, padding, shadow). A sheet is as wide as the window whatever
+    /// width they give.
     pub content_class: Prop<Option<SharedString>>,
     /// The inline style of the popup (or sheet), over the library's look
-    /// (`{ width: 224 }`).
+    /// (`{ width: 224 }`, the popup's: a sheet is as wide as the window).
     #[prop(default)]
     pub content_style: Prop<Style>,
     /// The items (any of this library's menu parts, and the app's own
@@ -187,11 +189,10 @@ pub fn DropdownMenu(props: DropdownMenuProps, cx: Scope<DropdownMenuEvent>) -> i
             .backdrop_style(move |s| s.bg(move || t.color(OVERLAY)));
         let content_style = props.content_style;
         set_popup_style(&mut root, move || {
-            let look = if menu_as_sheet() {
-                sheet_look(t)
-            } else {
-                popup_look(t, side.get(), props.align.get())
-            };
+            if menu_as_sheet() {
+                return sheet_style(sheet_look(t), &content_style.get());
+            }
+            let look = popup_look(t, side.get(), props.align.get());
             Style::from(look).then(&content_style.get())
         });
     }
@@ -280,6 +281,26 @@ fn sheet_edges(t: Theme) -> StyleRefinement {
         .rounded_t(move || t.length(MENU_SHEET_RADIUS))
         .border_t(move || t.length(BORDER_WIDTH))
         .border_color(move || t.color(POPOVER_BORDER))
+}
+
+/// A sheet's `look` with the app's `contentStyle` over it, across the
+/// window whatever width the app gives: that one is the popup's (`w-56`,
+/// `{ width: 224 }`), and the same menu is a sheet on a phone, where it
+/// would leave the panel in the corner. Declarations, not the typed styles,
+/// which give way to the app's class.
+pub(crate) fn sheet_style(look: StyleRefinement, app: &Style) -> Style {
+    [
+        (StyleKey::Width, "100%"),
+        (StyleKey::MinWidth, "0%"),
+        (StyleKey::MaxWidth, "100%"),
+    ]
+    .into_iter()
+    .fold(Style::from(look).then(app), |style, (key, value)| match key
+        .parse_value(StyleValue::Str(value))
+    {
+        Ok(value) => style.with(key, value),
+        Err(_) => style,
+    })
 }
 
 /// A menu item's look.

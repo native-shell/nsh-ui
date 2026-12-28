@@ -35,7 +35,11 @@ use super::{
     typography::{font_weight, line_height},
 };
 use crate::{
-    components::{input, separator::SEPARATOR_THICKNESS},
+    components::{
+        dropdown_menu::{sheet_panel, sheet_style},
+        input,
+        separator::SEPARATOR_THICKNESS,
+    },
     foundation::popup::POPOVER_RADIUS,
     theme::host::host_choice,
     theme::{
@@ -680,14 +684,14 @@ pub(crate) use list_look;
 /// and `fit` wide (`nsh/base` makes it at least as wide as the trigger: a
 /// list with longer titles grows past it, its start edge still on the
 /// trigger's), or the menu's sheet without its padding on touch screens
-/// (the list has `menu-sheet-padding`); the app's `style` last.
+/// (the list has `menu-sheet-padding`), as wide as the window; the app's
+/// `style` last, but a sheet's width.
 pub(crate) fn list_surface(t: Theme, app: Style, fit: Points) -> Style {
-    let look = if list_as_sheet() {
-        crate::components::dropdown_menu::sheet_panel(t)
-    } else {
-        let least = t.length(MENU_MIN_WIDTH).max(fit);
-        super::popup::surface(StyleRefinement::default(), t).min_w(least)
-    };
+    if list_as_sheet() {
+        return sheet_style(sheet_panel(t), &app);
+    }
+    let least = t.length(MENU_MIN_WIDTH).max(fit);
+    let look = super::popup::surface(StyleRefinement::default(), t).min_w(least);
     Style::from(look).then(&app)
 }
 

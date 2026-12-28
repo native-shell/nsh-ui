@@ -1383,7 +1383,7 @@ fn content_placed(
         return panel(t, parts, max_width)
             .child(when(
                 move || close_button.get(),
-                move || close(t, parts, None, || px(0.0)),
+                move || close(t, parts, None, EdgeInsets::default),
             ))
             .into_element();
     };
@@ -1440,7 +1440,17 @@ fn content_placed(
             .pointer_events(takes)
             .child(when(
                 move || close_button.get(),
-                move || close(t, parts, Some(cancel.clone()), || px(0.0)),
+                // Filling the window, its padding starts inside the safe
+                // area: the "×" stays in the header's row.
+                move || {
+                    close(t, parts, Some(cancel.clone()), move || {
+                        if placed.full() {
+                            safe_area()
+                        } else {
+                            EdgeInsets::default()
+                        }
+                    })
+                },
             )),
         );
     d.in_modal(view().child(overlay_part).child(layer).into_element())
@@ -1456,7 +1466,7 @@ fn bottom_sheet(t: Theme, parts: Parts, close_button: Reactive<bool>) -> AnyElem
         return sheet_panel(t, parts, false, no_grabber)
             .child(when(
                 move || close_button.get(),
-                move || close(t, parts, None, || px(0.0)),
+                move || close(t, parts, None, EdgeInsets::default),
             ))
             .into_element();
     };
@@ -1473,10 +1483,14 @@ fn bottom_sheet(t: Theme, parts: Parts, close_button: Reactive<bool>) -> AnyElem
     let cancel = d.cancel.clone();
     // The "×" clears the right safe area the docked panel pads by.
     let inset = move || {
-        if floats(t, Placement::Bottom) {
+        let right = if floats(t, Placement::Bottom) {
             px(0.0)
         } else {
             safe_area().right
+        };
+        EdgeInsets {
+            right,
+            ..EdgeInsets::default()
         }
     };
     let layer = overlay()
@@ -1718,23 +1732,27 @@ fn full_screen(t: Theme, panel: View, placed: Placed) -> View {
 /// end on the content's trailing edge (`dialog-close-offset`), centered on
 /// the title's first line (`dialog-title-font-size`, the title's line
 /// height), so it sits in the header's row rather than above it.
-/// `inset`: the room the panel's edge leaves for the safe area (a bottom
-/// sheet's), added to that offset.
+/// `inset`: the room the panel's edges leave for the safe area (a bottom
+/// sheet's right one, a panel's that fills the window), added to those
+/// offsets.
 fn close(
     t: Theme,
     parts: Parts,
     cancel: Option<Rc<dyn Fn()>>,
-    inset: impl Fn() -> Points + 'static,
+    inset: impl Fn() -> EdgeInsets + Copy + 'static,
 ) -> impl IntoElement {
     let offset = move || t.length(DIALOG_CLOSE_OFFSET);
-    let top = move || offset() + (t.length(DIALOG_TITLE_FONT_SIZE) - t.length(ICON_SIZE_MD)) / 2.0;
+    let top = move || {
+        let line = (t.length(DIALOG_TITLE_FONT_SIZE) - t.length(ICON_SIZE_MD)) / 2.0;
+        offset() + line + inset().top
+    };
     close_button(
         t,
         CloseLook {
             class: parts.close_class,
             style: parts.close_style,
             top: Rc::new(top),
-            right: Rc::new(move || offset() + inset()),
+            right: Rc::new(move || offset() + inset().right),
             size: Rc::new(move || t.length(ICON_SIZE_MD)),
             color: Rc::new(move || t.color(DIALOG_FOREGROUND)),
             opacity: Rc::new(move || t.number(DIALOG_CLOSE_OPACITY)),
