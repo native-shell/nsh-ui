@@ -2,7 +2,7 @@
 // checkbox and radio items, rows of free content with descriptions, a file's
 // overflow menu, sizes and sides.
 
-import { keymap, signal, Text, View } from "nsh";
+import { keymap, platform, signal, Text, View } from "nsh";
 import {
   Badge,
   Button,
@@ -188,9 +188,10 @@ export function DropdownMenuPage() {
  */
 function AppHeader(props: { shown: boolean }) {
   const last = signal("");
-  const open = signal(true);
+  // Held open where it is a popup in its scene; on a touch screen it is a sheet over the whole page.
+  const open = signal(platform.desktop);
   return (
-    <View class="w-full min-h-[400px] justify-between">
+    <View class={`w-full justify-between gap-6 ${platform.desktop ? "min-h-[400px]" : ""}`}>
       <View class="flex-row items-center gap-4 rounded-xl border border-border bg-background px-4 py-3">
         <View class="flex-row items-center gap-2">
           <View class="size-7 items-center justify-center rounded-md bg-primary">

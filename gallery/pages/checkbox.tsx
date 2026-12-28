@@ -18,6 +18,7 @@ import {
   ThemeScope,
 } from "nsh-ui";
 import { Demo, Demos, Page, Row, Section } from "../ui/layout";
+import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -190,7 +191,7 @@ function TableDemo() {
   return (
     <Demo class="items-stretch">
       <View class="w-full max-w-[560px] self-center overflow-hidden rounded-lg border border-border">
-        <Table size="lg" accessibilityLabel="Invoices">
+        <Table size={narrow() ? "md" : "lg"} accessibilityLabel="Invoices">
           <TableHeader>
             <TableRow>
               <TableHead class="flex-none pl-4">
@@ -201,7 +202,7 @@ function TableDemo() {
                   onChange={(e) => picked.set(e.checked ? rows.map((r) => r.id) : [])}
                 />
               </TableHead>
-              <TableHead class="w-24 flex-none">
+              <TableHead class={narrow() ? "w-20 flex-none" : "w-24 flex-none"}>
                 <Text>Invoice</Text>
               </TableHead>
               <TableHead>
@@ -222,13 +223,13 @@ function TableDemo() {
                     onChange={(e) => picked.set(e.checked ? [...picked(), r.id] : picked().filter((x) => x !== r.id))}
                   />
                 </TableCell>
-                <TableCell class="w-24 flex-none">
+                <TableCell class={narrow() ? "w-20 flex-none" : "w-24 flex-none"}>
                   <Text>{r.id}</Text>
                 </TableCell>
                 <TableCell>
-                  <View class="flex-row items-center gap-2">
-                    <Text>{r.customer}</Text>
-                    <If when={r.status === "Pending"}>
+                  <View class="w-full flex-row items-center gap-2">
+                    <Text class="min-w-0 shrink truncate">{r.customer}</Text>
+                    <If when={r.status === "Pending" && !narrow()}>
                       <Badge variant="secondary">
                         <Text>Pending</Text>
                       </Badge>

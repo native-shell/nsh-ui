@@ -4,6 +4,7 @@
 import { signal, Text, View } from "nsh";
 import { Icon, type Size, Tree, type TreeEntry, type TreeItem } from "nsh-ui";
 import { Demo, Demos, Page, Row, Section } from "../ui/layout";
+import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -117,7 +118,7 @@ export function TreePage() {
           {sizes.map((size) => (
             <Row label={size}>
               <Tree
-                class="h-[160px] w-[240px]"
+                class={`${narrow() ? "h-[192px]" : "h-[160px]"} w-[240px]`}
                 size={size}
                 items={files}
                 defaultExpanded={["src", "src/theme"]}
@@ -190,8 +191,8 @@ function ExplorerDemo() {
   const selected = signal<string | null>("src/components/tree.rs");
   const opened = signal("tree.rs");
   return (
-    <View class="w-full max-w-[560px] flex-row rounded-xl border border-border bg-card">
-      <View class="w-[240px] border-r border-border p-1.5">
+    <View class={`w-full max-w-[560px] rounded-xl border border-border bg-card ${narrow() ? "" : "flex-row"}`}>
+      <View class={`border-border p-1.5 ${narrow() ? "border-b" : "w-[240px] border-r"}`}>
         <Tree
           class="h-[300px]"
           size="sm"
@@ -205,7 +206,7 @@ function ExplorerDemo() {
           accessibilityLabel="Files"
         />
       </View>
-      <View class="flex-1 gap-2 p-5">
+      <View class={`gap-2 p-5 ${narrow() ? "" : "flex-1"}`}>
         <Text class="text-sm font-medium text-foreground">{opened()}</Text>
         <Text class="text-xs text-muted-foreground">{`Selected: ${selected() ?? "nothing"}`}</Text>
         <Text class="text-xs text-muted-foreground">

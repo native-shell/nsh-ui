@@ -281,7 +281,7 @@ function ProjectTabs() {
   return (
     <Demo class="items-stretch justify-start">
       <Tabs defaultValue="overview" class="w-full gap-4">
-        <TabsList variant="line" accessibilityLabel="Project">
+        <TabsList variant="line" overflow="scroll" accessibilityLabel="Project">
           <TabsTrigger value="overview" icon="layout-dashboard">
             <Text>Overview</Text>
           </TabsTrigger>
@@ -331,7 +331,7 @@ function FilesDemo() {
   return (
     <Demo label={`${open().length} open`} class="items-stretch justify-start">
       <Tabs value={tab()} onChange={(e) => tab.set(e.value)} class="w-full">
-        <TabsList variant="enclosed" accessibilityLabel="Open files" class="w-full">
+        <TabsList variant="enclosed" overflow="scroll" accessibilityLabel="Open files" class="w-full">
           {open().map((name) => (
             <TabsTrigger value={name} onClose={() => close(name)}>
               <Text>{name}</Text>

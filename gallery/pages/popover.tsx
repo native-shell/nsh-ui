@@ -17,9 +17,11 @@ import {
   Switch,
 } from "nsh-ui";
 import { Demo, Demos, Page, Section } from "../ui/layout";
+import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
 
 const sides = ["top", "right", "bottom", "left"] as const;
+const toward = { top: "self-center", right: "self-start", bottom: "self-center", left: "self-end" };
 const aligns = ["start", "center", "end"] as const;
 const title = (s: string) => s[0].toUpperCase() + s.slice(1);
 
@@ -37,15 +39,20 @@ export function PopoverPage() {
       title="Popover"
       description="Rich content in a floating panel next to the button that opened it. A press outside or Escape closes it; on touch screens it stays anchored."
     >
-      <Demo hero texture="grid" class="pb-64 justify-start pt-16" inView={heroShown.set}>
+      <Demo hero texture="grid" class={`justify-start pt-16 ${narrow() ? "pb-72" : "pb-64"}`} inView={heroShown.set}>
         <DimensionsPopover shown={heroShown()} />
       </Demo>
 
       <Section title="Sides and alignment" description="On the trigger's side, flipped to the other when only that one has room; aligned to its start, center or end. Press each.">
         <Demos>
-          <Demo row label="Placement">
+          <Demo row={!narrow()} label="Placement">
             {sides.map((p) => (
-              <Popover placement={p} trigger={<Button variant="outline"><Text>{title(p)}</Text></Button>}>
+              <Popover
+                placement={p}
+                class={narrow() ? "w-52" : ""}
+                // In a phone's column, each at the edge its panel opens away from.
+                trigger={<Button variant="outline" class={narrow() ? toward[p] : ""}><Text>{title(p)}</Text></Button>}
+              >
                 <PopoverHeader>
                   <PopoverTitle>
                     <Text>{`Placed ${p}`}</Text>

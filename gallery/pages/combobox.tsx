@@ -3,7 +3,7 @@
 // while nothing is typed, sizes, groups and a long list, states, the empty
 // list, in a dialog.
 
-import { signal, Text, View } from "nsh";
+import { platform, signal, Text, View } from "nsh";
 import {
   Button,
   Combobox,
@@ -314,12 +314,13 @@ function StatesDemo() {
  */
 function MatchingDemo() {
   const shown = signal(false);
-  const open = signal(true);
-  const query = signal("san");
+  // On a touch screen the list is a sheet over the whole page: it opens on a press.
+  const open = signal(platform.desktop);
+  const query = signal(platform.desktop ? "san" : "");
   const picked = signal<string[]>(["sin"]);
   return (
     <Demo class="items-stretch justify-start" inView={shown.set}>
-      <View class="w-full max-w-[340px] min-h-[300px] gap-2">
+      <View class={`w-full max-w-[340px] gap-2 ${platform.desktop ? "min-h-[300px]" : ""}`}>
         <Label>
           <Text>Destinations</Text>
         </Label>

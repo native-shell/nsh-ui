@@ -71,8 +71,8 @@ function OrderCard() {
               <Text>Tracking</Text>
             </DescriptionTerm>
             <DescriptionDetails>
-              <View class="flex-row items-center gap-2">
-                <Text class="tabular-nums">1Z 999 AA1 0123 4567 84</Text>
+              <View class="w-full flex-row items-center gap-2">
+                <Text class="min-w-0 shrink tabular-nums">1Z 999 AA1 0123 4567 84</Text>
                 <Button
                   size="xs"
                   variant="ghost"

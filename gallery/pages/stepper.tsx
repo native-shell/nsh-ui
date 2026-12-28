@@ -56,7 +56,7 @@ export function StepperPage() {
           {[1, 3, 5].map((at) => (
             <View class="w-full max-w-[560px] self-center gap-2">
               <Text class="text-xs text-muted-foreground">{at > 4 ? "step 5: every step done" : `step ${at}`}</Text>
-              <Stepper step={at} accessibilityLabel={`Setup, step ${at}`}>
+              <Stepper step={at} orientation={narrow() ? "vertical" : "horizontal"} accessibilityLabel={`Setup, step ${at}`}>
                 <StepperItem step={1}>
                   <Text>Project</Text>
                 </StepperItem>

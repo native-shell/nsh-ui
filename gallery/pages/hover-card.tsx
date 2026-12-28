@@ -4,9 +4,11 @@
 import { signal, Text, View } from "nsh";
 import { Avatar, Badge, Button, HoverCard, Switch } from "nsh-ui";
 import { Demo, Demos, Page, Section } from "../ui/layout";
+import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
 
 const sides = ["top", "right", "bottom", "left"] as const;
+const toward = { top: "self-center", right: "self-start", bottom: "self-center", left: "self-end" };
 const title = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 const people = {
@@ -61,14 +63,15 @@ export function HoverCardPage() {
       </Section>
 
       <Section title="Sides and alignment" description="Shown here held open. On the trigger's side, flipped to the other when only that one has room.">
-        <Demo row class="gap-x-48 gap-y-32 py-32 px-40" inView={sidesShown.set}>
+        <Demo row={!narrow()} class={narrow() ? "gap-24 py-20" : "gap-x-48 gap-y-32 py-32 px-40"} inView={sidesShown.set}>
           {sides.map((p) => (
             <HoverCard
               placement={p}
               open={sidesShown()}
               class="w-44 p-3"
               trigger={
-                <Button variant="outline">
+                // In a phone's column, each at the edge its card opens away from.
+                <Button variant="outline" class={narrow() ? toward[p] : ""}>
                   <Text>{title(p)}</Text>
                 </Button>
               }

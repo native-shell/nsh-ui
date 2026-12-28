@@ -23,7 +23,7 @@ import { ColorEdit } from "./color-edit";
 import { Stepper } from "./controls";
 import { Glyph, RotateCcw } from "./icons";
 import { Section } from "./layout";
-import { compact } from "./screen";
+import { compact, narrow } from "./screen";
 
 /** The range and step a number token's stepper takes. */
 function rangeOf(name: string): { min: number; max: number; step: number; format?: (v: number) => string } {
@@ -85,49 +85,69 @@ function derivedText(name: string): string {
 
 function TokenRow(props: { name: string }) {
   const kind = kindOf(props.name);
-  return (
+  const Name = () => (
+    <View class="min-w-0 flex-row items-center gap-2">
+      <Text class="min-w-0 shrink font-mono text-xs text-foreground">{props.name}</Text>
+      <If when={isEdited(props.name)}>
+        <Badge variant="secondary">
+          <Text>Edited</Text>
+        </Badge>
+      </If>
+    </View>
+  );
+  const Derived = (own: { class?: string }) => (
+    <Text class={`font-mono text-xs text-muted-foreground ${own.class ?? ""}`}>{derivedText(props.name)}</Text>
+  );
+  const Value = () => (
+    <View class={`flex-row items-center justify-end gap-2 ${narrow() ? "" : "w-44"}`}>
+      {kind === "color" ? (
+        <>
+          <Text class="font-mono text-xs tabular-nums text-muted-foreground">{formatValue(props.name)}</Text>
+          <ColorEdit name={props.name} onChange={(v) => setToken(sectionOf(props.name), props.name, v)} />
+        </>
+      ) : (
+        <NumberEdit name={props.name} />
+      )}
+    </View>
+  );
+  const Reset = () => (
+    <View class="w-7 items-center">
+      <If when={isEdited(props.name)}>
+        <Button
+          variant="ghost"
+          size="xs"
+          class="w-6 px-0"
+          accessibilityLabel={`Reset ${props.name}`}
+          onPress={() => resetToken(props.name)}
+        >
+          <Glyph icon={RotateCcw} size={12} />
+        </Button>
+      </If>
+    </View>
+  );
+  // On a phone the name takes the row's first line: beside the stepper a long one has no room.
+  return narrow() ? (
+    <View class="gap-1 px-4 py-2.5">
+      <Name />
+      <View class="flex-row items-center gap-3">
+        <Derived class="min-w-0 flex-1" />
+        <Value />
+        <Reset />
+      </View>
+    </View>
+  ) : (
     <View class="min-h-12 flex-row items-center gap-4 px-4 py-2">
-      <View class="flex-1 gap-0.5">
-        <View class="flex-row items-center gap-2">
-          <Text class="font-mono text-xs text-foreground">
-            {props.name}
-          </Text>
-          <If when={isEdited(props.name)}>
-            <Badge variant="secondary">
-              <Text>Edited</Text>
-            </Badge>
-          </If>
-        </View>
+      <View class="min-w-0 flex-1 gap-0.5">
+        <Name />
         <If when={compact()}>
-          <Text class="font-mono text-xs text-muted-foreground">{derivedText(props.name)}</Text>
+          <Derived />
         </If>
       </View>
       <If when={!compact()}>
-        <Text class="w-56 font-mono text-xs text-muted-foreground">{derivedText(props.name)}</Text>
+        <Derived class="w-56" />
       </If>
-      <View class="w-44 flex-row items-center justify-end gap-2">
-        {kind === "color" ? (
-          <>
-            <Text class="font-mono text-xs tabular-nums text-muted-foreground">{formatValue(props.name)}</Text>
-            <ColorEdit name={props.name} onChange={(v) => setToken(sectionOf(props.name), props.name, v)} />
-          </>
-        ) : (
-          <NumberEdit name={props.name} />
-        )}
-      </View>
-      <View class="w-7 items-center">
-        <If when={isEdited(props.name)}>
-          <Button
-            variant="ghost"
-            size="xs"
-            class="w-6 px-0"
-            accessibilityLabel={`Reset ${props.name}`}
-            onPress={() => resetToken(props.name)}
-          >
-            <Glyph icon={RotateCcw} size={12} />
-          </Button>
-        </If>
-      </View>
+      <Value />
+      <Reset />
     </View>
   );
 }

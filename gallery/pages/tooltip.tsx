@@ -154,7 +154,7 @@ function Toolbar(props: { shown: boolean }) {
           }
         />
       ))}
-      <Separator orientation="vertical" class="mx-1 h-5" />
+      <Separator orientation="vertical" class="mx-1 h-5 self-center" />
       <Button variant="ghost" size="sm" iconEnd="chevron-down">
         <Text>More</Text>
       </Button>

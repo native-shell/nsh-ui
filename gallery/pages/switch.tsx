@@ -4,6 +4,7 @@
 import { signal, Text, View } from "nsh";
 import { Badge, Separator, type Size, Switch, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "nsh-ui";
 import { Demo, Demos, Page, Row, Section } from "../ui/layout";
+import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -119,7 +120,7 @@ function SizesDemo() {
     <Demo class="items-stretch">
       {sizes.map((size) => (
         <Row label={size}>
-          <View class="flex-row items-center gap-8">
+          <View class={`flex-row items-center ${narrow() ? "gap-5" : "gap-8"}`}>
             <Switch size={size} checked={on()} onChange={(e) => on.set(e.checked)}>
               <Text>Airplane mode</Text>
             </Switch>

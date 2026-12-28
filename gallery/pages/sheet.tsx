@@ -21,6 +21,7 @@ import {
   toast,
 } from "nsh-ui";
 import { Demo, Demos, Page, Section } from "../ui/layout";
+import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
 
 export function SheetPage() {
@@ -100,7 +101,7 @@ function ProfileFields(props: { name?: Signal<InputRef | undefined> }) {
 /** The panel drawn in place: the look of an open sheet at the right. */
 function ProfilePanel() {
   return (
-    <SheetContent class="h-[420px]">
+    <SheetContent class={`h-[420px] ${narrow() ? "w-full" : ""}`}>
       <ProfileBody />
     </SheetContent>
   );

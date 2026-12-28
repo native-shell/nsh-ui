@@ -156,7 +156,7 @@ export function ButtonPage() {
           </Demo>
           <Demo row label="Disabled in colors of its own (button-presentation-disabled 1, button-opacity-disabled 1)">
             <ThemeScope
-              class="flex-row flex-wrap gap-2"
+              class="w-full flex-row flex-wrap justify-center gap-2"
               tokens={{ "button-presentation-disabled": "1", "button-opacity-disabled": "1" }}
             >
               {variants.map(({ variant, label }) => (

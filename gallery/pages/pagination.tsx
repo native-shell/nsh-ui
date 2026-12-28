@@ -44,7 +44,7 @@ export function PaginationPage() {
 
       <Section title="Disabled" description="No item takes a press or the focus while the results load.">
         <Demo class="items-stretch">
-          <Pagination page={3} totalPages={12} disabled accessibilityLabel="Results pages, loading" />
+          <Pagination page={3} totalPages={narrow() ? 5 : 12} disabled accessibilityLabel="Results pages, loading" />
         </Demo>
       </Section>
 
@@ -68,7 +68,11 @@ function HeroDemo() {
             </View>
           ))}
         </View>
-        <Pagination page={page()} totalPages={pages} visiblePages={narrow() ? 5 : 7} onChange={({ page: next }) => page.set(next)} accessibilityLabel="Results pages" />
+        <Pagination page={page()} totalPages={pages} compact={narrow()} visiblePages={7} onChange={({ page: next }) => page.set(next)} accessibilityLabel="Results pages">
+          <If when={narrow()}>
+            <Text class="px-2 text-sm tabular-nums text-muted-foreground">{`${page()} / ${pages}`}</Text>
+          </If>
+        </Pagination>
       </View>
     </Demo>
   );
@@ -93,7 +97,7 @@ function SizedPager(props: { size: Size }) {
     <Pagination
       size={props.size}
       page={page()}
-      totalPages={10}
+      totalPages={narrow() ? 4 : 10}
       class="justify-start"
       onChange={({ page: next }) => page.set(next)}
       accessibilityLabel={`Pages, ${props.size}`}

@@ -18,6 +18,7 @@ import {
 } from "nsh-ui";
 import { numberOf } from "../theme";
 import { Caption, Demo, Page, Row, Section } from "../ui/layout";
+import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
 
 type Task = { id: string; title: string; status: string; assignee: string; due: string };
@@ -46,6 +47,12 @@ const columns: DataTableColumn[] = [
   { key: "status", title: "Status", width: 112 },
   { key: "assignee", title: "Assignee", width: 96 },
   { key: "due", title: "Due", width: 64 },
+];
+
+// At phone widths: the task and its status, so the table fits.
+const narrowColumns: DataTableColumn[] = [
+  { key: "title", title: "Task", grow: 1, minWidth: 140 },
+  { key: "status", title: "Status", width: 100 },
 ];
 
 const sizes: Size[] = ["sm", "md", "lg"];
@@ -88,7 +95,7 @@ export function SelectionBarPage() {
         title="A dark bar, its own words"
         description="appearance draws the bar, and the menus it opens, in the dark values on a light page. label says what is selected; a filled Button stands out as the main action."
       >
-        <Demo class="items-stretch">
+        <Demo class={`items-stretch ${narrow() ? "px-0" : ""}`}>
           <View class="h-[120px] w-full">
             <SelectionBar
               placement="container"
@@ -109,7 +116,9 @@ export function SelectionBarPage() {
                   <Text>Partners</Text>
                 </DropdownMenuItem>
               </DropdownMenu>
-              <SelectionBarAction icon="archive" label="Archive" />
+              <If when={!narrow()}>
+                <SelectionBarAction icon="archive" label="Archive" />
+              </If>
               <Button size="md" onPress={() => toast("2 contacts merged")}>
                 <Text>Merge</Text>
               </Button>
@@ -123,8 +132,10 @@ export function SelectionBarPage() {
         description="Step by step, each while the one before does not fit: the actions with an icon show it alone (the label in a tooltip and in what screen readers say), then the count shows its number alone (screen readers still hear the words), then the actions scroll sideways, fading out where more of them are."
       >
         <Demo class="items-center gap-6">
-          <Panel width={440} caption="440 points: icons alone" />
-          <Panel width={340} caption="340 points: the number alone" />
+          <If when={!narrow()}>
+            <Panel width={440} caption="440 points: icons alone" />
+            <Panel width={340} caption="340 points: the number alone" />
+          </If>
           <Panel width={260} caption="260 points: the actions scroll" />
         </Demo>
       </Section>
@@ -183,7 +194,7 @@ function HeroDemo() {
           <DataTable
             class="flex-1"
             accessibilityLabel="Tasks"
-            columns={columns}
+            columns={narrow() ? narrowColumns : columns}
             data={tasks()}
             rowSelectable={false}
             checkboxColumn
