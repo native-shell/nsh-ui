@@ -115,6 +115,27 @@ export function DatePickerPage() {
       </Section>
 
       <Section
+        title="Clear button"
+        description="With cleanable, a clear button sits at the field's end while a value is set, and Delete or Backspace clears the focused field without opening the popup."
+      >
+        <Demos>
+          <Demo label="Controlled">
+            <ClearableDatePicker />
+          </Demo>
+          <Demo label="Range, with confirm">
+            <DatePicker
+              class="w-64"
+              cleanable
+              confirm
+              range
+              defaultValue={["2026-12-14", "2026-12-16"]}
+              accessibilityLabel="Period, with a clear button"
+            />
+          </Demo>
+        </Demos>
+      </Section>
+
+      <Section
         title="Ranges and presets"
         description="With range the first press starts the range and the second ends it and closes the popup. Presets sit beside the calendar on desktops and above it in a sheet; past days are out of reach here."
       >
@@ -312,6 +333,23 @@ function MeetingForm() {
 }
 
 /** A report's period: two months, presets from today. */
+function ClearableDatePicker() {
+  const date = signal<DatePickerValue>("2026-12-15");
+  return (
+    <View class="w-full max-w-64 gap-2">
+      <DatePicker
+        class="w-full"
+        cleanable
+        value={date()}
+        onChange={({ value }) => date.set(value)}
+        placeholder="Pick a date"
+        accessibilityLabel="Date, with a clear button"
+      />
+      <Text class="text-xs text-muted-foreground">{`value: ${date() ? String(date()) : "null"}`}</Text>
+    </View>
+  );
+}
+
 function PeriodDemo() {
   const today = isoDate(new Date());
   const period = signal<DatePickerValue>([addDays(today, 7), addDays(today, 20)]);

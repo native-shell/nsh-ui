@@ -286,3 +286,161 @@ fn a_value_given_later_is_warned_about() {
         "a `Textarea`'s `value` went from unset to set"
     ));
 }
+
+/// Cleanable textareas: controlled, uncontrolled, capped, locked, unstyled,
+/// and inside an `InputGroup`.
+#[component]
+fn CleanableAreas() -> impl IntoElement {
+    let note = signal(String::from("First line\nSecond line"));
+    let blurs = signal(0u32);
+    view()
+        .w(px(320.0))
+        .gap(px(8.0))
+        .child(
+            textarea()
+                .cleanable(true)
+                .test_id("note")
+                .input_test_id("note-input")
+                .value(move || Some(note.get().into()))
+                .on_change(move |value: &String| note.set(value.clone()))
+                .on_blur(move || blurs.update(|n| *n += 1))
+                .accessibility_label("Note"),
+        )
+        .child(
+            textarea()
+                .cleanable(true)
+                .default_value("draft")
+                .accessibility_label("Draft"),
+        )
+        .child(
+            textarea()
+                .cleanable(true)
+                .test_id("capped-cleanable")
+                .max_h(px(120.0))
+                .accessibility_label("CappedCleanable"),
+        )
+        .child(
+            textarea()
+                .cleanable(true)
+                .disabled(true)
+                .default_value("locked")
+                .accessibility_label("Off"),
+        )
+        .child(
+            textarea()
+                .cleanable(true)
+                .readonly(true)
+                .default_value("shown")
+                .accessibility_label("Read"),
+        )
+        .child(
+            textarea()
+                .cleanable(true)
+                .variant(InputVariant::Unstyled)
+                .default_value("bare")
+                .accessibility_label("BareCleanable"),
+        )
+        .child(
+            nsh_ui::input_group().child(
+                textarea()
+                    .cleanable(true)
+                    .default_value("grouped")
+                    .accessibility_label("GroupedCleanable"),
+            ),
+        )
+        .child(text(move || {
+            format!("note:{}|blur:{}", note.get(), blurs.get())
+        }))
+}
+
+#[test]
+fn a_clear_button_sits_at_the_top_end_and_empties_controlled_and_uncontrolled_textareas() {
+    let mut app = start::<CleanableAreas>(true);
+    // Only Note and Draft show clear buttons; CappedCleanable is empty, and
+    // disabled, readonly, unstyled and grouped textareas draw none.
+    assert_eq!(app.screen().count("role:button[Clear]").unwrap(), 2);
+    let field = app.screen().layout("id:note").unwrap().unwrap().bounds;
+    let text = app
+        .screen()
+        .layout("id:note-input")
+        .unwrap()
+        .unwrap()
+        .bounds;
+    let button = app
+        .screen()
+        .layout("role:button[Clear] >> nth=0")
+        .unwrap()
+        .unwrap()
+        .bounds;
+    let field_end = field.origin.x.0 + field.size.width.0;
+    let button_end = button.origin.x.0 + button.size.width.0;
+    assert_eq!(field_end - button_end, 4.0, "{field:?} {button:?}");
+    assert_eq!(
+        button.origin.y.0 - field.origin.y.0,
+        4.0,
+        "{field:?} {button:?}"
+    );
+    assert!(
+        text.origin.x.0 + text.size.width.0 <= button.origin.x.0,
+        "{field:?} {text:?} {button:?}"
+    );
+    assert_eq!(button.size.width.0, 24.0);
+    assert_eq!(button.size.height.0, 24.0);
+
+    // Focus, then clear: value empties and focus stays in the textarea.
+    app.type_text("label:Note", "!").unwrap();
+    app.press("role:button[Clear] >> nth=0").unwrap();
+    app.wait_for("text:note:|blur:0").unwrap();
+    assert_eq!(app.screen().input_text("label:Note").unwrap(), Some(""));
+    assert_eq!(app.screen().count("role:button[Clear]").unwrap(), 1);
+
+    // Uncontrolled textarea empties and restores the button on typing.
+    app.press("role:button[Clear] >> nth=0").unwrap();
+    app.wait_until("draft empty", std::time::Duration::from_secs(1), |s| {
+        s.input_text("label:Draft") == Ok(Some(""))
+    })
+    .unwrap();
+    assert_eq!(app.screen().count("role:button[Clear]").unwrap(), 0);
+    app.type_text("label:Draft", "x").unwrap();
+    assert_eq!(app.screen().count("role:button[Clear]").unwrap(), 1);
+}
+
+#[test]
+fn a_cleanable_textarea_keeps_growing_and_respects_max_height() {
+    let mut app = start::<CleanableAreas>(true);
+    assert_eq!(height(&app, "id:capped-cleanable"), 64.0);
+    app.type_text("label:CappedCleanable", "a").unwrap();
+    for _ in 0..10 {
+        app.submit("label:CappedCleanable").unwrap();
+    }
+    assert_eq!(height(&app, "id:capped-cleanable"), 120.0);
+}
+
+#[test]
+fn without_cleanable_test_id_and_class_stay_on_the_textarea_root() {
+    #[component]
+    fn Plain() -> impl IntoElement {
+        view().w(px(320.0)).items_start().child(
+            textarea()
+                .test_id("plain")
+                .app_class("w-40")
+                .accessibility_label("Plain"),
+        )
+    }
+    let app = start::<Plain>(true);
+    assert_eq!(app.screen().count("role:button[Clear]").unwrap(), 0);
+    assert_eq!(
+        app.screen().id("id:plain").unwrap(),
+        app.screen().id("label:Plain").unwrap()
+    );
+    assert_eq!(
+        app.screen()
+            .layout("id:plain")
+            .unwrap()
+            .unwrap()
+            .bounds
+            .size
+            .width,
+        px(160.0)
+    );
+}

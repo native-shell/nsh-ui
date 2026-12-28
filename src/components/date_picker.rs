@@ -19,7 +19,9 @@ use nsh_base::{
     terminal::is_terminal, time_field as base_time_field,
 };
 use nsh_core::{
-    element::{Renderer, Style, StyleRefinement, TextPartStyle, component_ref, layout_rtl},
+    element::{
+        Renderer, Style, StyleRefinement, TextPartStyle, component_ref, layout_rtl, screen_reader,
+    },
     keymap::When,
     prelude::*,
 };
@@ -51,8 +53,10 @@ use crate::{
     foundation::{
         class::Classes,
         field::{
-            self, INPUT_BORDER_FOCUS, INPUT_BORDER_INVALID, INPUT_FOREGROUND,
-            INPUT_PLACEHOLDER_FOREGROUND, Joined, Kind, popup_field_look,
+            self, INPUT_BORDER_FOCUS, INPUT_BORDER_INVALID, INPUT_CLEAR_BUTTON_FOREGROUND,
+            INPUT_FOREGROUND, INPUT_PLACEHOLDER_FOREGROUND, Joined, Kind, field_button_frame,
+            field_button_hover, field_button_inner_inset, field_button_inset, field_button_side,
+            popup_field_look,
         },
         field_ref::FieldRef,
         icon::{IconName, icon_size_token, icon_view, provide_icon_size, provide_text_color},
@@ -71,8 +75,8 @@ use crate::{
         Theme,
         seeds::SPACING,
         semantic::{
-            BORDER, BORDER_WIDTH, FONT_WEIGHT_SEMIBOLD, MUTED_FOREGROUND, OVERLAY,
-            POPOVER_FOREGROUND, RING, RING_WIDTH, TEXT_CONTROL_XS, TEXT_SM,
+            BORDER, BORDER_WIDTH, FONT_WEIGHT_SEMIBOLD, MUTED_FOREGROUND, OPACITY_DISABLED,
+            OVERLAY, POPOVER_FOREGROUND, RING, RING_WIDTH, TEXT_CONTROL_XS, TEXT_SM,
         },
         theme,
     },
@@ -244,6 +248,12 @@ pub struct DatePickerProps {
     /// The app's own trigger in place of the field (an icon `Button` in a
     /// toolbar): it is placed against and announced as the combobox.
     pub trigger: Prop<Option<Slot>>,
+    /// A clear button at the field's end while a value is set, and Delete /
+    /// Backspace on the focused closed field: a press reports
+    /// `onChange({ value: null })` without opening the popup. Ignored when
+    /// the app supplies its own `trigger`.
+    #[prop(default)]
+    pub cleanable: Prop<bool>,
     /// What screen readers call it (what the date is about).
     pub accessibility_label: Prop<Option<SharedString>>,
     /// The title of the sheet's header row (touch screens, while the host
@@ -272,6 +282,13 @@ pub struct DatePickerProps {
     /// The inline style of the field's `calendar` icon.
     #[prop(default)]
     pub icon_style: Prop<Style>,
+    /// Tailwind classes of the clear button (`cleanable`), after its own
+    /// look.
+    pub clear_button_class: Prop<Option<SharedString>>,
+    /// The inline style of the clear button (`cleanable`), after its own
+    /// look and `clearButtonClass`.
+    #[prop(default)]
+    pub clear_button_style: Prop<Style>,
     /// Tailwind classes of the popup (or sheet): they add to the library's
     /// look but cannot override what it sets inline (fill, edge, corners,
     /// shadow).
@@ -489,10 +506,15 @@ pub fn DatePicker(props: DatePickerProps, cx: Scope<DatePickerEvent>) -> impl In
             request,
         );
     }
+    let has_custom_trigger = props.trigger.with_untracked(Option::is_some);
+    let cleanable = move || props.cleanable.get() && !has_custom_trigger;
+    let clear_shown = move || cleanable() && current.with(|v| v.start().is_some());
     let mut root = base_date_picker()
         .value(move || DatePickerValue::Controlled(current.get()))
         .open(move || Some(is_open()))
         .range(props.range)
+        .cleanable(cleanable)
+        .clear_button_accessibility_label(move || Some(labels::text(Label::Clear)))
         .disabled(disabled)
         .accessibility_label(props.accessibility_label)
         .date_format(move || Some(SharedString::from(format.get())))
@@ -526,6 +548,11 @@ pub fn DatePicker(props: DatePickerProps, cx: Scope<DatePickerEvent>) -> impl In
                 own.set(picked.value);
             }
             cx.emit(DatePickerEvent::Change(*picked));
+            // Only clearing reports none: the button the focus (or a screen
+            // reader's cursor) was on is gone, so it returns to the field.
+            if picked.value.start().is_none() && (is_desktop() || untracked(screen_reader)) {
+                trigger_ref.focus();
+            }
         })
         .on_open_change(move |e: &BaseDatePickerEvent| {
             if let BaseDatePickerEvent::OpenChange(open, reason) = e {
@@ -565,7 +592,7 @@ pub fn DatePicker(props: DatePickerProps, cx: Scope<DatePickerEvent>) -> impl In
         .into_element();
     }
 
-    root = if props.trigger.with_untracked(Option::is_some) {
+    root = if has_custom_trigger {
         // The app's trigger: what a label's press focuses and the field's
         // description describes.
         root.trigger(props.trigger.place(move |trigger| {
@@ -581,9 +608,11 @@ pub fn DatePicker(props: DatePickerProps, cx: Scope<DatePickerEvent>) -> impl In
             format,
             trigger_ref,
             joined,
+            clear_shown,
             is_open,
         ))
     };
+    root = root.clear_button(clear_icon(t, size));
     root = root
         .popup_class(props.content_class)
         // No `onPosition` on a date picker: no slide, zooming from the
@@ -717,6 +746,24 @@ pub fn DatePicker(props: DatePickerProps, cx: Scope<DatePickerEvent>) -> impl In
     parts.time_field_style =
         bound(move || time_field::field_shadow(t, props.time_field_style.get()));
     parts.segment_style = props.segment_style;
+    let disabled_memo = computed(disabled);
+    parts.clear_button_style = bound(move || {
+        clear_style(
+            t,
+            size.get(),
+            disabled_memo.get(),
+            props.clear_button_style.get(),
+        )
+    });
+    parts.clear_button_class = Prop::from(IntoReactive::<Option<SharedString>>::into_reactive(
+        move || {
+            Some(clear_class(
+                t,
+                disabled_memo.get(),
+                props.clear_button_class.get(),
+            ))
+        },
+    ));
     root.into_element()
 }
 
@@ -798,12 +845,51 @@ fn bound(f: impl Fn() -> Style + 'static) -> Prop<Style> {
     Prop::from(IntoReactive::<Style>::into_reactive(f))
 }
 
+/// The cross inside a `cleanable` date picker's clear button, matching
+/// `Input`'s clear button icon color and size.
+fn clear_icon(t: Theme, size: Memo<Size>) -> impl IntoElement {
+    icon_view(
+        t,
+        || IconName::X,
+        move || t.length(icon_size_token(size.get())),
+    )
+    .text_color(move || t.color(INPUT_CLEAR_BUTTON_FOREGROUND))
+}
+
+/// The clear button's frame over the field's end: the square of a button
+/// in a field, inset 4 (its place is `clear_class`'s); dimmed with the
+/// field while disabled. Matches `Input`'s and `Select`'s clear buttons.
+fn clear_style(t: Theme, size: Size, disabled: bool, app: Style) -> Style {
+    let look = field_button_frame(StyleRefinement::default(), t, size)
+        .cursor(Cursor::Default)
+        .opacity(if disabled {
+            t.number(OPACITY_DISABLED)
+        } else {
+            1.0
+        });
+    Style::from(look).then(&app)
+}
+
+/// The clear button's place (over the field's end, `end` so a right-to-left
+/// layout mirrors it) and the ghost button's hover fill (none while
+/// disabled), followed by the app's `clearButtonClass`.
+fn clear_class(t: Theme, disabled: bool, app: Option<SharedString>) -> SharedString {
+    let classes = Classes::new().push("absolute top-[4px] end-[4px]");
+    let classes = if disabled {
+        classes
+    } else {
+        field_button_hover(classes, t)
+    };
+    classes.then(app)
+}
+
 /// The field: the `calendar` icon, then the value in the format or the
 /// placeholder, both muted without a value. `nsh/base` makes it the
 /// combobox (its role, value, states, keys and press) and places the popup
 /// against it. Its view carries `trigger_ref` and the field's described-by
 /// target: `nsh/base`'s slot binds them to the combobox element it makes of
 /// it.
+#[allow(clippy::too_many_arguments)]
 fn field_trigger(
     props: DatePickerProps,
     t: Theme,
@@ -811,6 +897,7 @@ fn field_trigger(
     format: Memo<String>,
     trigger_ref: ElementRef,
     joined: Joined,
+    clear_shown: impl Fn() -> bool + Copy + 'static,
     open: impl Fn() -> bool + Copy + 'static,
 ) -> View {
     let size = move || props.size.get();
@@ -832,7 +919,18 @@ fn field_trigger(
         .items_center()
         .gap(move || t.length(SPACING) * 2.0)
         .h(height)
-        .px(move || t.length(input::padding_token(size())))
+        .ps(move || t.length(input::padding_token(size())))
+        // When the calendar icon is at the start and the clear button is
+        // shown at the end, leave the button's square plus Input's 4pt gap
+        // between the text and the button. When the icon is at the end, the
+        // clear button takes its place directly (as Select's).
+        .pe(move || {
+            if clear_shown() && DatePickerIconSide::of(t) == DatePickerIconSide::Start {
+                field_button_inner_inset(t) + field_button_side(t, size()) + field_button_inset(t)
+            } else {
+                t.length(input::padding_token(size()))
+            }
+        })
         .text_size(font_size)
         .line_height(move || line_height(font_size()))
         .font_weight(FontWeight::NORMAL)
@@ -855,13 +953,22 @@ fn field_trigger(
                 }
             })
         });
-    let calendar = move || {
+    let calendar = move |at_end: bool| {
         icon_view(
             t,
             || IconName::Calendar,
             move || t.length(icon_size_token(size())),
         )
         .text_color(color)
+        // When at the end, the clear button takes its place while shown:
+        // kept transparent so the value's width does not jump.
+        .opacity(move || {
+            if at_end && clear_shown() {
+                0.0_f32
+            } else {
+                1.0
+            }
+        })
         .app_class(props.icon_class)
         .inline_style(move || props.icon_style.get())
     };
@@ -871,7 +978,7 @@ fn field_trigger(
     let icon = move |at_end: bool| {
         when(
             move || (DatePickerIconSide::of(t) == DatePickerIconSide::End) == at_end,
-            calendar,
+            move || calendar(at_end),
         )
     };
     let value = text(move || {
@@ -1512,10 +1619,45 @@ fn confirmed(
             .into_element()
     };
 
+    let has_custom_trigger = props.trigger.with_untracked(Option::is_some);
+    let cleanable = move || props.cleanable.get() && !has_custom_trigger;
+    let clear_shown = move || cleanable() && current.with(|v| v.start().is_some());
+    let clear = move || {
+        if untracked(disabled) {
+            return;
+        }
+        let cleared = shaped(DateTime::default(), props.range.get_untracked());
+        if props.value.get_untracked() == DatePickerValue::Uncontrolled {
+            own.set(cleared);
+        }
+        let mut picked = PickedDate::default();
+        picked.value = cleared;
+        picked.time_precision = props.time_precision.get_untracked();
+        cx.emit(DatePickerEvent::Change(picked));
+        if is_desktop() || untracked(screen_reader) {
+            trigger_ref.focus();
+        }
+    };
+    let clear_btn = move || {
+        when(clear_shown, move || {
+            view()
+                .role(AccessibilityRole::Button)
+                .label(move || labels::text(Label::Clear))
+                .focusable(false)
+                .disabled(disabled)
+                .hit_slop(move || vertical_hit_slop(t, field_button_side(t, size.get())))
+                .on_press(clear)
+                .app_class(move || Some(clear_class(t, disabled(), props.clear_button_class.get())))
+                .inline_style(move || {
+                    clear_style(t, size.get(), disabled(), props.clear_button_style.get())
+                })
+                .child(clear_icon(t, size))
+        })
+    };
+
     // The field's keys while it has the focus, as `nsh/base`'s `DatePicker`
-    // binds them: Return opens and closes. Delete and Backspace clear only
-    // a `cleanable` picker there, which this one is not (no `cleanable`
-    // yet), so they are not bound.
+    // binds them: Return opens and closes; Delete and Backspace clear the
+    // closed field when `cleanable`.
     let focused = signal(false);
     effect(move || {
         if !focused.get() || disabled() {
@@ -1531,6 +1673,20 @@ fn confirmed(
             },
             move |_| request(!untracked(is_open), OpenChangeReason::TriggerPress),
         );
+        if !is_open() && clear_shown() {
+            for key in ["backspace", "delete"] {
+                on_key_with(
+                    key,
+                    KeyOptions {
+                        when: When::NotEditing,
+                        repeat: false,
+                        for_focus: true,
+                        ..Default::default()
+                    },
+                    move |_| clear(),
+                );
+            }
+        }
     });
 
     // The field (or the app's trigger) as `nsh/base`'s `DatePicker` makes
@@ -1567,7 +1723,7 @@ fn confirmed(
                 })
         };
     }
-    let trigger = if props.trigger.with_untracked(Option::is_some) {
+    let trigger = if has_custom_trigger {
         props.trigger.place(move |trigger| {
             combobox!(
                 trigger
@@ -1583,6 +1739,7 @@ fn confirmed(
             format,
             trigger_ref,
             joined,
+            clear_shown,
             is_open
         ))
         .into_element()
@@ -1640,8 +1797,10 @@ fn confirmed(
         layer.__element().__props_mut().popup_style =
             bound(move || sheet_style(sheet_panel(t), &props.content_style.get()));
         return view()
+            .relative()
             .app_class(root_class)
             .child(trigger)
+            .child(clear_btn())
             .child(layer)
             .into_element();
     }
@@ -1692,7 +1851,12 @@ fn confirmed(
             popup::surface(StyleRefinement::default(), t).min_w(width.get().unwrap_or_default());
         Style::from(look).then(&props.content_style.get())
     });
-    view().app_class(root_class).child(layer).into_element()
+    view()
+        .relative()
+        .app_class(root_class)
+        .child(layer)
+        .child(clear_btn())
+        .into_element()
 }
 
 /// The title a list's sheet shows: `sheetTitle`, else `accessibilityLabel`,

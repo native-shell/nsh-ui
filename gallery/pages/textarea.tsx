@@ -85,6 +85,24 @@ export function TextareaPage() {
         </Demos>
       </Section>
 
+      <Section title="Clear button" description="With cleanable, a clear button sits at the top end while the textarea holds text, matching Input's clear button.">
+        <Demos>
+          <Demo label="Controlled">
+            <ClearableTextarea />
+          </Demo>
+          <Demo label="Uncontrolled">
+            <View class="w-full max-w-72">
+              <Textarea
+                cleanable
+                defaultValue={"First line\nSecond line"}
+                placeholder="Notes"
+                accessibilityLabel="Notes, with a clear button"
+              />
+            </View>
+          </Demo>
+        </Demos>
+      </Section>
+
       <Section title="Return sends" description={`With submitBehavior="submit", Return sends the message, Shift+Return breaks the line.`}>
         <Composer />
       </Section>
@@ -130,6 +148,22 @@ function FeedbackForm() {
           <Text>Send feedback</Text>
         </Button>
       </View>
+    </View>
+  );
+}
+
+function ClearableTextarea() {
+  const note = signal("Draft notes for the weekly review.");
+  return (
+    <View class="w-full max-w-72 gap-2">
+      <Textarea
+        cleanable
+        value={note()}
+        onChange={({ value }) => note.set(value)}
+        placeholder="Notes"
+        accessibilityLabel="Controlled notes, with a clear button"
+      />
+      <Text class="text-xs text-muted-foreground">{`value: "${note()}"`}</Text>
     </View>
   );
 }

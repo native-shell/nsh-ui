@@ -1865,3 +1865,156 @@ fn a_focused_presets_ring_is_inside_and_keeps_the_order() {
         app.press_key("ArrowDown").unwrap();
     }
 }
+
+/// Cleanable date pickers: default controlled, uncontrolled range, confirmed
+/// controlled, disabled, end-icon, and custom trigger.
+#[component]
+fn CleanablePickers() -> impl IntoElement {
+    let due = signal(DateTime::from(d(2026, 10, 5)));
+    let confirmed_due = signal(DateTime::from(d(2026, 11, 12)));
+    let log = signal(Vec::<String>::new());
+    let note = move |s: String| log.update(|l| l.push(s));
+    view()
+        .pt(px(20.0))
+        .pl(px(20.0))
+        .w(px(360.0))
+        .gap(px(8.0))
+        .child(
+            date_picker()
+                .cleanable(true)
+                .app_class("w-60")
+                .value(move || due.get())
+                .accessibility_label("Due")
+                .on_change(move |picked: &PickedDate| {
+                    note(format!("due:{:?}", picked.value.start().map(|v| v.date())));
+                    due.set(picked.value);
+                }),
+        )
+        .child(
+            date_picker()
+                .cleanable(true)
+                .range(true)
+                .app_class("w-60")
+                .default_value(DateTime::from((d(2026, 12, 14), d(2026, 12, 16))))
+                .accessibility_label("Range"),
+        )
+        .child(
+            date_picker()
+                .cleanable(true)
+                .confirm(true)
+                .app_class("w-60")
+                .value(move || confirmed_due.get())
+                .accessibility_label("Confirmed")
+                .on_change(move |picked: &PickedDate| {
+                    note(format!(
+                        "confirmed:{:?}",
+                        picked.value.start().map(|v| v.date())
+                    ));
+                    confirmed_due.set(picked.value);
+                }),
+        )
+        .child(
+            date_picker()
+                .cleanable(true)
+                .disabled(true)
+                .default_value(DateTime::from(d(2026, 10, 8)))
+                .accessibility_label("Locked"),
+        )
+        .child(
+            date_picker()
+                .cleanable(true)
+                .default_value(DateTime::from(d(2026, 10, 9)))
+                .trigger(button().child("Custom"))
+                .accessibility_label("CustomTrigger"),
+        )
+        .child(text(move || format!("log:{}", log.get().join(","))))
+}
+
+#[test]
+fn a_cleanable_date_picker_places_and_presses_its_clear_button() {
+    let mut app = start::<CleanablePickers>(true);
+    // Due, Range, Confirmed, and dimmed Locked; CustomTrigger ignores cleanable.
+    assert_eq!(app.screen().count("role:button[Clear]").unwrap(), 4);
+
+    // Check clear button geometry against Input's 4pt top/end inset & 24x24pt size.
+    for (combo, nth) in [("Due", 0), ("Confirmed", 2)] {
+        let field = bounds(&app, &combobox(combo));
+        let clear = bounds(&app, &format!("role:button[Clear] >> nth={nth}"));
+        assert_eq!(
+            (field.origin.x.0 + field.size.width.0) - (clear.origin.x.0 + clear.size.width.0),
+            4.0,
+            "{combo}: {field:?} {clear:?}"
+        );
+        assert_eq!(
+            clear.origin.y.0 - field.origin.y.0,
+            4.0,
+            "{combo}: {field:?} {clear:?}"
+        );
+        assert_eq!(clear.size.width.0, 24.0, "{combo}");
+        assert_eq!(clear.size.height.0, 24.0, "{combo}");
+    }
+
+    // Pressing Due's clear button clears without opening the popup.
+    app.press("role:button[Clear] >> nth=0").unwrap();
+    app.wait_for("text:log:due:None").unwrap();
+    app.run_for(Duration::from_millis(100)).unwrap();
+    assert!(!app.shows("Oct 5, 2026"));
+    assert!(!app.screen().matches(&day("2026-10-05")).unwrap());
+    assert_eq!(app.screen().count("role:button[Clear]").unwrap(), 3);
+
+    // Pressing Confirmed's clear button clears the committed value without opening.
+    app.press("role:button[Clear] >> nth=1").unwrap();
+    app.wait_for("text:log:due:None,confirmed:None").unwrap();
+    app.run_for(Duration::from_millis(100)).unwrap();
+    assert!(!app.shows("Nov 12, 2026"));
+    assert!(!app.screen().matches("role:button[Apply]").unwrap());
+    assert_eq!(app.screen().count("role:button[Clear]").unwrap(), 2);
+
+    // Disabled picker's clear button is dimmed and does nothing.
+    let style = app
+        .screen()
+        .view_style("role:button[Clear] >> nth=1")
+        .unwrap()
+        .unwrap();
+    assert_eq!(style.opacity, 0.5);
+    let _ = app.press("role:button[Clear] >> nth=1");
+    app.run_for(Duration::from_millis(100)).unwrap();
+    assert!(app.shows("Oct 8, 2026"));
+}
+
+#[test]
+fn delete_and_backspace_clear_a_cleanable_date_picker_including_confirm() {
+    let mut app = start::<CleanablePickers>(true);
+    // Tab to Due (cleanable, default path) and press Backspace.
+    app.press_key("Tab").unwrap();
+    app.press_key("Backspace").unwrap();
+    app.wait_for("text:log:due:None").unwrap();
+    // Tab past Range to Confirmed (cleanable, confirm path) and press Delete.
+    app.press_key("Tab").unwrap();
+    app.press_key("Tab").unwrap();
+    app.press_key("Delete").unwrap();
+    app.wait_for("text:log:due:None,confirmed:None").unwrap();
+}
+
+#[test]
+fn end_icon_date_picker_hides_calendar_icon_behind_clear_button() {
+    #[component]
+    fn EndIcon() -> impl IntoElement {
+        view().child(
+            theme_scope()
+                .tokens(ScopeTokens::new().set("date-picker-icon-side", "1"))
+                .child(
+                    date_picker()
+                        .cleanable(true)
+                        .default_value(DateTime::from(d(2026, 10, 5)))
+                        .accessibility_label("EndDate"),
+                ),
+        )
+    }
+    let mut app = start::<EndIcon>(true);
+    assert_eq!(app.screen().count("role:button[Clear]").unwrap(), 1);
+    app.press("role:button[Clear]").unwrap();
+    app.run_for(Duration::from_millis(100)).unwrap();
+    assert_eq!(app.screen().count("role:button[Clear]").unwrap(), 0);
+    assert!(app.shows("Pick a date"));
+}

@@ -348,9 +348,9 @@ Recorded:
   `match` on `ButtonEvent::Press`, `SelectionBarActionEvent::Press` or `InputGroupButtonEvent::Press` binds the
   payload: `ButtonEvent::Press(e)` (or `Press(_)`).
 - **Delete and Backspace no longer clear a `DatePicker` (V1: an event no longer emitted where it was).** `nsh/base`
-  now clears with them only a `cleanable` picker, and the library's takes no `cleanable` yet, so neither path
-  (`confirm` included) reports `onChange(null)` for them. Followed on both paths, as the maintainer decided; an app
-  gives the user its own clear control until `cleanable` comes with its clear button
+  now clears with them only a `cleanable` picker, so without `cleanable` neither path (`confirm` included) reports
+  `onChange({ value: null })` for them. Followed on both paths, as the maintainer decided; an app that lets the user
+  clear the date sets `cleanable`, which brings the clear button and both keys
   ([date-picker.md](components/date-picker.md), NSH gaps 16).
 - **The controls' type tokens are `text-control` (V1: renaming a token).** NSH reads a theme file's `font-*` name as a
   font family, so `font-size` and `font-size-xs` to `-lg` could never be set in a theme file nor named by its `calc()`,

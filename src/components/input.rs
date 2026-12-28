@@ -629,10 +629,17 @@ pub fn Input(props: InputProps, cx: Scope<InputEvent>) -> impl IntoElement {
                 .pe(move || field_button_inner_inset(t));
             joined_frame_look(frame, t, invalid, disabled, item)
                 .child(el)
-                .child(clear_button(t, props.clone(), size, shown, move || {
-                    typed.set(String::new());
-                    cx.emit(InputEvent::Change(String::new()));
-                }))
+                .child(clear_button(
+                    t,
+                    size,
+                    shown,
+                    props.clear_button_class,
+                    props.clear_button_style,
+                    move || {
+                        typed.set(String::new());
+                        cx.emit(InputEvent::Change(String::new()));
+                    },
+                ))
                 .into_element()
         }
         None => {
@@ -656,18 +663,19 @@ pub fn Input(props: InputProps, cx: Scope<InputEvent>) -> impl IntoElement {
     }
 }
 
-/// The clear button of a `cleanable` input: a square in the field's end,
-/// the ghost button's hover, a cross. It takes no focus, so a press leaves
-/// the keyboard in the field. It reports `onChange` with `""`: a
-/// controlled field empties when the app sets that back, an uncontrolled
+/// The clear button of a `cleanable` input or textarea: a square in the
+/// field's end, the ghost button's hover, a cross. It takes no focus, so a
+/// press leaves the keyboard in the field. It reports `onChange` with `""`:
+/// a controlled field empties when the app sets that back, an uncontrolled
 /// one at once (its value is what was typed). An empty `insertText` over
 /// the selection would keep the platform's undo step, but NSH does not
 /// define an empty insertion (the headless platform drops it).
-fn clear_button(
+pub(super) fn clear_button(
     t: Theme,
-    props: InputProps,
     size: impl Fn() -> Size + Copy + 'static,
     shown: impl Fn() -> bool + Copy + 'static,
+    class: Prop<Option<SharedString>>,
+    style: Prop<Style>,
     clear: impl Fn() + 'static,
 ) -> View {
     view()
@@ -682,8 +690,8 @@ fn clear_button(
         .hover(move |s| s.bg(move || t.color(BUTTON_GHOST_HOVER)))
         .active(move |s| field_button_press(s, t))
         .on_press(clear)
-        .app_class(props.clear_button_class)
-        .inline_style(move || props.clear_button_style.get())
+        .app_class(class)
+        .inline_style(move || style.get())
         .child(
             icon_view(t, || IconName::X, move || t.length(icon_size_token(size())))
                 .text_color(move || t.color(INPUT_CLEAR_BUTTON_FOREGROUND)),
