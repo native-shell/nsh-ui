@@ -22,7 +22,7 @@ import {
 import { route } from "../router";
 import { scheme } from "../theme";
 import { Glyph } from "./icons";
-import { HEADER, pagePadding, pageTop, SWITCH_RISE } from "./screen";
+import { headerHeight, pagePadding, pageTop, SWITCH_RISE } from "./screen";
 import { phoneGround } from "./phone-app";
 import { DISPLAY, site } from "./site";
 import { CORNER, EDGE, phoneShell } from "./phone-shell";
@@ -198,7 +198,7 @@ const STAGE = 380;
  */
 export function PhonePane(props: { left: number; alone?: boolean; foot?: JSX.Element; children?: JSX.Element }) {
   const width = () => windowSize().width - props.left;
-  const height = () => windowSize().height - HEADER;
+  const height = () => windowSize().height - headerHeight();
   const beside = computed(() => props.alone || width() >= INFO + STAGE);
   const footIn = arrive({ rise: 8, delay: 120 });
   return (

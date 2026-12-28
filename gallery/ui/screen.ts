@@ -1,6 +1,6 @@
 // The window's width classes the gallery lays out by.
 
-import { signal, windowSize } from "nsh";
+import { platform, safeArea, signal, windowSize } from "nsh";
 import { framed } from "../preview";
 import { solo } from "../router";
 
@@ -18,8 +18,14 @@ export const pagePadding = () => (framed() ? 16 : compact() ? 20 : 48);
 export const SIDEBAR_WIDTH = 248;
 export const PAGE_WIDTH = 1040;
 
-/** The header's height (`h-14`). */
-export const HEADER = 56;
+/** The header's bar (`h-14`). */
+const BAR = 56;
+
+/** What the status bar covers of the window's top. None on macOS, where the header is the window's title bar. */
+export const topInset = () => (platform.os === "macos" ? 0 : safeArea().top);
+
+/** The header's height: its bar, under the status bar on a phone. */
+export const headerHeight = () => BAR + topInset();
 
 /** The space over a page's head. */
 export const pageTop = () => (framed() ? 0 : compact() ? 36 : 56);

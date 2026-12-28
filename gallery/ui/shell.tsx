@@ -29,7 +29,7 @@ import { GalleryToaster } from "./toaster";
 import { kinds, pageKind } from "./kinds";
 import { PhonePane, StatusBar } from "./phone";
 import { BAR, NavigationBar, phoneGround } from "./phone-app";
-import { compact, keyboardUsed, narrow, PAGE_WIDTH, pagePadding, pageScroll, pageTop, SIDEBAR_WIDTH, tiny } from "./screen";
+import { compact, keyboardUsed, narrow, PAGE_WIDTH, pagePadding, pageScroll, pageTop, SIDEBAR_WIDTH, tiny, topInset } from "./screen";
 import { GitHub, Glyph, Menu, Monitor, Moon, Search, Sun } from "./icons";
 import { DensityTiles, densityLabel, PresetSwatch, PresetSwatches, presetLabel } from "./theme-picker";
 import { DISPLAY, NSH_SITE, REPOSITORY, site } from "./site";
@@ -332,7 +332,7 @@ function Header(props: { onMenu: () => void }) {
   // the gallery shows, as the brand's and the theme's buttons beside them do.
   return (
     <ThemeScope tokens={{ "control-height": "32px" }}>
-      <View style={{ backgroundColor: site().ground, borderBottomWidth: 1, borderColor: site().line, boxShadow: `inset 0 1px 0 ${site().highlight}` }}>
+      <View style={{ paddingTop: topInset(), backgroundColor: site().ground, borderBottomWidth: 1, borderColor: site().line, boxShadow: `inset 0 1px 0 ${site().highlight}` }}>
         {macos ? (
           <TitleBar class="h-14 items-center">{content()}</TitleBar>
         ) : (
@@ -389,7 +389,8 @@ function NavItem(props: { page: PageEntry; onPress: () => void }) {
   );
 }
 
-function Sidebar(props: { onSelect?: () => void; class?: string }) {
+/** `sheet`: it is as tall as the window, from under the status bar to over the home bar. */
+function Sidebar(props: { onSelect?: () => void; class?: string; sheet?: boolean }) {
   const query = signal("");
   const field = signal<InputRef>();
   keymap.bind("mod+k", () => field()?.focus(), { when: "always" });
@@ -402,7 +403,7 @@ function Sidebar(props: { onSelect?: () => void; class?: string }) {
   };
   const s = () => site();
   return (
-    <View class={props.class ?? ""} style={{ backgroundColor: s().sidebar }}>
+    <View class={props.class ?? ""} style={{ backgroundColor: s().sidebar, paddingTop: props.sheet ? topInset() : 0 }}>
       <View class="px-3 pt-4 pb-3">
         <ThemeScope
           tokens={{
@@ -440,7 +441,7 @@ function Sidebar(props: { onSelect?: () => void; class?: string }) {
           </View>
         </ThemeScope>
       </View>
-      <Scroll class="flex-1" contentClass="px-3 pt-2 pb-10 gap-6">
+      <Scroll class="flex-1" contentClass="px-3 pt-2 gap-6" contentStyle={{ paddingBottom: 40 + (props.sheet ? safeArea().bottom : 0) }}>
         <Each of={groups()} key={(g) => g.title}>
           {(group) => (
             <View class="gap-px">
@@ -666,7 +667,7 @@ export function Shell(): JSX.Element {
           popupClass={`w-72 h-full border-r border-[${site().line}] bg-[${site().sidebar}] shadow-lg`}
           backdropStyle={{ backgroundColor: cssColor("overlay") }}
         >
-          <Sidebar class="flex-1 w-full" onSelect={() => menu.set(false)} />
+          <Sidebar sheet class="flex-1 w-full" onSelect={() => menu.set(false)} />
         </Sheet>
       </If>
       <GalleryToaster />

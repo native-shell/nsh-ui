@@ -9,7 +9,7 @@ import { ThemeScope } from "nsh-ui";
 import { route } from "../router";
 import { pageKind } from "./kinds";
 import { canPreview, framed, markSection, previewing } from "../preview";
-import { HEADER, narrow, pageScroll, SWITCH_RISE } from "./screen";
+import { headerHeight, narrow, pageScroll, SWITCH_RISE } from "./screen";
 import { LargeTitle } from "./phone-app";
 import { ViewportSwitch } from "./phone";
 import { DISPLAY, site } from "./site";
@@ -194,7 +194,7 @@ export function Demo(props: {
       pageScroll();
       const height = windowSize().height;
       sceneRef?.measure().then((m) => {
-        if (m) report(m.pagePosition.y > (framed() ? 90 : HEADER - 16) && m.pagePosition.y < height - 64);
+        if (m) report(m.pagePosition.y > (framed() ? 90 : headerHeight() - 16) && m.pagePosition.y < height - 64);
       });
     });
   }
