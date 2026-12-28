@@ -40,6 +40,7 @@ import { DISPLAY, gutter, site } from "../ui/site";
 import { cardStyle, focusRing, ink, Kicker } from "../ui/site-ui";
 import { Stage } from "../ui/stage";
 import { NumberEdit } from "../ui/tokens";
+import { arrive, GLIDE, switchKey } from "../ui/viewport-motion";
 import { densityLabel, DensityTiles, presetLabel, PresetSwatches } from "../ui/theme-picker";
 
 /** The colors a scope demo sets: a blue brand and square corners. */
@@ -470,7 +471,7 @@ function Heading(props: { eyebrow: string; title: string; lead: string; size?: n
 function Intro() {
   const size = () => (phone() ? 38 : 56);
   return (
-    <View class="gap-5">
+    <View class="gap-5" style={arrive({ rise: 0 })}>
       <Kicker>Theme studio</Kicker>
       <Text
         style={{ fontFamily: DISPLAY, color: site().ink, fontSize: size(), lineHeight: Math.round(size() * 1.06), fontWeight: "650", letterSpacing: -size() * 0.032 }}
@@ -639,7 +640,9 @@ function PreviewColumn() {
   const gap = () => (phone() ? 72 : 112);
   return (
     <View style={{ width: mainWidth(), gap: gap() }}>
-      <Stage width={mainWidth()} presets={false} below={<StageCards width={mainWidth()} />} />
+      <View style={arrive({ rise: 24, delay: 80 })}>
+        <Stage width={mainWidth()} presets={false} below={<StageCards width={mainWidth()} />} />
+      </View>
       <Export />
       <Scopes />
     </View>
@@ -665,7 +668,7 @@ export function CustomizePage() {
               <View style={{ width: mainWidth(), paddingTop: 72, paddingBottom: 96, gap: 56 }}>
                 <Intro />
                 <PreviewColumn />
-                <View class="absolute right-0" style={{ top: 72 - SWITCH_RISE }}>
+                <View class="absolute right-0" style={{ top: 72 - SWITCH_RISE }} sharedElement={switchKey()} sharedTransition={GLIDE}>
                   <ViewportSwitch />
                 </View>
               </View>

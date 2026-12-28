@@ -14,7 +14,9 @@ import { LargeTitle } from "./phone-app";
 import { ViewportSwitch } from "./phone";
 import { DISPLAY, site } from "./site";
 import { Kicker } from "./site-ui";
-import { cssColor, numberOf } from "../theme";
+import { Ground } from "./ground";
+import { arrive, GLIDE, shared, switchKey } from "./viewport-motion";
+import { numberOf } from "../theme";
 
 /**
  * A page: a short line (the component's kind on a component's page), its
@@ -40,15 +42,20 @@ export function Page(props: { title: string; description: string; eyebrow?: stri
 
 function PageHead(props: { title: string; description: string; eyebrow?: string }) {
   const kicker = () => (props.eyebrow === "Components" ? pageKind(route()) : props.eyebrow);
-  // Beside the phone the column is narrow: the longest name still on one line.
-  const size = () => (narrow() ? 32 : previewing() ? 36 : 40);
+  const size = () => (narrow() ? 32 : 40);
+  const leadIn = arrive({ rise: 0, delay: 80 });
   return (
     <View class="gap-4">
       <If when={kicker()}>
-        <Kicker>{kicker()!}</Kicker>
+        <View class="self-start" sharedElement={shared("kicker")} sharedTransition={GLIDE}>
+          <Kicker>{kicker()!}</Kicker>
+        </View>
       </If>
       <View class="gap-3">
         <Text
+          class="self-start"
+          sharedElement={shared("title")}
+          sharedTransition={GLIDE}
           style={{
             fontFamily: DISPLAY,
             color: site().ink,
@@ -60,13 +67,13 @@ function PageHead(props: { title: string; description: string; eyebrow?: string 
         >
           {props.title}
         </Text>
-        <Text style={{ color: site().muted, fontSize: previewing() ? 15 : narrow() ? 15.5 : 16.5, lineHeight: narrow() || previewing() ? 24 : 27, maxWidth: 600 }}>
+        <Text style={{ ...leadIn, color: site().muted, fontSize: previewing() ? 15 : narrow() ? 15.5 : 16.5, lineHeight: narrow() || previewing() ? 24 : 27, maxWidth: 600 }}>
           {props.description}
         </Text>
       </View>
       {/* The phone's pane places its own, where this one was. */}
       <If when={canPreview() && !previewing()}>
-        <View class="absolute right-0" style={{ top: -SWITCH_RISE }}>
+        <View class="absolute right-0" style={{ top: -SWITCH_RISE }} sharedElement={switchKey()} sharedTransition={GLIDE}>
           <ViewportSwitch />
         </View>
       </If>
@@ -98,7 +105,7 @@ export function Section(props: { title: string; description?: string; desktop?: 
     );
   }
   return (
-    <View class={`gap-6 ${props.class ?? ""}`}>
+    <View class={`gap-6 ${props.class ?? ""}`} style={arrive({ rise: 20, delay: 80 })}>
       <View class="gap-2">
         <Text
           style={{ fontFamily: DISPLAY, color: site().ink, fontSize: 22, lineHeight: 28, fontWeight: "600", letterSpacing: -0.5 }}
@@ -150,22 +157,9 @@ const RADIUS = 14;
 const SHADOW = "0 1px 2px #0000000a, 0 4px 16px -8px #00000014";
 
 /**
- * The grid a scene may ask for (`texture="grid"`): a faint one in the theme's foreground over its background, a step
- * of 24. Only for a lone floating element (a tooltip, a popover, one control): anything with rows or edges of its own
- * stays on the plain ground, where the grid's lines would fight its own.
- */
-const grid = () => {
-  const line = `${cssColor("foreground").slice(0, 7)}09`;
-  return [
-    `repeating-linear-gradient(90deg, ${line} 0px, ${line} 1px, transparent 1px, transparent 24px)`,
-    `repeating-linear-gradient(0deg, ${line} 0px, ${line} 1px, transparent 1px, transparent 24px)`,
-  ].join(", ");
-};
-
-/**
  * A scene: the components on the theme's background (or the class a page gives it), in the site's frame (a
  * hairline, a soft shadow), with its caption (`label`) in the frame's foot. The ground is plain unless the scene
- * asks for the grid (`texture`).
+ * asks for the dots (`texture`).
  * `hero` is the large one at the top of a component page.
  */
 export function Demo(props: {
@@ -182,8 +176,11 @@ export function Demo(props: {
    * `"bare"`: it is surfaces of its own (alerts, several cards) and stands on the page.
    */
   phone?: "flush" | "flat" | "bare" | "backed";
-  /** The scene's ground: plain (the default), or the faint grid, for a lone floating element only. */
-  texture?: "grid";
+  /**
+   * The scene's ground: plain (the default), or the phone's stage's, tinted with faint dots (`Ground`). Only for a lone
+   * floating element (a tooltip, a popover, one control): anything with rows or edges of its own stays on the plain one.
+   */
+  texture?: "dots";
   /**
    * Told whether the scene's top is in the window (below the header), as the page scrolls: a scene holding a layer
    * open shows it only then, so the layer never stays at the window's edge or over the header.
@@ -210,8 +207,11 @@ export function Demo(props: {
         class={`items-center justify-center ${
           onPage ? (phone === "backed" ? "overflow-hidden bg-card" : "") : `overflow-hidden bg-card ${phone === "flush" ? "" : props.hero ? "min-h-[132px] px-4 py-6" : "min-h-[76px] p-4"}`
         } ${props.row ? "flex-row flex-wrap content-center gap-3" : "gap-3"} ${onPage ? "items-stretch" : (props.class ?? "")}`}
-        style={{ borderRadius: phone === "bare" ? 0 : phone === "backed" ? numberOf("alert-radius") : GROUP_RADIUS, backgroundImage: props.texture === "grid" ? grid() : undefined }}
+        style={{ borderRadius: phone === "bare" ? 0 : phone === "backed" ? numberOf("alert-radius") : GROUP_RADIUS }}
       >
+        <If when={props.texture === "dots"}>
+          <Ground />
+        </If>
         {props.children}
       </View>
     );
@@ -229,10 +229,11 @@ export function Demo(props: {
   const s = () => site();
   // Inside the edge: the fills turn with the frame's corners.
   const inner = RADIUS - 1;
+  const arriving = props.hero ? arrive({ rise: 24, delay: 40 }) : undefined;
   return (
     <View
       class="flex-1 min-w-[240px]"
-      style={{ borderRadius: RADIUS, borderWidth: 1, borderColor: s().border, boxShadow: SHADOW, backgroundColor: s().band }}
+      style={{ ...arriving, borderRadius: RADIUS, borderWidth: 1, borderColor: s().border, boxShadow: SHADOW, backgroundColor: s().band }}
       ref={(r: ViewRef) => (sceneRef = r)}
     >
       <View
@@ -240,13 +241,15 @@ export function Demo(props: {
           props.hero ? `min-h-[216px] ${narrow() ? "p-5" : "px-10 py-12"}` : `min-h-[148px] ${narrow() ? "p-4" : "p-7"}`
         } ${props.row ? "flex-row flex-wrap content-center gap-3" : "gap-4"} ${props.class ?? ""}`}
         style={{
-          backgroundImage: props.texture === "grid" ? grid() : undefined,
           borderTopLeftRadius: inner,
           borderTopRightRadius: inner,
           borderBottomLeftRadius: props.label ? 0 : inner,
           borderBottomRightRadius: props.label ? 0 : inner,
         }}
       >
+        <If when={props.texture === "dots"}>
+          <Ground radius={inner} bottom={props.label ? 0 : inner} />
+        </If>
         {props.children}
       </View>
       <If when={props.label}>

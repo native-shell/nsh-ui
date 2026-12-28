@@ -3,7 +3,7 @@
 // stands in on the component pages. Its status bar is drawn by the page in
 // the frame (`StatusBar`), so a dialog's overlay dims it with the rest.
 
-import { computed, effect, Image, nativeComponent, safeArea, Scroll, Text, untracked, View, windowSize, type JSX } from "nsh";
+import { cleanup, computed, effect, Image, nativeComponent, safeArea, Scroll, signal, Text, untracked, View, windowSize, type JSX } from "nsh";
 import { Spinner } from "nsh-ui";
 import { Wifi } from "nsh-icon-lucide";
 import { pageById } from "../catalog";
@@ -26,6 +26,8 @@ import { HEADER, pagePadding, pageTop, SWITCH_RISE } from "./screen";
 import { phoneGround } from "./phone-app";
 import { DISPLAY, site } from "./site";
 import { CORNER, EDGE, phoneShell } from "./phone-shell";
+import { Ground } from "./ground";
+import { arrive, GLIDE, settle, switchKey } from "./viewport-motion";
 import { focusRing, ink, Segmented } from "./site-ui";
 
 const PhoneScreen = nativeComponent<{ address: string; label: string }>("gallery/phone-screen", { props: ["address", "label"] });
@@ -71,8 +73,14 @@ const shadow = () =>
 function Phone(props: { scale: number }) {
   frameReady.set(false);
   phoneSections.set([]);
-  // The frame loads once, at the page shown now; it is told of the next ones.
-  const address = untracked(() => frameAddress(route()));
+  // The frame loads once, at the page shown then; it is told of the next ones.
+  const address = signal("");
+  const load = () => address.set(untracked(() => frameAddress(route())));
+  const wait = settle();
+  if (wait) {
+    const timer = setTimeout(load, wait);
+    cleanup(() => clearTimeout(timer));
+  } else load();
   effect(() => {
     const id = route();
     if (untracked(frameReady)) showInFrame(id);
@@ -87,7 +95,7 @@ function Phone(props: { scale: number }) {
         {/* Its corners end under the body's border. */}
         <View class="flex-1 overflow-hidden" style={{ borderRadius: CORNER - 4, backgroundColor: site().ground }}>
           <PhoneScreen
-            address={address}
+            address={address()}
             label={`${pageById(route()).label} on a phone`}
             class="flex-1"
             style={{ opacity: frameReady() ? 1 : 0, transitionProperty: "opacity", transitionDuration: 260, transitionTimingFunction: "ease-out" }}
@@ -133,12 +141,6 @@ function Sections() {
   );
 }
 
-/** The stage's dots, a step of 22, as an image of its size. */
-const dots = (width: number, height: number) =>
-  `data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${height}'><pattern id='d' width='22' height='22' patternUnits='userSpaceOnUse'><circle cx='11' cy='11' r='1' fill='${scheme() === "dark" ? "#ffffff" : "#0e1814"}' fill-opacity='${scheme() === "dark" ? 0.09 : 0.11}'/></pattern><rect width='100%' height='100%' fill='url(#d)'/></svg>`,
-  )}`;
-
 /** The least room around the phone on its stage, and what the switch takes in the corner. */
 const AROUND = 40;
 const CORNER_SWITCH = { width: 190, height: 64 };
@@ -151,7 +153,8 @@ function Stage(props: { width: number; height: number; corner?: boolean }) {
     return props.corner && (props.width - wide) / 2 < CORNER_SWITCH.width ? CORNER_SWITCH.height : AROUND;
   };
   const scale = () => scaleFor(props.width - 2 * AROUND, props.height - over() - AROUND);
-  const glow = () => (scheme() === "dark" ? ["#1b211f", "#0e1211"] : ["#ffffff", "#eef2f0"]);
+  const groundIn = arrive({ rise: 0 });
+  const phoneIn = arrive({ rise: 40, scale: 0.96, delay: 60 });
   return (
     <View
       class="items-center justify-center overflow-hidden"
@@ -160,14 +163,16 @@ function Stage(props: { width: number; height: number; corner?: boolean }) {
         height: Math.max(props.height, DEVICE.height * scale() + over() + AROUND),
         paddingTop: over(),
         paddingBottom: AROUND,
-        backgroundColor: glow()[1],
-        backgroundImage: `radial-gradient(60% 55% at 50% 45%, ${glow()[0]} 0%, ${glow()[1]} 100%)`,
       }}
     >
-      <Image src={dots(props.width, props.height)} class="absolute left-0 top-0" style={{ width: props.width, height: props.height }} />
-      <Phone scale={scale()} />
+      <View class="absolute inset-0" style={groundIn}>
+        <Ground />
+      </View>
+      <View style={phoneIn}>
+        <Phone scale={scale()} />
+      </View>
       <If when={props.corner}>
-        <View class="absolute" style={{ top: 20, right: 24 }}>
+        <View class="absolute" style={{ top: 20, right: 24 }} sharedElement={switchKey()} sharedTransition={GLIDE}>
           <ViewportSwitch />
         </View>
       </If>
@@ -176,7 +181,7 @@ function Stage(props: { width: number; height: number; corner?: boolean }) {
 }
 
 /** The column of what the page says, beside the stage, and the least the stage is beside it. */
-const INFO = 360;
+const INFO = 380;
 const STAGE = 380;
 
 /**
@@ -189,6 +194,7 @@ export function PhonePane(props: { left: number; alone?: boolean; foot?: JSX.Ele
   const width = () => windowSize().width - props.left;
   const height = () => windowSize().height - HEADER;
   const beside = computed(() => props.alone || width() >= INFO + STAGE);
+  const footIn = arrive({ rise: 8, delay: 120 });
   return (
     <>
       {beside() ? (
@@ -203,7 +209,7 @@ export function PhonePane(props: { left: number; alone?: boolean; foot?: JSX.Ele
                   </If>
                 </View>
               </Scroll>
-              <View class="mx-10 py-5" style={{ borderTopWidth: 1, borderColor: site().line }}>{props.foot}</View>
+              <View class="mx-10 py-5" style={{ borderTopWidth: 1, borderColor: site().line, ...footIn }}>{props.foot}</View>
             </View>
           </If>
           <Scroll class="flex-1">
@@ -214,7 +220,7 @@ export function PhonePane(props: { left: number; alone?: boolean; foot?: JSX.Ele
         <Scroll class="flex-1" style={{ backgroundColor: site().ground }}>
           <View style={{ paddingHorizontal: pagePadding(), paddingTop: pageTop(), paddingBottom: 32 }}>
             {props.children}
-            <View class="absolute" style={{ top: pageTop() - SWITCH_RISE, right: pagePadding() }}>
+            <View class="absolute" style={{ top: pageTop() - SWITCH_RISE, right: pagePadding() }} sharedElement={switchKey()} sharedTransition={GLIDE}>
               <ViewportSwitch />
             </View>
           </View>

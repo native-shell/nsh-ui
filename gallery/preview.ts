@@ -46,7 +46,12 @@ export function restoreViewport() {
   viewport.set((launchParams.view ?? saved) === "mobile" ? "mobile" : "desktop");
 }
 
+/** When the visitor last used the switch, for the motion between the two (`ui/viewport-motion.ts`). */
+let switched = 0;
+export const switchedAt = () => switched;
+
 export function chooseViewport(value: Viewport) {
+  if (value !== untracked(viewport)) switched = Date.now();
   viewport.set(value);
   try {
     storage?.setItem(KEY, value);
