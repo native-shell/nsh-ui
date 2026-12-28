@@ -8,7 +8,7 @@ import { effect, Text, View, type JSX, type ViewRef, windowSize } from "nsh";
 import { ThemeScope } from "nsh-ui";
 import { route } from "../router";
 import { pageKind } from "./kinds";
-import { canPreview, framed, previewing } from "../preview";
+import { canPreview, framed, markSection, previewing } from "../preview";
 import { HEADER, narrow, pageScroll, SWITCH_RISE } from "./screen";
 import { LargeTitle } from "./phone-app";
 import { ViewportSwitch } from "./phone";
@@ -26,6 +26,7 @@ export function Page(props: { title: string; description: string; eyebrow?: stri
   return (
     <View style={{ gap: framed() ? 28 : narrow() ? 40 : 56 }}>
       <If when={framed()}>
+        <SectionMark title="Overview" />
         {/* A page that opens with a heading keeps the sections' gap under its title. */}
         <LargeTitle class={props.eyebrow === "Components" ? "-mb-3" : ""}>{props.title}</LargeTitle>
       </If>
@@ -58,7 +59,7 @@ function PageHead(props: { title: string; description: string; eyebrow?: string 
         >
           {props.title}
         </Text>
-        <Text style={{ color: site().muted, fontSize: narrow() || previewing() ? 15.5 : 16.5, lineHeight: narrow() || previewing() ? 24 : 27, maxWidth: 600 }}>
+        <Text style={{ color: site().muted, fontSize: narrow() ? 15.5 : 16.5, lineHeight: narrow() ? 24 : 27, maxWidth: 600 }}>
           {props.description}
         </Text>
       </View>
@@ -72,6 +73,11 @@ function PageHead(props: { title: string; description: string; eyebrow?: string 
   );
 }
 
+/** On the phone: where a section starts for the list beside it, a little over its heading. It takes no room. */
+function SectionMark(props: { title: string }) {
+  return <View ref={markSection(props.title)} class="absolute left-0 h-px w-px" style={{ top: -12 }} />;
+}
+
 /**
  * A section: a heading, a sentence, and what it shows. On the phone the heading alone, as an app heads a group: the
  * sentences are about the API and the keyboard, and the desktop's page has them. `desktop`: a section for that page alone (what
@@ -82,6 +88,7 @@ export function Section(props: { title: string; description?: string; desktop?: 
     if (props.desktop) return null;
     return (
       <View class={`gap-3 ${props.class ?? ""}`}>
+        <SectionMark title={props.title} />
         <Text class="px-4 text-foreground" style={{ fontSize: 20, lineHeight: 25, fontWeight: "600", letterSpacing: -0.4 }}>
           {props.title}
         </Text>

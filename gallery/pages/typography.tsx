@@ -4,7 +4,7 @@
 import { Text, View } from "nsh";
 import { Badge, Button, Input, type Size } from "nsh-ui";
 import { formatValue, numberOf } from "../theme";
-import { Page, panel, Section } from "../ui/layout";
+import { Page, Section } from "../ui/layout";
 import { compact } from "../ui/screen";
 
 /** Tailwind's scale, as NSH's classes and `foundation`'s line heights pair them. */
@@ -35,7 +35,7 @@ export function TypographyPage() {
       description="One scale for the whole library: Tailwind's sizes with their line heights for text, and four sizes for controls that follow the text-control seed."
     >
       <Section title="The scale" description="Text classes keep Tailwind's names and values, so an app's own text agrees with the components around it.">
-        <View class={`${panel()}`}>
+        <View class="rounded-xl border border-border">
           {scale.map((s, i) => (
             <View class={`flex-row items-center gap-6 px-5 py-4 ${i > 0 ? "border-t border-border" : ""}`}>
               <View class="w-28 gap-0.5">
@@ -54,7 +54,7 @@ export function TypographyPage() {
         title="In controls"
         description="A control's size sets its text: text-control − 2, ± 0, ± 0, + 2. Move the text-control seed on the Customize page and every row follows."
       >
-        <View class={`${panel()}`}>
+        <View class="rounded-xl border border-border">
           {sizes.map((size, i) => (
             <View class={`flex-row items-center gap-6 px-5 py-4 ${i > 0 ? "border-t border-border" : ""}`}>
               <View class="w-28 gap-0.5">
@@ -79,7 +79,7 @@ export function TypographyPage() {
       <Section title="Weights" description="Three weights: regular for reading, medium for labels and controls, semibold for titles.">
         <View class="flex-row flex-wrap gap-4">
           {weights.map((w) => (
-            <View class={`flex-1 min-w-48 gap-4 ${panel()} p-5`}>
+            <View class="flex-1 min-w-48 gap-4 rounded-xl border border-border p-5">
               <Text class={`text-4xl text-foreground ${w.class}`}>Ag</Text>
               <View class="gap-0.5">
                 <Text class="text-sm font-medium text-foreground">{w.name}</Text>
@@ -94,14 +94,14 @@ export function TypographyPage() {
 
       <Section title="Families" description="The system's own faces by default: font-sans and font-mono in the theme change them.">
         <View class="flex-row flex-wrap gap-4">
-          <View class={`flex-1 min-w-64 gap-3 ${panel()} p-5`}>
+          <View class="flex-1 min-w-64 gap-3 rounded-xl border border-border p-5">
             <Badge variant="secondary">
               <Text>font-sans</Text>
             </Badge>
             <Text class="text-2xl text-foreground">The quick brown fox jumps over the lazy dog</Text>
             <Text class="text-sm text-muted-foreground">显示名称 · 表示名 · 표시 이름</Text>
           </View>
-          <View class={`flex-1 min-w-64 gap-3 ${panel()} p-5`}>
+          <View class="flex-1 min-w-64 gap-3 rounded-xl border border-border p-5">
             <Badge variant="secondary">
               <Text>font-mono</Text>
             </Badge>

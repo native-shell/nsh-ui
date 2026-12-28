@@ -29,7 +29,7 @@ import { presetLabel, PresetSwatches } from "./theme-picker";
 import { Glyph } from "./icons";
 import { siteWidth, stageColors } from "./site";
 
-const invoices: { id: string; customer: string; status: string; variant: BadgeVariant; due: string; amount: string }[] = [
+export const invoices: { id: string; customer: string; status: string; variant: BadgeVariant; due: string; amount: string }[] = [
   { id: "INV-2041", customer: "Lumen Labs", status: "Paid", variant: "default", due: "Nov 28", amount: "$4,800.00" },
   { id: "INV-2040", customer: "Harbor & Pine", status: "Open", variant: "outline", due: "Dec 2", amount: "$1,250.00" },
   { id: "INV-2039", customer: "Orbit Freight", status: "Overdue", variant: "destructive", due: "Nov 18", amount: "$3,120.00" },
@@ -102,10 +102,11 @@ function Sidebar() {
   );
 }
 
-function Stat(props: { label: string; value: string; note: string; chart?: boolean; badge?: string }) {
+/** A figure. `bare`: without its frame, for a card that already has one. */
+export function Stat(props: { bare?: boolean; label: string; value: string; note: string; chart?: boolean; badge?: string }) {
   const max = Math.max(...paid);
   return (
-    <View class="flex-1 min-w-0 flex-row items-end gap-3 rounded-lg border border-border bg-card p-4">
+    <View class={`flex-1 min-w-0 flex-row items-end gap-3 ${props.bare ? "" : "rounded-lg border border-border bg-card p-4"}`}>
       <View class="flex-1 min-w-0 gap-1.5 self-start">
         <Text class="text-xs font-medium text-muted-foreground">{props.label}</Text>
         <Text class="text-xl font-semibold tracking-tight text-card-foreground tabular-nums">{props.value}</Text>

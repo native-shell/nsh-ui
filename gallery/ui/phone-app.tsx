@@ -16,6 +16,9 @@ export const phoneGround = () => (scheme() === "dark" ? cssColor("background") :
 /** How far the page scrolls before its large title is under the bar. */
 const TITLE_AWAY = 34;
 
+/** The bar's height (`h-11`). */
+export const BAR = 44;
+
 export function NavigationBar() {
   const away = () => pageScroll() > TITLE_AWAY;
   return (

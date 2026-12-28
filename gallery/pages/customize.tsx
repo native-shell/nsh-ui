@@ -34,6 +34,7 @@ import { Glyph, RotateCcw } from "../ui/icons";
 import { NotificationsCard, PlanCard } from "../ui/showcase";
 import { Code as Source } from "../ui/code";
 import { PhonePane, ViewportSwitch } from "../ui/phone";
+import { PhoneStudio } from "../ui/phone-studio";
 import { SWITCH_RISE } from "../ui/screen";
 import { DISPLAY, gutter, site } from "../ui/site";
 import { cardStyle, focusRing, ink, Kicker } from "../ui/site-ui";
@@ -51,6 +52,9 @@ const brandScope = {
 
 const PANEL = 372;
 
+/** The space over the preview's head beside the panel. */
+const STUDIO_TOP = 72;
+
 /** The panel beside the preview (wide windows) or above it (narrow ones). */
 const split = () => windowSize().width >= 1080;
 
@@ -59,6 +63,9 @@ const mainWidth = () =>
   split() ? Math.min(1120, windowSize().width - PANEL - 2 * 56) : Math.min(1200, windowSize().width - 2 * gutter());
 
 const phone = () => mainWidth() < 600;
+
+/** Whether the preview is the phone: only beside the panel, which would push it out of sight. */
+const onPhone = () => split() && previewing();
 
 // ---------------------------------------------------------------- the file
 
@@ -464,7 +471,7 @@ function Heading(props: { eyebrow: string; title: string; lead: string; size?: n
 }
 
 function Intro() {
-  const size = () => (previewing() ? 40 : phone() ? 38 : 56);
+  const size = () => (phone() ? 38 : 56);
   return (
     <View class="gap-5">
       <Kicker>Theme studio</Kicker>
@@ -473,7 +480,7 @@ function Intro() {
       >
         Make it yours.
       </Text>
-      <Text style={{ color: site().muted, fontSize: previewing() ? 15.5 : phone() ? 16 : 17, lineHeight: previewing() ? 24 : phone() ? 25 : 27, maxWidth: 560 }}>
+      <Text style={{ color: site().muted, fontSize: phone() ? 16 : 17, lineHeight: phone() ? 25 : 27, maxWidth: 560 }}>
         Start from a preset, move the seeds, recolor any role. The preview is the library itself, so what you see here
         is what your app gets.
       </Text>
@@ -642,17 +649,6 @@ function PreviewColumn() {
   );
 }
 
-/** The studio in the phone preview's frame: the look alone, on the phone's screen. The edits reach it as they do every page of the site. */
-function PhoneStudio() {
-  return (
-    <Scroll class="flex-1" contentClass="items-center">
-      <View style={{ width: mainWidth(), paddingTop: 12, paddingBottom: 40 }}>
-        <Stage width={mainWidth()} presets={false} below={<StageCards width={mainWidth()} />} />
-      </View>
-    </Scroll>
-  );
-}
-
 export function CustomizePage() {
   if (framed()) return <PhoneStudio />;
   return (
@@ -665,15 +661,15 @@ export function CustomizePage() {
             </Scroll>
           </View>
           <Scroll class="flex-1" contentClass="items-center">
-            {previewing() ? (
-              <PhonePane width={mainWidth()}>
+            {onPhone() ? (
+              <PhonePane width={mainWidth()} top={STUDIO_TOP}>
                 <Intro />
               </PhonePane>
             ) : (
-              <View style={{ width: mainWidth(), paddingTop: 72, paddingBottom: 96, gap: 56 }}>
+              <View style={{ width: mainWidth(), paddingTop: STUDIO_TOP, paddingBottom: 96, gap: 56 }}>
                 <Intro />
                 <PreviewColumn />
-                <View class="absolute right-0" style={{ top: 72 - SWITCH_RISE }}>
+                <View class="absolute right-0" style={{ top: STUDIO_TOP - SWITCH_RISE }}>
                   <ViewportSwitch />
                 </View>
               </View>

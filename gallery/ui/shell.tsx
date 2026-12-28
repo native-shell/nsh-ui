@@ -4,7 +4,7 @@
 // (with the way back to Native Shell) and the link to the components, then
 // the theme, the appearance and GitHub.
 
-import { computed, keymap, openUrl, platform, Scroll, signal, Text, View, type JSX } from "nsh";
+import { computed, keymap, openUrl, platform, safeArea, Scroll, signal, Text, View, type JSX } from "nsh";
 import { TitleBar, Sheet } from "nsh/base";
 import { Head } from "nsh/web";
 import {
@@ -21,14 +21,14 @@ import {
 } from "nsh-ui";
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, ChevronsUpDown } from "nsh-icon-lucide";
 import { catalog, componentPages, type PageEntry, pageById } from "../catalog";
-import { framed, previewing } from "../preview";
+import { framed, previewing, reportSection, startSections } from "../preview";
 import { navigate, route, solo } from "../router";
 import { appearance, type Appearance, chooseAppearance, colorPreset, cssColor, numberOf } from "../theme";
 import { Brand, Logo, PRODUCT, StageBadge } from "./brand";
 import { GalleryToaster } from "./toaster";
 import { kinds, pageKind } from "./kinds";
 import { PhonePane, StatusBar } from "./phone";
-import { NavigationBar, phoneGround } from "./phone-app";
+import { BAR, NavigationBar, phoneGround } from "./phone-app";
 import { compact, contentWidth, keyboardUsed, narrow, PAGE_WIDTH, pagePadding, pageScroll, pageTop, SIDEBAR_WIDTH, tiny } from "./screen";
 import { GitHub, Glyph, Menu, Monitor, Moon, Search, Sun } from "./icons";
 import { DensityTiles, densityLabel, PresetSwatch, PresetSwatches, presetLabel } from "./theme-picker";
@@ -534,6 +534,7 @@ function Content() {
         const entry = pageById(route());
         const Current = entry.page;
         pageScroll.set(0);
+        if (framed()) startSections();
         // The theme studio lays out its own scrolling panes, on the site's ground.
         if (entry.id === "customize") {
           return (
@@ -561,7 +562,10 @@ function Content() {
             style={{ backgroundColor: framed() ? phoneGround() : site().ground }}
             contentClass="items-center"
             scrollEventThrottle={100}
-            onScroll={(e) => pageScroll.set(e.offset.y)}
+            onScroll={(e) => {
+              pageScroll.set(e.offset.y);
+              if (framed()) reportSection(safeArea().top + BAR, e.offset.y > 0 && e.offset.y + e.size.height >= e.contentSize.height - 2);
+            }}
           >
             <View
               class="w-full"
@@ -605,7 +609,10 @@ export function Shell(): JSX.Element {
       </If>
       <If when={framed()}>
         <StatusBar />
-        <NavigationBar />
+        {/* The studio's app has a head of its own. */}
+        <If when={route() !== "customize"}>
+          <NavigationBar />
+        </If>
       </If>
       <View class="flex-1 flex-row">
         <If when={!solo() && !compact() && !fullBleed(route())}>

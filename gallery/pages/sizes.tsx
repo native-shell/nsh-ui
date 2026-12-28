@@ -1,11 +1,10 @@
 // The Radius and sizes page: the radii, the control heights per size with a
 // pointer and on touch screens, icon sizes, spacing, lines and focus.
 
-import { framed } from "../preview";
 import { signal, Text, View } from "nsh";
 import { Button, Checkbox, Input, type Size, Switch } from "nsh-ui";
 import { formatValue, numberOf } from "../theme";
-import { Page, panel, Section } from "../ui/layout";
+import { Page, Section } from "../ui/layout";
 import { narrow } from "../ui/screen";
 import { Glyph, Search } from "../ui/icons";
 
@@ -44,7 +43,7 @@ export function SizesPage() {
           {radii.map((r) => (
             <View class="flex-1 min-w-40 gap-3">
               <View
-                class={`h-24 border border-border ${framed() ? "bg-card" : "bg-muted"}`}
+                class="h-24 border border-border bg-muted"
                 style={{ borderRadius: numberOf(r.name) }}
               />
               <View class="gap-0.5">
@@ -63,7 +62,7 @@ export function SizesPage() {
         title="Control heights"
         description="A control's size sets its height, with a pointer and on touch screens. Controls of one size line up in a row, whatever they are."
       >
-        <View class={`${panel()}`}>
+        <View class="rounded-xl border border-border">
           <View class="h-10 flex-row items-center gap-4 px-5">
             <Text class="w-10 text-xs font-medium text-muted-foreground">Size</Text>
             <Text class="w-20 text-xs font-medium text-muted-foreground">Pointer</Text>
@@ -99,7 +98,7 @@ export function SizesPage() {
       <Section title="Icons in controls" description="Paired with the control's text: text-control − 2, ± 0, + 2, + 2.">
         <View class="flex-row flex-wrap gap-4">
           {sizes.map((size) => (
-            <View class={`flex-1 min-w-32 items-center gap-3 ${panel()} py-6`}>
+            <View class="flex-1 min-w-32 items-center gap-3 rounded-xl border border-border py-6">
               <View class="h-6 items-center justify-center">
                 <Glyph icon={Search} size={numberOf(`icon-size-${size}`)} class="text-foreground" />
               </View>
@@ -113,7 +112,7 @@ export function SizesPage() {
       </Section>
 
       <Section title="Spacing" description={`Paddings and gaps are steps of the spacing seed (${formatValue("spacing")}), as Tailwind 4's.`}>
-        <View class={`gap-2.5 ${panel()} p-5`}>
+        <View class="gap-2.5 rounded-xl border border-border p-5">
           {spacing.map((n) => (
             <View class="flex-row items-center gap-4">
               <Text class="w-10 font-mono text-xs text-muted-foreground">{String(n)}</Text>
@@ -125,7 +124,7 @@ export function SizesPage() {
       </Section>
 
       <Section title="Lines, focus and states">
-        <View class={`${panel()}`}>
+        <View class="rounded-xl border border-border">
           {lines.map((l, i) => (
             <>
               <If when={i > 0}>

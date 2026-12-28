@@ -7,7 +7,18 @@ import { effect, Image, nativeComponent, safeArea, Text, untracked, View, window
 import { Spinner } from "nsh-ui";
 import { Wifi } from "nsh-icon-lucide";
 import { pageById } from "../catalog";
-import { canPreview, chooseViewport, frameAddress, frameReady, showInFrame, type Viewport, viewport } from "../preview";
+import {
+  canPreview,
+  chooseViewport,
+  frameAddress,
+  frameReady,
+  phoneSection,
+  phoneSections,
+  scrollPhone,
+  showInFrame,
+  type Viewport,
+  viewport,
+} from "../preview";
 import { route } from "../router";
 import { scheme } from "../theme";
 import { Glyph } from "./icons";
@@ -15,18 +26,18 @@ import { HEADER, pageTop, SWITCH_RISE } from "./screen";
 import { phoneGround } from "./phone-app";
 import { DISPLAY, site } from "./site";
 import { CORNER, EDGE, KEYS, phoneShell } from "./phone-shell";
-import { ink, Segmented } from "./site-ui";
+import { focusRing, ink, Segmented } from "./site-ui";
 
 const PhoneScreen = nativeComponent<{ address: string; label: string }>("gallery/phone-screen", { props: ["address", "label"] });
 
-/** The screen: a current phone's, in points, as short as the window makes it. */
-const SCREEN = { width: 390, height: 844, least: 520 };
+/** The screen: a current phone's, in points. */
+const SCREEN = { width: 390, height: 844 };
 
-/** The device's width, its keys with it. */
-export const PHONE_WIDTH = SCREEN.width + 2 * (EDGE + KEYS);
+/** The device around it, its keys with it. */
+const DEVICE = { width: SCREEN.width + 2 * (EDGE + KEYS), height: SCREEN.height + 2 * EDGE };
 
-/** The height of the screen of a device that has `room` to stand in. */
-const screenHeight = (room: number) => Math.min(SCREEN.height, Math.max(SCREEN.least, room - 2 * EDGE));
+/** How large the device is drawn where it has `room` to stand in: whole and in its own proportions, never so small that its text cannot be read. */
+const scaleFor = (room: number) => Math.min(1, Math.max(0.62, room / DEVICE.height));
 
 const sizes = [
   { value: "desktop", label: "Desktop" },
@@ -53,60 +64,100 @@ const shadow = () =>
     ? "0 2px 6px #00000080, 0 32px 64px -20px #000000"
     : "0 1px 3px #0e18141f, 0 12px 28px -10px #0e181438, 0 44px 72px -28px #0e181447";
 
-/** The phone, showing the current page, as tall as `room` allows. */
-export function Phone(props: { room: number }) {
+/** The phone, showing the current page, at `scale`: its screen is as many points as the real one's at any. */
+function Phone(props: { scale: number }) {
   frameReady.set(false);
+  phoneSections.set([]);
   // The frame loads once, at the page shown now; it is told of the next ones.
   const address = untracked(() => frameAddress(route()));
   effect(() => {
     const id = route();
     if (untracked(frameReady)) showInFrame(id);
   });
-  const height = () => screenHeight(props.room);
   return (
-    <View style={{ width: PHONE_WIDTH, height: height() + 2 * EDGE, paddingVertical: EDGE, paddingHorizontal: EDGE + KEYS }}>
-      <View class="absolute top-0 bottom-0" style={{ left: KEYS, right: KEYS, borderRadius: CORNER + EDGE, boxShadow: shadow() }} />
-      {/* Its corners end under the body's border. */}
-      <View class="flex-1 overflow-hidden" style={{ borderRadius: CORNER - 4, backgroundColor: site().ground }}>
-        <PhoneScreen
-          address={address}
-          label={`${pageById(route()).label} on a phone`}
-          class="flex-1"
-          style={{ opacity: frameReady() ? 1 : 0, transitionProperty: "opacity", transitionDuration: 260, transitionTimingFunction: "ease-out" }}
-        />
-        <If when={!frameReady()}>
-          <View class="absolute inset-0 items-center justify-center">
-            <Spinner class={ink(site().faint)} />
-          </View>
-        </If>
-      </View>
-      <View class="absolute inset-0 pointer-events-none" accessibilityElementsHidden>
-        <Image src={phoneShell(SCREEN.width, height(), scheme(), site().ink)} style={{ width: PHONE_WIDTH, height: height() + 2 * EDGE }} />
+    <View style={{ width: DEVICE.width * props.scale, height: DEVICE.height * props.scale }}>
+      <View
+        class="absolute left-0 top-0"
+        style={{ ...DEVICE, paddingVertical: EDGE, paddingHorizontal: EDGE + KEYS, transformOrigin: "0% 0%", transform: [{ scale: props.scale }] }}
+      >
+        <View class="absolute top-0 bottom-0" style={{ left: KEYS, right: KEYS, borderRadius: CORNER + EDGE, boxShadow: shadow() }} />
+        {/* Its corners end under the body's border. */}
+        <View class="flex-1 overflow-hidden" style={{ borderRadius: CORNER - 4, backgroundColor: site().ground }}>
+          <PhoneScreen
+            address={address}
+            label={`${pageById(route()).label} on a phone`}
+            class="flex-1"
+            style={{ opacity: frameReady() ? 1 : 0, transitionProperty: "opacity", transitionDuration: 260, transitionTimingFunction: "ease-out" }}
+          />
+          <If when={!frameReady()}>
+            <View class="absolute inset-0 items-center justify-center">
+              <Spinner class={ink(site().faint)} />
+            </View>
+          </If>
+        </View>
+        <View class="absolute inset-0 pointer-events-none" accessibilityElementsHidden>
+          <Image src={phoneShell(SCREEN.width, SCREEN.height, scheme(), site().ink)} style={DEVICE} />
+        </View>
       </View>
     </View>
   );
 }
 
-/** What stands beside the phone in a pane: the head's width, and the least room the head, the phone and the switch take. */
-const HEAD = 240;
-const ASIDE = HEAD + 24 + PHONE_WIDTH + 160;
+/** The page's sections, beside the phone: the one it is scrolled to marked, each pressed to scroll it there. */
+function Sections() {
+  return (
+    <View accessibilityLabel="On this page" style={{ borderLeftWidth: 1, borderColor: site().line }}>
+      <Text style={{ color: site().faint, fontSize: 12, fontWeight: "550", letterSpacing: 0.2, paddingLeft: 16, paddingBottom: 6 }}>On this page</Text>
+      {(() =>
+        phoneSections().map((title, i) => (
+          <View
+            class={`h-8 flex-row items-center self-start rounded-md ${focusRing}`}
+            role="link"
+            accessibilityLabel={title}
+            style={{ cursor: "pointer", paddingLeft: 16, paddingRight: 10 }}
+            onPress={() => scrollPhone(i)}
+          >
+            <View
+              class="absolute"
+              style={{ left: -1, top: 7, bottom: 7, width: 2, borderRadius: 1, backgroundColor: phoneSection() === i ? site().ink : "#00000000" }}
+            />
+            <Text style={{ color: phoneSection() === i ? site().ink : site().muted, fontSize: 14, fontWeight: phoneSection() === i ? "550" : "400" }}>{title}</Text>
+          </View>
+        )))()}
+    </View>
+  );
+}
+
+/** The head's column beside the phone: as wide as reads well, and the least it takes. */
+const HEAD = { width: 440, least: 300, gap: 56 };
+
+/** The room over the phone for the switch. */
+const SWITCH = 40;
 
 /**
- * A component's page with the phone out. `children`: the page's head, which
- * keeps its place at the start as the switch does at the end, the phone
- * between them; where the three do not fit side by side the phone stands
- * under the head.
+ * A component's page with the phone out. `children`: the page's head, where the desktop's page has it, as the switch
+ * is; the phone stands at the end under the switch, whole in the window, so a sheet at its bottom is in sight.
+ * Where the two do not fit side by side the phone is under the head. `top`: the space over the head.
  */
-export function PhonePane(props: { width: number; children?: JSX.Element }) {
+export function PhonePane(props: { width: number; top?: number; children?: JSX.Element }) {
   const width = () => props.width;
-  const beside = () => width() >= ASIDE;
-  const start = () => Math.max(HEAD + 24, Math.round((width() - PHONE_WIDTH) / 2));
-  const top = () => (beside() ? pageTop() : pageTop() - 8);
+  const top = () => props.top ?? pageTop();
+  const room = () => windowSize().height - HEADER - 24;
+  const besideScale = () => scaleFor(room() - top() - SWITCH);
+  const headRoom = () => width() - Math.ceil(DEVICE.width * besideScale()) - HEAD.gap;
+  const beside = () => headRoom() >= HEAD.least;
   return (
-    <View style={{ width: width(), paddingTop: top(), paddingBottom: 40 }}>
-      <View class={beside() ? "flex-row items-start" : "items-center gap-8"}>
-        <View style={{ width: beside() ? start() : width(), paddingRight: beside() ? start() - HEAD : 0 }}>{props.children}</View>
-        <Phone room={windowSize().height - HEADER - top() - 40} />
+    <View style={{ width: width(), paddingTop: top(), paddingBottom: 24 }}>
+      <View class={beside() ? "flex-row items-start justify-between" : "items-center gap-10"}>
+        <View class="gap-10" style={{ width: beside() ? Math.min(HEAD.width, headRoom()) : width() }}>
+          {props.children}
+          <If when={beside() && phoneSections().length > 1}>
+            <Sections />
+          </If>
+        </View>
+        <View style={{ paddingTop: beside() ? SWITCH : 0 }}>
+          <Phone scale={beside() ? besideScale() : scaleFor(room() - 24)} />
+        </View>
       </View>
       <View class="absolute right-0" style={{ top: top() - SWITCH_RISE }}>
         <ViewportSwitch />

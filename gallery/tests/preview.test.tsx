@@ -16,6 +16,11 @@ describe("Phone preview", () => {
     expect(app.count(PHONE)).toBe(0);
   }, TIMEOUT);
 
+  test("a page to read has no switch", async () => {
+    expect((await openPage("Agent skill")).count(PHONE)).toBe(0);
+    expect((await openPage("Colors")).count(PHONE)).toBe(0);
+  }, TIMEOUT);
+
   test("the switch takes a page's sections off the page and leaves its head", async () => {
     const app = await openPage("Button");
     expect(app.count("text:Sizes")).toBe(1);
