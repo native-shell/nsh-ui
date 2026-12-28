@@ -36,8 +36,11 @@ const SCREEN = { width: 390, height: 844 };
 /** The device around it, its keys with it. */
 const DEVICE = { width: SCREEN.width + 2 * (EDGE + KEYS), height: SCREEN.height + 2 * EDGE };
 
-/** How large the device is drawn where it has `room` to stand in: whole and in its own proportions, never so small that its text cannot be read. */
-const scaleFor = (room: number) => Math.min(1, Math.max(0.62, room / DEVICE.height));
+/**
+ * How large the device is drawn where it has `room` to stand in: whole and in its own proportions, never so small that
+ * its text cannot be read, and larger than life in a tall window, which it would leave half empty.
+ */
+const scaleFor = (room: number) => Math.min(1.25, Math.max(0.62, room / DEVICE.height));
 
 const sizes = [
   { value: "desktop", label: "Desktop" },
@@ -137,9 +140,10 @@ const SWITCH = 40;
 /**
  * A component's page with the phone out. `children`: the page's head, where the desktop's page has it, as the switch
  * is; the phone stands at the end under the switch, whole in the window, so a sheet at its bottom is in sight.
- * Where the two do not fit side by side the phone is under the head. `top`: the space over the head.
+ * Where the two do not fit side by side the phone is under the head. `foot`: what ends the head's column, on the
+ * phone's bottom edge (under the phone where that is under the head). `top`: the space over the head.
  */
-export function PhonePane(props: { width: number; top?: number; children?: JSX.Element }) {
+export function PhonePane(props: { width: number; top?: number; foot?: JSX.Element; children?: JSX.Element }) {
   const width = () => props.width;
   const top = () => props.top ?? pageTop();
   const room = () => windowSize().height - HEADER - 24;
@@ -148,16 +152,22 @@ export function PhonePane(props: { width: number; top?: number; children?: JSX.E
   const beside = () => headRoom() >= HEAD.least;
   return (
     <View style={{ width: width(), paddingTop: top(), paddingBottom: 24 }}>
-      <View class={beside() ? "flex-row items-start justify-between" : "items-center gap-10"}>
+      <View class={beside() ? "flex-row items-stretch justify-between" : "items-center gap-10"}>
         <View class="gap-10" style={{ width: beside() ? Math.min(HEAD.width, headRoom()) : width() }}>
           {props.children}
           <If when={beside() && phoneSections().length > 1}>
             <Sections />
           </If>
+          <If when={beside() && props.foot}>
+            <View class="flex-1 justify-end">{props.foot!}</View>
+          </If>
         </View>
         <View style={{ paddingTop: beside() ? SWITCH : 0 }}>
           <Phone scale={beside() ? besideScale() : scaleFor(room() - 24)} />
         </View>
+        <If when={!beside() && props.foot}>
+          <View class="w-full">{props.foot!}</View>
+        </If>
       </View>
       <View class="absolute right-0" style={{ top: top() - SWITCH_RISE }}>
         <ViewportSwitch />

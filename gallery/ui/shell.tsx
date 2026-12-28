@@ -506,7 +506,7 @@ function Pager(props: { id: string }) {
   const prev = () => navPages[index() - 1];
   const next = () => navPages[index() + 1];
   return (
-    <View class="flex-row gap-4" style={{ marginTop: 96 }}>
+    <View class="flex-row gap-4">
       {prev() ? <PagerLink page={prev()!} /> : <View class="flex-1" />}
       {next() ? <PagerLink page={next()!} next /> : <View class="flex-1" />}
     </View>
@@ -517,7 +517,7 @@ function Pager(props: { id: string }) {
 function PreviewContent() {
   return (
     <Scroll class="flex-1" style={{ backgroundColor: site().ground }} contentClass="items-center">
-      <PhonePane width={contentWidth(pageById(route()).wide)}>
+      <PhonePane width={contentWidth(pageById(route()).wide)} foot={<Pager id={route()} />}>
         {(() => {
           const Current = pageById(route()).page;
           return <Current />;
@@ -578,7 +578,9 @@ function Content() {
             >
               <Current />
               <If when={!solo()}>
-                <Pager id={entry.id} />
+                <View style={{ marginTop: 96 }}>
+                  <Pager id={entry.id} />
+                </View>
               </If>
             </View>
           </Scroll>
