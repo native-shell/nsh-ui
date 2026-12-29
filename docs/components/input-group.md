@@ -112,6 +112,11 @@ into the field (as a `Label`), except while the field is disabled.
 Event: `onPress(e)` (Rust `InputGroupButtonEvent::Press(PressEvent)`, `.on_press(move |_: &_| ..)`), never while
 disabled, with [Button](button.md)'s `PressEvent` (`clickCount`, `pointerType`: `null` from the keyboard, ...).
 
+As the `trigger` of an overlay (`Popover`, `DropdownMenu`, `Dialog`, ...) it does what a `Button` there does: a press
+also opens or closes the overlay, it is lit while the overlay is open, and it is announced as opening a popup, expanded
+or not. Write it at the outer end of its addon: inside the overlay's own view it cannot tell its neighbors, so it
+always takes the inset of the button at the addon's edge.
+
 ### `InputGroupPasswordToggle` props
 
 | TSX | Rust | Type | Default | Description |
@@ -171,6 +176,7 @@ The field's states drawn on the frame: the same table as [Input's](input.md#stat
 | Rest | `input-border`, `input-background`, `input-shadow` | Addons muted; ghost buttons muted |
 | Field focused | `input-border-focus` and the `input-ring` ring outside the frame (touch: the edge alone) | — |
 | A button focused (Tab) | As at rest | The button's own ring (Button's `focus-visible`) |
+| The overlay a button opens is open | — | The button's hover fill and foreground, held until it closes |
 | Button hover / press | — | Ghost: `button-ghost-hover` fill and its foreground; press sinks (`scale-active`, 0.97; none with reduced motion) |
 | Invalid (the field's or its `Field`'s) | `input-border-invalid`; the ring `input-ring-invalid` while focused | — |
 | Read-only | As at rest | Buttons still work (Copy a read-only key) |

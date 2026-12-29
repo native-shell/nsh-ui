@@ -36,6 +36,7 @@ use crate::{
         motion,
         press::{PressEvent, Reports, press_by},
         size::Size,
+        trigger,
         typography::{self, line_height, medium},
     },
     theme::{
@@ -401,6 +402,8 @@ struct Look {
     own_disabled: Memo<bool>,
     /// Its own or the group's `disabled`: no hover or press feedback.
     idle: Memo<bool>,
+    /// The overlay it opens is open: lit as under the pointer.
+    lit: Memo<bool>,
 }
 
 /// A group's button: a square or a short row the field's height less 8,
@@ -414,10 +417,11 @@ fn button_look<E: Styled + ComponentBuilder>(el: E, look: Look) -> E {
         icon_only,
         own_disabled,
         idle,
+        lit,
     } = look;
     let side = move || field_button_side(t, size.get());
     let font_size = move || t.length(typography::font_size_token(size.get()));
-    let rest = move || {
+    let rest_text = move || {
         if variant.get() == ButtonVariant::Ghost {
             t.color(INPUT_GROUP_ADDON_FOREGROUND)
         } else {
@@ -431,6 +435,14 @@ fn button_look<E: Styled + ComponentBuilder>(el: E, look: Look) -> E {
             hover_foreground(t, variant.get())
         }
     };
+    let fill = move || {
+        if lit.get() {
+            hover_fill(t, variant.get())
+        } else {
+            rest_fill(t, variant.get())
+        }
+    };
+    let text = move || if lit.get() { hover_text() } else { rest_text() };
     let el = el
         .flex_row()
         .items_center()
@@ -455,8 +467,8 @@ fn button_look<E: Styled + ComponentBuilder>(el: E, look: Look) -> E {
             }
         })
         .border_color(move || t.color(BUTTON_OUTLINE_BORDER))
-        .bg(move || rest_fill(t, variant.get()))
-        .text_color(rest)
+        .bg(fill)
+        .text_color(text)
         .text_size(font_size)
         .line_height(move || line_height(font_size()))
         .font_weight(medium(t))
@@ -473,18 +485,18 @@ fn button_look<E: Styled + ComponentBuilder>(el: E, look: Look) -> E {
         .hover(move |s| {
             s.bg(move || {
                 if idle.get() {
-                    rest_fill(t, variant.get())
+                    fill()
                 } else {
                     hover_fill(t, variant.get())
                 }
             })
-            .text_color(move || if idle.get() { rest() } else { hover_text() })
+            .text_color(move || if idle.get() { text() } else { hover_text() })
         })
         .active(move |s| {
             press_by(
                 s.bg(move || {
                     if idle.get() {
-                        rest_fill(t, variant.get())
+                        fill()
                     } else {
                         hover_fill(t, variant.get())
                     }
@@ -552,7 +564,9 @@ pub enum InputGroupButtonEvent {
 
 /// A small button in an `InputGroupAddon`: as tall as the field less 8,
 /// concentric with the frame, ghost by default. A press on it leaves the
-/// keyboard focus in the field; Tab reaches it after the field.
+/// keyboard focus in the field; Tab reaches it after the field. As the
+/// `trigger` of an overlay (a `Popover`, a `DropdownMenu`) it opens it and
+/// is lit while it is open.
 #[component]
 pub fn InputGroupButton(
     props: InputGroupButtonProps,
@@ -565,6 +579,13 @@ pub fn InputGroupButton(
     let disabled = move || props.disabled.get() || group.is_some_and(|g| g.disabled());
     provide_icon_size(move || size.get());
     provide_text_color();
+    // An overlay's trigger: as a `Button`, it opens the overlay from its own
+    // press, says the overlay's state and is lit while it is open
+    // (`foundation::trigger`).
+    let trigger = trigger::current();
+    let in_slot = trigger.is_some();
+    let popup = trigger.clone();
+    let open = computed(move || popup.as_ref().is_some_and(|t| t.open()));
     let look = Look {
         t,
         size,
@@ -574,15 +595,24 @@ pub fn InputGroupButton(
             props.disabled.get() && !group.is_some_and(|g| g.disabled())
         }),
         idle: computed(disabled),
+        lit: open,
     };
     let el = base_button()
         .disabled(disabled)
+        .has_popup(move || in_slot)
+        .expanded(move || in_slot.then(|| open.get()))
         .accessibility_label(props.accessibility_label)
         .accessibility_hint(props.accessibility_hint)
         .hit_slop(move || vertical_hit_slop(t, field_button_side(t, size.get())))
         .app_class(move || Some(edge_class(t, size.get(), addon, group)));
     // Presses are heard on the root, with their data (`foundation::press`).
-    let el = Reports::press(move |e| cx.emit(InputGroupButtonEvent::Press(e))).listen(el, || false);
+    let el = Reports::press(move |e| {
+        cx.emit(InputGroupButtonEvent::Press(e));
+        if let Some(trigger) = &trigger {
+            trigger.toggle();
+        }
+    })
+    .listen(el, || false);
     let icon_side = move || t.length(icon_size_token(size.get()));
     button_look(el, look)
         .child(dynamic(move || {
@@ -673,6 +703,7 @@ pub fn InputGroupPasswordToggle(
             props.disabled.get() && !group.is_some_and(|g| g.disabled())
         }),
         idle: computed(disabled),
+        lit: computed(|| false),
     };
     let on_change = Rc::new(move |next: bool| {
         cx.emit(InputGroupPasswordToggleEvent::Change(next));

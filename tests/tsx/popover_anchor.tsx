@@ -2,7 +2,7 @@
 // placed along the whole field; a popover without a trigger, opened by the
 // app as the user types, is placed at the field its ref names.
 import { mount, signal, Text, View, type ViewRef } from "nsh";
-import { Button, Input, InputGroup, InputGroupAddon, type InputRef, Popover } from "nsh-ui";
+import { Input, InputGroup, InputGroupAddon, InputGroupButton, type InputRef, Popover } from "nsh-ui";
 
 function App() {
   const field = signal<ViewRef | null>(null);
@@ -18,7 +18,7 @@ function App() {
             <Popover
               anchor={field()}
               align="start"
-              trigger={<Button testID="options" size="xs" variant="ghost" iconOnly icon="chevron-down" accessibilityLabel="Options" />}
+              trigger={<InputGroupButton testID="options" iconOnly icon="chevron-down" accessibilityLabel="Options" />}
             >
               <Text testID="content">Search options</Text>
             </Popover>

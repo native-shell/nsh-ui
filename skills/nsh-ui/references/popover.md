@@ -139,7 +139,7 @@ const field = signal<ViewRef | null>(null);
       <Popover
         anchor={field()}
         align="start"
-        trigger={<Button size="xs" variant="ghost" iconOnly icon="chevron-down" accessibilityLabel="Search options" />}
+        trigger={<InputGroupButton iconOnly icon="chevron-down" accessibilityLabel="Search options" />}
       >
         …
       </Popover>

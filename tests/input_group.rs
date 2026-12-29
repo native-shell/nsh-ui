@@ -3,7 +3,8 @@
 //! field it shows, its translatable name, the selection kept), the frame
 //! drawing the field's focus and invalid state, a disabled field disabling
 //! the group, the sizes on pointer and touch, a block addon making a
-//! column, and a scope's token reaching an addon.
+//! column, a scope's token reaching an addon, and a button as an overlay's
+//! trigger.
 
 mod common;
 
@@ -20,13 +21,14 @@ use nsh_core::{
 };
 use nsh_testing::Headless;
 use nsh_ui::{
-    IconName, InputGroupAlign, InputVariant, PressEvent, ScopeTokens, Size,
+    IconName, InputGroupAlign, InputVariant, PopoverEvent, PressEvent, ScopeTokens, Size,
+    components::button::BUTTON_GHOST_HOVER,
     foundation::{
         field::{INPUT_BORDER, INPUT_BORDER_FOCUS, INPUT_BORDER_INVALID},
         labels::{Label, set_translator},
     },
     icon, input, input_group, input_group_addon, input_group_button, input_group_password_toggle,
-    textarea, theme_scope,
+    popover, textarea, theme_scope,
 };
 
 /// A URL with a text addon, a key with a Copy button, a password with its
@@ -694,4 +696,110 @@ fn the_password_toggle_follows_shown_given_later() {
     app.press(toggle).unwrap();
     app.run_for(Duration::from_millis(50)).unwrap();
     assert!(!secure(&app, &seen, "label:Secret"));
+}
+
+/// From TSX, an `InputGroupButton` as an overlay's `trigger` does what a
+/// `Button` there does: a press or a key opens the overlay once and closes
+/// it, after its own `onPress`, with the field left as it was; it says it
+/// opens a popup and whether it is open, is lit meanwhile, and gets the
+/// focus back; disabled, it opens nothing.
+#[test]
+fn from_tsx_a_button_opens_the_overlay_it_is_the_trigger_of() {
+    let mut app = common::start_tsx("tests/tsx/input_group_trigger.tsx", true);
+    let settle = |app: &mut Headless| app.run_for(Duration::from_millis(400)).unwrap();
+    let state = |app: &Headless, id: &str| {
+        let state = app.screen().accessibility_state(id).unwrap();
+        (state.has_popup, state.expanded)
+    };
+    let rest = common::fill(&app, "id:options");
+    let at = bounds(&app, "id:options");
+    assert_eq!(state(&app, "id:options"), (true, Some(false)));
+
+    app.press("id:options").unwrap();
+    settle(&mut app);
+    assert!(app.shows("Search options"));
+    assert!(app.shows("log press true:triggerPress"), "once");
+    assert_eq!(state(&app, "id:options"), (true, Some(true)));
+    assert_eq!(bounds(&app, "id:options"), at, "it stays in its place");
+    app.hover("id:focus").unwrap();
+    settle(&mut app);
+    let lit = common::fill(&app, "id:options");
+    assert_eq!(lit, light(BUTTON_GHOST_HOVER));
+    assert_ne!(lit, rest);
+
+    app.press("id:inside").unwrap();
+    settle(&mut app);
+    assert!(app.shows("Search options"), "one in it is not its trigger");
+    app.press("id:options").unwrap();
+    settle(&mut app);
+    assert!(!app.shows("Search options"));
+    assert!(app.shows("log press true:triggerPress press false:triggerPress"));
+
+    // From the keyboard, through its ref: the focus comes back to it, so a
+    // second key opens it again.
+    app.press("id:focus").unwrap();
+    for _ in 0..2 {
+        app.press_key("Enter").unwrap();
+        settle(&mut app);
+        assert!(app.shows("Search options"));
+        app.press_key("Escape").unwrap();
+        settle(&mut app);
+        assert!(!app.shows("Search options"));
+    }
+
+    app.press("id:menu").unwrap();
+    settle(&mut app);
+    assert!(app.shows("Euro"));
+    app.press_key("Escape").unwrap();
+    settle(&mut app);
+    // A disabled one takes no press; what is behind it may.
+    let _ = app.press("id:disabled");
+    settle(&mut app);
+    assert!(!app.shows("Never shown"));
+}
+
+/// A button that is itself a popover's trigger, and one in a view that is.
+#[component]
+fn Triggers() -> impl IntoElement {
+    let log = signal(String::from("log"));
+    let opens = move |e: &PopoverEvent| {
+        if let PopoverEvent::OpenChange(open, _) = e {
+            log.update(|l| *l = format!("{l} {open}"));
+        }
+    };
+    view()
+        .p(px(40.0))
+        .gap(px(80.0))
+        .items_start()
+        .child(text(move || log.get()))
+        .child(
+            popover()
+                .trigger(input_group_button().test_id("own").child("Own"))
+                .on_open_change(opens)
+                .child(text("From itself")),
+        )
+        .child(
+            popover()
+                .trigger(view().child(input_group_button().test_id("wrapped").child("Wrapped")))
+                .on_open_change(opens)
+                .child(text("From a view")),
+        )
+}
+
+/// From Rust, it opens the overlay once, also when the app wraps it.
+#[test]
+fn a_button_opens_the_overlay_it_is_the_trigger_of() {
+    for (button, content) in [("id:own", "From itself"), ("id:wrapped", "From a view")] {
+        let mut app = start::<Triggers>(true);
+        app.press(button).unwrap();
+        app.run_for(Duration::from_millis(400)).unwrap();
+        assert!(app.shows(content), "{button}");
+        let state = app.screen().accessibility_state(button).unwrap();
+        assert!(state.has_popup);
+        assert_eq!(state.expanded, Some(true));
+        app.press(button).unwrap();
+        app.run_for(Duration::from_millis(400)).unwrap();
+        assert!(!app.shows(content), "{button}");
+        assert!(app.shows("log true false"), "{button}: once each");
+    }
 }

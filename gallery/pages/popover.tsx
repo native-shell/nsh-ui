@@ -10,6 +10,7 @@ import {
   Input,
   InputGroup,
   InputGroupAddon,
+  InputGroupButton,
   type InputRef,
   Label,
   Popover,
@@ -271,7 +272,7 @@ function AnchorDemo() {
               anchor={field()}
               align="start"
               class="w-80 gap-3"
-              trigger={<Button size="xs" variant="ghost" iconOnly icon="chevron-down" accessibilityLabel="Search options" />}
+              trigger={<InputGroupButton iconOnly icon="chevron-down" accessibilityLabel="Search options" />}
             >
               <Checkbox checked={comments()} onChange={(e) => comments.set(e.checked)}>
                 <Text>Search in comments</Text>

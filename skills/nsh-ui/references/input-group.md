@@ -82,6 +82,11 @@ into the field (as a `Label`), except while the field is disabled.
 Event: `onPress(e)` (Rust `InputGroupButtonEvent::Press(PressEvent)`, `.on_press(move |_: &_| ..)`), never while
 disabled, with [Button](button.md)'s `PressEvent` (`clickCount`, `pointerType`: `null` from the keyboard, ...).
 
+As the `trigger` of an overlay (`Popover`, `DropdownMenu`, `Dialog`, ...) it does what a `Button` there does: a press
+also opens or closes the overlay, it is lit while the overlay is open, and it is announced as opening a popup, expanded
+or not. Write it at the outer end of its addon: inside the overlay's own view it cannot tell its neighbors, so it
+always takes the inset of the button at the addon's edge.
+
 ### `InputGroupPasswordToggle` props
 
 | TSX | Rust | Type | Default | Description |
