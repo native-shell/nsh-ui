@@ -276,9 +276,10 @@ html.dark .tile__card i { background: var(--t-fill-dark); }
 
 /* The deck (`Deck.astro`): every preset's card, fanned out behind the live one.
    `--o` is a card's place, 0 in front, and between two places while the deck
-   turns (`deck.ts`), `--out` how far it steps aside there (-1 to 1) for the
-   card it changes places with; `--open` 0 until the section is in view, when
-   the deck opens. */
+   moves (`deck.ts`); `--x` is where that puts it, in places, and `--out` how
+   far it steps aside besides, in half cards; `--name` is how much of its name
+   shows; `--open` 0 until the section is
+   in view, when the deck opens. */
 @property --open { syntax: '<number>'; inherits: true; initial-value: 1; }
 /* The theme's color and ground around the deck, which fade as it turns. */
 @property --glow { syntax: '<color>'; inherits: true; initial-value: transparent; }
@@ -287,10 +288,10 @@ html.dark .tile__card i { background: var(--t-fill-dark); }
 .preview--tokens { overflow: hidden; background: radial-gradient(90% 80% at 50% 0%, color-mix(in oklab, var(--glow) 16%, transparent), transparent 75%), var(--ground); }
 .deck { --open: 1; --step: 124px; --tilt: 5deg; position: relative; width: 100%; padding: 36px 0; display: grid; place-items: center; container-type: inline-size; transition: --open .7s cubic-bezier(0.22, 1, 0.36, 1); }
 .can-reveal .reveal:not(.is-in) .deck { --open: 0; }
-.deck__card, .deck > .demo { --o: 0; --out: 0; --d: max(var(--o), -1 * var(--o));
-  /* Side by side at half a place: half a card's width, and what its tilt adds, from the middle. */
-  --aside: calc(min(200px, 50cqi - 14px) + 3px - var(--step) / 2);
-  --fan: translate(calc(var(--open) * (var(--o) * var(--step) + var(--out) * var(--aside))), calc(var(--open) * var(--d) * 10px)) rotate(calc(var(--open) * var(--o) * var(--tilt))) scale(calc(1 - var(--d) * .06)); }
+.deck__card, .deck > .demo { --o: 0; --x: var(--o); --out: 0; --name: 1; --d: max(var(--o), -1 * var(--o));
+  /* Half a card, and what its tilt adds. */
+  --half: calc(min(200px, 50cqi - 14px) + 3px);
+  --fan: translate(calc(var(--open) * (var(--x) * var(--step) + var(--out) * var(--half))), calc(var(--open) * var(--d) * 10px)) rotate(calc(var(--open) * var(--o) * var(--tilt))) scale(calc(1 - var(--d) * .06)); }
 .deck > .demo { width: min(100%, 428px); z-index: 4; transform: var(--fan); transition: opacity .2s var(--ease); }
 .deck[data-turning] > .demo { pointer-events: none; transition: none; }
 .deck__card { position: absolute; left: 50%; top: 50%; width: min(400px, 100% - 28px); margin: 0; text-align: left; cursor: pointer; z-index: calc(3 - var(--d)); opacity: clamp(0, 3 - var(--d), 1);
@@ -313,7 +314,7 @@ html.dark .tile__card i { background: var(--t-fill-dark); }
 .deck .deck__card .ui-switch.is-on i { background: var(--ui-switch-checked-thumb); }
 /* Over the card's outer corner, over the middle of the one in front. */
 .deck__name { --side: clamp(0, (var(--o) + 1) / 2, 1); position: absolute; bottom: calc(100% + 6px); left: calc(14px + var(--side) * (100% - 28px)); width: max-content; font: 600 12.5px / 18px var(--display);
-  color: color-mix(in oklab, var(--s-ink) calc(max(0, 1 - var(--d)) * 100%), var(--s-muted)); opacity: var(--open); transform: translateX(calc(var(--side) * -100%)); }
+  color: color-mix(in oklab, var(--s-ink) calc(max(0, 1 - var(--d)) * 100%), var(--s-muted)); opacity: calc(var(--open) * var(--name)); transform: translateX(calc(var(--side) * -100%)); }
 @media (max-width: 1131px) { .deck { --step: 72px; } }
 @media (max-width: 631px) { .deck { --step: 12px; --tilt: 4deg; padding: 28px 0; } .deck__name { display: none; } }
 @media (prefers-reduced-motion: reduce) { .panel--tokens, .deck, .deck > .demo, .deck__face { transition: none; } }
