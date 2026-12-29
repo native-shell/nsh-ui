@@ -65,7 +65,9 @@
       "dialog-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
       "alert-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
       "switch": "color-mix(in oklab, var(--foreground) 35%, transparent)",
-      "menu-shortcut-focus-foreground": "var(--background)"
+      "menu-shortcut-focus-foreground": "var(--background)",
+      "dialog": "var(--popover)",
+      "sheet": "var(--popover)"
     },
     "dark": {
       "card-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
@@ -89,7 +91,9 @@
       "dialog-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
       "alert-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
       "switch": "color-mix(in oklab, var(--foreground) 35%, transparent)",
-      "menu-shortcut-focus-foreground": "var(--background)"
+      "menu-shortcut-focus-foreground": "var(--background)",
+      "dialog": "var(--popover)",
+      "sheet": "var(--popover)"
     }
   }
 }

@@ -315,7 +315,9 @@ var editorial_default = {
       "radio-group-item-border": "color-mix(in oklab, var(--foreground) 35%, transparent)",
       "toggle-pressed": "color-mix(in oklab, var(--primary) 12%, transparent)",
       "toggle-pressed-foreground": "var(--button-link-foreground)",
-      "table-head-foreground": "var(--muted-foreground)"
+      "table-head-foreground": "var(--muted-foreground)",
+      dialog: "var(--popover)",
+      sheet: "var(--popover)"
     },
     dark: {
       "card-border": "var(--border)",
@@ -332,7 +334,9 @@ var editorial_default = {
       "radio-group-item-border": "color-mix(in oklab, var(--foreground) 35%, transparent)",
       "toggle-pressed": "color-mix(in oklab, var(--primary) 20%, transparent)",
       "toggle-pressed-foreground": "var(--button-link-foreground)",
-      "table-head-foreground": "var(--muted-foreground)"
+      "table-head-foreground": "var(--muted-foreground)",
+      dialog: "var(--popover)",
+      sheet: "var(--popover)"
     }
   }
 };
@@ -397,7 +401,9 @@ var market_default = {
       "menu-item-focus": "color-mix(in oklab, var(--primary) 12%, transparent)",
       success: "#00cc92",
       warning: "#ff9729",
-      info: "#2a97fe"
+      info: "#2a97fe",
+      dialog: "var(--popover)",
+      sheet: "var(--popover)"
     },
     dark: {
       "card-border": "var(--border)",
@@ -420,7 +426,9 @@ var market_default = {
       "menu-item-focus": "color-mix(in oklab, var(--primary) 20%, transparent)",
       success: "#00cc92",
       warning: "#ff9729",
-      info: "#2a97fe"
+      info: "#2a97fe",
+      dialog: "var(--popover)",
+      sheet: "var(--popover)"
     }
   }
 };
@@ -540,7 +548,10 @@ var nsh_default = {
       "stepper-indicator": "var(--secondary)",
       "filter-chip-applied": "var(--secondary)",
       "combobox-chip": "var(--secondary)",
-      kbd: "#e9edeb"
+      kbd: "#e9edeb",
+      dialog: "var(--popover)",
+      sheet: "var(--popover)",
+      "calendar-day-foreground": "var(--foreground)"
     },
     dark: {
       background: "#0a0c0c",
@@ -616,7 +627,10 @@ var nsh_default = {
       "stepper-indicator": "var(--secondary)",
       "filter-chip-applied": "var(--secondary)",
       "combobox-chip": "var(--secondary)",
-      kbd: "#060808"
+      kbd: "#060808",
+      dialog: "var(--popover)",
+      sheet: "var(--popover)",
+      "calendar-day-foreground": "var(--foreground)"
     }
   }
 };
@@ -817,7 +831,9 @@ var sharp_default = {
       "dialog-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
       "alert-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
       switch: "color-mix(in oklab, var(--foreground) 35%, transparent)",
-      "menu-shortcut-focus-foreground": "var(--background)"
+      "menu-shortcut-focus-foreground": "var(--background)",
+      dialog: "var(--popover)",
+      sheet: "var(--popover)"
     },
     dark: {
       "card-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
@@ -841,7 +857,9 @@ var sharp_default = {
       "dialog-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
       "alert-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
       switch: "color-mix(in oklab, var(--foreground) 35%, transparent)",
-      "menu-shortcut-focus-foreground": "var(--background)"
+      "menu-shortcut-focus-foreground": "var(--background)",
+      dialog: "var(--popover)",
+      sheet: "var(--popover)"
     }
   }
 };
@@ -908,7 +926,9 @@ var showcase_default = {
       "toggle-pressed": "var(--foreground)",
       "toggle-pressed-foreground": "var(--background)",
       "switch-thumb": "#ffffff",
-      "switch-checked-thumb": "#ffffff"
+      "switch-checked-thumb": "#ffffff",
+      dialog: "var(--popover)",
+      sheet: "var(--popover)"
     },
     dark: {
       "button-link-foreground": "var(--primary)",
@@ -929,7 +949,9 @@ var showcase_default = {
       "toggle-pressed": "var(--foreground)",
       "toggle-pressed-foreground": "var(--background)",
       "switch-thumb": "#ffffff",
-      "switch-checked-thumb": "#ffffff"
+      "switch-checked-thumb": "#ffffff",
+      dialog: "var(--popover)",
+      sheet: "var(--popover)"
     }
   }
 };

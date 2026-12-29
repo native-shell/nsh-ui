@@ -59,7 +59,9 @@
       "menu-item-focus": "color-mix(in oklab, var(--primary) 12%, transparent)",
       "success": "#00cc92",
       "warning": "#ff9729",
-      "info": "#2a97fe"
+      "info": "#2a97fe",
+      "dialog": "var(--popover)",
+      "sheet": "var(--popover)"
     },
     "dark": {
       "card-border": "var(--border)",
@@ -82,7 +84,9 @@
       "menu-item-focus": "color-mix(in oklab, var(--primary) 20%, transparent)",
       "success": "#00cc92",
       "warning": "#ff9729",
-      "info": "#2a97fe"
+      "info": "#2a97fe",
+      "dialog": "var(--popover)",
+      "sheet": "var(--popover)"
     }
   }
 }

@@ -54,7 +54,9 @@
       "radio-group-item-border": "color-mix(in oklab, var(--foreground) 35%, transparent)",
       "toggle-pressed": "color-mix(in oklab, var(--primary) 12%, transparent)",
       "toggle-pressed-foreground": "var(--button-link-foreground)",
-      "table-head-foreground": "var(--muted-foreground)"
+      "table-head-foreground": "var(--muted-foreground)",
+      "dialog": "var(--popover)",
+      "sheet": "var(--popover)"
     },
     "dark": {
       "card-border": "var(--border)",
@@ -71,7 +73,9 @@
       "radio-group-item-border": "color-mix(in oklab, var(--foreground) 35%, transparent)",
       "toggle-pressed": "color-mix(in oklab, var(--primary) 20%, transparent)",
       "toggle-pressed-foreground": "var(--button-link-foreground)",
-      "table-head-foreground": "var(--muted-foreground)"
+      "table-head-foreground": "var(--muted-foreground)",
+      "dialog": "var(--popover)",
+      "sheet": "var(--popover)"
     }
   }
 }

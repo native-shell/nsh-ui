@@ -114,7 +114,10 @@
       "stepper-indicator": "var(--secondary)",
       "filter-chip-applied": "var(--secondary)",
       "combobox-chip": "var(--secondary)",
-      "kbd": "#e9edeb"
+      "kbd": "#e9edeb",
+      "dialog": "var(--popover)",
+      "sheet": "var(--popover)",
+      "calendar-day-foreground": "var(--foreground)"
     },
     "dark": {
       "background": "#0a0c0c",
@@ -190,7 +193,10 @@
       "stepper-indicator": "var(--secondary)",
       "filter-chip-applied": "var(--secondary)",
       "combobox-chip": "var(--secondary)",
-      "kbd": "#060808"
+      "kbd": "#060808",
+      "dialog": "var(--popover)",
+      "sheet": "var(--popover)",
+      "calendar-day-foreground": "var(--foreground)"
     }
   }
 }

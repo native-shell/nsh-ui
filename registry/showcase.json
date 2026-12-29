@@ -61,7 +61,9 @@
       "toggle-pressed": "var(--foreground)",
       "toggle-pressed-foreground": "var(--background)",
       "switch-thumb": "#ffffff",
-      "switch-checked-thumb": "#ffffff"
+      "switch-checked-thumb": "#ffffff",
+      "dialog": "var(--popover)",
+      "sheet": "var(--popover)"
     },
     "dark": {
       "button-link-foreground": "var(--primary)",
@@ -82,7 +84,9 @@
       "toggle-pressed": "var(--foreground)",
       "toggle-pressed-foreground": "var(--background)",
       "switch-thumb": "#ffffff",
-      "switch-checked-thumb": "#ffffff"
+      "switch-checked-thumb": "#ffffff",
+      "dialog": "var(--popover)",
+      "sheet": "var(--popover)"
     }
   }
 }
