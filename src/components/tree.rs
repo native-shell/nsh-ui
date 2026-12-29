@@ -76,6 +76,9 @@ tokens! {
 /// The group a row's parts (its chevron) take the row's states from.
 const ROW_GROUP: &str = "nlb-tree-item";
 
+/// The lanes of a row, hidden while it ([`ROW_GROUP`]) is selected.
+const LANES_CLASS: &str = "group-aria-selected/nlb-tree-item:opacity-0";
+
 /// The props of [`Tree`].
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct TreeProps {
@@ -306,9 +309,17 @@ fn row_content(
     move |entry: &TreeEntry| {
         let icon = move || t.length(icon_size_token(size.get()));
         let gap = move || t.length(TREE_ITEM_GAP);
-        let lanes = (0..entry.depth).fold(view().flex_row().flex_shrink_0(), |row, _| {
-            row.child(lane(t, icon, gap, guides))
-        });
+        // The selected row's fill covers its guides: `tree-guide` is made for
+        // the tree's background, and in a theme whose selected fill is a
+        // solid color a line of it would cut the row. One fixed class for
+        // all the row's lanes: a class per lane costs a deep tree's scroll.
+        let lanes = view().flex_row().flex_shrink_0();
+        let lanes = if entry.depth > 0 {
+            lanes.app_class(Some(LANES_CLASS.into()))
+        } else {
+            lanes
+        };
+        let lanes = (0..entry.depth).fold(lanes, |row, _| row.child(lane(t, icon, gap, guides)));
         let chevron_box = view()
             .w(icon)
             .flex_shrink_0()
@@ -359,9 +370,7 @@ fn row_content(
 
 /// One level's lane: as wide as a chevron and the gap after it, its guide
 /// (while `guides` holds) down the middle of the chevron's width, the
-/// row's whole height. The selected row's fill covers it: `tree-guide` is
-/// made for the tree's background, and in a theme whose selected fill is a
-/// solid color a line of it would cut the row. Hidden from screen readers.
+/// row's whole height. Hidden from screen readers.
 fn lane(
     t: Theme,
     icon: impl Fn() -> Points + Copy + 'static,
@@ -376,13 +385,12 @@ fn lane(
         .accessible(false)
         .accessibility_elements_hidden(true)
         .child(view().w(icon).flex_row().justify_center().child(
-            view().w(move || t.length(BORDER_WIDTH)).app_class(move || {
-                guides.get().then(|| {
-                    Classes::new()
-                        .color("", "bg", t.color(TREE_GUIDE))
-                        .push(&format!("group-aria-selected/{ROW_GROUP}:bg-transparent"))
-                        .build()
-                })
+            view().w(move || t.length(BORDER_WIDTH)).bg(move || {
+                if guides.get() {
+                    t.color(TREE_GUIDE)
+                } else {
+                    AdaptiveColor::TRANSPARENT
+                }
             }),
         ))
 }
