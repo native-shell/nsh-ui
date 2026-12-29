@@ -22,7 +22,7 @@ use nsh_core::{
 use nsh_testing::Headless;
 use nsh_ui::{
     IconName, InputGroupAlign, InputVariant, PopoverEvent, PressEvent, ScopeTokens, Size,
-    components::button::BUTTON_GHOST_HOVER,
+    components::{button::BUTTON_GHOST_HOVER, input_group::INPUT_GROUP_ADDON_FOREGROUND},
     foundation::{
         field::{INPUT_BORDER, INPUT_BORDER_FOCUS, INPUT_BORDER_INVALID},
         labels::{Label, set_translator},
@@ -802,4 +802,37 @@ fn a_button_opens_the_overlay_it_is_the_trigger_of() {
         assert!(!app.shows(content), "{button}");
         assert!(app.shows("log true false"), "{button}: once each");
     }
+}
+
+#[test]
+fn from_tsx_an_addons_string_child_is_its_words() {
+    let mut app = common::start_tsx("tests/tsx/string_children.tsx", true);
+    // In the look a `Text` child has.
+    let words = app.screen().span_style("text:https://").unwrap();
+    assert_eq!(words, app.screen().span_style("text:.com").unwrap());
+    assert_eq!(Some(words.color.0), light(INPUT_GROUP_ADDON_FOREGROUND));
+    common::assert_beside_words(&app, "id:send", "Draft");
+    // A `Text` keeps its place in the addon's row: this one takes the free
+    // room, so what follows it is at the row's end.
+    let (count, send) = (bounds(&app, "text:12 / 280"), bounds(&app, "id:send"));
+    assert!(count.size.width > px(250.0), "{count:?}");
+    assert_eq!(
+        count.origin.x + count.size.width + px(8.0),
+        send.origin.x,
+        "{count:?} {send:?}"
+    );
+    // A press on the words focuses the field.
+    app.press("text:https://").unwrap();
+    app.run_for(Duration::from_millis(50)).unwrap();
+    let field = app.screen().id("label:Site box").unwrap();
+    assert!(
+        app.screen()
+            .commands()
+            .iter()
+            .any(|(id, c)| *id == field && matches!(c, Command::Focus))
+    );
+    // A string that follows a signal.
+    app.press("role:button[Next]").unwrap();
+    app.wait_for("text:Sent").unwrap();
+    assert!(!app.shows("Draft"));
 }

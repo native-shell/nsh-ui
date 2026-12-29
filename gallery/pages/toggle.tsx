@@ -4,6 +4,7 @@
 import { signal, Text, View, type JSX } from "nsh";
 import { type Size, Toggle, type ToggleVariant } from "nsh-ui";
 import { Bold, Bookmark, Glyph, Heart, Italic, Star, Strikethrough, Underline } from "../ui/icons";
+import samples from "../samples/toggle";
 import { Demo, Demos, edge, Page, Row, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -25,13 +26,13 @@ export function TogglePage() {
       title="Toggle"
       description="A button that stays on or off: a format, a filter, a view option. Two variants, four sizes; on, it takes the accent fill."
     >
-      <Demo phone="flush" hero>
+      <Demo code={samples.overview} phone="flush" hero>
         <EditorDemo />
       </Demo>
 
       <Section title="Variants" description="Default is transparent until hovered or on; outline adds the field's edge and shadow, for a toggle standing alone.">
         <Demos>
-          <Demo row label="default">
+          <Demo code={samples.default} row label="default">
             <Live on accessibilityLabel="Bold">
               <Glyph icon={Bold} />
             </Live>
@@ -39,7 +40,7 @@ export function TogglePage() {
               <Glyph icon={Italic} />
             </Live>
           </Demo>
-          <Demo row label="outline">
+          <Demo code={samples.outline} row label="outline">
             <Live variant="outline" on accessibilityLabel="Bold">
               <Glyph icon={Bold} />
             </Live>
@@ -51,7 +52,7 @@ export function TogglePage() {
       </Section>
 
       <Section title="Sizes" description="A toggle is a square of the control height of its size with an icon alone, and as wide as its words with them: a button of the same size beside it lines up.">
-        <Demo class="items-stretch">
+        <Demo code={samples.sizes} class="items-stretch">
           {sizes.map((size) => (
             <Row label={size}>
               <Live size={size} on accessibilityLabel={`Bold, ${size}`}>
@@ -70,7 +71,7 @@ export function TogglePage() {
       </Section>
 
       <Section title="States" description="Disabled dims it and takes no presses, on or off. Tab shows the ring.">
-        <Demo row class="gap-x-6 gap-y-4">
+        <Demo code={samples.states} row class="gap-x-6 gap-y-4">
           {states.map((s) => (
             <Live variant="outline" on={s.pressed} disabled={s.disabled}>
               <Glyph icon={Bookmark} size={16} />
@@ -131,7 +132,7 @@ function FiltersDemo() {
   const liked = signal(false);
   const unread = signal(false);
   return (
-    <Demo row>
+    <Demo code={samples.filters} row>
       <Toggle variant="outline" size="sm" pressed={starred()} onChange={(e) => starred.set(e.pressed)}>
         <Glyph icon={Star} size={14} />
         <Text>Starred</Text>

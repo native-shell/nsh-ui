@@ -13,6 +13,7 @@ import {
   type Size,
   ThemeScope,
 } from "nsh-ui";
+import samples from "../samples/radio-group";
 import { Demo, Demos, Page, Row, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -80,7 +81,7 @@ export function RadioGroupPage() {
       title="Radio Group"
       description="Exactly one of a small set of options, all visible. The group holds the value and gives its items their size, disabled and invalid states."
     >
-      <Demo hero>
+      <Demo code={samples.overview} hero>
         <ShippingDemo />
       </Demo>
 
@@ -88,7 +89,7 @@ export function RadioGroupPage() {
         title="States"
         description="Invalid marks every circle until one is chosen. Disabled on the group disables every item; an item can be disabled alone. Tab shows the ring on the circle."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.states} class="items-stretch">
           <View class="w-full flex-row flex-wrap gap-x-10 gap-y-6">
             {states.map((s) => (
               <View class="flex-1 min-w-36 gap-3">
@@ -119,7 +120,7 @@ export function RadioGroupPage() {
 
       <Section title="Parts" description="The indicatorClass prop styles the circle, dotClass the dot, labelClass the label.">
         <Demos>
-          <Demo row label="A destructive dot">
+          <Demo code={samples.destructive} row label="A destructive dot">
             <RadioGroup accessibilityLabel="Parts" value="a" class="flex-row gap-6">
               <RadioGroupItem value="a" indicatorClass="border-destructive" dotClass="bg-destructive">
                 <Text>Delete</Text>
@@ -129,7 +130,7 @@ export function RadioGroupPage() {
               </RadioGroupItem>
             </RadioGroup>
           </Demo>
-          <Demo row label="A muted label">
+          <Demo code={samples.muted} row label="A muted label">
             <RadioGroup accessibilityLabel="Muted" value="a" class="flex-row gap-6">
               <RadioGroupItem value="a" labelClass="font-normal text-muted-foreground">
                 <Text>Quiet</Text>
@@ -147,10 +148,10 @@ export function RadioGroupPage() {
         description="radio-group-item-indicator picks what marks the checked item. Circle (0, the default) is the circle with a dot; Check (1) draws no circle and a check in the dot's color, as the option lists of mobile apps do. A theme or a ThemeScope sets it; the same group, the same value."
       >
         <Demos>
-          <Demo label="Circle (0, default)">
+          <Demo code={samples.circle} label="Circle (0, default)">
             <LanguageList />
           </Demo>
-          <Demo label="Check (1)">
+          <Demo code={samples.check} label="Check (1)">
             <ThemeScope tokens={{ "radio-group-item-indicator": 1 }}>
               <LanguageList atEnd />
             </ThemeScope>
@@ -198,7 +199,7 @@ function ShippingDemo() {
 function SortDemo() {
   const sort = signal("date");
   return (
-    <Demo class="items-stretch">
+    <Demo code={samples.sort} class="items-stretch">
       {sizes.map((size) => (
         <Row label={size}>
           <RadioGroup
@@ -223,7 +224,7 @@ function SortDemo() {
 function TierDemo() {
   const tier = signal("pro");
   return (
-    <Demo class="items-stretch">
+    <Demo code={samples.tier} class="items-stretch">
       <RadioGroup
         accessibilityLabel="Plan"
         value={tier()}

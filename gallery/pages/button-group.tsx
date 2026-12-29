@@ -14,6 +14,7 @@ import {
   Select,
   type Size,
 } from "nsh-ui";
+import samples from "../samples/button-group";
 import { Demo, Demos, edge, Page, Row, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -38,7 +39,7 @@ export function ButtonGroupPage() {
       title="Button Group"
       description="Related buttons, a split button, a field and its action joined into one row or column: the outer corners shared, one line between items."
     >
-      <Demo phone="flush" hero>
+      <Demo code={samples.overview} phone="flush" hero>
         <HeaderDemo />
       </Demo>
 
@@ -47,7 +48,7 @@ export function ButtonGroupPage() {
         description="Each item keeps its own variant, Tab stop and name; the group names the set for screen readers."
       >
         <Demos>
-          <Demo label="outline">
+          <Demo code={samples.outline} label="outline">
             <ButtonGroup accessibilityLabel="History">
               <Button variant="outline">
                 <Text>Undo</Text>
@@ -60,7 +61,7 @@ export function ButtonGroupPage() {
               </Button>
             </ButtonGroup>
           </Demo>
-          <Demo label="With a count between">
+          <Demo code={samples.counts} label="With a count between">
             <PagerDemo />
           </Demo>
         </Demos>
@@ -70,13 +71,11 @@ export function ButtonGroupPage() {
         title="Split buttons"
         description="The main action and a chevron that opens a menu of the others. Between two fills, a separator keeps them apart; outline buttons share their edge instead."
       >
-        <Demos>
+        <Demo code={samples.split} row>
           {(["default", "secondary", "outline"] as ButtonVariant[]).map((variant) => (
-            <Demo label={variant}>
-              <SplitDemo variant={variant} />
-            </Demo>
+            <SplitDemo variant={variant} />
           ))}
-        </Demos>
+        </Demo>
       </Section>
 
       <Section
@@ -84,23 +83,23 @@ export function ButtonGroupPage() {
         description="An Input fills the room its buttons leave in a group given a width; a Select and a ButtonGroupText join the row at the same height."
       >
         <Demos>
-          <Demo label="A search field and its button">
+          <Demo code={samples.search} label="A search field and its button">
             <ButtonGroup class="w-full sm:max-w-80" accessibilityLabel="Search">
               <Input placeholder="Search issues…" accessibilityLabel="Search issues" />
               <Button variant="outline" iconOnly icon="search" accessibilityLabel="Search" />
             </ButtonGroup>
           </Demo>
-          <Demo label="An amount and its currency">
+          <Demo code={samples.amount} label="An amount and its currency">
             <AmountDemo />
           </Demo>
-          <Demo label="A label, a select and a button">
+          <Demo code={samples.label} label="A label, a select and a button">
             <SortDemo />
           </Demo>
         </Demos>
       </Section>
 
       <Section title="Sizes" description="Give every item the group's size: a Button, an Input, a Select and a ButtonGroupText of one size are one height.">
-        <Demo class="items-stretch">
+        <Demo code={samples.sizes} class="items-stretch">
           {sizes.map((size) => (
             <Row label={size}>
               <ButtonGroup accessibilityLabel={`Zoom, ${size}`}>
@@ -120,7 +119,7 @@ export function ButtonGroupPage() {
       </Section>
 
       <Section title="Vertical" description="A column as wide as its widest item, rounded at its top and bottom.">
-        <Demo row>
+        <Demo code={samples.vertical} row>
           <ButtonGroup orientation="vertical" accessibilityLabel="Zoom">
             <Button variant="outline" iconOnly icon="plus" accessibilityLabel="Zoom in" />
             <Button variant="outline" iconOnly icon="minus" accessibilityLabel="Zoom out" />

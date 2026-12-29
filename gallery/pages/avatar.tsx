@@ -2,6 +2,7 @@
 
 import { Text, View } from "nsh";
 import { Avatar, AvatarBadge, AvatarGroup, AvatarGroupCount, Badge, Icon, type Size } from "nsh-ui";
+import samples from "../samples/avatar";
 import { Demo, Page, Row, Section } from "../ui/layout";
 import { Glyph } from "../ui/icons";
 import { TokensSection } from "../ui/tokens";
@@ -36,7 +37,7 @@ export function AvatarPage() {
         title="Initials"
         description="Without a picture, or while it loads, or when it fails, the initials of the name: the first letters of the first two words."
       >
-        <Demo row class="justify-center gap-4">
+        <Demo code={samples.initials} row class="justify-center gap-4">
           <Avatar name="Ada Lovelace" size="lg" />
           <Avatar name="Grace Hopper" size="lg" />
           <Avatar name="王小明" size="lg" />
@@ -46,7 +47,7 @@ export function AvatarPage() {
       </Section>
 
       <Section title="Badges" description="A dot at the bottom end, ringed in the page's color; an icon in it from md up.">
-        <Demo row class="justify-center gap-6">
+        <Demo code={samples.badges} row class="justify-center gap-6">
           <Avatar name="Sofia Davis" src={team[0].photo} size="lg">
             <AvatarBadge class="bg-green-600" />
           </Avatar>
@@ -65,7 +66,7 @@ export function AvatarPage() {
         title="Groups"
         description="The first few, each over the one before with a ring in the page's color, then a count of the rest."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.groups} class="items-stretch">
           {sizes.map((size) => (
             <Row label={size}>
               <AvatarGroup
@@ -92,7 +93,7 @@ export function AvatarPage() {
         title="Sizes"
         description="20, 24, 32 and 40 points, the same on touch screens: an avatar is no press target. Any other side is a class."
       >
-        <Demo row class="items-end justify-center gap-4">
+        <Demo code={samples.sizes} row class="items-end justify-center gap-4">
           {sizes.map((size) => (
             <Avatar name="Sofia Davis" src={team[0].photo} size={size} />
           ))}
@@ -110,7 +111,7 @@ export function AvatarPage() {
 
 function HeroDemo() {
   return (
-    <Demo hero>
+    <Demo code={samples.overview} hero>
       <View class="w-full sm:max-w-[420px] gap-5">
         <View class="flex-row items-center justify-between">
           <Text class="text-sm font-medium text-foreground">Team members</Text>

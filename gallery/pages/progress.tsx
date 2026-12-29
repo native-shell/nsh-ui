@@ -3,6 +3,7 @@
 
 import { signal, Text, View } from "nsh";
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Progress } from "nsh-ui";
+import samples from "../samples/progress";
 import { Demo, Page, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -19,7 +20,7 @@ export function ProgressPage() {
         title="Unknown length"
         description="A segment crosses the track again and again. With reduced motion it stays still across the track, dimmed, so it reads neither as done nor as not started."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.unknownLength} class="items-stretch">
           <View class="w-full sm:max-w-[420px] self-center gap-2">
             <Progress indeterminate accessibilityLabel="Connecting to the server" />
             <Text class="text-sm text-muted-foreground">Connecting to the server…</Text>
@@ -28,7 +29,7 @@ export function ProgressPage() {
       </Section>
 
       <Section title="With a label" description="Children go under the track, and screen readers read them as its name.">
-        <Demo class="items-stretch">
+        <Demo code={samples.label} class="items-stretch">
           <View class="w-full sm:max-w-[420px] self-center gap-6">
             <Progress value={66}>
               <View class="flex-row justify-between">
@@ -47,7 +48,7 @@ export function ProgressPage() {
         title="Heights and colors"
         description="One 8-point bar by default; the track's classes set another height, the indicator's another fill."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.heightsColors} class="items-stretch">
           <View class="w-full sm:max-w-[420px] self-center gap-6">
             <StorageRow label="Photos" value={72} indicator="bg-blue-600" />
             <StorageRow label="Documents" value={38} indicator="bg-green-600" />
@@ -84,7 +85,7 @@ function HeroDemo() {
   const step = () => done.set(done().map((v, i) => Math.min(100, v + [21, 17, 0][i])));
   const reset = () => done.set([0, 0, 0]);
   return (
-    <Demo phone="flush" hero>
+    <Demo code={samples.overview} phone="flush" hero>
       <Card class="w-full sm:max-w-[420px]">
         <CardHeader>
           <CardTitle>

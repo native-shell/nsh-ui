@@ -23,9 +23,9 @@ const USERNAME = `${panel("Edit profile")} >> text:@peduarte`;
 
 /**
  * Tab presses from the hero panel's Username field to each trigger: the
- * hero's Save changes, Close and "×" come first.
+ * hero's Save changes, Close and "×" and its View Code come first.
  */
-const TABS_TO = { Right: 4, Left: 5, Top: 6, Bottom: 7 };
+const TABS_TO = { Right: 5, Left: 6, Top: 7, Bottom: 8 };
 
 /**
  * Opens the sheet of `trigger` from the keyboard: Tab to the trigger from

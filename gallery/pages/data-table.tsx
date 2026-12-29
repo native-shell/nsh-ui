@@ -13,16 +13,16 @@ import {
   type Size,
   Spinner,
 } from "nsh-ui";
-import { numberOf } from "../theme";
+import samples from "../samples/data-table";
 import { Demo, Page, Row, Section } from "../ui/layout";
 import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
 
-/** A table's height that fits its titles and `rows` rows of `size` in its edge, no room left below. */
-const fitRows = (size: Size, rows: number) =>
-  `h-[${numberOf(`table-head-height-${size}`) + rows * numberOf(`table-row-height-${size}`) + 2 * numberOf("border-width")}px]`;
+const rowHeight: Record<Size, number> = { xs: 24, sm: 28, md: 32, lg: 36 };
+/** The height that fits the titles (4 taller than a row), `rows` rows of `size` and the edge. */
+const fitRows = (size: Size, rows: number) => `h-[${(rows + 1) * rowHeight[size] + 6}px]`;
 
 type Payment = { id: string; status: string; email: string; amount: number };
 
@@ -99,7 +99,7 @@ export function DataTablePage() {
         title="Ten thousand rows"
         description="Only the rows in view are made and reused while scrolling. The arrows, Home, End and Page Up / Down move the selection once the table has the keyboard."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.tenThousandRows} class="items-stretch">
           <View class="w-full sm:max-w-[560px] self-center">
             <DataTable
               class="h-[320px]"
@@ -115,7 +115,7 @@ export function DataTablePage() {
         title="Fixed columns"
         description="The symbol stays at the start while the others scroll; odd rows striped, rows numbered, titles dragged to move or resize their columns. The volume fits its figures (autoFit), as a double press on a title's edge fits a column."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.fixedColumns} class="items-stretch">
           <View class="w-full sm:max-w-[640px] self-center">
             <DataTable
               class="h-[300px]"
@@ -133,7 +133,7 @@ export function DataTablePage() {
         title="Ranges of cells"
         description="With cellSelectable and cellRangeSelectable, a drag or a Shift press selects a rectangle of cells: a tint over them, an edge around them, their rows' numbers lit."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.rangesCells} class="items-stretch">
           <View class="w-full sm:max-w-[640px] self-center">
             <DataTable
               class="h-[240px]"
@@ -153,7 +153,7 @@ export function DataTablePage() {
         title="Sizes"
         description="Row heights and type follow Table's sizes: one height for every row, as scrolling only the rows in view needs."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.sizes} class="items-stretch">
           {sizes.map((size) => (
             <Row label={size}>
               <View class="flex-1">
@@ -195,7 +195,7 @@ function HeroDemo() {
     );
   };
   return (
-    <Demo hero class="items-stretch">
+    <Demo code={samples.overview} hero class="items-stretch">
       <View class="w-full sm:max-w-[640px] self-center gap-4">
         <View class="flex-row items-center justify-between gap-2">
           <View class="min-w-0 max-w-64 flex-1">
@@ -242,7 +242,7 @@ function HeroDemo() {
 function EmptyDemo() {
   const loading = signal(true);
   return (
-    <Demo class="items-stretch">
+    <Demo code={samples.empty} class="items-stretch">
       <View class="w-full sm:max-w-[640px] self-center flex-row flex-wrap gap-6">
         <View class="min-w-[260px] flex-1">
           <DataTable

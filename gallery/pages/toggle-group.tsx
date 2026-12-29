@@ -15,6 +15,7 @@ import {
   LayoutList,
   Underline,
 } from "../ui/icons";
+import samples from "../samples/toggle-group";
 import { Demo, Demos, edge, Page, Row, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -41,7 +42,7 @@ export function ToggleGroupPage() {
       title="Toggle Group"
       description="A row of toggles sharing one value, or several: an alignment, a view, the formats of a selection. Joined into one shape, or apart."
     >
-      <Demo phone="flush" hero>
+      <Demo code={samples.overview} phone="flush" hero>
         <ToolbarDemo />
       </Demo>
 
@@ -50,20 +51,20 @@ export function ToggleGroupPage() {
         description="Toggle's two variants. With spacing 0 the items join: inner corners square, one edge and shadow around the row. A spacing apart gives each item its own shape."
       >
         <Demos>
-          <Demo label="default, joined">
+          <Demo code={samples.joined} label="default, joined">
             <AlignGroup />
           </Demo>
-          <Demo label="outline, joined">
+          <Demo code={samples.outlineJoined} label="outline, joined">
             <AlignGroup variant="outline" />
           </Demo>
-          <Demo label="outline, spacing 2">
+          <Demo code={samples.spaced} label="outline, spacing 2">
             <AlignGroup variant="outline" spacing={2} />
           </Demo>
         </Demos>
       </Section>
 
       <Section title="Sizes" description="Each item is a Toggle of the group's size.">
-        <Demo class="items-stretch">
+        <Demo code={samples.sizes} class="items-stretch">
           {sizes.map((size) => (
             <Row label={size}>
               <AlignGroup variant="outline" size={size} />
@@ -78,10 +79,10 @@ export function ToggleGroupPage() {
 
       <Section title="Several values" description="multiple lets each item be on or off on its own; the value is the list of those on.">
         <Demos>
-          <Demo>
+          <Demo code={samples.multiple}>
             <MarksDemo />
           </Demo>
-          <Demo label="Disabled: every item, and an enclosing Field's or FieldSet's disabled reaches it too">
+          <Demo code={samples.disabled} label="Disabled: every item, and an enclosing Field's or FieldSet's disabled reaches it too">
             <ToggleGroup variant="outline" disabled value={["bold"]} accessibilityLabel="Text style, disabled">
               {marks.map((m) => (
                 <ToggleGroupItem value={m.value} accessibilityLabel={m.label}>
@@ -176,7 +177,7 @@ function ViewsDemo() {
   const view = signal("list");
   return (
     <Demos>
-      <Demo>
+      <Demo code={samples.words}>
         <ToggleGroup
           variant="outline"
           value={[view()]}
@@ -198,7 +199,7 @@ function ViewsDemo() {
         </ToggleGroup>
         <Text class="text-sm text-muted-foreground">{`Showing the ${view()} view.`}</Text>
       </Demo>
-      <Demo>
+      <Demo code={samples.filter}>
         <DensityDemo />
       </Demo>
     </Demos>

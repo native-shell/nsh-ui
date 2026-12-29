@@ -20,6 +20,7 @@ import {
   Separator,
   Switch,
 } from "nsh-ui";
+import samples from "../samples/popover";
 import { Demo, Demos, edge, Page, Section } from "../ui/layout";
 import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
@@ -43,13 +44,13 @@ export function PopoverPage() {
       title="Popover"
       description="Rich content in a floating panel next to the button that opened it. A press outside or Escape closes it; on touch screens it stays anchored."
     >
-      <Demo hero texture="dots" class={`justify-start pt-16 ${narrow() ? "pb-72" : "pb-64"}`} inView={heroShown.set}>
+      <Demo code={samples.overview} hero texture="dots" class={`justify-start pt-16 ${narrow() ? "pb-72" : "pb-64"}`} inView={heroShown.set}>
         <DimensionsPopover shown={heroShown()} />
       </Demo>
 
       <Section title="Sides and alignment" description="On the trigger's side, flipped to the other when only that one has room; aligned to its start, center or end. Press each.">
         <Demos>
-          <Demo row={!narrow()} label="Placement">
+          <Demo code={samples.placement} row={!narrow()} label="Placement">
             {sides.map((p) => (
               <Popover
                 placement={p}
@@ -68,7 +69,7 @@ export function PopoverPage() {
               </Popover>
             ))}
           </Demo>
-          <Demo row label="Align">
+          <Demo code={samples.align} row label="Align">
             {aligns.map((a) => (
               <Popover align={a} class="w-56" trigger={<Button variant="outline"><Text>{title(a)}</Text></Button>}>
                 <Text class="text-sm">{`Aligned to the trigger's ${a}.`}</Text>
@@ -84,10 +85,10 @@ export function PopoverPage() {
 
       <Section title="In a product" description="A share panel from a document's header, and a filter from a list's toolbar. The panel's class or style changes its width and padding.">
         <Demos>
-          <Demo phone="flush" class="items-stretch">
+          <Demo code={samples.share} phone="flush" class="items-stretch">
             <ShareScene />
           </Demo>
-          <Demo phone="flush" class="items-stretch">
+          <Demo code={samples.filter} phone="flush" class="items-stretch">
             <FilterScene />
           </Demo>
         </Demos>
@@ -260,7 +261,7 @@ function AnchorDemo() {
   const archived = signal(false);
   const comments = signal(true);
   return (
-    <Demo class={narrow() ? "" : "pb-40"}>
+    <Demo code={samples.anchor} class={narrow() ? "" : "pb-40"}>
       <View ref={(r: ViewRef) => field.set(r)} class="w-full max-w-80">
         <InputGroup>
           <InputGroupAddon>
@@ -292,7 +293,7 @@ function ControlledDemo() {
   const open = signal(false);
   const reason = signal("—");
   return (
-    <Demo row class={`gap-6 ${narrow() ? "" : "pb-40 pt-12"}`} label={`open: ${open()} · last change: ${reason()}`}>
+    <Demo code={samples.controlled} row class={`gap-6 ${narrow() ? "" : "pb-40 pt-12"}`} label={`open: ${open()} · last change: ${reason()}`}>
       <Popover
         open={open()}
         onOpenChange={(e) => {

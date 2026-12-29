@@ -38,6 +38,9 @@ echo "› website (astro build)"
 (cd "$website" && PUBLIC_SITE_BASE="$base" SITE_OUT_DIR="$tmp/astro" bunx --bun astro build)
 cp -R "$tmp/astro"/. "$out"/
 
+echo "› samples"
+(cd "$website" && bun scripts/samples.ts --check)
+
 echo "› registry"
 (cd "$website" && bun scripts/registry.ts --check)
 mkdir -p "$out/r"

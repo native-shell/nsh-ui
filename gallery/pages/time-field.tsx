@@ -15,6 +15,7 @@ import {
   ThemeScope,
   TimeField,
 } from "nsh-ui";
+import samples from "../samples/time-field";
 import { Demo, Demos, Page, Row, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -33,7 +34,7 @@ export function TimeFieldPage() {
       title="Time Field"
       description="A time of day typed or stepped a segment at a time: digits, Up and Down, Left and Right, a and p for AM and PM. Hours and minutes, optional seconds, 12- or 24-hour as the user reads times; the field look of an Input."
     >
-      <Demo hero>
+      <Demo code={samples.overview} hero>
         <ReminderForm />
       </Demo>
 
@@ -41,7 +42,7 @@ export function TimeFieldPage() {
         title="Sizes"
         description="Height, text and padding are an Input's of the same size, so a time field, a field and a button line up."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.sizes} class="items-stretch">
           {sizes.map((size) => (
             <Row label={size}>
               <TimeField size={size} defaultValue="09:30" hourCycle="h23" accessibilityLabel={`Time, ${size}`} />
@@ -61,13 +62,13 @@ export function TimeFieldPage() {
         description="hourCycle counts the hours, the user's way when left out; precision adds the seconds. The value is 24-hour whatever the field shows."
       >
         <Demos>
-          <Demo label='hourCycle="h23"'>
+          <Demo code={samples.hourCycle23} label='hourCycle="h23"'>
             <TimeField defaultValue="18:45" hourCycle="h23" accessibilityLabel="24-hour" />
           </Demo>
-          <Demo label='hourCycle="h12"'>
+          <Demo code={samples.hourCycle12} label='hourCycle="h12"'>
             <TimeField defaultValue="18:45" hourCycle="h12" accessibilityLabel="12-hour" />
           </Demo>
-          <Demo label='precision="second"'>
+          <Demo code={samples.seconds} label='precision="second"'>
             <TimeField defaultValue="00:05:30" precision="second" hourCycle="h23" accessibilityLabel="Interval" />
           </Demo>
         </Demos>
@@ -77,7 +78,7 @@ export function TimeFieldPage() {
         title="States"
         description="No hover. Focus draws the ring outside the field (on touch screens the edge alone) and lights the segment the keys edit. Invalid turns the edge and the ring destructive; disabled dims."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.states} class="items-stretch">
           <View class="w-full flex-row flex-wrap gap-x-8 gap-y-6">
             {states.map((s) => (
               <View class="min-w-40 gap-2">
@@ -102,19 +103,19 @@ export function TimeFieldPage() {
         title="A range, in a Field"
         description="min and max hold a step and a typed time; the Field's error makes it invalid and describes it to screen readers."
       >
-        <Demo>
+        <Demo code={samples.range}>
           <OpeningHours />
         </Demo>
       </Section>
 
       <Section title="Light and dark" description="Dark has its own fill (input at 30%) and edge, not an inverted light.">
         <Demos>
-          <Demo phone="bare" label="Light">
+          <Demo code={samples.light} phone="bare" label="Light">
             <ThemeScope appearance="light" surface class="rounded-lg p-6 gap-3">
               <Sample />
             </ThemeScope>
           </Demo>
-          <Demo phone="bare" label="Dark">
+          <Demo code={samples.dark} phone="bare" label="Dark">
             <ThemeScope appearance="dark" surface class="rounded-lg p-6 gap-3">
               <Sample />
             </ThemeScope>

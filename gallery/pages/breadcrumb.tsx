@@ -16,6 +16,7 @@ import {
   DropdownMenuItem,
   Icon,
 } from "nsh-ui";
+import samples from "../samples/breadcrumb";
 import { Demo, Demos, Page, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -41,7 +42,7 @@ export function BreadcrumbGalleryPage() {
 
       <Section title="Separators and icons" description="A separator takes any child in place of the chevron. An icon in a link is 14, as the text; name an icon-only link with accessibilityLabel.">
         <Demos>
-          <Demo label="A slash">
+          <Demo code={samples.slash} label="A slash">
             <Breadcrumb accessibilityLabel="Docs, with slashes">
               <BreadcrumbList>
                 <BreadcrumbItem>
@@ -68,7 +69,7 @@ export function BreadcrumbGalleryPage() {
               </BreadcrumbList>
             </Breadcrumb>
           </Demo>
-          <Demo label="An icon for the first level">
+          <Demo code={samples.icon} label="An icon for the first level">
             <Breadcrumb accessibilityLabel="Dashboard, with an icon">
               <BreadcrumbList>
                 <BreadcrumbItem>
@@ -96,7 +97,7 @@ export function BreadcrumbGalleryPage() {
       </Section>
 
       <Section title="A long trail" description="The row wraps when it does not fit its width; the app decides which levels to leave out.">
-        <Demo class="items-stretch">
+        <Demo code={samples.longTrail} class="items-stretch">
           <View class="w-full sm:max-w-[300px] self-center">
             <Breadcrumb accessibilityLabel="A long trail">
               <BreadcrumbList>
@@ -133,7 +134,7 @@ export function BreadcrumbGalleryPage() {
 function HeroDemo() {
   const depth = signal(folders.length - 1);
   return (
-    <Demo hero class="items-stretch">
+    <Demo code={samples.overview} hero class="items-stretch">
       <View class="w-full sm:max-w-[520px] self-center gap-4">
         <Breadcrumb accessibilityLabel="Folders">
           <BreadcrumbList>
@@ -173,7 +174,7 @@ function HeroDemo() {
 function CollapsedDemo() {
   const opened = signal("");
   return (
-    <Demo class="items-stretch">
+    <Demo code={samples.collapsed} class="items-stretch">
       <View class="w-full sm:max-w-[520px] self-center gap-3">
         <Breadcrumb accessibilityLabel="Docs">
           <BreadcrumbList>

@@ -4,19 +4,30 @@
 // the snippets the site shows, so their colors are the site's tokens.
 
 import { Text, View } from "nsh";
-import { type Kind, type State, tokenize } from "./code-tokens";
+import { type Kind, start, tokenize } from "./code-tokens";
 import { site } from "./site";
 
-/** `text` as colored lines with their numbers. `size`: the type's size (line height 1.6 times it). */
-export function Code(props: { text: string; size?: number; numbers?: boolean }) {
-  const c = () => site().code;
+/**
+ * `text` as colored lines with their numbers. `size`: the type's size (line height 1.65 times it, or `lineHeight`).
+ * `colors`: the site's, or a theme's (`code-colors.ts`). `count`: the lines the numbers leave room for, where `text` is
+ * the start of a longer one.
+ */
+export function Code(props: {
+  text: string;
+  size?: number;
+  lineHeight?: number;
+  numbers?: boolean;
+  count?: number;
+  colors?: Omit<Record<Kind | "fg" | "faint", string>, "plain">;
+}) {
+  const c = () => props.colors ?? { ...site().code, faint: site().faint };
   const size = props.size ?? 12.5;
-  const lh = Math.round(size * 1.65);
+  const lh = props.lineHeight ?? Math.round(size * 1.65);
   const color = (k: Kind) => (k === "plain" ? c().fg : c()[k]);
   const lines = props.text.replace(/\n$/, "").split("\n");
-  const state: State = { inTag: false };
+  const state = start();
   const tokens = lines.map((line) => tokenize(line, state));
-  const width = String(lines.length).length * size * 0.62 + 4;
+  const width = String(props.count ?? lines.length).length * size * 0.62 + 4;
   return (
     <View>
       {lines.map((line, n) => (
@@ -24,7 +35,7 @@ export function Code(props: { text: string; size?: number; numbers?: boolean }) 
           <If when={props.numbers !== false}>
             <Text
               class="font-mono"
-              style={{ width, marginRight: 18, textAlign: "right", color: site().faint, fontSize: size, lineHeight: lh, opacity: 0.7 }}
+              style={{ width, marginRight: 18, textAlign: "right", color: c().faint, fontSize: size, lineHeight: lh, opacity: 0.7 }}
             >
               {String(n + 1)}
             </Text>

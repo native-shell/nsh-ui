@@ -4,6 +4,7 @@
 
 import { signal, Text, View } from "nsh";
 import { Button, Field, FieldDescription, FieldLabel, Input, NumberInput, type Size } from "nsh-ui";
+import samples from "../samples/number-input";
 import { Demo, Demos, Page, Row, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -24,7 +25,7 @@ export function NumberInputPage() {
       title="Number Input"
       description="A number typed or stepped with buttons, Up / Down and Page Up / Page Down: a quantity, a price, a size. Steps keep their decimals and stop at min and max."
     >
-      <Demo hero>
+      <Demo code={samples.overview} hero>
         <Quantity />
       </Demo>
 
@@ -33,12 +34,12 @@ export function NumberInputPage() {
         description="A minus and a plus at the ends, the number centered: a stepper, with two full-size targets for touch screens. With controlsRight, a column of chevrons after the number, which starts where an Input's text does."
       >
         <Demos>
-          <Demo label="Default">
+          <Demo code={samples.default} label="Default">
             <View class="w-full sm:w-40">
               <NumberInput defaultValue={2} min={0} accessibilityLabel="Tickets" />
             </View>
           </Demo>
-          <Demo label="controlsRight">
+          <Demo code={samples.controlsRight} label="controlsRight">
             <View class="w-full sm:w-48">
               <NumberInput controlsRight defaultValue={250} step={50} min={0} accessibilityLabel="Delay" />
             </View>
@@ -50,7 +51,7 @@ export function NumberInputPage() {
         title="Sizes"
         description="Input's sizes: a NumberInput, an Input and a button of one size line up. The steppers are the field's height less 8; touch screens make them all taller."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.sizes} class="items-stretch">
           {sizes.map((size) => (
             <Row label={size}>
               <View class="flex-1 min-w-32 sm:flex-none sm:w-32">
@@ -74,7 +75,7 @@ export function NumberInputPage() {
         title="States"
         description="No hover on the field; its buttons take the ghost hover. Focus draws a ring around the whole field. A button where a step does nothing dims; read-only dims both; disabled dims the field once."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.states} class="items-stretch">
           <View class="w-full flex-row flex-wrap gap-x-8 gap-y-6">
             {states.map((s) => (
               <View class="w-full sm:w-44 gap-2">
@@ -97,17 +98,17 @@ export function NumberInputPage() {
 
       <Section title="Prefix and suffix" description="A currency sign or a unit around the number, muted, inside the buttons. The step sets the decimals shown.">
         <Demos>
-          <Demo label="A price">
+          <Demo code={samples.price} label="A price">
             <View class="w-full sm:w-48">
               <NumberInput controlsRight defaultValue={9.99} step={0.01} min={0} prefix={<Text>$</Text>} accessibilityLabel="Price" />
             </View>
           </Demo>
-          <Demo label="A percentage, the number at its end">
+          <Demo code={samples.percentage} label="A percentage, the number at its end">
             <View class="w-full sm:w-40">
               <NumberInput defaultValue={50} step={5} min={0} max={100} inputClass="text-right" suffix={<Text>%</Text>} accessibilityLabel="Opacity" />
             </View>
           </Demo>
-          <Demo label="A weight">
+          <Demo code={samples.weight} label="A weight">
             <View class="w-full sm:w-48">
               <NumberInput controlsRight defaultValue={2.5} step={0.1} min={0} suffix={<Text>kg</Text>} accessibilityLabel="Weight" />
             </View>
@@ -116,7 +117,7 @@ export function NumberInputPage() {
       </Section>
 
       <Section title="In a field" description="A Field hands it its label, its description or error, invalid and disabled; the label focuses it.">
-        <Demo>
+        <Demo code={samples.field}>
           <View class="w-full sm:max-w-80">
             <TimeoutField />
           </View>

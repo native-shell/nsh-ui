@@ -58,7 +58,7 @@ once, on the `Input`.
 |---|---|---|---|---|
 | `align` | `align` | `"inlineStart" \| "inlineEnd" \| "blockStart" \| "blockEnd"` / `InputGroupAlign` | `"inlineStart"` | Which edge it sits at: before or after the field in its row, or a row over or under it (the group becomes a column) |
 | `class` / `style` | `class` / `style` | | | The addon, merged last |
-| `children` | `.child(..)` | elements | | Its content: words, an `Icon`, a `Kbd`, a `Spinner`, `InputGroupButton`s. The addon sets the text style its words inherit; its children are not wrapped in a text part, so a button stays the addon's own child (its `first:` / `last:` place) |
+| `children` | `.child(..)` | string, elements | | Its content: words, an `Icon`, a `Kbd`, a `Spinner`, `InputGroupButton`s. The addon sets the text style its words inherit. A string is set in a text; any other child is not wrapped, so a button stays the addon's own child (its `first:` / `last:` place) and a `Text` lays itself out in the row (`flex-1`) |
 
 Its words and icons are `input-group-addon-foreground` (muted) at the group's text and icon size, `input-group-gap`
 apart. It is no control: no Tab stop, no press feedback, read by screen readers as text; a press on it moves the focus
@@ -167,7 +167,8 @@ const query = signal("");
 </InputGroup>
 ```
 
-A string child goes in as it is: `<InputGroupAddon>https://</InputGroupAddon>`.
+Words are written as a string (`<InputGroupAddon>https://</InputGroupAddon>`), or as a `Text` to lay them out
+(`flex-1` above).
 
 Rust:
 

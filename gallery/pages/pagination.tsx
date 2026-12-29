@@ -3,6 +3,7 @@
 
 import { signal, Text, View } from "nsh";
 import { Pagination, type Size } from "nsh-ui";
+import samples from "../samples/pagination";
 import { Demo, Page, Row, Section, edge } from "../ui/layout";
 import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
@@ -33,7 +34,7 @@ export function PaginationPage() {
       </Section>
 
       <Section title="Sizes" description="Button's sizes: 24, 28, 32 and 36 points tall with a pointer, taller on touch screens.">
-        <Demo class="items-stretch">
+        <Demo code={samples.sizes} class="items-stretch">
           {sizes.map((size) => (
             <Row label={size}>
               <SizedPager size={size} />
@@ -43,7 +44,7 @@ export function PaginationPage() {
       </Section>
 
       <Section title="Disabled" description="No item takes a press or the focus while the results load.">
-        <Demo class="items-stretch">
+        <Demo code={samples.disabled} class="items-stretch">
           <Pagination page={3} totalPages={narrow() ? 5 : 12} disabled accessibilityLabel="Results pages, loading" />
         </Demo>
       </Section>
@@ -57,7 +58,7 @@ function HeroDemo() {
   const page = signal(5);
   const shown = () => results.slice((page() - 1) * perPage, page() * perPage);
   return (
-    <Demo hero class="items-stretch">
+    <Demo code={samples.overview} hero class="items-stretch">
       <View class="w-full sm:max-w-[560px] self-center gap-6">
         <Text class="-mb-3 text-sm text-muted-foreground">{`${results.length} results · page ${page()} of ${pages}`}</Text>
         <View class={edge("rounded-lg border border-border")}>
@@ -81,7 +82,7 @@ function HeroDemo() {
 function CompactDemo() {
   const page = signal(3);
   return (
-    <Demo class="items-stretch">
+    <Demo code={samples.compact} class="items-stretch">
       <View class="w-full sm:max-w-[320px] self-center">
         <Pagination page={page()} totalPages={12} compact onChange={({ page: next }) => page.set(next)} accessibilityLabel="Photos">
           <Text class="px-2 text-sm tabular-nums text-muted-foreground">{`${page()} / 12`}</Text>

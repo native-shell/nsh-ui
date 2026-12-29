@@ -22,6 +22,7 @@ import {
   ThemeScope,
 } from "nsh-ui";
 import { Bookmark, FileText, Glyph, Star } from "../ui/icons";
+import samples from "../samples/dropdown-menu";
 import { Demo, Demos, Page, Row, Section } from "../ui/layout";
 import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
@@ -45,7 +46,7 @@ export function DropdownMenuPage() {
       title="Dropdown Menu"
       description="Commands and settings a button opens: items with icons and shortcuts, checkbox and radio items, labels, separators and submenus. A popup at the trigger with a pointer, a sheet at the bottom of a phone."
     >
-      <Demo hero class="items-stretch justify-start" inView={heroShown.set}>
+      <Demo code={samples.overview} hero class="items-stretch justify-start" inView={heroShown.set}>
         <AppHeader shown={heroShown()} />
       </Demo>
 
@@ -74,7 +75,7 @@ export function DropdownMenuPage() {
         title="An overflow menu"
         description="An icon-only button opens a row's actions. A submenu opens beside its item (a page of the sheet on a phone); a destructive item turns red when highlighted."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.overflowMenu} class="items-stretch">
           <View class="w-full sm:max-w-[560px] self-center">
             {files.map((f, i) => (
               <FileRow name={f.name} note={f.note} last={i === files.length - 1} />
@@ -87,7 +88,7 @@ export function DropdownMenuPage() {
         title="Sizes"
         description="The size is set on the menu: its rows' height and text, as a Button of that size. Touch screens get 44 point rows whatever it is."
       >
-        <Demo row>
+        <Demo code={samples.sizes} row>
           {sizes.map((size) => (
             <DropdownMenu
               size={size}
@@ -116,7 +117,7 @@ export function DropdownMenuPage() {
         title="Sides"
         description="The placement and align props put the menu on a side of its trigger; it goes to the other side when only that one has room, and slides in from it."
       >
-        <Demo row class="sm:gap-6 sm:py-16">
+        <Demo code={samples.sides} row class="sm:gap-6 sm:py-16">
           {sides.map((side) => (
             <DropdownMenu
               placement={side}
@@ -142,7 +143,7 @@ export function DropdownMenuPage() {
         title="A phone app's rows"
         description="A host's theme gives the rows a line between them (menu-item-separator), a larger check (menu-item-check-size-*), medium text (menu-item-font-weight) and a dimmed press (menu-item-active-opacity); the defaults draw none of it."
       >
-        <Demo>
+        <Demo code={samples.phoneRows}>
           <ThemeScope
             tokens={{
               "menu-item-separator": "var(--border)",
@@ -313,7 +314,7 @@ function ViewMenuDemo() {
     [statusBar() && "status bar", activityBar() && "activity bar", minimap() && "minimap"].filter((s) => s).join(", ") ||
     "nothing";
   return (
-    <Demo row label={`Shown: ${shown()} · panel at the ${position()}`}>
+    <Demo code={samples.viewMenu} row label={`Shown: ${shown()} · panel at the ${position()}`}>
       <DropdownMenu
         contentClass="w-56"
         trigger={
@@ -358,7 +359,7 @@ function ViewMenuDemo() {
 function RowsDemo() {
   const plan = signal("team");
   return (
-    <Demo row label={`Plan: ${plan()}`}>
+    <Demo code={samples.ownRows} row label={`Plan: ${plan()}`}>
       <DropdownMenu
         contentClass="w-64"
         trigger={
@@ -407,7 +408,7 @@ function SpeedMenuDemo() {
   const speed = signal("balanced");
   const stream = signal(true);
   return (
-    <Demo row label={`Speed: ${speed()} · streaming ${stream() ? "on" : "off"}`}>
+    <Demo code={samples.speedMenu} row label={`Speed: ${speed()} · streaming ${stream() ? "on" : "off"}`}>
       <DropdownMenu
         contentClass="w-56"
         trigger={

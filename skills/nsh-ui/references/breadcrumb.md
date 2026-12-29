@@ -65,7 +65,7 @@ Every part takes `class` and `style` (its root, merged last). No variants, no si
 
 ### `BreadcrumbPage` props
 
-`class`, `style` and `children`: the page's name. Not pressable, not a focus stop.
+`class`, `style` and `children` (string, elements): the page's name. Not pressable, not a focus stop.
 
 ### `BreadcrumbSeparator` props
 

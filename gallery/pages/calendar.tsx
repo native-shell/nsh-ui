@@ -16,6 +16,7 @@ import {
   CardTitle,
   type Size,
 } from "nsh-ui";
+import samples from "../samples/calendar";
 import { Demo, Demos, Page, Section } from "../ui/layout";
 import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
@@ -26,7 +27,7 @@ const sizes: Size[] = ["xs", "sm", "md", "lg"];
  * The calendar's edge in its scene. On a phone seven 44-point days take the scene's width: the scene's own frame is
  * the edge, and `lg`'s 48-point days get a narrower padding.
  */
-const edge = (size: Size = "md") => (!narrow() ? "rounded-lg border border-border" : size === "lg" ? "px-1" : "");
+const frame = () => (narrow() ? "" : "rounded-lg border border-border");
 
 /** The scene's sides: none on a phone, for the same reason. */
 const sides = () => (narrow() ? "px-0" : "");
@@ -61,7 +62,7 @@ export function CalendarPage() {
       title="Calendar"
       description="A month's days to pick a date or a range from, on the page itself: months side by side, days that cannot be picked, the month and year views behind the toggles, and the week starting on the user's day."
     >
-      <Demo phone="flush" hero class={narrow() ? "p-0" : ""}>
+      <Demo code={samples.overview} phone="flush" hero class={narrow() ? "p-0" : ""}>
         <StayCard />
       </Demo>
 
@@ -69,12 +70,12 @@ export function CalendarPage() {
         title="Sizes"
         description="The cells are the control heights, so a calendar of a size lines up with a button of it. On touch screens every cell is at least 44 tall."
       >
-        <Demo class={`items-stretch ${sides()}`}>
+        <Demo code={samples.sizes} class={`items-stretch ${sides()}`}>
           <View class={`w-full ${narrow() ? "items-center" : "flex-row flex-wrap items-start"} gap-6`}>
             {(narrow() ? sizes.slice(2) : sizes).map((size) => (
               <View class="gap-2">
                 <Text class="text-xs text-muted-foreground">{size}</Text>
-                <Calendar class={edge(size)} size={size} defaultValue="2026-11-12" />
+                <Calendar class={`${frame()} ${narrow() && size === "lg" ? "px-1" : ""}`} size={size} defaultValue="2026-11-12" />
               </View>
             ))}
           </View>
@@ -94,8 +95,8 @@ export function CalendarPage() {
       >
         <Demos>
           <RangeDemo />
-          <Demo label="A one-day range" class={sides()}>
-            <Calendar class={edge()} range defaultValue={["2026-11-18", "2026-11-18"]} />
+          <Demo code={samples.dayRange} label="A one-day range" class={sides()}>
+            <Calendar class={frame()} range defaultValue={["2026-11-18", "2026-11-18"]} />
           </Demo>
         </Demos>
       </Section>
@@ -104,7 +105,7 @@ export function CalendarPage() {
         title="In a card"
         description="Inside a Card or a Popover the calendar has no fill of its own: the surface around it shows through."
       >
-        <Demo phone="flush" class={narrow() ? "p-0" : ""}>
+        <Demo code={samples.inCard} phone="flush" class={narrow() ? "p-0" : ""}>
           <Card class={card()}>
             <CardHeader>
               <CardTitle>
@@ -132,13 +133,11 @@ export function CalendarPage() {
         title="The week's first day"
         description="Left out, the week starts on the user's day from the system's settings. firstDayOfWeek sets it: Sunday 0, Monday 1."
       >
-        <Demos>
+        <Demo code={samples.firstDay} row={!narrow()} label="Sunday (0), Monday (1)" class={sides()}>
           {[0, 1].map((first) => (
-            <Demo label={first === 0 ? "firstDayOfWeek={0}" : "firstDayOfWeek={1}"} class={sides()}>
-              <Calendar class={edge()} size="sm" firstDayOfWeek={first} defaultValue="2026-11-26" />
-            </Demo>
+            <Calendar class={frame()} size="sm" firstDayOfWeek={first} defaultValue="2026-11-26" />
           ))}
-        </Demos>
+        </Demo>
       </Section>
 
       <TokensSection
@@ -196,9 +195,9 @@ function SingleDemo() {
   const today = isoDate(new Date());
   const day = signal<CalendarValue>(null);
   return (
-    <Demo label={`value: ${day() ?? "null"}`} class={sides()}>
+    <Demo code={samples.single} label={`value: ${day() ?? "null"}`} class={sides()}>
       <Calendar
-        class={edge()}
+        class={frame()}
         value={day()}
         onChange={(e) => day.set(e.value)}
         disabledMatcher={(date) => date < today || [0, 6].includes(fromIsoDate(date).getDay())}
@@ -215,8 +214,8 @@ function RangeDemo() {
     return Array.isArray(v) && v[0] && v[1] ? `${v[0]} → ${v[1]}` : "none";
   };
   return (
-    <Demo label={`value: ${label()}`} class={sides()}>
-      <Calendar class={edge()} range value={period()} onChange={(e) => period.set(e.value)} />
+    <Demo code={samples.range} label={`value: ${label()}`} class={sides()}>
+      <Calendar class={frame()} range value={period()} onChange={(e) => period.set(e.value)} />
     </Demo>
   );
 }
@@ -230,9 +229,9 @@ function PricesDemo() {
     return weekday === 2 || weekday === 3 ? "$89" : weekday === 5 || weekday === 6 ? "$149" : "$119";
   };
   return (
-    <Demo label={`fare: ${fare(typeof day() === "string" ? (day() as string) : null)}`} row={!narrow()} class={sides()}>
+    <Demo code={samples.prices} label={`fare: ${fare(typeof day() === "string" ? (day() as string) : null)}`} row={!narrow()} class={sides()}>
       <Calendar
-        class={edge("lg")}
+        class={`${frame()} ${narrow() ? "px-1" : ""}`}
         size="lg"
         value={day()}
         onChange={(e) => day.set(e.value)}

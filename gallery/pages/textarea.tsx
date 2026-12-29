@@ -3,6 +3,7 @@
 
 import { signal, Text, View } from "nsh";
 import { Button, Input, Kbd, KbdGroup, Label, type Size, Textarea, type TextareaRef } from "nsh-ui";
+import samples from "../samples/textarea";
 import { Demo, Demos, Page, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -21,7 +22,7 @@ export function TextareaPage() {
       title="Textarea"
       description="Several lines of text: notes, a description, a message. Input's look, growing with its text from a least height of 64."
     >
-      <Demo hero>
+      <Demo code={samples.overview} hero>
         <FeedbackForm />
       </Demo>
 
@@ -29,7 +30,7 @@ export function TextareaPage() {
         title="Sizes"
         description="Size changes the text, its line height and the padding, so a Textarea lines up with an Input of the same size. The least height stays 64."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.sizes} class="items-stretch">
           <View class="w-full flex-row flex-wrap gap-6">
             {sizes.map((size) => (
               <View class="flex-1 min-w-40 gap-2">
@@ -43,7 +44,7 @@ export function TextareaPage() {
       </Section>
 
       <Section title="States" description="Input's states: invalid, read-only, disabled; the focus ring outside.">
-        <Demo class="items-stretch">
+        <Demo code={samples.states} class="items-stretch">
           <View class="w-full flex-row flex-wrap gap-6">
             {states.map((s) => (
               <View class="flex-1 min-w-48 gap-2">
@@ -68,7 +69,7 @@ export function TextareaPage() {
 
       <Section title="Height" description="A max-h class caps the growth, past which the text scrolls inside; an h class fixes the height.">
         <Demos>
-          <Demo label="Capped at 112: it grows, then scrolls">
+          <Demo code={samples.capped} label="Capped at 112: it grows, then scrolls">
             <View class="w-full sm:max-w-64">
               <Textarea
                 class="max-h-28"
@@ -77,7 +78,7 @@ export function TextareaPage() {
               />
             </View>
           </Demo>
-          <Demo label="Fixed at 128">
+          <Demo code={samples.fixed} label="Fixed at 128">
             <View class="w-full sm:max-w-64">
               <Textarea class="h-32" placeholder="Fixed at 128" accessibilityLabel="Fixed" />
             </View>
@@ -87,10 +88,10 @@ export function TextareaPage() {
 
       <Section title="Clear button" description="With cleanable, a clear button sits at the top end while the textarea holds text, matching Input's clear button.">
         <Demos>
-          <Demo label="Controlled">
+          <Demo code={samples.controlled} label="Controlled">
             <ClearableTextarea />
           </Demo>
-          <Demo label="Uncontrolled">
+          <Demo code={samples.uncontrolled} label="Uncontrolled">
             <View class="w-full max-w-72">
               <Textarea
                 cleanable
@@ -177,7 +178,7 @@ function Composer() {
     draft.set("");
   };
   return (
-    <Demo class="items-stretch">
+    <Demo code={samples.composer} class="items-stretch">
       <View class="w-full sm:max-w-[440px] self-center gap-3">
         <View class="gap-2">
           {sent().map((m, i) => (

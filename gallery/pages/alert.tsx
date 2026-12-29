@@ -3,6 +3,7 @@
 
 import { Text, View } from "nsh";
 import { Alert, AlertAction, AlertDescription, AlertTitle, Button, ThemeScope } from "nsh-ui";
+import samples from "../samples/alert";
 import { Demo, Demos, Page, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -13,7 +14,7 @@ export function AlertPage() {
       title="Alert"
       description="A notice in the page: an icon, a title, a description and an action, on a bordered surface. Two variants, one size, not interactive."
     >
-      <Demo phone="bare" hero>
+      <Demo code={samples.overview} phone="bare" hero>
         <View class="w-full sm:max-w-[480px] gap-4">
           <Alert icon="circle-check" role="none">
             <AlertTitle>
@@ -41,7 +42,7 @@ export function AlertPage() {
 
       <Section title="Variants" description="default on the card surface; destructive for an error or a failure, its title, icon and description in the destructive color; success, warning and info as tints: the status color faint, its edge, and a shade of it for the text.">
         <Demos>
-          <Demo phone="backed" label="default" class="items-stretch">
+          <Demo code={samples.default} phone="backed" label="default" class="items-stretch">
             <Alert icon="info" role="none">
               <AlertTitle>
                 <Text>Heads up</Text>
@@ -51,7 +52,7 @@ export function AlertPage() {
               </AlertDescription>
             </Alert>
           </Demo>
-          <Demo phone="backed" label="destructive" class="items-stretch">
+          <Demo code={samples.destructive} phone="backed" label="destructive" class="items-stretch">
             <Alert variant="destructive" icon="triangle-alert" role="none">
               <AlertTitle>
                 <Text>Unable to process your payment</Text>
@@ -61,7 +62,7 @@ export function AlertPage() {
               </AlertDescription>
             </Alert>
           </Demo>
-          <Demo phone="backed" label="success" class="items-stretch">
+          <Demo code={samples.success} phone="backed" label="success" class="items-stretch">
             <Alert variant="success" icon="circle-check" role="none">
               <AlertTitle>
                 <Text>Changes saved</Text>
@@ -71,7 +72,7 @@ export function AlertPage() {
               </AlertDescription>
             </Alert>
           </Demo>
-          <Demo phone="backed" label="warning" class="items-stretch">
+          <Demo code={samples.warning} phone="backed" label="warning" class="items-stretch">
             <Alert variant="warning" icon="triangle-alert" role="none">
               <AlertTitle>
                 <Text>Your trial ends in 3 days</Text>
@@ -81,7 +82,7 @@ export function AlertPage() {
               </AlertDescription>
             </Alert>
           </Demo>
-          <Demo phone="backed" label="info" class="items-stretch">
+          <Demo code={samples.info} phone="backed" label="info" class="items-stretch">
             <Alert variant="info" icon="info" role="none">
               <AlertTitle>
                 <Text>Sync in progress</Text>
@@ -96,7 +97,7 @@ export function AlertPage() {
 
       <Section title="Parts" description="Each part is optional. Without an icon there is no column for it; a title alone is one line, cut with an ellipsis; a description holds paragraphs and lists.">
         <Demos>
-          <Demo phone="backed" label="No icon" class="items-stretch">
+          <Demo code={samples.noIcon} phone="backed" label="No icon" class="items-stretch">
             <Alert role="none">
               <AlertTitle>
                 <Text>Scheduled maintenance</Text>
@@ -106,21 +107,21 @@ export function AlertPage() {
               </AlertDescription>
             </Alert>
           </Demo>
-          <Demo phone="backed" label="A title alone, too long for one line" class="items-stretch">
+          <Demo code={samples.title} phone="backed" label="A title alone, too long for one line" class="items-stretch">
             <Alert icon="info" role="none">
               <AlertTitle>
                 <Text>This project is read-only because its owner archived it</Text>
               </AlertTitle>
             </Alert>
           </Demo>
-          <Demo phone="backed" label="A description alone" class="items-stretch">
+          <Demo code={samples.description} phone="backed" label="A description alone" class="items-stretch">
             <Alert icon="info" role="none">
               <AlertDescription>
                 <Text>Only members with the Admin role can change these settings.</Text>
               </AlertDescription>
             </Alert>
           </Demo>
-          <Demo phone="backed" label="Paragraphs and a list" class="items-stretch">
+          <Demo code={samples.paragraphs} phone="backed" label="Paragraphs and a list" class="items-stretch">
             <Alert variant="destructive" icon="octagon-x" role="none">
               <AlertTitle>
                 <Text>The import stopped</Text>
@@ -139,7 +140,7 @@ export function AlertPage() {
 
       <Section title="Actions" description="An action takes a column at the end, across the title and the description; the text wraps before it.">
         <Demos>
-          <Demo phone="backed" label="A button" class="items-stretch">
+          <Demo code={samples.button} phone="backed" label="A button" class="items-stretch">
             <Alert icon="info" role="none">
               <AlertTitle>
                 <Text>A new version is available</Text>
@@ -154,7 +155,7 @@ export function AlertPage() {
               </AlertAction>
             </Alert>
           </Demo>
-          <Demo phone="backed" label="A close button" class="items-stretch">
+          <Demo code={samples.close} phone="backed" label="A close button" class="items-stretch">
             <Alert icon="circle-check" role="none">
               <AlertTitle>
                 <Text>Invitation sent</Text>
@@ -169,7 +170,7 @@ export function AlertPage() {
 
       <Section desktop title="Scoped tokens" description="Any look for one alert is a few tokens in a ThemeScope around it.">
         <Demos>
-          <Demo phone="backed" label="alert, alert-border and alert-foreground in amber, per appearance" class="items-stretch">
+          <Demo code={samples.colors} phone="backed" label="alert, alert-border and alert-foreground in amber, per appearance" class="items-stretch">
             <ThemeScope
               tokens={{
                 alert: "#f59e0b1a",
@@ -187,7 +188,7 @@ export function AlertPage() {
               </Alert>
             </ThemeScope>
           </Demo>
-          <Demo phone="backed" label="alert-padding-y 8, alert-radius 4" class="items-stretch">
+          <Demo code={samples.dense} phone="backed" label="alert-padding-y 8, alert-radius 4" class="items-stretch">
             <ThemeScope tokens={{ "alert-padding-y": "8px", "alert-radius": "4px" }}>
               <Alert icon="info" role="none">
                 <AlertTitle>

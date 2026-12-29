@@ -21,6 +21,7 @@ import {
   TableRow,
   Tooltip,
 } from "nsh-ui";
+import samples from "../samples/table";
 import { Demo, edge, Page, Row, Section } from "../ui/layout";
 import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
@@ -98,7 +99,7 @@ export function TablePage() {
         title="Sizes"
         description="A body row is the control height of its size (24, 28, 32, 36; taller on touch screens), so a control of the same size fits it; the header is one spacing step taller."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.sizes} class="items-stretch">
           {sizes.map((size) => (
             <Row label={size}>
               <View class="flex-1">
@@ -142,7 +143,7 @@ export function TablePage() {
         title="Sticky header"
         description="In a scroll view the header stays at the top, filled so the rows do not show through it."
       >
-        <Demo phone="flush" class="items-stretch">
+        <Demo code={samples.stickyHeader} phone="flush" class="items-stretch">
           <View class={`w-full sm:max-w-[560px] self-center ${edge("overflow-hidden rounded-lg border border-border")}`}>
             <Scroll class="h-[240px]">
               <Table accessibilityLabel="Trades">
@@ -200,7 +201,7 @@ export function TablePage() {
 
 function HeroDemo() {
   return (
-    <Demo hero class="items-stretch">
+    <Demo code={samples.overview} hero class="items-stretch">
       <View class="w-full sm:max-w-[640px] self-center">
         <Table accessibilityLabel="Recent invoices">
           <TableHeader>
@@ -267,7 +268,7 @@ function PickDemo() {
   const all = () => picked().length === invoices.length;
   const toggle = (id: string, on: boolean) => picked.set(on ? [...picked(), id] : picked().filter((x) => x !== id));
   return (
-    <Demo class="items-stretch">
+    <Demo code={samples.pick} class="items-stretch">
       <View class="w-full sm:max-w-[560px] self-center gap-3">
         <Table accessibilityLabel="Invoices to export">
           <TableHeader>
@@ -322,7 +323,7 @@ function PickDemo() {
 
 function ActionsDemo() {
   return (
-    <Demo class="items-stretch">
+    <Demo code={samples.actions} class="items-stretch">
       <View class="w-full sm:max-w-[560px] self-center">
         <Table accessibilityLabel="Members">
           <TableHeader>
@@ -379,7 +380,7 @@ function ActionsDemo() {
 
 function WideDemo() {
   return (
-    <Demo phone="flush" class="items-stretch">
+    <Demo code={samples.wide} phone="flush" class="items-stretch">
       <View class={`w-full sm:max-w-[560px] self-center ${edge("overflow-hidden rounded-lg border border-border")}`}>
         <Scroll horizontal class="w-full">
           <View selectable>

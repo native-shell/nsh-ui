@@ -12,6 +12,7 @@ import {
   Input,
   type Size,
 } from "nsh-ui";
+import samples from "../samples/filter-chip";
 import { Demo, Demos, Page, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -27,13 +28,13 @@ export function FilterChipPage() {
       title="Filter Chip"
       description="A filter of a list as a compact pill: it names the filter, shows its value once applied, and clears it. The trigger of the menu or popover that holds the choices."
     >
-      <Demo hero>
+      <Demo code={samples.overview} hero>
         <FilterBar />
       </Demo>
 
       <Section title="States" description="Not applied, it names the filter. Applied, it shows the value on a neutral fill; under the pointer the chevron becomes a clear button (always shown on touch screens).">
         <Demos>
-          <Demo row label="Not applied, applied, long value, disabled">
+          <Demo code={samples.notApplied} row label="Not applied, applied, long value, disabled">
             <FilterChip label="Owner" />
             <FilterChip label="Status" valueText="Resolved" />
             <View class="w-44">
@@ -41,14 +42,14 @@ export function FilterChipPage() {
             </View>
             <FilterChip label="Region" valueText="EU" disabled />
           </Demo>
-          <Demo row label="cleanable={false}">
+          <Demo code={samples.cleanable} row label="cleanable={false}">
             <FilterChip label="Period" valueText="Last 30 days" cleanable={false} />
           </Demo>
         </Demos>
       </Section>
 
       <Section title="Sizes" description="xs to lg, as the other controls: height, text, icons and padding together.">
-        <Demo row>
+        <Demo code={samples.sizes} row>
           {sizes.map((size) => (
             <FilterChip size={size} label="Status" valueText="Open" />
           ))}

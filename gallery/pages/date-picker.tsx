@@ -22,6 +22,7 @@ import {
   type Size,
   ThemeScope,
 } from "nsh-ui";
+import samples from "../samples/date-picker";
 import { Demo, Demos, edge, Page, Row, Section, pad } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -64,7 +65,7 @@ export function DatePickerPage() {
       title="Date Picker"
       description="A date, a range of dates or a date and time, picked from a calendar that a field opens: a popup at the field on desktops, a sheet at the bottom on touch screens. Presets set the value in one press; a time row edits the time."
     >
-      <Demo hero>
+      <Demo code={samples.overview} hero>
         <MeetingForm />
       </Demo>
 
@@ -72,7 +73,7 @@ export function DatePickerPage() {
         title="Sizes"
         description="The field is an Input of the same size, so a date picker, a select, a field and a button line up; the calendar's cells take the size too."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.sizes} class="items-stretch">
           {sizes.map((size) => (
             <Row label={size}>
               <DatePicker class="w-full sm:w-48" size={size} defaultValue="2026-11-26" accessibilityLabel={`Date, ${size}`} />
@@ -91,7 +92,7 @@ export function DatePickerPage() {
         title="States"
         description="Without a value the text and the icon are muted. Invalid turns the edge and the ring destructive; disabled dims it and it does not open. Open, the field keeps its focus edge."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.states} class="items-stretch">
           <View class="w-full flex-row flex-wrap gap-x-6 gap-y-6">
             {states.map((s) => (
               <View class="flex-1 min-w-44 gap-2">
@@ -119,10 +120,10 @@ export function DatePickerPage() {
         description="With cleanable, a clear button sits at the field's end while a value is set, and Delete or Backspace clears the focused field without opening the popup."
       >
         <Demos>
-          <Demo label="Controlled">
+          <Demo code={samples.controlled} label="Controlled">
             <ClearableDatePicker />
           </Demo>
-          <Demo label="Range, with confirm">
+          <Demo code={samples.range} label="Range, with confirm">
             <DatePicker
               class="w-64"
               cleanable
@@ -148,7 +149,7 @@ export function DatePickerPage() {
       >
         <Demos>
           <AnalyticsDemo />
-          <Demo label="confirm with timePrecision: the time row, then Apply">
+          <Demo code={samples.confirmTime} label="confirm with timePrecision: the time row, then Apply">
             <DatePicker
               class="w-full sm:w-64"
               confirm
@@ -165,7 +166,7 @@ export function DatePickerPage() {
         description="timePrecision adds a time row under the calendar: type the digits, or move with the arrows. On desktops the popup stays open for the time and Done under it (or a press on the picked day) closes it. The hours follow the user's settings unless hourCycle sets them."
       >
         <Demos>
-          <Demo label={'hourCycle="h12"'}>
+          <Demo code={samples.hourCycle12} label={'hourCycle="h12"'}>
             <DatePicker
               class="w-full sm:w-64"
               timePrecision="minute"
@@ -174,7 +175,7 @@ export function DatePickerPage() {
               accessibilityLabel="Reminder"
             />
           </Demo>
-          <Demo label={'hourCycle="h23", seconds, dateFormat="%Y-%m-%d"'}>
+          <Demo code={samples.hourCycle23} label={'hourCycle="h23", seconds, dateFormat="%Y-%m-%d"'}>
             <DatePicker
               class="w-full sm:w-64"
               timePrecision="second"
@@ -199,7 +200,7 @@ export function DatePickerPage() {
         description="Opened in a dialog, the popup is drawn over it, with Apply too. Escape closes the popup first and gives the focus back to the field; the next Escape closes the dialog."
       >
         <Demos>
-          <Demo label="A date">
+          <Demo code={samples.inDialog} label="A date">
             <Dialog trigger={<Button variant="outline"><Text>Move the deadline</Text></Button>}>
               <DialogContent class="max-w-sm">
                 <DialogHeader>
@@ -219,7 +220,7 @@ export function DatePickerPage() {
               </DialogContent>
             </Dialog>
           </Demo>
-          <Demo label="A period, applied with Apply">
+          <Demo code={samples.periodInDialog} label="A period, applied with Apply">
             <Dialog trigger={<Button variant="outline"><Text>Filter by period</Text></Button>}>
               <DialogContent class="max-w-sm">
                 <DialogHeader>
@@ -247,7 +248,7 @@ export function DatePickerPage() {
         description="A host whose pickers start their sheet with a title and a close button sets the menu-sheet tokens; menu-list-presentation 2 shows the sheet here on any device. The title is sheetTitle, else accessibilityLabel."
       >
         <Demos>
-          <Demo label="Title, close button and grabber">
+          <Demo code={samples.sheet} label="Title, close button and grabber">
             <ThemeScope
               tokens={{
                 "menu-list-presentation": 2,
@@ -261,7 +262,7 @@ export function DatePickerPage() {
               <DatePicker class="w-full sm:w-48" defaultValue="2026-11-26" sheetTitle="Delivery date" accessibilityLabel="Delivery" />
             </ThemeScope>
           </Demo>
-          <Demo label="With Apply">
+          <Demo code={samples.sheetApply} label="With Apply">
             <ThemeScope
               tokens={{
                 "menu-list-presentation": 2,
@@ -360,7 +361,7 @@ function PeriodDemo() {
     { label: "Next 30 days", value: [today, addDays(today, 29)] },
   ];
   return (
-    <Demo label={`value: ${JSON.stringify(period())}`}>
+    <Demo code={samples.period} label={`value: ${JSON.stringify(period())}`}>
       <DatePicker
         class="w-full sm:w-[300px]"
         range
@@ -389,7 +390,7 @@ function AnalyticsDemo() {
     { label: "Year to date", value: [`${today.slice(0, 4)}-01-01`, today] },
   ];
   return (
-    <Demo phone="flush" label={`reloaded ${reloads()} time${reloads() === 1 ? "" : "s"}`}>
+    <Demo code={samples.analytics} phone="flush" label={`reloaded ${reloads()} time${reloads() === 1 ? "" : "s"}`}>
       <View class={`w-full sm:max-w-[560px] gap-4 ${edge("rounded-xl border border-border bg-card")} ${pad("p-5")}`}>
         <View class="flex-row items-start justify-between gap-4 flex-wrap">
           <View class="gap-1">
@@ -423,7 +424,7 @@ function AnalyticsDemo() {
 function ToolbarDemo() {
   const day = signal<DatePickerValue>("2026-11-26");
   return (
-    <Demo label={`showing: ${day() ?? "nothing"}`}>
+    <Demo code={samples.toolbar} label={`showing: ${day() ?? "nothing"}`}>
       <View class="flex-row items-center gap-1 rounded-lg border border-border p-1">
         <Button variant="ghost" size="sm">
           <Text>Today</Text>

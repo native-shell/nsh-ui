@@ -17,6 +17,7 @@ import {
   TableRow,
   ThemeScope,
 } from "nsh-ui";
+import samples from "../samples/checkbox";
 import { Demo, Demos, edge, Page, Row, Section } from "../ui/layout";
 import { narrow } from "../ui/screen";
 import { framed } from "../preview";
@@ -73,7 +74,7 @@ export function CheckboxPage() {
       </Section>
 
       <Section title="Round" description="A set checkbox-radius of half the side or more makes the box a circle, for a design system whose checkboxes are round.">
-        <Demo>
+        <Demo code={samples.round}>
           <RoundDemo />
         </Demo>
       </Section>
@@ -87,7 +88,7 @@ function HeroDemo() {
   const agreed = signal(false);
   const news = signal(true);
   return (
-    <Demo hero>
+    <Demo code={samples.overview} hero>
       <View class="w-full sm:max-w-[360px] gap-6">
         <Checkbox checked={agreed()} onChange={(e) => agreed.set(e.checked)}>
           <Text>Accept terms and conditions</Text>
@@ -115,7 +116,7 @@ function StatesDemo() {
   const checked = signal(states.filter((s) => s.checked).map((s) => s.label));
   const indeterminate = signal(states.filter((s) => s.indeterminate).map((s) => s.label));
   return (
-    <Demo class="items-stretch">
+    <Demo code={samples.states} class="items-stretch">
       <View class={narrow() ? "gap-4" : "flex-row flex-wrap gap-x-10 gap-y-4 self-center"}>
         {states.map((s) => (
           <View class="w-full sm:w-44">
@@ -143,7 +144,7 @@ function SizesDemo() {
   const copy = signal(true);
   const files = signal<boolean | "some">("some");
   return (
-    <Demo class="items-stretch">
+    <Demo code={samples.sizes} class="items-stretch">
       {sizes.map((size) => (
         <Row label={size}>
           <View class="flex-row items-center gap-8">
@@ -165,7 +166,7 @@ function SelectAllDemo() {
   const toggle = (item: string, on: boolean) =>
     selected.set(on ? [...selected(), item] : selected().filter((s) => s !== item));
   return (
-    <Demo>
+    <Demo code={samples.selectAll}>
       <View class="w-full sm:w-64 gap-3">
         <Checkbox
           checked={selected().length === notifications.length}
@@ -190,7 +191,7 @@ function TableDemo() {
   const picked = signal<string[]>(["INV-002"]);
   const all = () => picked().length === rows.length;
   return (
-    <Demo phone="flush" class="items-stretch">
+    <Demo code={samples.table} phone="flush" class="items-stretch">
       <View class={`w-full sm:max-w-[560px] self-center ${edge("overflow-hidden rounded-lg border border-border")}`}>
         <Table size={narrow() ? "md" : "lg"} accessibilityLabel="Invoices">
           <TableHeader>

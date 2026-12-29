@@ -2,6 +2,7 @@
 
 import { signal, Text, View } from "nsh";
 import { Button, Card, CardContent, CardHeader, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "nsh-ui";
+import samples from "../samples/skeleton";
 import { Demo, Demos, edge, Page, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -19,13 +20,13 @@ export function SkeletonPage() {
       title="Skeleton"
       description="A pulsing block in the shape of content still loading. It has no size of its own and does not pulse with reduced motion."
     >
-      <Demo phone="flush" hero>
+      <Demo code={samples.overview} phone="flush" hero>
         <FeedDemo />
       </Demo>
 
       <Section title="Shapes" description="Round, a line, a card: the shape of what comes, so nothing jumps when it arrives. Say “loading” on the container; screen readers skip each block.">
         <Demos>
-          <Demo label="A profile">
+          <Demo code={samples.profile} label="A profile">
             <View class="w-full flex-row items-center gap-4 sm:w-auto" accessibilityLabel="Loading profile" accessibilityState={{ busy: true }}>
               <Skeleton class="size-12 rounded-full" />
               <View class="flex-1 gap-2 sm:flex-none">
@@ -35,7 +36,7 @@ export function SkeletonPage() {
               </View>
             </View>
           </Demo>
-          <Demo label="A card">
+          <Demo code={samples.card} label="A card">
             <View class="w-full gap-3 sm:w-auto" accessibilityLabel="Loading card" accessibilityState={{ busy: true }}>
               <Skeleton class="h-[125px] w-full sm:w-[250px] rounded-xl" />
               <View class="gap-2">
@@ -49,7 +50,7 @@ export function SkeletonPage() {
       </Section>
 
       <Section title="A table" description="Rows of the table's own height, columns of its own widths.">
-        <Demo phone="flush" class="items-stretch">
+        <Demo code={samples.table} phone="flush" class="items-stretch">
           <View class={`w-full sm:max-w-[560px] self-center ${edge("overflow-hidden rounded-lg border border-border")}`} accessibilityState={{ busy: true }}>
             <Table size="lg" accessibilityLabel="Loading invoices">
               <TableHeader>

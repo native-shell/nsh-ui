@@ -22,6 +22,7 @@ import {
   ThemeScope,
 } from "nsh-ui";
 import { CloudOff, Inbox, Lock } from "nsh-icon-lucide";
+import samples from "../samples/empty";
 import { Demo, Demos, Page, Section } from "../ui/layout";
 import { Glyph } from "../ui/icons";
 import { TokensSection } from "../ui/tokens";
@@ -35,7 +36,7 @@ export function EmptyPage() {
       title="Empty"
       description="An empty state: what is missing and what to do about it, centered in the room it fills. A media, a title, a description and actions; not interactive."
     >
-      <Demo hero class="items-stretch">
+      <Demo code={samples.overview} hero class="items-stretch">
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -66,7 +67,7 @@ export function EmptyPage() {
 
       <Section title="Media" description="variant icon draws an icon in a tinted square; default places its content as it is: avatars, an image, an icon at its own size. Decorative either way: the title says what is missing.">
         <Demos>
-          <Demo label='variant="icon"' class="items-stretch">
+          <Demo code={samples.icon} label='variant="icon"' class="items-stretch">
             <Empty>
               <EmptyHeader>
                 <EmptyMedia variant="icon">
@@ -81,7 +82,7 @@ export function EmptyPage() {
               </EmptyHeader>
             </Empty>
           </Demo>
-          <Demo label='variant="default"' class="items-stretch">
+          <Demo code={samples.avatars} label='variant="default"' class="items-stretch">
             <Empty>
               <EmptyHeader>
                 <EmptyMedia>
@@ -110,7 +111,7 @@ export function EmptyPage() {
 
       <Section title="Uses" description="A search with no results, a first run, a missing permission, no connection. The words say what is missing; the content offers the next step.">
         <Demos>
-          <Demo label="No results" class="items-stretch">
+          <Demo code={samples.noResults} label="No results" class="items-stretch">
             <Empty>
               <EmptyHeader>
                 <EmptyMedia variant="icon">
@@ -130,7 +131,7 @@ export function EmptyPage() {
               </EmptyContent>
             </Empty>
           </Demo>
-          <Demo label="First run" class="items-stretch">
+          <Demo code={samples.firstRun} label="First run" class="items-stretch">
             <Empty>
               <EmptyHeader>
                 <EmptyMedia variant="icon">
@@ -152,7 +153,7 @@ export function EmptyPage() {
           </Demo>
         </Demos>
         <Demos>
-          <Demo label="Missing permission" class="items-stretch">
+          <Demo code={samples.missingPermission} label="Missing permission" class="items-stretch">
             <Empty>
               <EmptyHeader>
                 <EmptyMedia variant="icon">
@@ -172,7 +173,7 @@ export function EmptyPage() {
               </EmptyContent>
             </Empty>
           </Demo>
-          <Demo label="Offline" class="items-stretch">
+          <Demo code={samples.offline} label="Offline" class="items-stretch">
             <Empty>
               <EmptyHeader>
                 <EmptyMedia variant="icon">
@@ -197,7 +198,7 @@ export function EmptyPage() {
 
       <Section title="Bordered and filled" description="No variant: the edge is already dashed and 0 wide, so class border draws a dashed box, border-solid a solid one; a fill is a class too.">
         <Demos>
-          <Demo label='class="border"' class="items-stretch">
+          <Demo code={samples.bordered} label='class="border"' class="items-stretch">
             <Empty class="border">
               <EmptyHeader>
                 <EmptyMedia variant="icon">
@@ -217,7 +218,7 @@ export function EmptyPage() {
               </EmptyContent>
             </Empty>
           </Demo>
-          <Demo label='class="border border-solid bg-muted/50"' class="items-stretch">
+          <Demo code={samples.filled} label='class="border border-solid bg-muted/50"' class="items-stretch">
             <Empty class="border border-solid bg-muted/50">
               <EmptyHeader>
                 <EmptyMedia variant="icon">
@@ -236,7 +237,7 @@ export function EmptyPage() {
       </Section>
 
       <Section title="In a card" description="It fills the card's content and keeps the card's text color.">
-        <Demo phone="flush">
+        <Demo code={samples.inCard} phone="flush">
           <Card class="w-full sm:max-w-[420px]">
             <CardHeader>
               <CardTitle>
@@ -267,10 +268,10 @@ export function EmptyPage() {
 
       <Section desktop title="Scoped tokens" description="No size: a denser empty state for a side panel is a few tokens in a ThemeScope around it.">
         <Demos>
-          <Demo label="Default" class="items-stretch">
+          <Demo code={samples.plain} label="Default" class="items-stretch">
             <PanelEmpty />
           </Demo>
-          <Demo label="empty-padding 8, empty-gap 16, empty-media-size 32, empty-media-icon-size 16, empty-title-font-size 14" class="items-stretch">
+          <Demo code={samples.dense} label="empty-padding 8, empty-gap 16, empty-media-size 32, empty-media-icon-size 16, empty-title-font-size 14" class="items-stretch">
             <ThemeScope
               tokens={{
                 "empty-padding": "8px",

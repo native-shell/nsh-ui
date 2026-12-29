@@ -27,7 +27,7 @@ use crate::{
         labels::{self, Label},
         motion,
         size::{Size, pointer},
-        typography::{font_size_token, line_height, medium},
+        typography::{font_size_token, line_height, medium, string_in_text},
     },
     theme::{
         Theme, Token, kind,
@@ -143,7 +143,7 @@ pub fn Pagination(props: PaginationProps, cx: Scope<PaginationEvent>) -> impl In
                     .build(),
             )
         })
-        .child(props.children);
+        .children_each(props.children, |child, _| string_in_text(child));
     if is_terminal() {
         // `nsh/base`'s terminal row of words.
         root.__element().__props_mut().render_item = props.render_item;

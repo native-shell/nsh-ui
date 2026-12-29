@@ -3,6 +3,7 @@
 
 import { signal, Text, View } from "nsh";
 import { Badge, Separator, type Size, Switch, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "nsh-ui";
+import samples from "../samples/switch";
 import { Demo, Demos, edge, Page, Row, Section } from "../ui/layout";
 import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
@@ -35,7 +36,7 @@ export function SwitchPage() {
       title="Switch"
       description="A setting that takes effect at once. Four sizes, the label pressable, the thumb stretching while held."
     >
-      <Demo phone="flush" hero>
+      <Demo code={samples.overview} phone="flush" hero>
         <SettingsDemo />
       </Demo>
 
@@ -99,7 +100,7 @@ function SettingsDemo() {
 function StatesDemo() {
   const on = signal(states.filter((s) => s.checked).map((s) => s.label));
   return (
-    <Demo row class={narrow() ? "gap-x-0 gap-y-4" : "gap-x-10 gap-y-4"}>
+    <Demo code={samples.states} row class={narrow() ? "gap-x-0 gap-y-4" : "gap-x-10 gap-y-4"}>
       {states.map((s) => (
         <View class="w-1/2 sm:w-auto">
           <Switch
@@ -119,7 +120,7 @@ function SizesDemo() {
   const on = signal(true);
   const bluetooth = signal(false);
   return (
-    <Demo class="items-stretch">
+    <Demo code={samples.sizes} class="items-stretch">
       {sizes.map((size) => (
         <Row label={size}>
           <View class={`flex-row items-center ${narrow() ? "gap-5" : "gap-8"}`}>
@@ -141,7 +142,7 @@ function PartsDemo() {
   const wifi = signal(true);
   return (
     <Demos>
-      <Demo row label="A muted label, a raised thumb">
+      <Demo code={samples.mutedLabel} row label="A muted label, a raised thumb">
         <Switch
           checked={quiet()}
           onChange={(e) => quiet.set(e.checked)}
@@ -151,7 +152,7 @@ function PartsDemo() {
           <Text>Quiet hours</Text>
         </Switch>
       </Demo>
-      <Demo row label="The label first: class reverses the row">
+      <Demo code={samples.labelFirst} row label="The label first: class reverses the row">
         <Switch checked={wifi()} onChange={(e) => wifi.set(e.checked)} class="flex-row-reverse">
           <Text>Wi-Fi</Text>
         </Switch>
@@ -163,7 +164,7 @@ function PartsDemo() {
 function FlagsDemo() {
   const on = signal(flags.filter((f) => f.on).map((f) => f.name));
   return (
-    <Demo phone="flush" class="items-stretch">
+    <Demo code={samples.flags} phone="flush" class="items-stretch">
       <View class={`w-full sm:max-w-[520px] self-center ${edge("overflow-hidden rounded-lg border border-border")}`}>
         <Table size="lg" accessibilityLabel="Feature flags">
           <TableHeader>

@@ -370,3 +370,25 @@ fn the_value_shows_at_once_when_the_bar_stops_being_indeterminate() {
     assert!((shift(&styles, indicator) + 80.0).abs() < 0.01);
     assert!(transition_ms(&styles, indicator) > 0.0);
 }
+
+#[test]
+fn from_tsx_a_string_child_is_the_value_as_text_and_the_name() {
+    let mut app = common::start_tsx("tests/tsx/string_children.tsx", true);
+    // In the root's text style, under the track.
+    let words = app.screen().span_style("text:2 of 3 files").unwrap();
+    assert_eq!(
+        words,
+        app.screen().span_style("text:Wrapped value").unwrap()
+    );
+    let (track, _) = parts(&app, "2 of 3 files");
+    let track = bounds(&app, &format!("view:{track}"));
+    let value = bounds(&app, "text:2 of 3 files");
+    assert_eq!(
+        value.origin.y,
+        track.origin.y + track.size.height + px(8.0),
+        "{value:?} {track:?}"
+    );
+    // It follows a signal, and the bar's name follows it.
+    app.press("role:button[Next]").unwrap();
+    app.wait_for("role:progressbar[3 of 3 files]").unwrap();
+}

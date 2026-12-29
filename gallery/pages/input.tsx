@@ -3,6 +3,7 @@
 
 import { signal, Text, View } from "nsh";
 import { Button, Input, type InputRef, Label, type Size } from "nsh-ui";
+import samples from "../samples/input";
 import { Demo, Demos, Page, Row, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -23,7 +24,7 @@ export function InputPage() {
       title="Input"
       description="One line of text: a name, an email, a password, a search term. Four sizes that line up with buttons; invalid, read-only and disabled."
     >
-      <Demo hero>
+      <Demo code={samples.overview} hero>
         <ProfileForm />
       </Demo>
 
@@ -31,7 +32,7 @@ export function InputPage() {
         title="Sizes"
         description="Height, text and padding change together, so a field and a button of the same size line up. Touch screens get taller fields with 16 point text at md and lg."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.sizes} class="items-stretch">
           {sizes.map((size) => (
             <Row label={size}>
               <View class="flex-1 min-w-40 max-w-80">
@@ -49,7 +50,7 @@ export function InputPage() {
         title="States"
         description="No hover. Focus draws a ring outside the field (on touch screens the edge alone). Invalid turns the edge and the ring destructive; read-only looks as at rest; disabled dims."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.states} class="items-stretch">
           <View class="w-full flex-row flex-wrap gap-x-8 gap-y-6">
             {states.map((s) => (
               <StateField {...s} />
@@ -60,7 +61,7 @@ export function InputPage() {
 
       <Section title="Kinds of field" description="The masked prop hides what is typed; keyboardType and autoComplete tell the keyboard and autofill what the field holds.">
         <Demos>
-          <Demo label="A password, masked">
+          <Demo code={samples.password} label="A password, masked">
             <View class="w-full sm:max-w-72 gap-2">
               <Label>
                 <Text>Password</Text>
@@ -68,7 +69,7 @@ export function InputPage() {
               <Input masked autoComplete="password" defaultValue="correct horse" accessibilityLabel="Password" />
             </View>
           </Demo>
-          <Demo label="A search with its button">
+          <Demo code={samples.search} label="A search with its button">
             <View class="w-full sm:max-w-80 flex-row gap-2">
               <View class="flex-1">
                 <Input placeholder="Search the docs" accessibilityLabel="Search the docs" />
@@ -78,7 +79,7 @@ export function InputPage() {
               </Button>
             </View>
           </Demo>
-          <Demo label="Return adds and keeps the focus">
+          <Demo code={samples.addMore} label="Return adds and keeps the focus">
             <EntryField />
           </Demo>
         </Demos>
@@ -89,10 +90,10 @@ export function InputPage() {
         description="cleanable puts a button at the field's end that empties it, while it holds text. Left out, the host's convention decides (input-clear-button-visible, off by default): iOS and Windows fields have one, macOS and web fields do not."
       >
         <Demos>
-          <Demo label="Controlled">
+          <Demo code={samples.controlled} label="Controlled">
             <ClearableField />
           </Demo>
-          <Demo label="Uncontrolled">
+          <Demo code={samples.uncontrolled} label="Uncontrolled">
             <View class="w-full sm:max-w-72">
               <Input cleanable defaultValue="Frankfurt" placeholder="City" accessibilityLabel="City, uncontrolled" />
             </View>
@@ -106,12 +107,12 @@ export function InputPage() {
         description="The ring is drawn outside the field and takes no room: a container that clips leaves ring-width (3) of padding, or the ring is cut. Click each field."
       >
         <Demos>
-          <Demo label="3 points of padding: the ring fits">
+          <Demo code={samples.padded} label="3 points of padding: the ring fits">
             <View class="w-full sm:max-w-64 overflow-hidden rounded-lg border border-dashed border-border p-[3px]">
               <Input placeholder="Ring fits" accessibilityLabel="Ring fits" />
             </View>
           </Demo>
-          <Demo label="No padding: the ring is cut">
+          <Demo code={samples.cut} label="No padding: the ring is cut">
             <View class="w-full sm:max-w-64 overflow-hidden rounded-lg border border-dashed border-border">
               <Input placeholder="Ring cut" accessibilityLabel="Ring cut" />
             </View>

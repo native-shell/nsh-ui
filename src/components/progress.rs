@@ -15,7 +15,7 @@ use nsh_core::{
 
 use crate::{
     components::table,
-    foundation::{class::Classes, motion},
+    foundation::{class::Classes, motion, typography::string_in_text},
     theme::{Theme, seeds::DURATION, seeds::SPACING, semantic::PRIMARY, theme},
     tokens,
 };
@@ -133,7 +133,7 @@ pub fn Progress(props: ProgressProps, _cx: Scope<NoEvent>) -> impl IntoElement {
                     .then(props.indicator_class.get()),
             )
         })
-        .child(props.children);
+        .children_each(props.children, |child, _| string_in_text(child));
     let value = props.value;
     let app_style = props.indicator_style;
     let parts = root.__element().__props_mut();

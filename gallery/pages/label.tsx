@@ -3,6 +3,7 @@
 
 import { signal, Text, View } from "nsh";
 import { Badge, Icon, Input, type InputRef, Label, Switch, Textarea, type TextareaRef } from "nsh-ui";
+import samples from "../samples/label";
 import { Demo, Demos, Page, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -16,12 +17,12 @@ export function LabelPage() {
       title="Label"
       description="The name of a field. Pressing it moves the focus into the field htmlFor names. Medium text, a line height of 1, not selectable."
     >
-      <Demo hero>
+      <Demo code={samples.overview} hero>
         <ProjectForm />
       </Demo>
 
       <Section title="With other elements" description="Children sit in a row, 8 apart: an icon, a hint, a badge.">
-        <Demo row class="gap-10">
+        <Demo code={samples.withElements} row class="gap-10">
           <Label>
             <Icon name="plus" />
             <Text>New project</Text>
@@ -44,7 +45,7 @@ export function LabelPage() {
       </Section>
 
       <Section desktop title="Line height" description="The line, shaded here, is exactly as tall as the text, checked with descenders and CJK text.">
-        <Demo row class="gap-10">
+        <Demo code={samples.lineHeight} row class="gap-10">
           {lineHeightSamples.map((t) => (
             <View class="bg-muted">
               <Label>
@@ -96,7 +97,7 @@ function LockedDemo() {
   const field = signal<InputRef>();
   return (
     <Demos>
-      <Demo label={locked() ? "Locked: the label and the field dim" : "Unlocked"}>
+      <Demo code={samples.locked} label={locked() ? "Locked: the label and the field dim" : "Unlocked"}>
         <View class="w-full sm:max-w-72 gap-2">
           <Label htmlFor={field()} disabled={locked()}>
             <Text>Account ID</Text>

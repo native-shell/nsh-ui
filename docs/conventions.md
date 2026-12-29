@@ -35,7 +35,9 @@ short:
   `<part>Class` and `<part>Style`, named in the spec. A string child (or a `Text`) is wrapped in a text part named
   `label`, which gives it its text style; an element child (an icon, a badge) is placed as it is, beside it, never in
   a text (`Child::is_text` tells them apart; `foundation::typography::label_or_as_is`). A component whose content is
-  only words (a tooltip, a key cap, a table cell) wraps every child, as its spec says.
+  only words (a tooltip, a key cap, a table cell) wraps every child, as its spec says. One without a `label` part,
+  whose words take the root's text style (a `Label`, an `InputGroupAddon`), sets a string alone in a text and places
+  a `Text` as any element, so that its layout classes apply (`foundation::typography::string_in_text`).
 - **Composition over switches**, content as slots and children; a state is a boolean, a mode a string union.
 - **Within a release line (`0.2.x`) the API only grows**; api-design.md "Versions" lists what is breaking.
 - **A new component, or a new or changed public API, is reviewed**: its spec is written before its code, and the

@@ -90,6 +90,8 @@ app's (a narrow layout shows fewer items), not the component's.
 - `BreadcrumbSeparator` is a view hidden from accessibility, holding its children or a `chevron-right` icon
   (`chevron-left` in a right-to-left layout). The chevron is always made and hidden while there are children, so
   children that come and go (a TSX condition) switch between the two.
+- A string child of a link, the page or a separator is set in a text, in the root's text style; any other child (a
+  `Text`, an icon) is placed as it is.
 - `BreadcrumbEllipsis` is a square as tall as a line of the trail, holding the `ellipsis` icon (16), hidden from
   accessibility.
 
@@ -140,7 +142,7 @@ Every part takes `class` and `style` (its root, merged last). No variants, no si
 
 ### `BreadcrumbPage` props
 
-`class`, `style` and `children`: the page's name. Not pressable, not a focus stop.
+`class`, `style` and `children` (string, elements): the page's name. Not pressable, not a focus stop.
 
 ### `BreadcrumbSeparator` props
 

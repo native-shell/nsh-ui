@@ -19,6 +19,7 @@ import {
   type SelectItem,
   type Size,
 } from "nsh-ui";
+import samples from "../samples/select";
 import { Demo, Demos, Page, Row, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -125,7 +126,7 @@ export function SelectPage() {
       title="Select"
       description="One value from a list: a time zone, a format, a status. A trigger drawn as a field opens the list at it (over it on macOS, the chosen row on the trigger), or a sheet at the bottom of a phone."
     >
-      <Demo hero>
+      <Demo code={samples.overview} hero>
         <ScheduleForm />
       </Demo>
 
@@ -133,7 +134,7 @@ export function SelectPage() {
         title="Sizes"
         description="The trigger is an Input of the same size, so a select, a field and a button line up; the list's rows take the size too."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.sizes} class="items-stretch">
           {sizes.map((size) => (
             <Row label={size}>
               <View class="w-full sm:w-44">
@@ -154,7 +155,7 @@ export function SelectPage() {
         title="States"
         description="The placeholder is muted until a value is chosen. Invalid turns the edge and the ring destructive; disabled dims and does not open; an item can be disabled alone (Grapes). With cleanable, a cross takes the chevron's place while a value is set; disabled dims it too."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.states} class="items-stretch">
           <View class="w-full flex-row flex-wrap gap-x-6 gap-y-6">
             {states.map((s) => (
               <View class="flex-1 min-w-36 gap-2">
@@ -185,12 +186,12 @@ export function SelectPage() {
         description="Adjacent items of one group show under its header. A long list scrolls and makes only the rows in view; type to jump to an item."
       >
         <Demos>
-          <Demo label="Time zones in groups">
+          <Demo code={samples.groups} label="Time zones in groups">
             <View class="w-full sm:w-64">
               <Select class="w-full" items={zones} placeholder="Select a time zone" accessibilityLabel="Time zone" />
             </View>
           </Demo>
-          <Demo label="120 years: type 19 to reach the 1900s">
+          <Demo code={samples.long} label="120 years: type 19 to reach the 1900s">
             <View class="w-full sm:w-40">
               <Select class="w-full" items={years} defaultValue="1990" accessibilityLabel="Year of birth" />
             </View>
@@ -203,10 +204,10 @@ export function SelectPage() {
         description="searchable puts a search field at the top of the list, focused on opening: typing narrows the options by title, groups without a match go, the arrows move the highlight and Return chooses. cleanable adds a cross while a value is set; Delete or Backspace on the focused trigger clears it too."
       >
         <Demos>
-          <Demo label="Countries in groups: type to narrow">
+          <Demo code={samples.search} label="Countries in groups: type to narrow">
             <CountryDemo />
           </Demo>
-          <Demo label="10 000 items: only the rows in view are made">
+          <Demo code={samples.thousands} label="10 000 items: only the rows in view are made">
             <View class="w-full sm:w-56">
               <Select class="w-full" items={many} searchable searchPlaceholder="Search items" placeholder="Select an item" accessibilityLabel="Item" />
             </View>
@@ -227,22 +228,17 @@ export function SelectPage() {
         title="Over the trigger or beside it"
         description="Without cover, the list takes the platform's way: on macOS the list opens with the chosen row over the trigger, elsewhere below it. cover sets either everywhere."
       >
-        <Demos>
-          {[true, false].map((cover) => (
-            <Demo label={cover ? "cover={true}: the chosen row over the trigger" : "cover={false}: below the trigger"} class="pt-24">
-              <View class="w-full sm:w-48">
-                <Select class="w-full" items={fruits} defaultValue="blueberry" cover={cover} accessibilityLabel={cover ? "Covering" : "Below"} />
-              </View>
-            </Demo>
-          ))}
-        </Demos>
+        <Demo code={samples.cover} row label="The chosen row over the trigger, and the list below it" class="pt-24">
+          <Select class="w-full sm:w-48" items={fruits} defaultValue="blueberry" cover accessibilityLabel="Covering" />
+          <Select class="w-full sm:w-48" items={fruits} defaultValue="blueberry" cover={false} accessibilityLabel="Below" />
+        </Demo>
       </Section>
 
       <Section
         title="In a dialog"
         description="Opened in a dialog, the list is drawn over it. Escape closes the list first and gives the focus back to the trigger; the next Escape closes the dialog."
       >
-        <Demo>
+        <Demo code={samples.dialog}>
           <Dialog trigger={<Button variant="outline"><Text>Export the report</Text></Button>}>
             <DialogContent class="max-w-sm">
               <DialogHeader>
@@ -360,7 +356,7 @@ function FilterBar() {
       ? "Showing all issues"
       : `Filtered by ${[owner() && "owner", status() && "status", priority() && "priority"].filter(Boolean).join(", ")}`;
   return (
-    <Demo label="A filter bar: optional choices, cleared with the cross" class="items-stretch">
+    <Demo code={samples.filters} label="A filter bar: optional choices, cleared with the cross" class="items-stretch">
       <View class="w-full gap-3">
         <View class="flex-row flex-wrap items-center gap-2">
           <Select
@@ -389,7 +385,7 @@ function StatusDemo() {
   const status = signal<string | null>("progress");
   const items: SelectItem[] = statuses.map((s) => ({ value: s.value, title: s.title }));
   return (
-    <Demo label={`status: ${status() ?? "none"}`}>
+    <Demo code={samples.status} label={`status: ${status() ?? "none"}`}>
       <View class="w-full sm:w-80">
         <Select
           class="w-full"

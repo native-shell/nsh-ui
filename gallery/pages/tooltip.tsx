@@ -3,6 +3,7 @@
 
 import { keymap, signal, Text, View } from "nsh";
 import { Button, Kbd, Separator, Tooltip } from "nsh-ui";
+import samples from "../samples/tooltip";
 import { Demo, Demos, Page, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -29,12 +30,12 @@ export function TooltipPage() {
       title="Tooltip"
       description="A hint beside an element while the pointer rests on it or the keyboard focus is on it. Inverted, no arrow; hardly ever shown on touch screens."
     >
-      <Demo hero class="pt-20" inView={hero.set}>
+      <Demo code={samples.overview} hero class="pt-20" inView={hero.set}>
         <Toolbar shown={hero()} />
       </Demo>
 
       <Section title="Sides" description="Shown here held open. A tooltip flips to the other side when only that one has room.">
-        <Demo row texture="dots" class="gap-x-24 gap-y-20 py-20" inView={sides.set}>
+        <Demo code={samples.sides} row texture="dots" class="gap-x-24 gap-y-20 py-20" inView={sides.set}>
           {placements.map((p) => (
             <Button
               variant="outline"
@@ -52,7 +53,7 @@ export function TooltipPage() {
 
       <Section title="Shortcuts and long text" description="A Kbd inside takes the tooltip's colors. Long text, such as a cut label's whole title, wraps at tooltip-max-width (320).">
         <Demos>
-          <Demo row label="Save, with its shortcut" class="pt-20" inView={save.set}>
+          <Demo code={samples.save} row label="Save, with its shortcut" class="pt-20" inView={save.set}>
             <Button
               tooltip={
                 <Tooltip open={save()}>
@@ -66,7 +67,7 @@ export function TooltipPage() {
               <Text>Save</Text>
             </Button>
           </Demo>
-          <Demo label="A title cut short, whole in the tooltip" class="pt-28" inView={title.set}>
+          <Demo code={samples.cutTitle} label="A title cut short, whole in the tooltip" class="pt-28" inView={title.set}>
             <View class="w-56 flex-row items-center gap-2 rounded-md border border-border px-3 py-2">
               <Text
                 class="flex-1 truncate text-sm text-foreground"
@@ -84,7 +85,7 @@ export function TooltipPage() {
       </Section>
 
       <Section desktop title="Delay" description="The tooltip-delay token (500) by default. Once one shows, the next shows at once as the pointer moves along. 0 for what the user is there to read.">
-        <Demo row>
+        <Demo code={samples.delay} row>
           {delays.map((d) => (
             <Button
               variant="outline"
@@ -102,7 +103,7 @@ export function TooltipPage() {
 
       <Section title="States" description="A disabled button still shows its tooltip, which may say why. disabled on the tooltip shows none. The app can own open.">
         <Demos>
-          <Demo row label="Rest the pointer on each">
+          <Demo code={samples.followsRest} row label="Rest the pointer on each">
             <Button
               disabled
               tooltip={
@@ -137,7 +138,7 @@ export function TooltipPage() {
 function Toolbar(props: { shown: boolean }) {
   return (
     <View class="flex-row items-center gap-1 rounded-xl border border-border bg-background p-1 shadow-xs">
-      {tools.map((t, i) => (
+      {tools.map((t) => (
         <Button
           variant="ghost"
           size="sm"
@@ -145,7 +146,7 @@ function Toolbar(props: { shown: boolean }) {
           icon={t.icon}
           accessibilityLabel={t.label}
           tooltip={
-            <Tooltip open={i === 0 ? props.shown : undefined}>
+            <Tooltip open={t === tools[0] ? props.shown : undefined}>
               <Text>{t.label}</Text>
               <Kbd>
                 <Text>{keymap.label(t.keys)}</Text>
@@ -165,7 +166,7 @@ function Toolbar(props: { shown: boolean }) {
 function ControlledDemo() {
   const open = signal(false);
   return (
-    <Demo row class="pt-16" label={`open: ${open()}`}>
+    <Demo code={samples.controlled} row class="pt-16" label={`open: ${open()}`}>
       <View
         tooltip={
           <Tooltip open={open()} onOpenChange={(e) => open.set(e.open)}>

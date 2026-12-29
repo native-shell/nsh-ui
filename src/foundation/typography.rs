@@ -55,6 +55,19 @@ pub(crate) fn label_or_as_is(child: Child, label: impl FnOnce() -> Text) -> AnyE
     }
 }
 
+/// A child of a component without a `label` part, whose words take the
+/// root's text style (a `Label`, an `InputGroupAddon`): a string in a text,
+/// as NSH shows a string only in one; any other child as it is. A `Text` is
+/// the app's own element here, unlike in [`label_or_as_is`]: in a text, its
+/// layout classes (`flex-1`, `text-right`) would not apply.
+pub(crate) fn string_in_text(child: Child) -> AnyElement {
+    if child.__is_string() {
+        text("").child(child).into_element()
+    } else {
+        child.into_element()
+    }
+}
+
 /// The medium weight (`font-weight-medium`, 500): controls' labels. Read
 /// when the view is made (a font weight takes no binding).
 pub fn medium(t: Theme) -> FontWeight {

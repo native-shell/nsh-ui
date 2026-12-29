@@ -11,12 +11,16 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
+  Checkbox,
+  Input,
+  type InputRef,
+  Label,
   Switch,
   ThemeScope,
 } from "nsh-ui";
+import samples from "../samples/card";
 import { Demo, Demos, Page, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
-import { SignInCard } from "../ui/showcase";
 
 const stats = [
   { title: "Total revenue", value: "$15,231.89", note: "+20.1% from last month", trend: "+20.1%" },
@@ -40,14 +44,12 @@ export function CardPage() {
       title="Card"
       description="A bordered surface with a light shadow, laid out as a header (title, description, action), content and footer. Not interactive."
     >
-      <Demo phone="flush" hero>
-        <View class="w-full sm:max-w-[380px]">
-          <SignInCard />
-        </View>
+      <Demo code={samples.overview} phone="flush" hero>
+        <SignInCard />
       </Demo>
 
       <Section title="Figures" description="A figure as the title, its trend as the action, a footer and no content. The description may come before the title.">
-        <Demo phone="bare" row class="gap-4">
+        <Demo code={samples.figures} phone="bare" row class="gap-4">
           {stats.map((s) => (
             <Card class="w-full sm:w-[260px]">
               <CardHeader>
@@ -72,7 +74,7 @@ export function CardPage() {
       </Section>
 
       <Section title="Dividers" description="A divider takes its padding along with its edge: border-b and pb-6 on the header, border-t and pt-6 on the footer.">
-        <Demo phone="flush">
+        <Demo code={samples.dividers} phone="flush">
           <Card class="w-full sm:max-w-[380px]">
             <CardHeader class="border-b border-border pb-6">
               <CardTitle>
@@ -111,10 +113,10 @@ export function CardPage() {
 
       <Section desktop title="Scoped tokens" description="No variants: a flat, dense card is three tokens in a ThemeScope around it.">
         <Demos>
-          <Demo phone="flush" label="Default">
+          <Demo code={samples.plain} phone="flush" label="Default">
             <ProjectsCard />
           </Demo>
-          <Demo phone="flush" label="card-shadow 0, card-padding 16, card-gap 12">
+          <Demo code={samples.dense} phone="flush" label="card-shadow 0, card-padding 16, card-gap 12">
             <ThemeScope tokens={{ "card-shadow": 0, "card-padding": "16px", "card-gap": "12px" }}>
               <ProjectsCard />
             </ThemeScope>
@@ -124,6 +126,52 @@ export function CardPage() {
 
       <TokensSection prefix="card" component="Card" note="Its fill and text are the semantic card and card-foreground." />
     </Page>
+  );
+}
+
+function SignInCard() {
+  const email = signal<InputRef>();
+  const password = signal<InputRef>();
+  const remember = signal(true);
+  return (
+    <Card class="w-full sm:max-w-[380px]">
+      <CardHeader>
+        <CardTitle>Sign in</CardTitle>
+        <CardDescription>Enter your email below to sign in to your account.</CardDescription>
+        <CardAction>
+          {/* The button is taller than the title's line: centered on it, not below it. */}
+          <Button variant="link" size="sm" class="-my-1.5 px-0">
+            Sign up
+          </Button>
+        </CardAction>
+      </CardHeader>
+      <CardContent class="gap-4">
+        <View class="gap-2">
+          <Label htmlFor={email()}>
+            <Text>Email</Text>
+          </Label>
+          <Input ref={email} placeholder="m@example.com" accessibilityLabel="Email" autoComplete="email" />
+        </View>
+        <View class="gap-2">
+          <View class="flex-row items-center justify-between">
+            <Label htmlFor={password()}>
+              <Text>Password</Text>
+            </Label>
+            <Button variant="link" size="xs" class="px-0">
+              Forgot your password?
+            </Button>
+          </View>
+          <Input ref={password} masked defaultValue="hunter22" accessibilityLabel="Password" />
+        </View>
+        <Checkbox checked={remember()} onChange={(e) => remember.set(e.checked)}>
+          Remember me for 30 days
+        </Checkbox>
+      </CardContent>
+      <CardFooter class="flex-col items-stretch gap-2">
+        <Button>Sign in</Button>
+        <Button variant="outline">Sign in with GitHub</Button>
+      </CardFooter>
+    </Card>
   );
 }
 
