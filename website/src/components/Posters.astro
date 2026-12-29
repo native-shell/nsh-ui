@@ -41,7 +41,7 @@ const who = presence(2);
             <div class="ui-input ui-picker"><Fragment set:html={icon('calendar', 16, 'ui-muted')} /><span class="ui-placeholder">Pick a date</span></div>
           </div>
           <div class="ui-field">
-            <div class="ui-label ui-between"><span>Amount</span><span class="tabular">$1,200</span></div>
+            <div class="ui-label ui-between"><span>Amount</span><span class="p-roll">{[...money(START_AMOUNT)].map((c) => <i>{c}</i>)}</span></div>
             <div class="ui-slider-row"><div class="ui-slider" style="--at:20%"><i></i><b></b></div></div>
           </div>
         </div>
@@ -69,7 +69,7 @@ const who = presence(2);
             {amounts.map((n, i) => <i class={(i + 1) / amounts.length <= at ? 'is-in' : ''} style={`--k:${i};--bar:${+((n / most) * 40).toFixed(3)}`}></i>)}
           </div>
           <div class="ui-slider-row p-histogram__track"><div class="ui-slider" style={`--at:${at * 100}%`}><i></i><b></b></div></div>
-          <span class="p-bubble" style={`left:${at * 100}%`}>{money(START_AMOUNT)}</span>
+          <span class="p-bubble" style={`left:${at * 100}%`}><span class="p-roll">{[...money(START_AMOUNT)].map((c) => <i>{c}</i>)}</span></span>
         </div>
       </div>
     </div>
@@ -98,7 +98,7 @@ const who = presence(2);
           <span class="p-glass p-glass--dark"><Fragment set:html={icon('moon', 14)} /></span>
         </div>
         <span class="p-divider"></span>
-        <span class="p-glass"><Fragment set:html={icon('pause', 13)} /></span>
+        <span class="p-glass"><Fragment set:html={icon('pause', 14)} /></span>
       </div>
     </div>
   </div>

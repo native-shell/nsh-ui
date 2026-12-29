@@ -110,6 +110,39 @@ function sheetVars(file: ThemeFile | null, among: (ThemeFile | null)[] = presets
   };
 }
 
+/**
+ * What the hero's poster draws of a look beside its spacing: the tokens the live components read, so that the demo takes
+ * its place in the same corners, weights and colors. The sizes stay the library's own, as in the demo (`evenMeasures`).
+ */
+const POSTER_SHAPES = [
+  'card-radius', 'input-radius', 'button-radius', 'switch-radius', 'avatar-radius', 'progress-radius', 'slider-histogram-radius',
+  'slider-bubble-radius', 'font-weight-semibold', 'button-font-weight', 'label-font-weight',
+];
+const POSTER_COLORS = [
+  'card-border', 'input-background', 'input-border', 'button-default', 'button-default-foreground', 'button-outline',
+  'button-outline-border', 'button-outline-foreground', 'switch-checked', 'switch-checked-thumb', 'slider-track', 'slider-range',
+  'slider-thumb', 'slider-thumb-border', 'slider-histogram-bar', 'slider-histogram-bar-active', 'progress',
+  'progress-indicator',
+];
+/** The shadows it draws, by the page's own of that level; a look at level 0 has none. */
+const POSTER_SHADOWS = {
+  'input-shadow': 'var(--shadow-ui-control)',
+  'button-outline-shadow': 'var(--shadow-ui-control)',
+  'slider-thumb-shadow': '0 1px 3px var(--black-10), 0 1px 2px -1px var(--black-10)',
+};
+
+function posterVars(look: ThemeFile | null, scheme: Scheme): Vars {
+  // The bar is as high as in every preset, and its corners follow that height.
+  const { 'progress-height': _, ...theme } = look?.cssVars.theme ?? {};
+  const file: ThemeFile = { cssVars: { ...look?.cssVars, theme } };
+  return {
+    ...Object.fromEntries([...POSTER_SHAPES, ...POSTER_COLORS].map((name) => [`--sheet-${name}`, resolve(file, scheme, name)])),
+    ...Object.fromEntries(
+      Object.entries(POSTER_SHADOWS).map(([name, shadow]) => [`--sheet-${name}`, evaluate(resolve(file, scheme, name)) > 0 ? shadow : 'none']),
+    ),
+  };
+}
+
 /** The look's corners. Its other seeds are left out: the demos wear every preset at one size (`evenMeasures`) but for the hero's spacing (`sheetVars`), and so do their posters. */
 function cornerVars(file: ThemeFile | null, names = CORNERS): Vars {
   const radius = file?.cssVars.theme?.radius;
@@ -142,6 +175,7 @@ export function lookVars(made: Made, scheme: Scheme): { page: Vars; tile: Vars }
       ...libraryVars(scheme, file),
       ...cornerVars(file),
       ...heroVars(file),
+      ...posterVars(file, scheme),
       // The presets with the visitor's edits, as the demo goes through them.
       ...sheetVars(file, looks.map((l) => madeFile({ ...made, preset: l.id, choices: {} }))),
     },
@@ -166,7 +200,8 @@ export function themeCss(): string {
     const darkSel = p.id === 'neutral' ? 'html.dark' : `html.dark[data-preset="${p.id}"]`;
     // `data-look`: a part of the page in this preset's colors, whatever the page's is (the deck of cards).
     rules.push(block(`${sel},[data-look="${p.id}"]`, libraryVars('light', p.file)));
-    rules.push(block(sel, { ...cornerVars(p.file), ...heroVars(p.file), ...sheetVars(p.file) }));
+    rules.push(block(sel, { ...cornerVars(p.file), ...heroVars(p.file), ...sheetVars(p.file), ...posterVars(p.file, 'light') }));
+    rules.push(block(darkSel, posterVars(p.file, 'dark')));
     // Its corners from the radius around it, the page's slider's, as the live card takes them.
     const { '--ui-radius': _, ...corners } = cornerVars(p.file, [...CORNERS, ...LOOK_CORNERS]);
     rules.push(block(`[data-look="${p.id}"]`, { ...corners, ...libraryVars('light', p.file, LOOK_COLORS) }));

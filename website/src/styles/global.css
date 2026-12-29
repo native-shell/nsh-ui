@@ -444,7 +444,7 @@ html.dark .ui-button--outline { background: color-mix(in oklab, var(--ui-input) 
 /* The demos round a line of text's width up to a whole pixel, and what holds
    it grows with it (a button, the presence card, the bubble): so do these,
    where the browser can (calc-size). */
-.ui-button, .p-lines, .p-bubble { width: calc-size(max-content, round(up, size, 1px)); }
+.ui-button, .p-lines, .p-bubble, .p-roll i, .p-collected b { width: calc-size(max-content, round(up, size, 1px)); }
 .ui-tabs { box-sizing: border-box; height: var(--h); display: inline-flex; align-self: flex-start; padding: 3px; border-radius: var(--r); background: var(--ui-muted); color: var(--ui-muted-foreground); }
 .ui-tabs span { display: flex; align-items: center; padding: 0 9px; border-radius: calc(var(--r) - 3px); font-weight: 500; }
 .ui-tabs span.is-on { background: var(--ui-background); color: var(--ui-foreground); box-shadow: 0 1px 3px var(--black-10); }
@@ -458,12 +458,33 @@ html.dark .p-hero__sheet { box-shadow: 0 0 0 1px var(--white-10), var(--shadow-s
 .p-hero__row { display: flex; gap: 16px; }
 .p-hero__row > * { flex: 1; }
 .ui-picker { gap: 8px; }
+/* The look's own values where the components read tokens of theirs (`posterVars` in `theme-css.ts`), and the text drawn
+   as the demo's frame draws it, which takes nothing from the page. */
+.p-hero { -webkit-font-smoothing: auto; }
+.p-hero .ui-card { border-color: var(--sheet-card-border); border-radius: var(--sheet-card-radius); }
+.p-hero .ui-card__title { font-weight: var(--sheet-font-weight-semibold); }
+.p-hero .ui-label { font-weight: var(--sheet-label-font-weight); }
+.p-hero .ui .ui-input { background: var(--sheet-input-background); border-color: var(--sheet-input-border); border-radius: var(--sheet-input-radius); box-shadow: var(--sheet-input-shadow); }
+/* The live field's chevron is a button of 24, 4 from the edge. */
+.p-hero .ui-input--icon .icon { margin-right: -5px; }
+.p-hero .ui-button { background: var(--sheet-button-default); color: var(--sheet-button-default-foreground); border-radius: var(--sheet-button-radius); font-weight: var(--sheet-button-font-weight); }
+.p-hero .ui .ui-button--outline { background: var(--sheet-button-outline); color: var(--sheet-button-outline-foreground); border-color: var(--sheet-button-outline-border); box-shadow: var(--sheet-button-outline-shadow); }
+.p-hero .ui-slider { background: var(--sheet-slider-track); }
+.p-hero .ui-slider i { background: var(--sheet-slider-range); }
+.p-hero .ui-slider b { background: var(--sheet-slider-thumb); border-color: var(--sheet-slider-thumb-border); box-shadow: var(--sheet-slider-thumb-shadow); }
+.p-hero .ui-switch { background: var(--sheet-switch-checked); }
+.p-hero .ui-switch, .p-hero .ui-switch i { border-radius: var(--sheet-switch-radius); }
+.p-hero .ui .ui-switch.is-on i { background: var(--sheet-switch-checked-thumb); }
+/* An amount whose digits roll in the demo, where each is a text of its own (`rolling-number.tsx`). */
+.p-roll { display: flex; font-variant-numeric: tabular-nums; }
+.p-roll i { display: block; font-style: normal; }
 /* Frosted like the demo's bar (which blurs what is behind it); without it the
    pill shows the backdrop sharp and Chrome paints the swatches some 10% darker
    than the demo, which reads as a flash at the swap. */
 .p-controls { display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 12px; border-radius: 99px; background: var(--white-8); box-shadow: inset 0 0 0 1px var(--white-12); color: var(--white); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .p-controls__swatches { display: flex; gap: 8px; }
-.p-swatch { display: block; box-sizing: border-box; width: 26px; height: 26px; padding: 2.5px; border: 1.5px solid transparent; border-radius: 99px; }
+/* A border takes whole device pixels: 1 of the 1.5 on a screen of one pixel a point, where the demo's rings are 25 wide, not 26. */
+.p-swatch { --ring: round(down, 1.5px, var(--dpx)); display: block; box-sizing: border-box; width: calc(23px + 2 * var(--ring)); height: calc(23px + 2 * var(--ring)); padding: 2.5px; border: 1.5px solid transparent; border-radius: 99px; }
 .p-swatch[data-on="true"] { border-color: var(--white); }
 .p-swatch i { display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--sw-light); background-image: var(--sheen); box-shadow: inset 0 0 0 1px var(--white-25); }
 html.dark .p-swatch i { background-color: var(--sw-dark); }
@@ -473,7 +494,7 @@ html.dark .p-swatch i { background-color: var(--sw-dark); }
 .p-glass.is-on, html.light .p-glass--light, html.dark .p-glass--dark { background: var(--white-18); }
 /* The border on a layer of its own, as the demo draws a view's border:
    on the box itself Chrome paints it a pixel to the right of the demo's. */
-.p-corner { position: relative; width: 13px; height: 13px; }
+.p-corner { position: relative; width: 14px; height: 14px; }
 .p-corner::before { content: ""; position: absolute; inset: 0; border: 1.5px solid var(--white); border-radius: inherit; }
 .p-divider { width: 1px; height: 18px; background: var(--white-15); }
 /* The cards around the sheet (`hero-cards.tsx`): over its edges by 16, all three
@@ -490,11 +511,11 @@ html.dark .p-swatch i { background-color: var(--sw-dark); }
 .p-card { padding: 16px; gap: 0; box-shadow: 0 1px 2px var(--black-5), 0 4px 8px -2px var(--black-8), 0 16px 32px -8px var(--black-16), 0 32px 64px -16px var(--black-20); }
 .p-lines { display: grid; gap: 2px; }
 /* As the demo's cards: a title taking 16px, its description 20. */
-:is(.p-card .p-lines, .p-collected .ui-between) > b { font-size: 14px; line-height: 17px; margin-block: -0.5px; font-weight: 600; }
+:is(.p-card .p-lines, .p-collected .ui-between) > b { font-size: 14px; line-height: 17px; margin-block: -0.5px; font-weight: var(--sheet-font-weight-semibold); }
 :is(.p-card .p-lines, .p-collected) > small { font-size: 12px; line-height: 15px; margin-block: 2.5px; color: var(--ui-muted-foreground); }
 .p-presence { flex-direction: row; align-items: center; gap: 12px; padding: 10px 16px 10px 10px; white-space: nowrap; }
 .p-avatars { display: flex; }
-.p-avatars img { flex: none; max-width: none; width: 24px; height: 24px; border-radius: 50%; box-shadow: 0 0 0 2px var(--ui-background); }
+.p-avatars img { flex: none; max-width: none; width: 24px; height: 24px; border-radius: var(--sheet-avatar-radius); box-shadow: 0 0 0 2px var(--ui-background); }
 .p-avatars img + img { margin-left: -4px; }
 .p-amounts { width: min(260px, calc((100cqw - 440px) / 2 - 8px)); gap: 28px; }
 @container stage (min-width: 1100px) { .p-amounts { width: 280px; } }
@@ -503,13 +524,13 @@ html.dark .p-swatch i { background-color: var(--sw-dark); }
    column (from the nearest device pixel to k/30 of the width to the next), a
    pixel in from either side, `--bar` high (of 40). */
 .p-bars { position: relative; height: 40px; }
-.p-bars i { position: absolute; bottom: 0; left: calc(round(var(--k) * 100% / 30, var(--dpx)) + 1px); width: calc(round((var(--k) + 1) * 100% / 30, var(--dpx)) - round(var(--k) * 100% / 30, var(--dpx)) - 2px); height: max(2px, 40px - round(40px - var(--bar) * 1px, var(--dpx))); border-radius: 2px 2px 0 0; background: color-mix(in oklab, var(--ui-muted-foreground) 30%, transparent); }
-.p-bars i.is-in { background: var(--ui-primary); }
+.p-bars i { position: absolute; bottom: 0; left: calc(round(var(--k) * 100% / 30, var(--dpx)) + 1px); width: calc(round((var(--k) + 1) * 100% / 30, var(--dpx)) - round(var(--k) * 100% / 30, var(--dpx)) - 2px); height: max(2px, 40px - round(40px - var(--bar) * 1px, var(--dpx))); border-radius: var(--sheet-slider-histogram-radius) var(--sheet-slider-histogram-radius) 0 0; background: var(--sheet-slider-histogram-bar); }
+.p-bars i.is-in { background: var(--sheet-slider-histogram-bar-active); }
 .p-histogram__track { height: 16px; }
-.p-bubble { position: absolute; bottom: calc(100% + 2px); transform: translateX(-50%); padding: 4.5px 8px; border-radius: 6px; background: var(--ui-foreground); color: var(--ui-background); font-size: 12px; line-height: 15px; font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.p-bubble { position: absolute; bottom: calc(100% + 2px); transform: translateX(-50%); padding: 4.5px 8px; border-radius: var(--sheet-slider-bubble-radius); background: var(--ui-foreground); color: var(--ui-background); font-size: 12px; line-height: 15px; font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .p-collected { width: 256px; gap: 12px; }
-.p-progress { display: block; height: 8px; border-radius: 99px; background: color-mix(in oklab, var(--ui-primary) 20%, transparent); overflow: hidden; }
-.p-progress i { display: block; height: 100%; background: var(--ui-primary); }
+.p-progress { display: block; height: 8px; border-radius: var(--sheet-progress-radius); background: var(--sheet-progress); overflow: hidden; }
+.p-progress i { display: block; height: 100%; border-radius: inherit; background: var(--sheet-progress-indicator); }
 @container stage (max-width: 559px) {
   .p-hero { padding: 24px 12px 20px; }
   .p-hero__sheet { width: calc(100cqw - 24px); }
