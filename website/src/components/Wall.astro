@@ -26,7 +26,7 @@ for (const c of components) if (!drawn.has(c.id) || !drawings[c.id]) throw new E
         <li class:list={['cell', size && `cell--${size}`, tone && `cell--${tone}`]} data-kind={c.kind}>
           <a href={href(id)} title={c.line}>
             <span class="cell__art" aria-hidden="true" set:html={drawings[id]} />
-            <span class="cell__name">{c.label}<Fragment set:html={icon('arrowRight', 13)} /></span>
+            <span class="cell__name">{c.label}<span class="cell__open" aria-hidden="true">Open<Fragment set:html={icon('arrowUpRight', 13)} /></span></span>
           </a>
         </li>
       );

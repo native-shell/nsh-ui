@@ -26,9 +26,10 @@ html.dark .wall { --cell: color-mix(in oklab, var(--s-ink) 6%, var(--s-ground));
 .cell a { position: absolute; inset: 0; border-radius: inherit; }
 .cell a:focus-visible { outline-offset: -3px; border-radius: 18px; }
 .cell__name { position: absolute; left: 14px; right: 14px; bottom: 10px; display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; line-height: 16px; font-weight: 500; color: var(--s-muted); transition: color .15s; }
-.cell__name svg { opacity: 0; transform: translateX(-4px); transition: opacity .18s, transform .18s var(--ease); }
+/* The gallery's "Open" (`pages/components.tsx`), over the end of the name's line, where no drawing is. */
+.cell__open { position: absolute; right: -6px; top: 50%; display: flex; align-items: center; gap: 4px; box-sizing: border-box; height: 28px; padding: 0 7px 0 9px; border: 1px solid var(--s-border); border-radius: 99px; background: var(--s-card); color: var(--s-ink); font-size: 12.5px; font-weight: 560; box-shadow: 0 1px 2px #0000000f, 0 6px 16px -8px #00000033; opacity: 0; translate: 0 -50%; transition: opacity .15s; }
 .cell:hover .cell__name, a:focus-visible .cell__name { color: var(--s-ink); }
-.cell:hover .cell__name svg, a:focus-visible .cell__name svg { opacity: 1; transform: none; }
+.cell:hover .cell__open, a:focus-visible .cell__open { opacity: 1; }
 .cell--solid .cell__name, .cell--solid:hover .cell__name { color: var(--ui-primary-foreground); }
 .cell--night .cell__name, .cell--night:hover .cell__name { color: #ffffffcc; }
 .wall-more { display: none; }
