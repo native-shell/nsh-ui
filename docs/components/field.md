@@ -471,6 +471,13 @@ field_group()
    ref, which the library's own took, so `nsh/base`'s `focus()` was out of reach (Combobox's NSH gaps 8): there was
    no `ComboboxRef`, and a combobox joined as `Inert`. Now it has a `ComboboxRef` and joins as `Activate`, its press
    `nsh/base`'s `focus()`, as NumberInput's.
+8. **A set's legend is read last when a description and something else follow it** (NSH 0.11.1 and before). The view
+   of a Rust component whose root is a text is made twice in the batch that first shows it, and the first is dropped.
+   With two such parts in a row in a component (`FieldLegend`, then `FieldDescription`), the legend is placed before
+   the description's dropped view, so it goes last among the set's children, the order screen readers follow (Tab too,
+   for parts that take the focus); it is drawn in its place. Verified headless, with plain NSH components too. A title,
+   a description and a part after them in `CardHeader`, `EmptyHeader`, `PopoverHeader` or `SheetHeader` are read in the
+   same order. To be fixed in NSH; not worked around here.
 
 ## Decisions
 
