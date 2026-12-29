@@ -150,7 +150,8 @@ No events: the control reports its own.
 
 ### `FieldLabel`
 
-`Label`'s props ([label.md](label.md)): `children`, `htmlFor`, `disabled`, `class` / `style`. Inside a `Field`:
+`Label`'s props ([label.md](label.md)): `children`, `htmlFor`, `disabled`, `class` / `style`. String children are its
+words, elements (a badge) sit beside them. Inside a `Field`:
 
 | TSX | Rust | Default inside a `Field` | Description |
 |---|---|---|---|
@@ -168,7 +169,7 @@ press moves no focus), so a radio group's arrows go on from the radio it checked
 | `FieldDescription` | `children`, `class` / `style` | Registers its element as the field's description (the first one, if several) |
 | `FieldError` | `children`, `errors`, `role`, `class` / `style` | Shows `children` if any, else `errors` (below); with neither it is hidden, taking no room and no gap. Registers its element as the field's error while it shows |
 | `FieldContent` | `children`, `class` / `style` | Tells its `Field` it is there (the row aligns to the top) |
-| `FieldTitle` | `children`, `class` / `style` | Follows the field's `invalid` and `disabled` as `FieldLabel` |
+| `FieldTitle` | `children`, `class` / `style` | String children are its words, elements (a badge) sit beside them. Follows the field's `invalid` and `disabled` as `FieldLabel` |
 
 `errors` (for validation libraries): TSX `({ message?: string | null } | null | undefined)[]`, Rust `FieldErrors`
 (`Vec<SharedString>`, from an iterator of messages). Messages are deduplicated in order and empty ones skipped; one
@@ -197,7 +198,7 @@ name on your passport."), the shown text unchanged.
 
 | Part | What | Customize with |
 |---|---|---|
-| Each component's root | A view (a text for `FieldDescription`, `FieldTitle`, `FieldLegend`) | Its `class` / `style` |
+| Each component's root | A view (a text for `FieldDescription`, `FieldLegend`) | Its `class` / `style` |
 | `FieldError`'s items | The rows of a list of several errors | `FieldError`'s `class` / `style` (their text inherits it) |
 | `FieldSeparator`'s content | The word on the line, on the page's fill | `contentClass` / `contentStyle` |
 
@@ -220,7 +221,7 @@ them):
 | `FieldSet` | `flex flex-col gap-6` | A column, `field-set-gap` (16, `field-group-gap`) apart: the legend and its description are as far from the first field as one field is from the next, never closer. A tighter `gap-3` around a checkbox or radio group is the app's `class="gap-3"` (NSH gaps 4) |
 | `FieldLegend` | `mb-3 font-medium`, `text-base` / `text-sm` | Margin below `field-legend-margin-bottom` (0: the set's gap is the legend's space), `font-weight-medium`, `field-legend-font-size` (16) or `label-font-size` (14) with `variant="label"`, color `field-legend-foreground`, line height from foundation (24 / 20) |
 | `FieldLabel` | Label + `flex w-fit gap-2 leading-snug` | Label's look; as wide as its content (`w-fit`) in a vertical field, line height from foundation (20, rather than `leading-snug`'s 19.25, which is off the 4-point grid; Label's own `leading-none` is dropped here so wrapped labels do not collide) |
-| `FieldTitle` | `flex w-fit items-center gap-2 text-sm leading-snug font-medium` | `label-font-size`, `label-font-weight`, `label-foreground`, line height 20, `w-fit` |
+| `FieldTitle` | `flex w-fit items-center gap-2 text-sm leading-snug font-medium` | `label-font-size`, `label-font-weight`, `label-foreground`, line height 20, `w-fit` up to its parent's width: a long title wraps |
 | `FieldDescription` | `text-sm leading-normal font-normal text-muted-foreground`, `last:mt-0 nth-last-2:-mt-1`, after a legend `-mt-1.5` | `field-description-font-size` (14), line height 20, regular, `field-description-foreground`; `field-content-gap` (4) under what is above it in a field, a label or a control, and `field-set-header-gap` (8, `dialog-header-gap`) under a set's legend, as a dialog's description under its title (a negative top margin of the parent's gap less that), wherever it stands, as the first child none |
 | `FieldError` | `text-sm font-normal text-destructive`; several: `ml-4 flex list-disc flex-col gap-1` | `field-error-font-size` (14), line height 20, regular, `field-error-foreground`; `field-content-gap` (4) under what is above it, as a description; several: a column 4 apart, each row a bullet (`•`) in a 16-wide column, then the message |
 | `FieldSeparator` | `relative -my-2 h-5 text-sm`; the line `absolute inset-0 top-1/2`; the word `mx-auto w-fit bg-background px-2 text-muted-foreground` | 20 tall (`spacing × 5`), `-my-2`; a `Separator` across its middle; the word centered on it, `w-fit`, padding 8 at the sides, fill `field-separator-content-background` (`background`), text 14 `field-separator-content-foreground` |

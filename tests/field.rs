@@ -14,7 +14,7 @@ use std::{
     time::Duration,
 };
 
-use common::{bounds, fill, light, size, start, start_tsx};
+use common::{assert_beside_words, bounds, fill, light, size, start, start_tsx};
 use nsh_core::{
     Accessibility, AccessibilityRole, Checked, Command, LiveRegion, MountItem, NodeId,
     Size as Viewport, platform::Os, prelude::*,
@@ -24,7 +24,10 @@ use nsh_testing::Headless;
 use nsh_ui::{
     FieldErrors, FieldLegendVariant, FieldOrientation, InputGroupAlign, SelectItem, Size,
     SliderValue, button, checkbox, combobox,
-    components::field::{FIELD_CHOICE_CARD_CHECKED, FIELD_LABEL_FOREGROUND_INVALID},
+    components::{
+        field::{FIELD_CHOICE_CARD_CHECKED, FIELD_LABEL_FOREGROUND_INVALID},
+        label::LABEL_FOREGROUND,
+    },
     dialog, dialog_content, dialog_title, field, field_content, field_description, field_error,
     field_group, field_label, field_legend, field_separator, field_set, field_title,
     foundation::field::INPUT_HEIGHT_MD,
@@ -662,6 +665,75 @@ fn a_tsx_field_error_with_a_null_child_makes_nothing() {
         Some("Enter your name.")
     );
     // The label focuses the input without a ref.
+    app.press("text:Name").unwrap();
+    app.run_for(Duration::from_millis(50)).unwrap();
+    let input = app.screen().id("label:Name box").unwrap();
+    assert!(
+        app.screen()
+            .commands()
+            .iter()
+            .any(|(id, c)| *id == input && matches!(c, Command::Focus))
+    );
+}
+
+#[test]
+fn from_tsx_a_field_titles_string_children_are_its_words() {
+    let mut app = start_tsx("tests/tsx/field_title.tsx", true);
+    let color = |app: &Headless, words: &str| {
+        let style = app.screen().span_style(&format!("text:{words}")).unwrap();
+        Some(style.color.0)
+    };
+    // In the label's look, as a `Text` child is, and as wide as its words.
+    let title = app.screen().span_style("text:Kubernetes").unwrap();
+    assert_eq!(title, app.screen().span_style("text:Wrapped").unwrap());
+    assert_eq!(title.font_size, px(14.0));
+    assert_eq!(title.line_height, px(20.0));
+    assert_eq!(title.font_weight, 500);
+    assert_eq!(color(&app, "Kubernetes"), light(LABEL_FOREGROUND));
+    assert!(size(&app, "text:Kubernetes").0 < 200.0);
+    assert_beside_words(&app, "id:badge", "Backups");
+    // A string that follows a signal.
+    app.press("role:button[Upgrade]").unwrap();
+    app.wait_for("text:Team").unwrap();
+    assert!(!app.screen().matches("text:Starter").unwrap());
+    // Its field's `invalid` and `disabled`.
+    assert_eq!(
+        color(&app, "Refused"),
+        light(FIELD_LABEL_FOREGROUND_INVALID)
+    );
+    let locked = app.screen().view_style("id:locked").unwrap().unwrap();
+    assert_eq!(locked.opacity, 0.5);
+    // Too long for its card, it wraps beside the control.
+    let long = bounds(
+        &app,
+        "text:Usage alerts for every cluster of this organization",
+    );
+    let content = bounds(&app, "id:content");
+    assert!(long.size.height >= px(40.0), "{long:?}");
+    assert!(
+        long.origin.x + long.size.width <= content.origin.x + content.size.width + px(0.5),
+        "{long:?} {content:?}"
+    );
+}
+
+#[test]
+fn from_tsx_a_field_labels_string_child_is_its_words() {
+    let mut app = start_tsx("tests/tsx/field_title.tsx", true);
+    // The same look as a title's, and red in an invalid field.
+    let name = app.screen().span_style("text:Name").unwrap();
+    assert_eq!(name, app.screen().span_style("text:Kubernetes").unwrap());
+    let long = "text:Alert volume level for this device";
+    let red = app.screen().span_style(long).unwrap().color;
+    assert_eq!(Some(red.0), light(FIELD_LABEL_FOREGROUND_INVALID));
+    // Beside a full-width control, it wraps rather than running under it.
+    let label = bounds(&app, long);
+    let level = bounds(&app, "label:Level box");
+    assert!(label.size.height >= px(40.0), "{label:?}");
+    assert!(
+        label.origin.x + label.size.width <= level.origin.x,
+        "{label:?} {level:?}"
+    );
+    // Pressing its words focuses the control.
     app.press("text:Name").unwrap();
     app.run_for(Duration::from_millis(50)).unwrap();
     let input = app.screen().id("label:Name box").unwrap();
