@@ -1,8 +1,11 @@
 //! `Label` in a headless engine: a press focuses the field `htmlFor` names
 //! (from a ref made before the field), not while disabled; it is no button
-//! and no Tab stop; a scope's tokens reach its text.
+//! and no Tab stop; a scope's tokens reach its text; a string child from
+//! TSX is its words.
 
-use nsh_core::{Color, Size as Viewport, platform::Os, prelude::*};
+mod common;
+
+use nsh_core::{Color, Command, Size as Viewport, platform::Os, prelude::*};
 use nsh_engine::EngineConfig;
 use nsh_testing::Headless;
 use nsh_ui::{FieldRef, Input, ScopeTokens, Textarea, input, label, textarea, theme_scope};
@@ -247,4 +250,35 @@ fn a_negative_margin_and_padding_widen_the_hit_area_without_moving_anything() {
         app.press("id:label").unwrap();
         app.wait_for("text:focus:1").unwrap();
     }
+}
+
+#[test]
+fn from_tsx_a_string_child_is_its_words() {
+    let mut app = common::start_tsx("tests/tsx/string_children.tsx", true);
+    // In the look a `Text` child has.
+    let words = app.screen().span_style("text:Project name").unwrap();
+    assert_eq!(
+        words,
+        app.screen().span_style("text:Wrapped label").unwrap()
+    );
+    assert_eq!((words.font_size, words.line_height), (px(14.0), px(14.0)));
+    assert_eq!(words.font_weight, 500);
+    assert!(app.screen().shows("Locked"));
+    let locked = app.screen().view_style("id:locked").unwrap().unwrap();
+    assert_eq!(locked.opacity, 0.5);
+    common::assert_beside_words(&app, "id:mark", "Marked");
+    // Pressing the words focuses the control.
+    app.press("text:Project name").unwrap();
+    app.run_for(std::time::Duration::from_millis(50)).unwrap();
+    let input = app.screen().id("label:Name box").unwrap();
+    assert!(
+        app.screen()
+            .commands()
+            .iter()
+            .any(|(id, c)| *id == input && matches!(c, Command::Focus))
+    );
+    // A string that follows a signal.
+    app.press("role:button[Next]").unwrap();
+    app.wait_for("text:New label").unwrap();
+    assert!(!app.shows("Old label"));
 }

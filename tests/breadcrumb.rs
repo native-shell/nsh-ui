@@ -501,3 +501,52 @@ fn a_links_cursor_follows_link_cursor() {
     assert_eq!(cursor("Hand"), nsh_core::Cursor::Pointer);
     assert_eq!(cursor("Arrow"), nsh_core::Cursor::Default);
 }
+
+#[test]
+fn from_tsx_string_children_are_the_trails_words() {
+    let mut app = common::start_tsx("tests/tsx/string_children.tsx", true);
+    // A link's, in the look a `Text` child has, and its name.
+    let home = app.screen().span_style("text:Home").unwrap();
+    assert_eq!(home, app.screen().span_style("text:Docs").unwrap());
+    assert_eq!(color(&app, "text:Home"), light(BREADCRUMB_FOREGROUND));
+    assert!(app.screen().matches("role:link[Home]").unwrap());
+    common::assert_beside_words(&app, "id:folder", "Files");
+    app.hover("role:link[Home]").unwrap();
+    app.run_for(Duration::from_millis(500)).unwrap();
+    assert_eq!(
+        color(&app, "text:Home"),
+        light(BREADCRUMB_LINK_HOVER_FOREGROUND)
+    );
+    // The page's.
+    assert_eq!(
+        color(&app, "text:Old page"),
+        light(BREADCRUMB_PAGE_FOREGROUND)
+    );
+    // A separator's, in place of the chevron; an icon is placed as it is.
+    assert_eq!(
+        color(&app, "id:slash >> text:/"),
+        light(BREADCRUMB_FOREGROUND)
+    );
+    assert_eq!(size(&app, "id:slash"), size(&app, "id:slash >> text:/"));
+    assert_eq!(size(&app, "id:icon"), (14.0, 14.0));
+    assert_eq!(size(&app, "id:switch"), (14.0, 14.0));
+    // Strings that follow a signal, one of them there only after it.
+    app.press("role:button[Next]").unwrap();
+    app.wait_for("text:New page").unwrap();
+    assert_eq!(size(&app, "id:switch"), size(&app, "text:|"));
+    // Screen readers get the links and the page, by their words.
+    let trail = app
+        .screen()
+        .accessibility(Some("role:navigation[Breadcrumb]"))
+        .unwrap()
+        .unwrap();
+    let mut names = Vec::new();
+    let mut rest = vec![&trail];
+    while let Some(node) = rest.pop() {
+        if node.children.is_empty() {
+            names.push(node.name.as_str());
+        }
+        rest.extend(node.children.iter().rev());
+    }
+    assert_eq!(names, ["Home", "Docs", "Files", "New page"], "{trail:#?}");
+}

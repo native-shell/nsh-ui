@@ -316,3 +316,18 @@ fn a_focused_page_shows_an_edge_on_a_touch_screen() {
     let edge = common::style(&app, &styles, &page(1)).borders;
     assert_eq!(Some(edge.colors[0].0), light(BUTTON_BORDER_FOCUS));
 }
+
+#[test]
+fn from_tsx_a_string_child_is_the_page_in_words() {
+    let mut app = common::start_tsx("tests/tsx/string_children.tsx", true);
+    let words = bounds(&app, "text:3 / 12");
+    let previous = bounds(&app, "role:button[Go to previous page]");
+    let next = bounds(&app, "role:button[Go to next page]");
+    assert!(previous.origin.x + previous.size.width < words.origin.x);
+    assert!(words.origin.x + words.size.width < next.origin.x);
+    // In the root's text style.
+    let style = app.screen().span_style("text:3 / 12").unwrap();
+    assert_eq!((style.font_size, style.line_height), (px(14.0), px(20.0)));
+    app.press("role:button[Next]").unwrap();
+    app.wait_for("text:4 / 12").unwrap();
+}

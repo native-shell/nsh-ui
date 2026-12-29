@@ -36,7 +36,7 @@ use crate::{
         motion,
         press::{PressEvent, Reports, press_by},
         size::Size,
-        typography::{self, line_height, medium},
+        typography::{self, line_height, medium, string_in_text},
     },
     theme::{
         Theme,
@@ -356,7 +356,7 @@ pub fn InputGroupAddon(props: InputGroupAddonProps, _cx: Scope<NoEvent>) -> impl
             move || group.is_some_and(|g| g.disabled()),
             |s| s.cursor(Cursor::Default),
         )
-        .child(props.children)
+        .children_each(props.children, |child, _| string_in_text(child))
 }
 
 /// The gap of a group of `size`: `input-group-gap`, three quarters of it

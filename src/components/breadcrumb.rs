@@ -18,7 +18,7 @@ use crate::{
         motion,
         press::{PressEvent, Reports},
         size::{Size, hit_slop, pointer},
-        typography::line_height,
+        typography::{line_height, string_in_text},
     },
     theme::{
         Theme,
@@ -207,7 +207,7 @@ pub fn BreadcrumbLink(
         })
         .hit_slop(move || props.hit_slop.get().unwrap_or_else(|| hit_slop(t, line(t))))
         .app_class(move || Some(link_class(t)))
-        .child(props.children);
+        .children_each(props.children, |child, _| string_in_text(child));
     Reports::press(move |e| {
         if let Some(e) = heard.heard(e) {
             cx.emit(BreadcrumbLinkEvent::Press(e))
@@ -306,7 +306,7 @@ pub fn BreadcrumbPage(props: BreadcrumbPageProps, _cx: Scope<NoEvent>) -> impl I
                     .build(),
             )
         })
-        .child(props.children)
+        .children_each(props.children, |child, _| string_in_text(child))
 }
 
 /// The props of [`BreadcrumbSeparator`].
@@ -341,7 +341,7 @@ pub fn BreadcrumbSeparator(
         .accessibility_elements_hidden(true)
         .app_class(Some("flex-row items-center".into()))
         .child(icon_view(t, name, move || t.length(ICON_SIZE_SM)).style_when(own, |s| s.hidden()))
-        .child(props.children)
+        .children_each(props.children, |child, _| string_in_text(child))
 }
 
 /// The props of [`BreadcrumbEllipsis`].

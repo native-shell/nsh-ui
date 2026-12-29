@@ -8,7 +8,7 @@ use crate::{
     foundation::{
         field_ref::{self, FieldRef},
         icon::provide_text_color,
-        typography::weight,
+        typography::{string_in_text, weight},
     },
     theme::{
         seeds::SPACING,
@@ -45,7 +45,8 @@ pub struct LabelProps {
     pub children: Prop<Children>,
 }
 
-/// A label: medium 14-point text in a row with what it holds.
+/// A label: medium 14-point text in a row with what it holds. A string
+/// child is its words; an element child (an icon, a badge) sits beside them.
 /// Pressing it moves the focus into the field `htmlFor` names, or toggles
 /// the checkbox or switch it names. It is no control: no focus, no press
 /// feedback, its text not selectable.
@@ -82,5 +83,5 @@ pub fn Label(props: LabelProps, _cx: Scope<NoEvent>) -> impl IntoElement {
         .select_none()
         .cursor(Cursor::Default)
         .disabled_style(move |s| s.opacity(move || t.number(OPACITY_DISABLED)))
-        .child(props.children)
+        .children_each(props.children, |child, _| string_in_text(child))
 }
