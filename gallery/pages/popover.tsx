@@ -1,12 +1,15 @@
 // The Popover page: a layer's dimensions held open, the four sides and the
-// alignments, a share panel, a filter, controlled.
+// alignments, a field as the anchor, a share panel, a filter, controlled.
 
-import { signal, Text, View } from "nsh";
+import { signal, Text, View, type ViewRef } from "nsh";
 import {
   Badge,
   Button,
   Checkbox,
+  Icon,
   Input,
+  InputGroup,
+  InputGroupAddon,
   type InputRef,
   Label,
   Popover,
@@ -72,6 +75,10 @@ export function PopoverPage() {
             ))}
           </Demo>
         </Demos>
+      </Section>
+
+      <Section title="Anchor" description="Placed against another element than its trigger: opened by the button in a field, it lines up with the whole field.">
+        <AnchorDemo />
       </Section>
 
       <Section title="In a product" description="A share panel from a document's header, and a filter from a list's toolbar. The panel's class or style changes its width and padding.">
@@ -243,6 +250,40 @@ function FilterScene() {
           </View>
         ))}
     </View>
+  );
+}
+
+/** A search field whose options, opened by the button at its end, go along the field. */
+function AnchorDemo() {
+  const field = signal<ViewRef | null>(null);
+  const archived = signal(false);
+  const comments = signal(true);
+  return (
+    <Demo class={narrow() ? "" : "pb-40"}>
+      <View ref={(r: ViewRef) => field.set(r)} class="w-full max-w-80">
+        <InputGroup>
+          <InputGroupAddon>
+            <Icon name="search" />
+          </InputGroupAddon>
+          <Input placeholder="Search issues" accessibilityLabel="Search issues" />
+          <InputGroupAddon align="inlineEnd">
+            <Popover
+              anchor={field()}
+              align="start"
+              class="w-80 gap-3"
+              trigger={<Button size="xs" variant="ghost" iconOnly icon="chevron-down" accessibilityLabel="Search options" />}
+            >
+              <Checkbox checked={comments()} onChange={(e) => comments.set(e.checked)}>
+                <Text>Search in comments</Text>
+              </Checkbox>
+              <Checkbox checked={archived()} onChange={(e) => archived.set(e.checked)}>
+                <Text>Include archived issues</Text>
+              </Checkbox>
+            </Popover>
+          </InputGroupAddon>
+        </InputGroup>
+      </View>
+    </Demo>
   );
 }
 

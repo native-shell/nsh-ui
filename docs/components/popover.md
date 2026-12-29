@@ -31,7 +31,7 @@ is `nsh/base`'s:
 | Provided by `nsh/base` (not rewritten here) | |
 |---|---|
 | Opening | A press on the `trigger` slot's element toggles it (`"triggerPress"`); the trigger gets `expanded` and `hasPopup` for screen readers |
-| Position | On the trigger's `placement` side, on the other side when only that one has room; `align` along it; `offset` from the trigger's box, at least `margin` from the safe area's edges; follows the trigger as it scrolls; above everything in its root view (the surface, or the dialog it is in) |
+| Position | On the `placement` side of the trigger, or of the `anchor` element where one is given, on the other side when only that one has room; `align` along it; `offset` from that box, at least `margin` from the safe area's edges; follows it as it scrolls; above everything in its root view (the surface, or the dialog it is in) |
 | Closing | A press outside (desktops: and the press goes on to what is under the pointer; touch screens: a transparent backdrop takes it), Escape and back; `closeOnPressOutside`, `closeOnEscape`; every attempt in `onCancel` |
 | Focus | Not trapped; its content follows the trigger in the Tab order (Shift+Tab goes back to the trigger, Tab past the end goes on after the popover); as it closes the focus goes back to the trigger (opened by a pointer on macOS and iOS: back where it was), except after a press outside |
 | Presence | `popupStartingClass` / `popupEndingClass`: its entrance from the starting look and its exit to the ending look, unmounted after; skipped with reduced motion |
@@ -49,8 +49,8 @@ Some libraries spell a popover as parts: `Popover > PopoverTrigger + PopoverCont
 - **No `PopoverContent`: `Popover`'s children are the content**, and `Popover`'s `class` / `style` style the popup
   (the panel), as `Tooltip`'s style its bubble. The side, the alignment and the offset are
   `Popover`'s `placement`, `align` and the `popover-offset` token.
-- **No `PopoverAnchor`**: `nsh/base` places the popup against its trigger; an anchor apart from the trigger is not
-  offered (see NSH gaps 3).
+- **No `PopoverAnchor`: an `anchor` prop**, `nsh/base`'s: the element to place the popup against, named by its ref, as
+  it is elsewhere in the app's tree.
 - `PopoverHeader`, `PopoverTitle` and `PopoverDescription` are parts: they lay out the content, not the popup.
 
 A child component cannot fill its parent's slot in NSH, so the trigger is a prop. Coming from a part-based API:
@@ -60,7 +60,7 @@ A child component cannot fill its parent's slot in NSH, so the trigger is a prop
 | `<Popover><PopoverTrigger asChild><Button>Open</Button></PopoverTrigger><PopoverContent>…</PopoverContent></Popover>` | `<Popover trigger={<Button>Open</Button>}>…</Popover>` |
 | `<PopoverContent side="top" align="start" sideOffset={8} className="w-80">` | `<Popover placement="top" align="start" style={{ width: 320 }}>`; the offset is the `popover-offset` token |
 | `PopoverHeader`, `PopoverTitle`, `PopoverDescription` | The same |
-| `PopoverAnchor` | Not offered (NSH gaps 3) |
+| `<PopoverAnchor asChild><View /></PopoverAnchor>` | `<View ref={field} />` and `<Popover anchor={field()}>` |
 | `onOpenChange={(open) => …}` | `onOpenChange={({ open, reason }) => …}` |
 
 ### Implementation
@@ -100,7 +100,8 @@ A child component cannot fill its parent's slot in NSH, so the trigger is a prop
 
 | TSX | Rust | Type | Default | Description |
 |---|---|---|---|---|
-| `trigger` | `trigger` | element (slot) | — | What opens it and what it is placed against |
+| `trigger` | `trigger` | element (slot) | — | What opens it, and what it is placed against without an `anchor` |
+| `anchor` | `anchor` | `ViewRef \| null` / `Option<ElementTarget>` | — | An element elsewhere to place it against, in place of the trigger ("Another anchor"). `nsh/base`'s |
 | `open` | `open` | `boolean?` | uncontrolled | Controlled open state |
 | `defaultOpen` | `default_open` | `boolean` | `false` | Open at first, while `open` is not set |
 | `placement` | `placement` | `"top"` \| `"bottom"` \| `"left"` \| `"right"` (`Placement`) | `"bottom"` | The side of the trigger (the side); flipped when only the other side has room |
@@ -113,6 +114,23 @@ A child component cannot fill its parent's slot in NSH, so the trigger is a prop
 `offset` and `margin` are not props: they are the `popover-offset` (4) and `popover-margin`
 (4) tokens, the same across an app (as `Tooltip`'s). `popupStartingClass` / `popupEndingClass` are not exposed: the
 motion is the library's look (`popover-animate: 0` turns it off).
+
+### Another anchor
+
+`anchor` is for a popover that lines up with something other than what opens it: a button inside a field whose panel
+goes along the whole field, or no `trigger` at all, the app setting `open` and choosing the element. It says where the
+popup goes, and nothing else:
+
+- `placement`, `align`, `onPosition` and the motion are then about the anchor.
+- The trigger still opens and closes it, is the one announced as expanded, and takes the focus back.
+- A press on the anchor is a press outside: it closes the popover unless `closeOnPressOutside` is `false`.
+- Without a `trigger` no element takes the focus back as it closes: an app whose popover takes the focus gives it to an
+  element in `onCloseAutoFocus`.
+
+The anchor is in the same root view (the window, or the dialog the popover is in) and stays mounted while the popover
+is open; while the ref names nothing yet, the popover is placed against its trigger. In TSX a ref is a `ViewRef`, or
+for a component with methods its `node` (`anchor={input()?.node}`). In Rust, render the anchor before a popover that is
+open at first.
 
 ### Events
 
@@ -182,7 +200,7 @@ separators, check and chevron icons, the destructive item) is the menu family's 
 
 The side is the one the popup went on (`onPosition`), not the requested `placement`: after a flip it slides from the
 right side. `onPosition` comes before the first display frame (a test checks a flipped popup's first frame), so the
-slide is kept.
+slide is kept. With an `anchor`, it moves out of the anchor instead of the trigger.
 
 ## States
 
@@ -246,8 +264,19 @@ the menus read too; the rest are `Popover`'s own.
 TSX:
 
 ```tsx
-import { signal, View } from "nsh";
-import { Button, Input, type InputRef, Label, Popover, PopoverDescription, PopoverHeader, PopoverTitle } from "nsh-ui";
+import { signal, View, type ViewRef } from "nsh";
+import {
+  Button,
+  Input,
+  InputGroup,
+  InputGroupAddon,
+  type InputRef,
+  Label,
+  Popover,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+} from "nsh-ui";
 
 const width = signal<InputRef>(); // read by the Label above it: kept in a signal
 const open = signal(false);
@@ -275,6 +304,24 @@ const open = signal(false);
 >
   …
 </Popover>
+
+// Opened by the button in a field, along the whole field.
+const field = signal<ViewRef | null>(null);
+
+<View ref={(r: ViewRef) => field.set(r)}>
+  <InputGroup>
+    <Input placeholder="Search issues" accessibilityLabel="Search issues" />
+    <InputGroupAddon align="inlineEnd">
+      <Popover
+        anchor={field()}
+        align="start"
+        trigger={<Button size="xs" variant="ghost" iconOnly icon="chevron-down" accessibilityLabel="Search options" />}
+      >
+        …
+      </Popover>
+    </InputGroupAddon>
+  </InputGroup>
+</View>
 ```
 
 Rust:
@@ -307,9 +354,8 @@ popover()
 2. **No role on the popover's content.** On the web it would be a `dialog` for screen readers; `nsh/base`'s is a
    plain overlay. Noted; the library adds none (a non-modal `dialog` role would make screen readers treat it as
    modal on some platforms).
-3. **No separate anchor.** `nsh/base`'s `Popover` places the popup against its trigger only (not
-   against another element). An `anchor` prop on `nsh/base`'s `Popover` (the core's
-   overlay already takes any ref) would allow it.
+3. **An anchor apart from the trigger (resolved by NSH).** Before longbridge/nsh#4120 (NSH 0.9) `nsh/base`'s `Popover`
+   placed the popup against its trigger only. Now it has an `anchor` prop, passed on as it is.
 4. **`onPosition` timing** decides the slide after a flip (see "Motion"): verified on NSH 0.7.0, it comes before the
    first display frame, so a flipped popup slides from the right side; a test guards it.
 5. **Part styles built once.** `nsh/base`'s `popupStyle` takes a style built once in Rust, so it cannot take the
@@ -364,3 +410,6 @@ Settled in review.
    which shadcn/ui's `origin-(--radix-popover-content-transform-origin)` reads); Base UI's `--transform-origin`
    takes the aligned edge (mirrored right to left), React Aria's `--trigger-anchor-point` the trigger's aligned
    edge. A look change (V4): a centered popover is unchanged.
+8. **`anchor` is the element, not a side** (`nsh/base`'s name, type and meaning: api-design.md A1). N7 keeps the word
+   from naming the side something goes on, which is `placement` here as everywhere; `tests/api.rs`, which sees names
+   only, lists it in `NAMES`.

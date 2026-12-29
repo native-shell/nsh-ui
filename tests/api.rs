@@ -59,6 +59,11 @@ const NAMES: &[(&str, &str, &str)] = &[
         "hasPopup",
         "`Button`'s props: `nsh/base`'s `Button` name, kept as it is (A1)",
     ),
+    (
+        "Popover",
+        "anchor",
+        "`nsh/base`'s `Popover` name (A1): the element it is placed against, not a side (N7)",
+    ),
 ];
 
 /// Value props with no controlled counterpart (rule C1), and why.

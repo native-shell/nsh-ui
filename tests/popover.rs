@@ -558,3 +558,243 @@ fn escape_gives_the_focus_where_the_app_says() {
     assert!(!app.shows("Inside"));
     assert!(app.shows("log trigger inside auto notes"));
 }
+
+/// A popover opened by a button at (100, 100) and placed against a box of
+/// its own at (300, 300), logging what it reports and the focus its
+/// trigger takes.
+#[component]
+fn Anchored() -> impl IntoElement {
+    let anchor = element_ref();
+    let anchored = signal(true);
+    let log = signal(String::from("log"));
+    let note = move |what: String| log.update(|l| *l = format!("{l} {what}"));
+    view()
+        .size_full()
+        .child(text(move || log.get()))
+        .child(
+            view()
+                .test_id("unset")
+                .focusable(false)
+                .absolute()
+                .left(px(10.0))
+                .top(px(500.0))
+                .w(px(40.0))
+                .h(px(40.0))
+                .on_press(move || anchored.set(false)),
+        )
+        .child(
+            view().absolute().left(px(100.0)).top(px(100.0)).child(
+                popover()
+                    .align(Align::Start)
+                    .anchor(move || anchored.get().then_some(anchor).and_then(Option::from))
+                    .trigger(
+                        button()
+                            .on_focus(move || note("trigger".into()))
+                            .child("Open"),
+                    )
+                    .on_open_change(move |e: &PopoverEvent| {
+                        if let PopoverEvent::OpenChange(open, reason) = e {
+                            note(format!("{open}:{reason:?}"));
+                        }
+                    })
+                    .child(
+                        view().test_id("content").child(
+                            button()
+                                .on_focus(move || note("inside".into()))
+                                .child("Inside"),
+                        ),
+                    ),
+            ),
+        )
+        .child(
+            view()
+                .test_id("anchor")
+                .element_ref(&anchor)
+                .absolute()
+                .left(px(300.0))
+                .top(px(300.0))
+                .w(px(200.0))
+                .h(px(40.0))
+                .on_press(|| {}),
+        )
+}
+
+/// Where the popup is: its panel's box.
+fn popup_bounds(app: &Headless) -> nsh_core::geometry::Bounds<Points> {
+    bounds(app, &format!("view:{}", panel(app)))
+}
+
+/// With an `anchor`, the popup goes below it (`popover-offset` away) and
+/// lines up with it, not with the trigger, which still opens and closes
+/// it; without one again, it is back at the trigger.
+#[test]
+fn an_anchor_places_it_instead_of_the_trigger() {
+    let mut app = start::<Anchored>(true);
+    app.press("role:button[Open]").unwrap();
+    app.run_for(Duration::from_millis(300)).unwrap();
+    let at = popup_bounds(&app).origin;
+    assert_eq!((at.x.0, at.y.0), (300.0, 344.0), "below the anchor");
+    let state = app
+        .screen()
+        .accessibility_state("role:button[Open]")
+        .unwrap();
+    assert_eq!(
+        state.expanded,
+        Some(true),
+        "the trigger is the expanded one"
+    );
+    app.press("role:button[Open]").unwrap();
+    app.run_for(Duration::from_millis(400)).unwrap();
+    assert!(!app.shows("Inside"), "a second press closes it");
+    assert!(app.shows("log true:TriggerPress false:TriggerPress"));
+
+    app.press("id:unset").unwrap();
+    app.press("role:button[Open]").unwrap();
+    app.run_for(Duration::from_millis(300)).unwrap();
+    let trigger = bounds(&app, "role:button[Open]");
+    let at = popup_bounds(&app).origin;
+    assert_eq!(at.x, trigger.origin.x);
+    assert_eq!(
+        at.y.0,
+        trigger.origin.y.0 + trigger.size.height.0 + 4.0,
+        "below the trigger"
+    );
+}
+
+/// The anchor says only where the popup goes: a press on it is a press
+/// outside.
+#[test]
+fn a_press_on_the_anchor_is_a_press_outside() {
+    let mut app = start::<Anchored>(true);
+    app.press("role:button[Open]").unwrap();
+    app.run_for(Duration::from_millis(300)).unwrap();
+    app.press("id:anchor").unwrap();
+    app.run_for(Duration::from_millis(400)).unwrap();
+    assert!(!app.shows("Inside"));
+    assert!(app.shows("log true:TriggerPress false:PressOutside"));
+}
+
+/// Placed at its anchor, it still gives the focus back to its trigger.
+#[test]
+fn an_anchored_popover_gives_the_focus_back_to_its_trigger() {
+    let mut app = start::<Anchored>(true);
+    app.press_key("Tab").unwrap();
+    app.press_key("Enter").unwrap();
+    app.run_for(Duration::from_millis(300)).unwrap();
+    app.press_key("Tab").unwrap();
+    app.wait_for("text:log trigger true:TriggerPress inside")
+        .unwrap();
+    app.press_key("Escape").unwrap();
+    app.run_for(Duration::from_millis(400)).unwrap();
+    assert!(!app.shows("Inside"));
+    assert!(app.shows("log trigger true:TriggerPress inside false:Cancel trigger"));
+}
+
+/// A popover without a trigger, opened by the app and placed at a box near
+/// the bottom of the window; its `onCloseAutoFocus` gives the focus to the
+/// box.
+#[component]
+fn Triggerless() -> impl IntoElement {
+    let anchor = element_ref();
+    let inside = element_ref();
+    let open = signal(false);
+    let log = signal(String::from("log"));
+    let note = move |what: &str| log.update(|l| *l = format!("{l} {what}"));
+    view()
+        .size_full()
+        .child(text(move || log.get()))
+        .child(button().on_press(move |_: &_| open.set(true)).child("Show"))
+        .child(
+            view()
+                .test_id("anchor")
+                .element_ref(&anchor)
+                .focusable(true)
+                .on_focus(move || note("anchor"))
+                .absolute()
+                .left(px(300.0))
+                .top(px(540.0))
+                .w(px(200.0))
+                .h(px(40.0)),
+        )
+        .child(
+            popover()
+                .align(Align::Start)
+                .anchor(anchor)
+                .open(move || Some(open.get()))
+                .on_open_change(move |e: &PopoverEvent| {
+                    if let PopoverEvent::OpenChange(next, _) = e {
+                        open.set(*next);
+                    }
+                })
+                .on_open(move || inside.focus())
+                .on_close_auto_focus(move || anchor.focus())
+                .child(
+                    view()
+                        .test_id("content")
+                        .element_ref(&inside)
+                        .focusable(true)
+                        .on_focus(move || note("inside"))
+                        .h(px(40.0)),
+                ),
+        )
+}
+
+/// Without a trigger, it goes to the anchor the app chose: on the side with
+/// room there, zooming out of the anchor's corner, and the focus goes where
+/// the app says as it closes.
+#[test]
+fn without_a_trigger_it_goes_to_its_anchor() {
+    let mut app = start::<Triggerless>(true);
+    let styles = watch_styles(&mut app);
+    app.press("role:button[Show]").unwrap();
+    app.run_for(Duration::from_millis(300)).unwrap();
+    let at = popup_bounds(&app);
+    assert_eq!(at.origin.x.0, 300.0);
+    assert_eq!(
+        at.origin.y.0 + at.size.height.0,
+        536.0,
+        "flipped above the anchor"
+    );
+    let popup = common::parent_of(&app, &format!("view:{}", panel(&app)));
+    let origin = styles.lock().unwrap()[&popup].transform_origin;
+    let bottom_left = (relative(0.0), relative(1.0));
+    assert_eq!((origin.x, origin.y), bottom_left);
+    app.press_key("Escape").unwrap();
+    app.run_for(Duration::from_millis(400)).unwrap();
+    assert!(!app.screen().matches("id:content").unwrap());
+    assert!(app.shows("log inside anchor"));
+}
+
+/// From TSX, a button in a field opens a popover along the whole field, and
+/// a popover without a trigger, opened by the app, goes to the field its
+/// ref names; the field keeps the focus, and Escape there closes it.
+#[test]
+fn from_tsx_a_popover_lines_up_with_a_field() {
+    let mut app = common::start_tsx("tests/tsx/popover_anchor.tsx", true);
+    app.press("id:options").unwrap();
+    app.run_for(Duration::from_millis(300)).unwrap();
+    assert!(app.shows("Search options"));
+    let (field, popup) = (bounds(&app, "id:field"), popup_bounds(&app));
+    assert_eq!(popup.origin.x, field.origin.x, "from the field's start");
+    assert_eq!(
+        popup.origin.y.0,
+        field.origin.y.0 + field.size.height.0 + 4.0
+    );
+    app.press("id:options").unwrap();
+    app.run_for(Duration::from_millis(400)).unwrap();
+    assert!(!app.shows("Search options"), "a second press closes it");
+
+    app.type_text("id:people", "a").unwrap();
+    app.run_for(Duration::from_millis(300)).unwrap();
+    assert!(app.shows("Ada"));
+    let (field, popup) = (bounds(&app, "id:people"), popup_bounds(&app));
+    assert_eq!(popup.origin.x, field.origin.x);
+    assert_eq!(
+        popup.origin.y.0,
+        field.origin.y.0 + field.size.height.0 + 4.0
+    );
+    app.press_key("Escape").unwrap();
+    app.run_for(Duration::from_millis(400)).unwrap();
+    assert!(!app.shows("Ada"), "Escape in the field closes it");
+    assert!(app.shows("people focused"), "the field keeps the focus");
+}

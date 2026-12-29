@@ -5,7 +5,7 @@
 
 use nsh_base::{OpenChangeReason, PopoverEvent as BaseEvent, popover as base_popover};
 use nsh_core::{
-    element::{ElementRef, Style},
+    element::{ElementRef, ElementTarget, Style},
     prelude::*,
 };
 
@@ -41,8 +41,17 @@ tokens! {
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct PopoverProps {
     /// What opens it (a `Button`, usually): pressing it toggles the
-    /// popover, which is placed against it. It is `expanded` while open.
+    /// popover, which is placed against it unless `anchor` is set. It is
+    /// `expanded` while open.
     pub trigger: Prop<Option<Slot>>,
+    /// An element elsewhere to place the popover against, in place of the
+    /// trigger: the whole field its button is in, or what the app chose for
+    /// a popover without a trigger. `placement` and `align` are then about
+    /// it. It is in the same root view and stays mounted while the popover
+    /// is open (in Rust with `default_open(true)`, render it before the
+    /// popover). Placement only: a press on it is a press outside, and the
+    /// focus goes back to the trigger.
+    pub anchor: Prop<Option<ElementTarget>>,
     /// Open (controlled): the app owns the value and changes it in
     /// `onOpenChange`. Left out, the popover keeps its own state.
     pub open: Prop<Option<bool>>,
@@ -164,6 +173,7 @@ pub fn Popover(props: PopoverProps, cx: Scope<PopoverEvent>) -> impl IntoElement
     );
     base_popover()
         .trigger(props.trigger.place(|trigger| trigger))
+        .anchor(props.anchor)
         .open(move || Some(is_open()))
         .placement(props.placement)
         .align(props.align)
