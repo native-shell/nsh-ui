@@ -2,7 +2,13 @@
 
 export default {
   overview: `import { signal, Text, View } from "nsh";
-import { Button, ButtonGroup, ButtonGroupSeparator, DropdownMenu, DropdownMenuItem } from "nsh-ui";
+import {
+  Button,
+  ButtonGroup,
+  ButtonGroupSeparator,
+  DropdownMenu,
+  DropdownMenuItem,
+} from "nsh-ui";
 
 export function ButtonGroupOverview() {
   const saved = signal("Draft");
@@ -10,8 +16,20 @@ export function ButtonGroupOverview() {
     <View class="w-full sm:max-w-[560px] flex-row items-center gap-3 rounded-xl border border-border bg-card p-3">
       <Text class="flex-1 text-sm font-medium text-foreground">{\`Quarterly report · \${saved()}\`}</Text>
       <ButtonGroup accessibilityLabel="Navigate">
-        <Button variant="outline" size="sm" iconOnly icon="chevron-left" accessibilityLabel="Previous" />
-        <Button variant="outline" size="sm" iconOnly icon="chevron-right" accessibilityLabel="Next" />
+        <Button
+          variant="outline"
+          size="sm"
+          iconOnly
+          icon="chevron-left"
+          accessibilityLabel="Previous"
+        />
+        <Button
+          variant="outline"
+          size="sm"
+          iconOnly
+          icon="chevron-right"
+          accessibilityLabel="Next"
+        />
       </ButtonGroup>
       <ButtonGroup accessibilityLabel="Save">
         <Button size="sm" onPress={() => saved.set("Saved")}>
@@ -20,7 +38,14 @@ export function ButtonGroupOverview() {
         <ButtonGroupSeparator />
         <DropdownMenu
           align="end"
-          trigger={<Button size="sm" iconOnly icon="chevron-down" accessibilityLabel="More save options" />}
+          trigger={
+            <Button
+              size="sm"
+              iconOnly
+              icon="chevron-down"
+              accessibilityLabel="More save options"
+            />
+          }
         >
           <DropdownMenuItem onSelect={() => saved.set("Saved as a copy")}>
             <Text>Save a copy</Text>
@@ -82,7 +107,14 @@ export function ButtonGroupCounts() {
 }`,
 
   split: `import { Text, View } from "nsh";
-import { Button, ButtonGroup, ButtonGroupSeparator, type ButtonVariant, DropdownMenu, DropdownMenuItem } from "nsh-ui";
+import {
+  Button,
+  ButtonGroup,
+  ButtonGroupSeparator,
+  type ButtonVariant,
+  DropdownMenu,
+  DropdownMenuItem,
+} from "nsh-ui";
 
 function SplitDemo(props: { variant: ButtonVariant }) {
   const filled = props.variant !== "outline";
@@ -94,7 +126,14 @@ function SplitDemo(props: { variant: ButtonVariant }) {
       {filled ? <ButtonGroupSeparator /> : null}
       <DropdownMenu
         align="end"
-        trigger={<Button variant={props.variant} iconOnly icon="chevron-down" accessibilityLabel="Merge options" />}
+        trigger={
+          <Button
+            variant={props.variant}
+            iconOnly
+            icon="chevron-down"
+            accessibilityLabel="Merge options"
+          />
+        }
       >
         <DropdownMenuItem>
           <Text>Squash and merge</Text>
@@ -110,9 +149,11 @@ function SplitDemo(props: { variant: ButtonVariant }) {
 export function ButtonGroupSplit() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
-      {(["default", "secondary", "outline"] as ButtonVariant[]).map((variant) => (
-        <SplitDemo variant={variant} />
-      ))}
+      {(["default", "secondary", "outline"] as ButtonVariant[]).map(
+        (variant) => (
+          <SplitDemo variant={variant} />
+        ),
+      )}
     </View>
   );
 }`,
@@ -123,7 +164,12 @@ export function ButtonGroupSearch() {
   return (
     <ButtonGroup class="w-full sm:max-w-80" accessibilityLabel="Search">
       <Input placeholder="Search issues…" accessibilityLabel="Search issues" />
-      <Button variant="outline" iconOnly icon="search" accessibilityLabel="Search" />
+      <Button
+        variant="outline"
+        iconOnly
+        icon="search"
+        accessibilityLabel="Search"
+      />
     </ButtonGroup>
   );
 }`,
@@ -141,8 +187,17 @@ export function ButtonGroupAmount() {
   const currency = signal("usd");
   return (
     <ButtonGroup class="w-full sm:max-w-72" accessibilityLabel="Amount">
-      <Input placeholder="0.00" keyboardType="decimal-pad" accessibilityLabel="Amount" />
-      <Select items={currencies} value={currency()} onChange={(e) => currency.set(e.value ?? currency())} accessibilityLabel="Currency" />
+      <Input
+        placeholder="0.00"
+        keyboardType="decimal-pad"
+        accessibilityLabel="Amount"
+      />
+      <Select
+        items={currencies}
+        value={currency()}
+        onChange={(e) => currency.set(e.value ?? currency())}
+        accessibilityLabel="Currency"
+      />
     </ButtonGroup>
   );
 }`,
@@ -161,7 +216,12 @@ export function ButtonGroupLabel() {
   return (
     <ButtonGroup accessibilityLabel="Sort">
       <ButtonGroupText>Sort by</ButtonGroupText>
-      <Select items={orders} value={order()} onChange={(e) => order.set(e.value ?? order())} accessibilityLabel="Sort by" />
+      <Select
+        items={orders}
+        value={order()}
+        onChange={(e) => order.set(e.value ?? order())}
+        accessibilityLabel="Sort by"
+      />
       <Button variant="outline">
         <Text>Apply</Text>
       </Button>
@@ -180,12 +240,30 @@ export function ButtonGroupSizes() {
       {sizes.map((size) => (
         <View class="flex-row flex-wrap items-center gap-3">
           <ButtonGroup accessibilityLabel={\`Zoom, \${size}\`}>
-            <Button size={size} variant="outline" iconOnly icon="minus" accessibilityLabel="Zoom out" />
+            <Button
+              size={size}
+              variant="outline"
+              iconOnly
+              icon="minus"
+              accessibilityLabel="Zoom out"
+            />
             <ButtonGroupText size={size}>100%</ButtonGroupText>
-            <Button size={size} variant="outline" iconOnly icon="plus" accessibilityLabel="Zoom in" />
+            <Button
+              size={size}
+              variant="outline"
+              iconOnly
+              icon="plus"
+              accessibilityLabel="Zoom in"
+            />
           </ButtonGroup>
           <ButtonGroup accessibilityLabel={\`Copy link, \${size}\`}>
-            <Input size={size} class="w-44" defaultValue="https://example.com" accessibilityLabel="Link" readonly />
+            <Input
+              size={size}
+              class="w-44"
+              defaultValue="https://example.com"
+              accessibilityLabel="Link"
+              readonly
+            />
             <Button size={size} variant="outline" icon="copy">
               <Text>Copy</Text>
             </Button>
@@ -203,8 +281,18 @@ export function ButtonGroupVertical() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       <ButtonGroup orientation="vertical" accessibilityLabel="Zoom">
-        <Button variant="outline" iconOnly icon="plus" accessibilityLabel="Zoom in" />
-        <Button variant="outline" iconOnly icon="minus" accessibilityLabel="Zoom out" />
+        <Button
+          variant="outline"
+          iconOnly
+          icon="plus"
+          accessibilityLabel="Zoom in"
+        />
+        <Button
+          variant="outline"
+          iconOnly
+          icon="minus"
+          accessibilityLabel="Zoom out"
+        />
       </ButtonGroup>
       <ButtonGroup orientation="vertical" accessibilityLabel="Arrange">
         <Button variant="outline">

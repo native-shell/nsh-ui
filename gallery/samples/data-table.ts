@@ -4,7 +4,18 @@ export default {
   tenThousandRows: `import { View } from "nsh";
 import { DataTable, type DataTableColumn } from "nsh-ui";
 
-const symbols = ["AAPL", "MSFT", "NVDA", "TSLA", "AMZN", "GOOG", "META", "NFLX", "AMD", "INTC"];
+const symbols = [
+  "AAPL",
+  "MSFT",
+  "NVDA",
+  "TSLA",
+  "AMZN",
+  "GOOG",
+  "META",
+  "NFLX",
+  "AMD",
+  "INTC",
+];
 
 const quotes = Array.from({ length: 10_000 }, (_, i) => {
   const base = 50 + ((i * 37) % 450);
@@ -20,7 +31,14 @@ const quotes = Array.from({ length: 10_000 }, (_, i) => {
 const quoteColumns: DataTableColumn[] = [
   { key: "symbol", title: "Symbol", width: 120, fixed: "left" },
   { key: "last", title: "Last", align: "end", width: 100 },
-  { key: "change", title: "Change", align: "end", width: 100, positiveClass: "text-green-600", negativeClass: "text-red-600" },
+  {
+    key: "change",
+    title: "Change",
+    align: "end",
+    width: 100,
+    positiveClass: "text-green-600",
+    negativeClass: "text-red-600",
+  },
   { key: "volume", title: "Volume", align: "end", width: 120 },
   { key: "open", title: "Open", align: "end", width: 100 },
   { key: "high", title: "High", align: "end", width: 100 },
@@ -34,7 +52,13 @@ export function DataTableTenThousandRows() {
       <DataTable
         class="h-[320px]"
         accessibilityLabel="Quotes"
-        columns={quoteColumns.slice(0, 4).map((c) => ({ ...c, fixed: undefined, grow: c.key === "symbol" ? 1 : undefined }))}
+        columns={quoteColumns
+          .slice(0, 4)
+          .map((c) => ({
+            ...c,
+            fixed: undefined,
+            grow: c.key === "symbol" ? 1 : undefined,
+          }))}
         data={quotes}
       />
     </View>
@@ -44,7 +68,18 @@ export function DataTableTenThousandRows() {
   fixedColumns: `import { View } from "nsh";
 import { DataTable, type DataTableColumn } from "nsh-ui";
 
-const symbols = ["AAPL", "MSFT", "NVDA", "TSLA", "AMZN", "GOOG", "META", "NFLX", "AMD", "INTC"];
+const symbols = [
+  "AAPL",
+  "MSFT",
+  "NVDA",
+  "TSLA",
+  "AMZN",
+  "GOOG",
+  "META",
+  "NFLX",
+  "AMD",
+  "INTC",
+];
 
 const quotes = Array.from({ length: 10_000 }, (_, i) => {
   const base = 50 + ((i * 37) % 450);
@@ -60,7 +95,14 @@ const quotes = Array.from({ length: 10_000 }, (_, i) => {
 const quoteColumns: DataTableColumn[] = [
   { key: "symbol", title: "Symbol", width: 120, fixed: "left" },
   { key: "last", title: "Last", align: "end", width: 100 },
-  { key: "change", title: "Change", align: "end", width: 100, positiveClass: "text-green-600", negativeClass: "text-red-600" },
+  {
+    key: "change",
+    title: "Change",
+    align: "end",
+    width: 100,
+    positiveClass: "text-green-600",
+    negativeClass: "text-red-600",
+  },
   { key: "volume", title: "Volume", align: "end", width: 120 },
   { key: "open", title: "Open", align: "end", width: 100 },
   { key: "high", title: "High", align: "end", width: 100 },
@@ -82,7 +124,9 @@ export function DataTableFixedColumns() {
       <DataTable
         class="h-[300px]"
         accessibilityLabel="Quotes, wide"
-        columns={quoteColumns.map((c) => (c.key === "volume" ? { ...c, autoFit: true } : c))}
+        columns={quoteColumns.map((c) =>
+          c.key === "volume" ? { ...c, autoFit: true } : c,
+        )}
         data={wideRows}
         stripe
         rowHeader
@@ -94,7 +138,18 @@ export function DataTableFixedColumns() {
   rangesCells: `import { View } from "nsh";
 import { DataTable, type DataTableColumn } from "nsh-ui";
 
-const symbols = ["AAPL", "MSFT", "NVDA", "TSLA", "AMZN", "GOOG", "META", "NFLX", "AMD", "INTC"];
+const symbols = [
+  "AAPL",
+  "MSFT",
+  "NVDA",
+  "TSLA",
+  "AMZN",
+  "GOOG",
+  "META",
+  "NFLX",
+  "AMD",
+  "INTC",
+];
 
 const quotes = Array.from({ length: 10_000 }, (_, i) => {
   const base = 50 + ((i * 37) % 450);
@@ -110,7 +165,14 @@ const quotes = Array.from({ length: 10_000 }, (_, i) => {
 const quoteColumns: DataTableColumn[] = [
   { key: "symbol", title: "Symbol", width: 120, fixed: "left" },
   { key: "last", title: "Last", align: "end", width: 100 },
-  { key: "change", title: "Change", align: "end", width: 100, positiveClass: "text-green-600", negativeClass: "text-red-600" },
+  {
+    key: "change",
+    title: "Change",
+    align: "end",
+    width: 100,
+    positiveClass: "text-green-600",
+    negativeClass: "text-red-600",
+  },
   { key: "volume", title: "Volume", align: "end", width: 120 },
   { key: "open", title: "Open", align: "end", width: 100 },
   { key: "high", title: "High", align: "end", width: 100 },
@@ -137,7 +199,11 @@ export function DataTableRangesCells() {
         rowHeader
         cellSelectable
         cellRangeSelectable
-        selection={{ row: 1, column: 1, range: { start: { row: 1, column: 1 }, end: { row: 3, column: 3 } } }}
+        selection={{
+          row: 1,
+          column: 1,
+          range: { start: { row: 1, column: 1 }, end: { row: 3, column: 3 } },
+        }}
       />
     </View>
   );
@@ -150,18 +216,54 @@ const sizes: Size[] = ["xs", "sm", "md", "lg"];
 
 const rowHeight: Record<Size, number> = { xs: 24, sm: 28, md: 32, lg: 36 };
 
-const fitRows = (size: Size, rows: number) => \`h-[\${(rows + 1) * rowHeight[size] + 6}px]\`;
+const fitRows = (size: Size, rows: number) =>
+  \`h-[\${(rows + 1) * rowHeight[size] + 6}px]\`;
 
 type Payment = { id: string; status: string; email: string; amount: number };
 
 const allPayments: Payment[] = [
-  { id: "m5gr84i9", status: "Success", email: "ken99@example.com", amount: 316 },
-  { id: "3u1reuv4", status: "Success", email: "abe45@example.com", amount: 242 },
-  { id: "derv1ws0", status: "Processing", email: "monserrat44@example.com", amount: 837 },
-  { id: "5kma53ae", status: "Success", email: "silas22@example.com", amount: 874 },
-  { id: "bhqecj4p", status: "Failed", email: "carmella@example.com", amount: 721 },
-  { id: "p0r8k2sd", status: "Pending", email: "olivia.martin@example.com", amount: 129 },
-  { id: "x7c1v9qa", status: "Success", email: "jackson.lee@example.com", amount: 560 },
+  {
+    id: "m5gr84i9",
+    status: "Success",
+    email: "ken99@example.com",
+    amount: 316,
+  },
+  {
+    id: "3u1reuv4",
+    status: "Success",
+    email: "abe45@example.com",
+    amount: 242,
+  },
+  {
+    id: "derv1ws0",
+    status: "Processing",
+    email: "monserrat44@example.com",
+    amount: 837,
+  },
+  {
+    id: "5kma53ae",
+    status: "Success",
+    email: "silas22@example.com",
+    amount: 874,
+  },
+  {
+    id: "bhqecj4p",
+    status: "Failed",
+    email: "carmella@example.com",
+    amount: 721,
+  },
+  {
+    id: "p0r8k2sd",
+    status: "Pending",
+    email: "olivia.martin@example.com",
+    amount: 129,
+  },
+  {
+    id: "x7c1v9qa",
+    status: "Success",
+    email: "jackson.lee@example.com",
+    amount: 560,
+  },
 ];
 
 const paymentColumns: DataTableColumn[] = [
@@ -183,7 +285,9 @@ export function DataTableSizes() {
               class={fitRows(size, 2)}
               accessibilityLabel={\`Payments, \${size}\`}
               columns={paymentColumns}
-              data={allPayments.slice(0, 2).map((p) => ({ ...p, amount: money(p.amount) }))}
+              data={allPayments
+                .slice(0, 2)
+                .map((p) => ({ ...p, amount: money(p.amount) }))}
               scrollbar={false}
             />
           </View>
@@ -194,22 +298,66 @@ export function DataTableSizes() {
 }`,
 
   overview: `import { signal, Text, View } from "nsh";
-import { Badge, Button, DataTable, type DataTableColumn, type DataTableSort, Input, type Size } from "nsh-ui";
+import {
+  Badge,
+  Button,
+  DataTable,
+  type DataTableColumn,
+  type DataTableSort,
+  Input,
+  type Size,
+} from "nsh-ui";
 
 const rowHeight: Record<Size, number> = { xs: 24, sm: 28, md: 32, lg: 36 };
 
-const fitRows = (size: Size, rows: number) => \`h-[\${(rows + 1) * rowHeight[size] + 6}px]\`;
+const fitRows = (size: Size, rows: number) =>
+  \`h-[\${(rows + 1) * rowHeight[size] + 6}px]\`;
 
 type Payment = { id: string; status: string; email: string; amount: number };
 
 const allPayments: Payment[] = [
-  { id: "m5gr84i9", status: "Success", email: "ken99@example.com", amount: 316 },
-  { id: "3u1reuv4", status: "Success", email: "abe45@example.com", amount: 242 },
-  { id: "derv1ws0", status: "Processing", email: "monserrat44@example.com", amount: 837 },
-  { id: "5kma53ae", status: "Success", email: "silas22@example.com", amount: 874 },
-  { id: "bhqecj4p", status: "Failed", email: "carmella@example.com", amount: 721 },
-  { id: "p0r8k2sd", status: "Pending", email: "olivia.martin@example.com", amount: 129 },
-  { id: "x7c1v9qa", status: "Success", email: "jackson.lee@example.com", amount: 560 },
+  {
+    id: "m5gr84i9",
+    status: "Success",
+    email: "ken99@example.com",
+    amount: 316,
+  },
+  {
+    id: "3u1reuv4",
+    status: "Success",
+    email: "abe45@example.com",
+    amount: 242,
+  },
+  {
+    id: "derv1ws0",
+    status: "Processing",
+    email: "monserrat44@example.com",
+    amount: 837,
+  },
+  {
+    id: "5kma53ae",
+    status: "Success",
+    email: "silas22@example.com",
+    amount: 874,
+  },
+  {
+    id: "bhqecj4p",
+    status: "Failed",
+    email: "carmella@example.com",
+    amount: 721,
+  },
+  {
+    id: "p0r8k2sd",
+    status: "Pending",
+    email: "olivia.martin@example.com",
+    amount: 129,
+  },
+  {
+    id: "x7c1v9qa",
+    status: "Success",
+    email: "jackson.lee@example.com",
+    amount: 560,
+  },
 ];
 
 const paymentColumns: DataTableColumn[] = [
@@ -220,7 +368,8 @@ const paymentColumns: DataTableColumn[] = [
 
 const money = (n: number) => \`$\${n.toFixed(2)}\`;
 
-const statusVariant = (s: string) => (s === "Failed" ? "destructive" : "outline");
+const statusVariant = (s: string) =>
+  s === "Failed" ? "destructive" : "outline";
 
 export function DataTableOverview() {
   const filter = signal("");
@@ -233,16 +382,27 @@ export function DataTableOverview() {
     if (!s) return list;
     const dir = s.direction === "descending" ? -1 : 1;
     return [...list].sort((a, b) =>
-      s.key === "amount" ? (a.amount - b.amount) * dir : a.email.localeCompare(b.email) * dir,
+      s.key === "amount"
+        ? (a.amount - b.amount) * dir
+        : a.email.localeCompare(b.email) * dir,
     );
   };
   return (
     <View class="w-full sm:max-w-[640px] self-center gap-4">
       <View class="flex-row items-center justify-between gap-2">
         <View class="min-w-0 max-w-64 flex-1">
-          <Input placeholder="Filter emails…" accessibilityLabel="Filter emails" value={filter()} onChange={(e) => filter.set(e.value)} />
+          <Input
+            placeholder="Filter emails…"
+            accessibilityLabel="Filter emails"
+            value={filter()}
+            onChange={(e) => filter.set(e.value)}
+          />
         </View>
-        <Button variant="outline" disabled={picked().length === 0} onPress={() => picked.set([])}>
+        <Button
+          variant="outline"
+          disabled={picked().length === 0}
+          onPress={() => picked.set([])}
+        >
           <Text>Clear selection</Text>
         </Button>
       </View>
@@ -258,9 +418,13 @@ export function DataTableOverview() {
         checkedRows={rows().map((p) => picked().includes(p.id))}
         onCheckedChange={({ row, checked }) => {
           const id = rows()[row].id;
-          picked.set(checked ? [...picked(), id] : picked().filter((x) => x !== id));
+          picked.set(
+            checked ? [...picked(), id] : picked().filter((x) => x !== id),
+          );
         }}
-        onCheckedAllChange={({ checked }) => picked.set(checked ? rows().map((p) => p.id) : [])}
+        onCheckedAllChange={({ checked }) =>
+          picked.set(checked ? rows().map((p) => p.id) : [])
+        }
         renderCell={(cell) =>
           cell.key === "status" ? (
             <View class="flex-row">
@@ -269,7 +433,11 @@ export function DataTableOverview() {
               </Badge>
             </View>
           ) : (
-            <Text class={\`truncate \${cell.key === "amount" ? "text-right tabular-nums" : ""}\`}>{cell.text}</Text>
+            <Text
+              class={\`truncate \${cell.key === "amount" ? "text-right tabular-nums" : ""}\`}
+            >
+              {cell.text}
+            </Text>
           )
         }
         empty={<Text>No results.</Text>}
@@ -285,13 +453,48 @@ import { Button, DataTable, type DataTableColumn, Spinner } from "nsh-ui";
 type Payment = { id: string; status: string; email: string; amount: number };
 
 const allPayments: Payment[] = [
-  { id: "m5gr84i9", status: "Success", email: "ken99@example.com", amount: 316 },
-  { id: "3u1reuv4", status: "Success", email: "abe45@example.com", amount: 242 },
-  { id: "derv1ws0", status: "Processing", email: "monserrat44@example.com", amount: 837 },
-  { id: "5kma53ae", status: "Success", email: "silas22@example.com", amount: 874 },
-  { id: "bhqecj4p", status: "Failed", email: "carmella@example.com", amount: 721 },
-  { id: "p0r8k2sd", status: "Pending", email: "olivia.martin@example.com", amount: 129 },
-  { id: "x7c1v9qa", status: "Success", email: "jackson.lee@example.com", amount: 560 },
+  {
+    id: "m5gr84i9",
+    status: "Success",
+    email: "ken99@example.com",
+    amount: 316,
+  },
+  {
+    id: "3u1reuv4",
+    status: "Success",
+    email: "abe45@example.com",
+    amount: 242,
+  },
+  {
+    id: "derv1ws0",
+    status: "Processing",
+    email: "monserrat44@example.com",
+    amount: 837,
+  },
+  {
+    id: "5kma53ae",
+    status: "Success",
+    email: "silas22@example.com",
+    amount: 874,
+  },
+  {
+    id: "bhqecj4p",
+    status: "Failed",
+    email: "carmella@example.com",
+    amount: 721,
+  },
+  {
+    id: "p0r8k2sd",
+    status: "Pending",
+    email: "olivia.martin@example.com",
+    amount: 129,
+  },
+  {
+    id: "x7c1v9qa",
+    status: "Success",
+    email: "jackson.lee@example.com",
+    amount: 560,
+  },
 ];
 
 const paymentColumns: DataTableColumn[] = [
@@ -320,7 +523,13 @@ export function DataTableEmpty() {
           class="h-[180px]"
           accessibilityLabel="Payments, loading"
           columns={paymentColumns}
-          data={loading() ? [] : allPayments.slice(0, 3).map((p) => ({ ...p, amount: money(p.amount) }))}
+          data={
+            loading()
+              ? []
+              : allPayments
+                  .slice(0, 3)
+                  .map((p) => ({ ...p, amount: money(p.amount) }))
+          }
           loading={loading()}
           loadingView={
             <View class="flex-1 items-center justify-center">
@@ -329,7 +538,12 @@ export function DataTableEmpty() {
           }
           empty={<Text>No results.</Text>}
         />
-        <Button variant="outline" size="sm" class="self-start" onPress={() => loading.set(!loading())}>
+        <Button
+          variant="outline"
+          size="sm"
+          class="self-start"
+          onPress={() => loading.set(!loading())}
+        >
           <Text>{loading() ? "Finish loading" : "Load again"}</Text>
         </Button>
       </View>

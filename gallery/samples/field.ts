@@ -2,7 +2,22 @@
 
 export default {
   overview: `import { signal, Text, View } from "nsh";
-import { Button, Checkbox, Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSeparator, FieldSet, Input, Select, type SelectItem, Textarea } from "nsh-ui";
+import {
+  Button,
+  Checkbox,
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSeparator,
+  FieldSet,
+  Input,
+  Select,
+  type SelectItem,
+  Textarea,
+} from "nsh-ui";
 
 const months: SelectItem[] = Array.from({ length: 12 }, (_, i) => {
   const m = String(i + 1).padStart(2, "0");
@@ -19,9 +34,12 @@ export function FieldOverview() {
   const number = signal("");
   const same = signal(true);
   const tried = signal(false);
-  const nameError = () => (tried() && name().trim() === "" ? "Enter the name on the card." : null);
+  const nameError = () =>
+    tried() && name().trim() === "" ? "Enter the name on the card." : null;
   const numberError = () =>
-    tried() && number().replace(/\\s/g, "").length !== 16 ? "Enter the 16 digits of the card number." : null;
+    tried() && number().replace(/\\s/g, "").length !== 16
+      ? "Enter the 16 digits of the card number."
+      : null;
   return (
     <View class="w-full sm:max-w-[420px] rounded-xl border border-border bg-card p-6">
       <FieldGroup>
@@ -37,8 +55,15 @@ export function FieldOverview() {
               <FieldLabel>
                 <Text>Name on card</Text>
               </FieldLabel>
-              <Input value={name()} onChange={(e) => name.set(e.value)} placeholder="Ada Lovelace" accessibilityLabel="Name on card" />
-              <FieldError>{nameError() === null ? null : <Text>{nameError()!}</Text>}</FieldError>
+              <Input
+                value={name()}
+                onChange={(e) => name.set(e.value)}
+                placeholder="Ada Lovelace"
+                accessibilityLabel="Name on card"
+              />
+              <FieldError>
+                {nameError() === null ? null : <Text>{nameError()!}</Text>}
+              </FieldError>
             </Field>
             <Field invalid={numberError() !== null}>
               <FieldLabel>
@@ -53,20 +78,32 @@ export function FieldOverview() {
               <FieldDescription>
                 <Text>Enter your 16-digit card number.</Text>
               </FieldDescription>
-              <FieldError>{numberError() === null ? null : <Text>{numberError()!}</Text>}</FieldError>
+              <FieldError>
+                {numberError() === null ? null : <Text>{numberError()!}</Text>}
+              </FieldError>
             </Field>
             <View class="flex-row flex-wrap gap-4">
               <Field class="min-w-24 flex-1">
                 <FieldLabel>
                   <Text>Month</Text>
                 </FieldLabel>
-                <Select class="w-full" items={months} placeholder="MM" accessibilityLabel="Expiry month" />
+                <Select
+                  class="w-full"
+                  items={months}
+                  placeholder="MM"
+                  accessibilityLabel="Expiry month"
+                />
               </Field>
               <Field class="min-w-24 flex-1">
                 <FieldLabel>
                   <Text>Year</Text>
                 </FieldLabel>
-                <Select class="w-full" items={years} placeholder="YYYY" accessibilityLabel="Expiry year" />
+                <Select
+                  class="w-full"
+                  items={years}
+                  placeholder="YYYY"
+                  accessibilityLabel="Expiry year"
+                />
               </Field>
               <Field class="min-w-24 flex-1">
                 <FieldLabel>
@@ -83,10 +120,16 @@ export function FieldOverview() {
             <Text>Billing address</Text>
           </FieldLegend>
           <FieldDescription>
-            <Text>The billing address associated with your payment method.</Text>
+            <Text>
+              The billing address associated with your payment method.
+            </Text>
           </FieldDescription>
           <Field orientation="horizontal">
-            <Checkbox checked={same()} onChange={(e) => same.set(e.checked)} accessibilityLabel="Same as shipping address" />
+            <Checkbox
+              checked={same()}
+              onChange={(e) => same.set(e.checked)}
+              accessibilityLabel="Same as shipping address"
+            />
             <FieldLabel>
               <Text>Same as shipping address</Text>
             </FieldLabel>
@@ -96,7 +139,10 @@ export function FieldOverview() {
           <FieldLabel>
             <Text>Comments</Text>
           </FieldLabel>
-          <Textarea placeholder="Add any additional comments" accessibilityLabel="Comments" />
+          <Textarea
+            placeholder="Add any additional comments"
+            accessibilityLabel="Comments"
+          />
         </Field>
         <Field orientation="horizontal">
           <Button onPress={() => tried.set(true)}>
@@ -119,7 +165,16 @@ export function FieldOverview() {
 }`,
 
   horizontal: `import { signal, Text, View } from "nsh";
-import { Checkbox, Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, Slider, Switch } from "nsh-ui";
+import {
+  Checkbox,
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  Slider,
+  Switch,
+} from "nsh-ui";
 
 export function FieldHorizontal() {
   const share = signal(true);
@@ -134,19 +189,33 @@ export function FieldHorizontal() {
               <Text>Share across devices</Text>
             </FieldLabel>
             <FieldDescription>
-              <Text>Focus is shared across devices, and turns off when you leave the app.</Text>
+              <Text>
+                Focus is shared across devices, and turns off when you leave the
+                app.
+              </Text>
             </FieldDescription>
           </FieldContent>
-          <Switch checked={share()} onChange={(e) => share.set(e.checked)} accessibilityLabel="Share across devices" />
+          <Switch
+            checked={share()}
+            onChange={(e) => share.set(e.checked)}
+            accessibilityLabel="Share across devices"
+          />
         </Field>
         <Field orientation="horizontal">
-          <Checkbox checked={updates()} onChange={(e) => updates.set(e.checked)} accessibilityLabel="Email me about updates" />
+          <Checkbox
+            checked={updates()}
+            onChange={(e) => updates.set(e.checked)}
+            accessibilityLabel="Email me about updates"
+          />
           <FieldContent>
             <FieldLabel>
               <Text>Email me about updates</Text>
             </FieldLabel>
             <FieldDescription>
-              <Text>A short note when something you follow changes. No more than one a day.</Text>
+              <Text>
+                A short note when something you follow changes. No more than one
+                a day.
+              </Text>
             </FieldDescription>
           </FieldContent>
         </Field>
@@ -159,7 +228,11 @@ export function FieldHorizontal() {
               <Text>How loud a new message plays.</Text>
             </FieldDescription>
           </FieldContent>
-          <Slider value={volume()} onChange={(e) => volume.set(e.value as number)} accessibilityLabel="Alert volume" />
+          <Slider
+            value={volume()}
+            onChange={(e) => volume.set(e.value as number)}
+            accessibilityLabel="Alert volume"
+          />
         </Field>
       </FieldGroup>
     </View>
@@ -178,11 +251,19 @@ export function FieldInvalid() {
         <FieldLabel>
           <Text>Email</Text>
         </FieldLabel>
-        <Input value={email()} onChange={(e) => email.set(e.value)} accessibilityLabel="Email" />
+        <Input
+          value={email()}
+          onChange={(e) => email.set(e.value)}
+          accessibilityLabel="Email"
+        />
         <FieldDescription>
           <Text>Where receipts are sent.</Text>
         </FieldDescription>
-        <FieldError>{valid() ? null : <Text>Enter an email address like name@example.com.</Text>}</FieldError>
+        <FieldError>
+          {valid() ? null : (
+            <Text>Enter an email address like name@example.com.</Text>
+          )}
+        </FieldError>
       </Field>
     </View>
   );
@@ -194,19 +275,29 @@ import { Field, FieldDescription, FieldError, FieldLabel, Input } from "nsh-ui";
 const rules = [
   { test: (p: string) => p.length >= 8, message: "At least 8 characters." },
   { test: (p: string) => /[0-9]/.test(p), message: "At least one digit." },
-  { test: (p: string) => /[A-Z]/.test(p), message: "At least one capital letter." },
+  {
+    test: (p: string) => /[A-Z]/.test(p),
+    message: "At least one capital letter.",
+  },
 ];
 
 export function FieldErrors() {
   const password = signal("secret");
-  const issues = () => rules.filter((r) => !r.test(password())).map((r) => ({ message: r.message }));
+  const issues = () =>
+    rules
+      .filter((r) => !r.test(password()))
+      .map((r) => ({ message: r.message }));
   return (
     <View class="w-full sm:max-w-[320px]">
       <Field invalid={issues().length > 0}>
         <FieldLabel>
           <Text>Password</Text>
         </FieldLabel>
-        <Input value={password()} onChange={(e) => password.set(e.value)} accessibilityLabel="Password" />
+        <Input
+          value={password()}
+          onChange={(e) => password.set(e.value)}
+          accessibilityLabel="Password"
+        />
         <FieldError errors={issues()} />
         <If when={issues().length === 0}>
           <FieldDescription>
@@ -219,11 +310,29 @@ export function FieldErrors() {
 }`,
 
   choices: `import { signal, Text, View } from "nsh";
-import { Field, FieldContent, FieldDescription, FieldLabel, FieldLegend, FieldSet, FieldTitle, RadioGroup, RadioGroupItem } from "nsh-ui";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+  FieldTitle,
+  RadioGroup,
+  RadioGroupItem,
+} from "nsh-ui";
 
 const plans = [
-  { value: "kubernetes", title: "Kubernetes", description: "Run GPU workloads on a K8s cluster." },
-  { value: "vm", title: "Virtual machine", description: "Access a VM configured cluster to run workloads." },
+  {
+    value: "kubernetes",
+    title: "Kubernetes",
+    description: "Run GPU workloads on a K8s cluster.",
+  },
+  {
+    value: "vm",
+    title: "Virtual machine",
+    description: "Access a VM configured cluster to run workloads.",
+  },
 ];
 
 export function FieldChoices() {
@@ -237,7 +346,12 @@ export function FieldChoices() {
         <FieldDescription>
           <Text>Select the compute environment for your cluster.</Text>
         </FieldDescription>
-        <RadioGroup value={plan()} onChange={(e) => plan.set(e.value)} accessibilityLabel="Compute environment" class="gap-3">
+        <RadioGroup
+          value={plan()}
+          onChange={(e) => plan.set(e.value)}
+          accessibilityLabel="Compute environment"
+          class="gap-3"
+        >
           {plans.map((p) => (
             <FieldLabel>
               <Field orientation="horizontal">
@@ -260,7 +374,15 @@ export function FieldChoices() {
 }`,
 
   choicesSeveral: `import { signal, Text, View } from "nsh";
-import { Checkbox, Field, FieldContent, FieldDescription, FieldLabel, FieldTitle, Switch } from "nsh-ui";
+import {
+  Checkbox,
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldLabel,
+  FieldTitle,
+  Switch,
+} from "nsh-ui";
 
 export function FieldChoicesSeveral() {
   const backup = signal(true);
@@ -269,7 +391,11 @@ export function FieldChoicesSeveral() {
     <View class="w-full sm:max-w-[380px] gap-3">
       <FieldLabel>
         <Field orientation="horizontal">
-          <Checkbox checked={backup()} onChange={(e) => backup.set(e.checked)} accessibilityLabel="Daily backups" />
+          <Checkbox
+            checked={backup()}
+            onChange={(e) => backup.set(e.checked)}
+            accessibilityLabel="Daily backups"
+          />
           <FieldContent>
             <FieldTitle>
               <Text>Daily backups</Text>
@@ -290,7 +416,11 @@ export function FieldChoicesSeveral() {
               <Text>A notice when a cluster passes 80% of its budget.</Text>
             </FieldDescription>
           </FieldContent>
-          <Switch checked={alerts()} onChange={(e) => alerts.set(e.checked)} accessibilityLabel="Usage alerts" />
+          <Switch
+            checked={alerts()}
+            onChange={(e) => alerts.set(e.checked)}
+            accessibilityLabel="Usage alerts"
+          />
         </Field>
       </FieldLabel>
     </View>
@@ -298,7 +428,17 @@ export function FieldChoicesSeveral() {
 }`,
 
   disabled: `import { Text, View } from "nsh";
-import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSet, Input, Switch } from "nsh-ui";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+  Input,
+  Switch,
+} from "nsh-ui";
 
 export function FieldDisabled() {
   return (
@@ -335,7 +475,17 @@ export function FieldDisabled() {
 }`,
 
   responsive: `import { signal, Text, View } from "nsh";
-import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, Input, Textarea, ToggleGroup, ToggleGroupItem } from "nsh-ui";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  Input,
+  Textarea,
+  ToggleGroup,
+  ToggleGroupItem,
+} from "nsh-ui";
 
 export function FieldResponsive() {
   const width = signal("wide");
@@ -356,7 +506,9 @@ export function FieldResponsive() {
           <Text>560 wide</Text>
         </ToggleGroupItem>
       </ToggleGroup>
-      <View class={\`w-full self-center \${width() === "wide" ? "max-w-[560px]" : "max-w-[320px]"}\`}>
+      <View
+        class={\`w-full self-center \${width() === "wide" ? "max-w-[560px]" : "max-w-[320px]"}\`}
+      >
         <FieldGroup>
           <Field orientation="responsive">
             <FieldContent>
@@ -378,7 +530,10 @@ export function FieldResponsive() {
                 <Text>You can write your message here. Keep it short.</Text>
               </FieldDescription>
             </FieldContent>
-            <Textarea placeholder="Hello, world!" accessibilityLabel="Message" />
+            <Textarea
+              placeholder="Hello, world!"
+              accessibilityLabel="Message"
+            />
           </Field>
         </FieldGroup>
       </View>

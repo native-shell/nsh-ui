@@ -73,7 +73,8 @@ export function TreeOverview() {
         <Text class="text-sm font-medium text-foreground">{opened()}</Text>
         <Text class="text-xs text-muted-foreground">{\`Selected: \${selected() ?? "nothing"}\`}</Text>
         <Text class="text-xs text-muted-foreground">
-          A double press or Return opens a file. The arrows move the selection, Right and Left expand and collapse.
+          A double press or Return opens a file. The arrows move the selection,
+          Right and Left expand and collapse.
         </Text>
       </View>
     </View>
@@ -162,7 +163,12 @@ const withDisabled: TreeItem[] = [
       { id: "drafts/plan", label: "Plan" },
     ],
   },
-  { id: "archive", label: "Archive", disabled: true, children: [{ id: "archive/2025", label: "2025" }] },
+  {
+    id: "archive",
+    label: "Archive",
+    disabled: true,
+    children: [{ id: "archive/2025", label: "2025" }],
+  },
   { id: "shared", label: "Shared" },
 ];
 
@@ -190,7 +196,12 @@ const withDisabled: TreeItem[] = [
       { id: "drafts/plan", label: "Plan" },
     ],
   },
-  { id: "archive", label: "Archive", disabled: true, children: [{ id: "archive/2025", label: "2025" }] },
+  {
+    id: "archive",
+    label: "Archive",
+    disabled: true,
+    children: [{ id: "archive/2025", label: "2025" }],
+  },
   { id: "shared", label: "Shared" },
 ];
 
@@ -220,7 +231,10 @@ const fileRow = (entry: TreeEntry) => (
 const many: TreeItem[] = Array.from({ length: 50 }, (_, f) => ({
   id: \`f\${f}\`,
   label: \`Folder \${f + 1}\`,
-  children: Array.from({ length: 100 }, (_, i) => ({ id: \`f\${f}/\${i}\`, label: \`File \${f + 1}.\${i + 1}\` })),
+  children: Array.from({ length: 100 }, (_, i) => ({
+    id: \`f\${f}/\${i}\`,
+    label: \`File \${f + 1}.\${i + 1}\`,
+  })),
 }));
 
 export function TreeThousands() {
@@ -277,9 +291,13 @@ export function TreeSettings() {
       />
       <View class="gap-1 sm:flex-1">
         <Text class="text-base font-semibold text-foreground">
-          {settings.flatMap((s) => [s, ...(s.children ?? [])]).find((s) => s.id === page())?.label ?? ""}
+          {settings
+            .flatMap((s) => [s, ...(s.children ?? [])])
+            .find((s) => s.id === page())?.label ?? ""}
         </Text>
-        <Text class="text-sm text-muted-foreground">The page the sidebar selected.</Text>
+        <Text class="text-sm text-muted-foreground">
+          The page the sidebar selected.
+        </Text>
       </View>
     </View>
   );

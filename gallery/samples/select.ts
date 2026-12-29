@@ -33,25 +33,42 @@ export function SelectOverview() {
   const zone = signal<string | null>("cet");
   const frequency = signal<string | null>("weekly");
   const format = signal<string | null>(null);
-  const ready = () => zone() !== null && frequency() !== null && format() !== null;
+  const ready = () =>
+    zone() !== null && frequency() !== null && format() !== null;
   return (
     <View class="w-full sm:max-w-[400px] gap-5">
       <View class="gap-1">
-        <Text class="text-sm font-medium text-foreground">Schedule the revenue report</Text>
-        <Text class="text-sm text-muted-foreground">Sent by email to the finance team.</Text>
+        <Text class="text-sm font-medium text-foreground">
+          Schedule the revenue report
+        </Text>
+        <Text class="text-sm text-muted-foreground">
+          Sent by email to the finance team.
+        </Text>
       </View>
       <View class="gap-2">
         <Label>
           <Text>Time zone</Text>
         </Label>
-        <Select class="w-full" items={zones} value={zone()} onChange={(e) => zone.set(e.value)} accessibilityLabel="Time zone" />
+        <Select
+          class="w-full"
+          items={zones}
+          value={zone()}
+          onChange={(e) => zone.set(e.value)}
+          accessibilityLabel="Time zone"
+        />
       </View>
       <View class="flex-row gap-3">
         <View class="flex-1 gap-2">
           <Label>
             <Text>Frequency</Text>
           </Label>
-          <Select class="w-full" items={frequencies} value={frequency()} onChange={(e) => frequency.set(e.value)} accessibilityLabel="Frequency" />
+          <Select
+            class="w-full"
+            items={frequencies}
+            value={frequency()}
+            onChange={(e) => frequency.set(e.value)}
+            accessibilityLabel="Frequency"
+          />
         </View>
         <View class="flex-1 gap-2">
           <Label>
@@ -96,10 +113,20 @@ export function SelectSizes() {
       {sizes.map((size) => (
         <View class="flex-row flex-wrap items-center gap-3">
           <View class="w-full sm:w-44">
-            <Select class="w-full" size={size} items={formats} defaultValue="pdf" accessibilityLabel={\`Format, \${size}\`} />
+            <Select
+              class="w-full"
+              size={size}
+              items={formats}
+              defaultValue="pdf"
+              accessibilityLabel={\`Format, \${size}\`}
+            />
           </View>
           <View class="flex-1 min-w-32 sm:max-w-56">
-            <Input size={size} placeholder="File name" accessibilityLabel={\`File name, \${size}\`} />
+            <Input
+              size={size}
+              placeholder="File name"
+              accessibilityLabel={\`File name, \${size}\`}
+            />
           </View>
           <Button size={size}>
             <Text>Export</Text>
@@ -121,11 +148,29 @@ const fruits: SelectItem[] = [
   { value: "pineapple", title: "Pineapple" },
 ];
 
-const states: { label: string; note: string; value?: string; invalid?: boolean; disabled?: boolean; cleanable?: boolean }[] = [
+const states: {
+  label: string;
+  note: string;
+  value?: string;
+  invalid?: boolean;
+  disabled?: boolean;
+  cleanable?: boolean;
+}[] = [
   { label: "Fruit", note: "Placeholder" },
-  { label: "Favorite", note: "With a value, cleanable", value: "banana", cleanable: true },
+  {
+    label: "Favorite",
+    note: "With a value, cleanable",
+    value: "banana",
+    cleanable: true,
+  },
   { label: "Snack", note: "Invalid", invalid: true },
-  { label: "Dessert", note: "Disabled, cleanable", value: "apple", disabled: true, cleanable: true },
+  {
+    label: "Dessert",
+    note: "Disabled, cleanable",
+    value: "apple",
+    disabled: true,
+    cleanable: true,
+  },
 ];
 
 export function SelectStates() {
@@ -146,7 +191,9 @@ export function SelectStates() {
             cleanable={s.cleanable}
             accessibilityLabel={s.label}
           />
-          <Text class={\`text-xs \${s.invalid ? "text-destructive" : "text-muted-foreground"}\`}>
+          <Text
+            class={\`text-xs \${s.invalid ? "text-destructive" : "text-muted-foreground"}\`}
+          >
             {s.invalid ? "Choose a fruit to go on." : s.note}
           </Text>
         </View>
@@ -173,7 +220,12 @@ const zones: SelectItem[] = [
 export function SelectGroups() {
   return (
     <View class="w-full sm:w-64">
-      <Select class="w-full" items={zones} placeholder="Select a time zone" accessibilityLabel="Time zone" />
+      <Select
+        class="w-full"
+        items={zones}
+        placeholder="Select a time zone"
+        accessibilityLabel="Time zone"
+      />
     </View>
   );
 }`,
@@ -189,7 +241,12 @@ const years: SelectItem[] = Array.from({ length: 120 }, (_, i) => {
 export function SelectLong() {
   return (
     <View class="w-full sm:w-40">
-      <Select class="w-full" items={years} defaultValue="1990" accessibilityLabel="Year of birth" />
+      <Select
+        class="w-full"
+        items={years}
+        defaultValue="1990"
+        accessibilityLabel="Year of birth"
+      />
     </View>
   );
 }`,
@@ -198,15 +255,82 @@ export function SelectLong() {
 import { Select, type SelectItem } from "nsh-ui";
 
 const regions: Record<string, string[]> = {
-  Africa: ["Algeria", "Egypt", "Ethiopia", "Ghana", "Kenya", "Morocco", "Nigeria", "Rwanda", "Senegal", "South Africa", "Tanzania", "Tunisia", "Uganda"],
-  Americas: ["Argentina", "Brazil", "Canada", "Chile", "Colombia", "Costa Rica", "Ecuador", "Mexico", "Panama", "Peru", "United States", "Uruguay"],
-  Asia: ["China", "India", "Indonesia", "Israel", "Japan", "Malaysia", "Nepal", "Philippines", "Saudi Arabia", "Singapore", "South Korea", "Thailand", "Turkey", "United Arab Emirates", "Vietnam"],
-  Europe: ["Austria", "Belgium", "Denmark", "Finland", "France", "Germany", "Greece", "Iceland", "Ireland", "Italy", "Netherlands", "Norway", "Poland", "Portugal", "Spain", "Sweden", "Switzerland", "United Kingdom"],
+  Africa: [
+    "Algeria",
+    "Egypt",
+    "Ethiopia",
+    "Ghana",
+    "Kenya",
+    "Morocco",
+    "Nigeria",
+    "Rwanda",
+    "Senegal",
+    "South Africa",
+    "Tanzania",
+    "Tunisia",
+    "Uganda",
+  ],
+  Americas: [
+    "Argentina",
+    "Brazil",
+    "Canada",
+    "Chile",
+    "Colombia",
+    "Costa Rica",
+    "Ecuador",
+    "Mexico",
+    "Panama",
+    "Peru",
+    "United States",
+    "Uruguay",
+  ],
+  Asia: [
+    "China",
+    "India",
+    "Indonesia",
+    "Israel",
+    "Japan",
+    "Malaysia",
+    "Nepal",
+    "Philippines",
+    "Saudi Arabia",
+    "Singapore",
+    "South Korea",
+    "Thailand",
+    "Turkey",
+    "United Arab Emirates",
+    "Vietnam",
+  ],
+  Europe: [
+    "Austria",
+    "Belgium",
+    "Denmark",
+    "Finland",
+    "France",
+    "Germany",
+    "Greece",
+    "Iceland",
+    "Ireland",
+    "Italy",
+    "Netherlands",
+    "Norway",
+    "Poland",
+    "Portugal",
+    "Spain",
+    "Sweden",
+    "Switzerland",
+    "United Kingdom",
+  ],
   Oceania: ["Australia", "Fiji", "New Zealand", "Papua New Guinea", "Samoa"],
 };
 
-const countries: SelectItem[] = Object.entries(regions).flatMap(([region, names]) =>
-  names.map((name) => ({ value: name.toLowerCase().replaceAll(" ", "-"), title: name, group: region })),
+const countries: SelectItem[] = Object.entries(regions).flatMap(
+  ([region, names]) =>
+    names.map((name) => ({
+      value: name.toLowerCase().replaceAll(" ", "-"),
+      title: name,
+      group: region,
+    })),
 );
 
 export function SelectSearch() {
@@ -232,12 +356,22 @@ export function SelectSearch() {
   thousands: `import { View } from "nsh";
 import { Select, type SelectItem } from "nsh-ui";
 
-const many: SelectItem[] = Array.from({ length: 10000 }, (_, i) => ({ value: String(i + 1), title: \`Item \${i + 1}\` }));
+const many: SelectItem[] = Array.from({ length: 10000 }, (_, i) => ({
+  value: String(i + 1),
+  title: \`Item \${i + 1}\`,
+}));
 
 export function SelectThousands() {
   return (
     <View class="w-full sm:w-56">
-      <Select class="w-full" items={many} searchable searchPlaceholder="Search items" placeholder="Select an item" accessibilityLabel="Item" />
+      <Select
+        class="w-full"
+        items={many}
+        searchable
+        searchPlaceholder="Search items"
+        placeholder="Select an item"
+        accessibilityLabel="Item"
+      />
     </View>
   );
 }`,
@@ -256,14 +390,37 @@ const fruits: SelectItem[] = [
 export function SelectCover() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
-      <Select class="w-full sm:w-48" items={fruits} defaultValue="blueberry" cover accessibilityLabel="Covering" />
-      <Select class="w-full sm:w-48" items={fruits} defaultValue="blueberry" cover={false} accessibilityLabel="Below" />
+      <Select
+        class="w-full sm:w-48"
+        items={fruits}
+        defaultValue="blueberry"
+        cover
+        accessibilityLabel="Covering"
+      />
+      <Select
+        class="w-full sm:w-48"
+        items={fruits}
+        defaultValue="blueberry"
+        cover={false}
+        accessibilityLabel="Below"
+      />
     </View>
   );
 }`,
 
   dialog: `import { Text, View } from "nsh";
-import { Button, Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, Label, Select, type SelectItem } from "nsh-ui";
+import {
+  Button,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Label,
+  Select,
+  type SelectItem,
+} from "nsh-ui";
 
 const zones: SelectItem[] = [
   { value: "est", title: "Eastern Time (ET)", group: "North America" },
@@ -279,7 +436,13 @@ const zones: SelectItem[] = [
 
 export function SelectDialog() {
   return (
-    <Dialog trigger={<Button variant="outline"><Text>Export the report</Text></Button>}>
+    <Dialog
+      trigger={
+        <Button variant="outline">
+          <Text>Export the report</Text>
+        </Button>
+      }
+    >
       <DialogContent class="max-w-sm">
         <DialogHeader>
           <DialogTitle>
@@ -290,7 +453,12 @@ export function SelectDialog() {
           <Label>
             <Text>Time zone</Text>
           </Label>
-          <Select class="w-full" items={zones} defaultValue="cet" accessibilityLabel="Time zone in a dialog" />
+          <Select
+            class="w-full"
+            items={zones}
+            defaultValue="cet"
+            accessibilityLabel="Time zone in a dialog"
+          />
         </View>
         <DialogFooter>
           <DialogClose>
@@ -357,8 +525,26 @@ export function SelectFilters() {
           placeholder="Owner"
           accessibilityLabel="Owner"
         />
-        <Select class="flex-1 min-w-32 sm:flex-none sm:w-36" size="sm" items={issueStatuses} value={status()} onChange={(e) => status.set(e.value)} cleanable placeholder="Status" accessibilityLabel="Status" />
-        <Select class="flex-1 min-w-32 sm:flex-none sm:w-36" size="sm" items={priorities} value={priority()} onChange={(e) => priority.set(e.value)} cleanable placeholder="Priority" accessibilityLabel="Priority" />
+        <Select
+          class="flex-1 min-w-32 sm:flex-none sm:w-36"
+          size="sm"
+          items={issueStatuses}
+          value={status()}
+          onChange={(e) => status.set(e.value)}
+          cleanable
+          placeholder="Status"
+          accessibilityLabel="Status"
+        />
+        <Select
+          class="flex-1 min-w-32 sm:flex-none sm:w-36"
+          size="sm"
+          items={priorities}
+          value={priority()}
+          onChange={(e) => priority.set(e.value)}
+          cleanable
+          placeholder="Priority"
+          accessibilityLabel="Priority"
+        />
       </View>
       <Text class="text-xs text-muted-foreground">{shown()}</Text>
     </View>
@@ -368,16 +554,44 @@ export function SelectFilters() {
   status: `import { signal, Text, View } from "nsh";
 import { Badge, type BadgeVariant, Select, type SelectItem } from "nsh-ui";
 
-const statuses: { value: string; title: string; variant: BadgeVariant; note: string }[] = [
-  { value: "backlog", title: "Backlog", variant: "outline", note: "Not planned yet" },
-  { value: "todo", title: "Todo", variant: "secondary", note: "Planned for this cycle" },
-  { value: "progress", title: "In progress", variant: "default", note: "Someone is on it" },
-  { value: "canceled", title: "Canceled", variant: "destructive", note: "Will not be done" },
+const statuses: {
+  value: string;
+  title: string;
+  variant: BadgeVariant;
+  note: string;
+}[] = [
+  {
+    value: "backlog",
+    title: "Backlog",
+    variant: "outline",
+    note: "Not planned yet",
+  },
+  {
+    value: "todo",
+    title: "Todo",
+    variant: "secondary",
+    note: "Planned for this cycle",
+  },
+  {
+    value: "progress",
+    title: "In progress",
+    variant: "default",
+    note: "Someone is on it",
+  },
+  {
+    value: "canceled",
+    title: "Canceled",
+    variant: "destructive",
+    note: "Will not be done",
+  },
 ];
 
 export function SelectStatus() {
   const status = signal<string | null>("progress");
-  const items: SelectItem[] = statuses.map((s) => ({ value: s.value, title: s.title }));
+  const items: SelectItem[] = statuses.map((s) => ({
+    value: s.value,
+    title: s.title,
+  }));
   return (
     <View class="w-full sm:w-80">
       <Select
@@ -393,7 +607,9 @@ export function SelectStatus() {
               <Badge variant={s.variant}>
                 <Text>{s.title}</Text>
               </Badge>
-              <Text class="min-w-0 flex-1 truncate text-xs text-muted-foreground">{s.note}</Text>
+              <Text class="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                {s.note}
+              </Text>
             </View>
           );
         }}

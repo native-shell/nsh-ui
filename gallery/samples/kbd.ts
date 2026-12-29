@@ -7,8 +7,21 @@ import { Search } from "nsh-icon-lucide";
 import { Kbd, KbdGroup, Separator } from "nsh-ui";
 
 const commands = [
-  { group: "Files", items: [{ label: "New file", keys: "mod+n" }, { label: "Open…", keys: "mod+o" }, { label: "Save", keys: "mod+s" }] },
-  { group: "View", items: [{ label: "Toggle sidebar", keys: "mod+b" }, { label: "Command palette", keys: "mod+shift+p" }] },
+  {
+    group: "Files",
+    items: [
+      { label: "New file", keys: "mod+n" },
+      { label: "Open…", keys: "mod+o" },
+      { label: "Save", keys: "mod+s" },
+    ],
+  },
+  {
+    group: "View",
+    items: [
+      { label: "Toggle sidebar", keys: "mod+b" },
+      { label: "Command palette", keys: "mod+shift+p" },
+    ],
+  },
 ];
 
 export function keyCaps(combo: string): string[] {
@@ -35,7 +48,9 @@ export function KbdOverview() {
     <View class="w-full sm:max-w-[380px] rounded-lg border border-border bg-popover shadow-md">
       <View class="h-11 flex-row items-center gap-2 border-b border-border px-3">
         <Icon icon={Search} size={16} class="text-muted-foreground" />
-        <Text class="flex-1 text-sm text-muted-foreground">Type a command or search…</Text>
+        <Text class="flex-1 text-sm text-muted-foreground">
+          Type a command or search…
+        </Text>
         <Kbd>
           <Text>Esc</Text>
         </Kbd>
@@ -46,10 +61,18 @@ export function KbdOverview() {
             <If when={i > 0}>
               <Separator class="my-1" />
             </If>
-            <Text class="px-2 pb-1 pt-2 text-xs font-medium text-muted-foreground">{g.group}</Text>
+            <Text class="px-2 pb-1 pt-2 text-xs font-medium text-muted-foreground">
+              {g.group}
+            </Text>
             {g.items.map((item, j) => (
-              <View class={\`h-8 flex-row items-center justify-between rounded-sm px-2 \${i === 0 && j === 0 ? "bg-accent" : ""}\`}>
-                <Text class={\`text-sm \${i === 0 && j === 0 ? "text-accent-foreground" : "text-popover-foreground"}\`}>{item.label}</Text>
+              <View
+                class={\`h-8 flex-row items-center justify-between rounded-sm px-2 \${i === 0 && j === 0 ? "bg-accent" : ""}\`}
+              >
+                <Text
+                  class={\`text-sm \${i === 0 && j === 0 ? "text-accent-foreground" : "text-popover-foreground"}\`}
+                >
+                  {item.label}
+                </Text>
                 <Shortcut keys={item.keys} />
               </View>
             ))}
@@ -136,7 +159,9 @@ export function KbdInButton() {
     <Button variant="outline" class="w-72 justify-between">
       <View class="flex-row items-center gap-2">
         <Icon icon={Search} size={14} class="text-muted-foreground" />
-        <Text class="font-normal text-muted-foreground">Search documentation…</Text>
+        <Text class="font-normal text-muted-foreground">
+          Search documentation…
+        </Text>
       </View>
       <Kbd>
         <Text>{keymap.label("mod+k")}</Text>

@@ -16,7 +16,11 @@ export function ButtonSelected() {
       }}
     >
       {["Day", "Week", "Month"].map((name) => (
-        <Button variant="secondary" selected={chosen() === name} onPress={() => chosen.set(name)}>
+        <Button
+          variant="secondary"
+          selected={chosen() === name}
+          onPress={() => chosen.set(name)}
+        >
           {name}
         </Button>
       ))}
@@ -57,9 +61,19 @@ export function ButtonSizes() {
       {sizes.map((size) => (
         <View class="flex-row flex-wrap items-center gap-3">
           <Button size={size}>Continue</Button>
-          <Button size={size} variant="outline" icon="plus">New file</Button>
-          <Button size={size} variant="secondary" iconEnd="chevron-down">Options</Button>
-          <Button size={size} variant="outline" iconOnly icon="plus" accessibilityLabel="Add" />
+          <Button size={size} variant="outline" icon="plus">
+            New file
+          </Button>
+          <Button size={size} variant="secondary" iconEnd="chevron-down">
+            Options
+          </Button>
+          <Button
+            size={size}
+            variant="outline"
+            iconOnly
+            icon="plus"
+            accessibilityLabel="Add"
+          />
         </View>
       ))}
     </View>
@@ -92,7 +106,9 @@ export function ButtonToolbar() {
         />
       ))}
       <Separator orientation="vertical" class="mx-1 h-5 self-center" />
-      <Button variant="ghost" size="sm" iconEnd="chevron-down">Sort</Button>
+      <Button variant="ghost" size="sm" iconEnd="chevron-down">
+        Sort
+      </Button>
     </View>
   );
 }`,
@@ -125,7 +141,9 @@ import { Button } from "nsh-ui";
 export function ButtonIcons() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
-      <Button variant="outline" icon="plus">New file</Button>
+      <Button variant="outline" icon="plus">
+        New file
+      </Button>
       <Button iconEnd="arrow-right">Continue</Button>
     </View>
   );
@@ -158,7 +176,10 @@ export function ButtonDisabledColors() {
   return (
     <ThemeScope
       class="w-full flex-row flex-wrap justify-center gap-2"
-      tokens={{ "button-presentation-disabled": "1", "button-opacity-disabled": "1" }}
+      tokens={{
+        "button-presentation-disabled": "1",
+        "button-opacity-disabled": "1",
+      }}
     >
       {variants.map(({ variant, label }) => (
         <Button variant={variant} disabled>
@@ -173,7 +194,10 @@ export function ButtonDisabledColors() {
 
 export function ButtonRound() {
   return (
-    <ThemeScope class="flex-row flex-wrap gap-2" tokens={{ "button-round-radius": "9999px" }}>
+    <ThemeScope
+      class="flex-row flex-wrap gap-2"
+      tokens={{ "button-round-radius": "9999px" }}
+    >
       <Button variant="outline">Cancel</Button>
       <Button shape="round">Continue</Button>
     </ThemeScope>
@@ -186,14 +210,24 @@ import { Button } from "nsh-ui";
 export function ButtonInvalid() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
-      <Button variant="outline" invalid>Choose a file</Button>
+      <Button variant="outline" invalid>
+        Choose a file
+      </Button>
       <Text class="text-sm text-destructive">A file is required.</Text>
     </View>
   );
 }`,
 
   card: `import { Text, View } from "nsh";
-import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "nsh-ui";
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "nsh-ui";
 
 export function ButtonCard() {
   return (
@@ -203,17 +237,24 @@ export function ButtonCard() {
           <Text>Delete project</Text>
         </CardTitle>
         <CardDescription>
-          <Text>The project, its deployments and its domains are removed. This cannot be undone.</Text>
+          <Text>
+            The project, its deployments and its domains are removed. This
+            cannot be undone.
+          </Text>
         </CardDescription>
       </CardHeader>
       <CardContent>
         <View class="rounded-md bg-muted px-3 py-2">
-          <Text class="text-sm text-muted-foreground">acme-web · 14 deployments · 2 domains</Text>
+          <Text class="text-sm text-muted-foreground">
+            acme-web · 14 deployments · 2 domains
+          </Text>
         </View>
       </CardContent>
       <CardFooter class="justify-end gap-2">
         <Button variant="outline">Cancel</Button>
-        <Button variant="destructive" icon="trash-2">Delete</Button>
+        <Button variant="destructive" icon="trash-2">
+          Delete
+        </Button>
       </CardFooter>
     </Card>
   );
@@ -233,7 +274,14 @@ export function ButtonLoading() {
       <Button loading={saving()} onPress={save}>
         {saving() ? "Saving…" : "Save"}
       </Button>
-      <Button variant="outline" iconOnly icon="plus" loading={saving()} onPress={save} accessibilityLabel="Save" />
+      <Button
+        variant="outline"
+        iconOnly
+        icon="plus"
+        loading={saving()}
+        onPress={save}
+        accessibilityLabel="Save"
+      />
     </View>
   );
 }`,

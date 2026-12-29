@@ -16,12 +16,16 @@ export function SpinnerOverview() {
   return (
     <View class="w-full sm:max-w-[400px] rounded-lg border border-border">
       {uploads.map((u, i) => (
-        <View class={\`h-14 flex-row items-center gap-3 px-4 \${i > 0 ? "border-t border-border" : ""}\`}>
+        <View
+          class={\`h-14 flex-row items-center gap-3 px-4 \${i > 0 ? "border-t border-border" : ""}\`}
+        >
           <View class="size-8 items-center justify-center rounded-md bg-muted">
             <Glyph icon={FileText} size={16} class="text-muted-foreground" />
           </View>
           <View class="flex-1 gap-0.5">
-            <Text class="truncate text-sm font-medium text-foreground">{u.name}</Text>
+            <Text class="truncate text-sm font-medium text-foreground">
+              {u.name}
+            </Text>
             <Text class="text-xs text-muted-foreground">{u.size}</Text>
           </View>
           {u.state === "done" ? (

@@ -2,7 +2,12 @@
 
 export default {
   sizes: `import { View } from "nsh";
-import { SelectionBar, SelectionBarAction, SelectionBarSeparator, type Size } from "nsh-ui";
+import {
+  SelectionBar,
+  SelectionBarAction,
+  SelectionBarSeparator,
+  type Size,
+} from "nsh-ui";
 
 const sizes: Size[] = ["sm", "md", "lg"];
 
@@ -12,11 +17,21 @@ export function SelectionBarSizes() {
       {sizes.map((size) => (
         <View class="flex-row flex-wrap items-center gap-3">
           <View class="h-20 flex-1">
-            <SelectionBar placement="container" size={size} count={3} onClear={() => {}}>
+            <SelectionBar
+              placement="container"
+              size={size}
+              count={3}
+              onClear={() => {}}
+            >
               <SelectionBarAction icon="tag" label="Tags" />
               <SelectionBarAction icon="archive" label="Archive" />
               <SelectionBarSeparator />
-              <SelectionBarAction icon="trash-2" iconOnly variant="destructive" label="Delete" />
+              <SelectionBarAction
+                icon="trash-2"
+                iconOnly
+                variant="destructive"
+                label="Delete"
+              />
             </SelectionBar>
           </View>
         </View>
@@ -26,7 +41,14 @@ export function SelectionBarSizes() {
 }`,
 
   darkBar: `import { Text, View } from "nsh";
-import { Button, DropdownMenu, DropdownMenuItem, SelectionBar, SelectionBarAction, toast } from "nsh-ui";
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuItem,
+  SelectionBar,
+  SelectionBarAction,
+  toast,
+} from "nsh-ui";
 
 export function SelectionBarDarkBar() {
   return (
@@ -41,7 +63,9 @@ export function SelectionBarDarkBar() {
         <DropdownMenu
           placement="top"
           align="start"
-          trigger={<SelectionBarAction iconEnd="chevron-down" label="Add to group" />}
+          trigger={
+            <SelectionBarAction iconEnd="chevron-down" label="Add to group" />
+          }
         >
           <DropdownMenuItem>
             <Text>Customers</Text>
@@ -60,19 +84,30 @@ export function SelectionBarDarkBar() {
 }`,
 
   shortRoom: `import { Text, View } from "nsh";
-import { SelectionBar, SelectionBarAction, SelectionBarSeparator } from "nsh-ui";
+import {
+  SelectionBar,
+  SelectionBarAction,
+  SelectionBarSeparator,
+} from "nsh-ui";
 
 function Panel(props: { width: number; caption: string }) {
   return (
     <View class="items-center gap-2">
-      <View class="h-[120px] rounded-lg border border-border bg-muted" style={{ width: props.width }}>
+      <View
+        class="h-[120px] rounded-lg border border-border bg-muted"
+        style={{ width: props.width }}
+      >
         <SelectionBar placement="container" count={12} onClear={() => {}}>
           <SelectionBarAction icon="tag" label="Tags" />
           <SelectionBarAction icon="user" label="Assign" />
           <SelectionBarAction icon="copy" label="Duplicate" />
           <SelectionBarAction icon="download" label="Export" />
           <SelectionBarSeparator />
-          <SelectionBarAction icon="trash-2" variant="destructive" label="Delete" />
+          <SelectionBarAction
+            icon="trash-2"
+            variant="destructive"
+            label="Delete"
+          />
         </SelectionBar>
       </View>
       <Text class="text-xs text-muted-foreground">{props.caption}</Text>
@@ -91,27 +126,140 @@ export function SelectionBarShortRoom() {
 }`,
 
   overview: `import { signal, Text, View } from "nsh";
-import { Button, DataTable, type DataTableColumn, DropdownMenu, DropdownMenuItem, DropdownMenuSeparator, SelectionBar, SelectionBarAction, SelectionBarSeparator, toast } from "nsh-ui";
+import {
+  Button,
+  DataTable,
+  type DataTableColumn,
+  DropdownMenu,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  SelectionBar,
+  SelectionBarAction,
+  SelectionBarSeparator,
+  toast,
+} from "nsh-ui";
 
-type Task = { id: string; title: string; status: string; assignee: string; due: string };
+type Task = {
+  id: string;
+  title: string;
+  status: string;
+  assignee: string;
+  due: string;
+};
 
 const allTasks: Task[] = [
-  { id: "t1", title: "Draft the release notes", status: "In progress", assignee: "Ava", due: "Mon" },
-  { id: "t2", title: "Review the onboarding copy", status: "To do", assignee: "Noah", due: "Tue" },
-  { id: "t3", title: "Fix the export of empty reports", status: "In review", assignee: "Mia", due: "Tue" },
-  { id: "t4", title: "Plan the next sprint", status: "To do", assignee: "Leo", due: "Wed" },
-  { id: "t5", title: "Update the pricing page", status: "In progress", assignee: "Ava", due: "Thu" },
-  { id: "t6", title: "Answer the support backlog", status: "To do", assignee: "Zoe", due: "Thu" },
-  { id: "t7", title: "Profile the search index", status: "In review", assignee: "Noah", due: "Fri" },
-  { id: "t8", title: "Archive last quarter's files", status: "Done", assignee: "Mia", due: "Fri" },
-  { id: "t9", title: "Write the migration guide", status: "To do", assignee: "Eli", due: "Mon" },
-  { id: "t10", title: "Test the new sign-in flow", status: "In progress", assignee: "Zoe", due: "Mon" },
-  { id: "t11", title: "Clean up unused feature flags", status: "To do", assignee: "Leo", due: "Tue" },
-  { id: "t12", title: "Translate the settings screens", status: "In review", assignee: "Ivy", due: "Wed" },
-  { id: "t13", title: "Refresh the help center screenshots", status: "To do", assignee: "Ava", due: "Wed" },
-  { id: "t14", title: "Measure the dashboard's load time", status: "In progress", assignee: "Eli", due: "Thu" },
-  { id: "t15", title: "Prepare the quarterly review", status: "To do", assignee: "Noah", due: "Fri" },
-  { id: "t16", title: "Renew the design tool licenses", status: "Done", assignee: "Ivy", due: "Fri" },
+  {
+    id: "t1",
+    title: "Draft the release notes",
+    status: "In progress",
+    assignee: "Ava",
+    due: "Mon",
+  },
+  {
+    id: "t2",
+    title: "Review the onboarding copy",
+    status: "To do",
+    assignee: "Noah",
+    due: "Tue",
+  },
+  {
+    id: "t3",
+    title: "Fix the export of empty reports",
+    status: "In review",
+    assignee: "Mia",
+    due: "Tue",
+  },
+  {
+    id: "t4",
+    title: "Plan the next sprint",
+    status: "To do",
+    assignee: "Leo",
+    due: "Wed",
+  },
+  {
+    id: "t5",
+    title: "Update the pricing page",
+    status: "In progress",
+    assignee: "Ava",
+    due: "Thu",
+  },
+  {
+    id: "t6",
+    title: "Answer the support backlog",
+    status: "To do",
+    assignee: "Zoe",
+    due: "Thu",
+  },
+  {
+    id: "t7",
+    title: "Profile the search index",
+    status: "In review",
+    assignee: "Noah",
+    due: "Fri",
+  },
+  {
+    id: "t8",
+    title: "Archive last quarter's files",
+    status: "Done",
+    assignee: "Mia",
+    due: "Fri",
+  },
+  {
+    id: "t9",
+    title: "Write the migration guide",
+    status: "To do",
+    assignee: "Eli",
+    due: "Mon",
+  },
+  {
+    id: "t10",
+    title: "Test the new sign-in flow",
+    status: "In progress",
+    assignee: "Zoe",
+    due: "Mon",
+  },
+  {
+    id: "t11",
+    title: "Clean up unused feature flags",
+    status: "To do",
+    assignee: "Leo",
+    due: "Tue",
+  },
+  {
+    id: "t12",
+    title: "Translate the settings screens",
+    status: "In review",
+    assignee: "Ivy",
+    due: "Wed",
+  },
+  {
+    id: "t13",
+    title: "Refresh the help center screenshots",
+    status: "To do",
+    assignee: "Ava",
+    due: "Wed",
+  },
+  {
+    id: "t14",
+    title: "Measure the dashboard's load time",
+    status: "In progress",
+    assignee: "Eli",
+    due: "Thu",
+  },
+  {
+    id: "t15",
+    title: "Prepare the quarterly review",
+    status: "To do",
+    assignee: "Noah",
+    due: "Fri",
+  },
+  {
+    id: "t16",
+    title: "Renew the design tool licenses",
+    status: "Done",
+    assignee: "Ivy",
+    due: "Fri",
+  },
 ];
 
 const columns: DataTableColumn[] = [
@@ -153,13 +301,21 @@ export function SelectionBarOverview() {
           checkedRows={tasks().map((t) => picked().includes(t.id))}
           onCheckedChange={({ row, checked }) => {
             const id = tasks()[row].id;
-            picked.set(checked ? [...picked(), id] : picked().filter((x) => x !== id));
+            picked.set(
+              checked ? [...picked(), id] : picked().filter((x) => x !== id),
+            );
           }}
-          onCheckedAllChange={({ checked }) => picked.set(checked ? tasks().map((t) => t.id) : [])}
+          onCheckedAllChange={({ checked }) =>
+            picked.set(checked ? tasks().map((t) => t.id) : [])
+          }
           empty={
             <View class="items-center gap-3">
               <Text class="text-sm text-muted-foreground">No tasks left.</Text>
-              <Button variant="outline" size="sm" onPress={() => tasks.set(allTasks)}>
+              <Button
+                variant="outline"
+                size="sm"
+                onPress={() => tasks.set(allTasks)}
+              >
                 <Text>Bring them back</Text>
               </Button>
             </View>
@@ -173,24 +329,52 @@ export function SelectionBarOverview() {
         onClear={() => picked.set([])}
         onInsetChange={(e) => inset.set(e.inset)}
       >
-        <SelectionBarAction icon="tag" label="Tags" onPress={() => toast(\`Tagging \${count()} \${noun(count())}\`)} />
-        <SelectionBarAction icon="user" label="Assign" onPress={() => toast(\`Assigning \${count()} \${noun(count())}\`)} />
-        <SelectionBarAction icon="archive" label="Archive" onPress={() => remove("archived")} />
+        <SelectionBarAction
+          icon="tag"
+          label="Tags"
+          onPress={() => toast(\`Tagging \${count()} \${noun(count())}\`)}
+        />
+        <SelectionBarAction
+          icon="user"
+          label="Assign"
+          onPress={() => toast(\`Assigning \${count()} \${noun(count())}\`)}
+        />
+        <SelectionBarAction
+          icon="archive"
+          label="Archive"
+          onPress={() => remove("archived")}
+        />
         <SelectionBarSeparator />
-        <SelectionBarAction icon="trash-2" iconOnly variant="destructive" label="Delete" onPress={() => remove("deleted")} />
+        <SelectionBarAction
+          icon="trash-2"
+          iconOnly
+          variant="destructive"
+          label="Delete"
+          onPress={() => remove("deleted")}
+        />
         <DropdownMenu
           placement="top"
           align="end"
           trigger={<SelectionBarAction icon="ellipsis" iconOnly label="More" />}
         >
-          <DropdownMenuItem icon="copy" onSelect={() => toast(\`\${count()} \${noun(count())} duplicated\`)}>
+          <DropdownMenuItem
+            icon="copy"
+            onSelect={() => toast(\`\${count()} \${noun(count())} duplicated\`)}
+          >
             <Text>Duplicate</Text>
           </DropdownMenuItem>
-          <DropdownMenuItem icon="download" onSelect={() => toast("Exported as CSV")}>
+          <DropdownMenuItem
+            icon="download"
+            onSelect={() => toast("Exported as CSV")}
+          >
             <Text>Export as CSV</Text>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem variant="destructive" icon="trash-2" onSelect={() => remove("deleted")}>
+          <DropdownMenuItem
+            variant="destructive"
+            icon="trash-2"
+            onSelect={() => remove("deleted")}
+          >
             <Text>Delete</Text>
           </DropdownMenuItem>
         </DropdownMenu>

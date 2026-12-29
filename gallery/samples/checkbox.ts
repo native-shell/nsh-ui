@@ -17,7 +17,13 @@ export function CheckboxRound() {
 }`,
 
   overview: `import { signal, Text, View } from "nsh";
-import { Checkbox, Field, FieldContent, FieldDescription, FieldLabel } from "nsh-ui";
+import {
+  Checkbox,
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldLabel,
+} from "nsh-ui";
 
 export function CheckboxOverview() {
   const agreed = signal(false);
@@ -28,13 +34,19 @@ export function CheckboxOverview() {
         <Text>Accept terms and conditions</Text>
       </Checkbox>
       <Field orientation="horizontal">
-        <Checkbox checked={news()} onChange={(e) => news.set(e.checked)} accessibilityLabel="Product updates" />
+        <Checkbox
+          checked={news()}
+          onChange={(e) => news.set(e.checked)}
+          accessibilityLabel="Product updates"
+        />
         <FieldContent>
           <FieldLabel>
             <Text>Product updates</Text>
           </FieldLabel>
           <FieldDescription>
-            <Text>A short email when something new ships, once a month at most.</Text>
+            <Text>
+              A short email when something new ships, once a month at most.
+            </Text>
           </FieldDescription>
         </FieldContent>
       </Field>
@@ -48,7 +60,13 @@ export function CheckboxOverview() {
   states: `import { signal, Text, View } from "nsh";
 import { Checkbox } from "nsh-ui";
 
-const states: { label: string; checked?: boolean; indeterminate?: boolean; disabled?: boolean; invalid?: boolean }[] = [
+const states: {
+  label: string;
+  checked?: boolean;
+  indeterminate?: boolean;
+  disabled?: boolean;
+  invalid?: boolean;
+}[] = [
   { label: "Unchecked" },
   { label: "Checked", checked: true },
   { label: "Indeterminate", indeterminate: true },
@@ -59,7 +77,9 @@ const states: { label: string; checked?: boolean; indeterminate?: boolean; disab
 
 export function CheckboxStates() {
   const checked = signal(states.filter((s) => s.checked).map((s) => s.label));
-  const indeterminate = signal(states.filter((s) => s.indeterminate).map((s) => s.label));
+  const indeterminate = signal(
+    states.filter((s) => s.indeterminate).map((s) => s.label),
+  );
   return (
     <View class="flex-row flex-wrap gap-x-10 gap-y-4 self-center">
       {states.map((s) => (
@@ -71,7 +91,11 @@ export function CheckboxStates() {
             disabled={s.disabled}
             onChange={(e) => {
               indeterminate.set(indeterminate().filter((x) => x !== s.label));
-              checked.set(e.checked ? [...checked(), s.label] : checked().filter((x) => x !== s.label));
+              checked.set(
+                e.checked
+                  ? [...checked(), s.label]
+                  : checked().filter((x) => x !== s.label),
+              );
             }}
           >
             <Text>{s.label}</Text>
@@ -95,10 +119,19 @@ export function CheckboxSizes() {
       {sizes.map((size) => (
         <View class="flex-row flex-wrap items-center gap-3">
           <View class="flex-row items-center gap-8">
-            <Checkbox size={size} checked={copy()} onChange={(e) => copy.set(e.checked)}>
+            <Checkbox
+              size={size}
+              checked={copy()}
+              onChange={(e) => copy.set(e.checked)}
+            >
               <Text>Email me a copy</Text>
             </Checkbox>
-            <Checkbox size={size} checked={files() === true} indeterminate={files() === "some"} onChange={(e) => files.set(e.checked)}>
+            <Checkbox
+              size={size}
+              checked={files() === true}
+              indeterminate={files() === "some"}
+              onChange={(e) => files.set(e.checked)}
+            >
               <Text>Some files</Text>
             </Checkbox>
           </View>
@@ -116,19 +149,28 @@ const notifications = ["Mentions", "Approvals", "Weekly summary"];
 export function CheckboxSelectAll() {
   const selected = signal<string[]>(["Mentions"]);
   const toggle = (item: string, on: boolean) =>
-    selected.set(on ? [...selected(), item] : selected().filter((s) => s !== item));
+    selected.set(
+      on ? [...selected(), item] : selected().filter((s) => s !== item),
+    );
   return (
     <View class="w-full sm:w-64 gap-3">
       <Checkbox
         checked={selected().length === notifications.length}
-        indeterminate={selected().length > 0 && selected().length < notifications.length}
-        onChange={({ checked }) => selected.set(checked ? [...notifications] : [])}
+        indeterminate={
+          selected().length > 0 && selected().length < notifications.length
+        }
+        onChange={({ checked }) =>
+          selected.set(checked ? [...notifications] : [])
+        }
       >
         <Text>All notifications</Text>
       </Checkbox>
       <View class="ml-6 gap-3">
         {notifications.map((item) => (
-          <Checkbox checked={selected().includes(item)} onChange={({ checked }) => toggle(item, checked)}>
+          <Checkbox
+            checked={selected().includes(item)}
+            onChange={({ checked }) => toggle(item, checked)}
+          >
             <Text>{item}</Text>
           </Checkbox>
         ))}
@@ -138,12 +180,31 @@ export function CheckboxSelectAll() {
 }`,
 
   table: `import { signal, Text, View } from "nsh";
-import { Badge, Checkbox, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "nsh-ui";
+import {
+  Badge,
+  Checkbox,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "nsh-ui";
 
 const rows = [
   { id: "INV-001", customer: "Sofia Davis", amount: "$250.00", status: "Paid" },
-  { id: "INV-002", customer: "Jackson Lee", amount: "$150.00", status: "Pending" },
-  { id: "INV-003", customer: "Isabella Nguyen", amount: "$350.00", status: "Paid" },
+  {
+    id: "INV-002",
+    customer: "Jackson Lee",
+    amount: "$150.00",
+    status: "Pending",
+  },
+  {
+    id: "INV-003",
+    customer: "Isabella Nguyen",
+    amount: "$350.00",
+    status: "Paid",
+  },
 ];
 
 export function CheckboxTable() {
@@ -160,7 +221,9 @@ export function CheckboxTable() {
                   accessibilityLabel="Select all"
                   checked={all()}
                   indeterminate={picked().length > 0 && !all()}
-                  onChange={(e) => picked.set(e.checked ? rows.map((r) => r.id) : [])}
+                  onChange={(e) =>
+                    picked.set(e.checked ? rows.map((r) => r.id) : [])
+                  }
                 />
               </TableHead>
               <TableHead class="w-24 flex-none">
@@ -181,7 +244,13 @@ export function CheckboxTable() {
                   <Checkbox
                     accessibilityLabel={\`Select \${r.id}\`}
                     checked={picked().includes(r.id)}
-                    onChange={(e) => picked.set(e.checked ? [...picked(), r.id] : picked().filter((x) => x !== r.id))}
+                    onChange={(e) =>
+                      picked.set(
+                        e.checked
+                          ? [...picked(), r.id]
+                          : picked().filter((x) => x !== r.id),
+                      )
+                    }
                   />
                 </TableCell>
                 <TableCell class="w-24 flex-none">

@@ -2,7 +2,20 @@
 
 export default {
   overview: `import { Text, View } from "nsh";
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm, Tooltip } from "nsh-ui";
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  DescriptionDetails,
+  DescriptionItem,
+  DescriptionList,
+  DescriptionTerm,
+  Tooltip,
+} from "nsh-ui";
 
 function Pair(props: { term: string; details: string }) {
   return (
@@ -47,7 +60,9 @@ export function DescriptionListOverview() {
             </DescriptionTerm>
             <DescriptionDetails>
               <View class="w-full flex-row items-center gap-2">
-                <Text class="min-w-0 shrink tabular-nums">1Z 999 AA1 0123 4567 84</Text>
+                <Text class="min-w-0 shrink tabular-nums">
+                  1Z 999 AA1 0123 4567 84
+                </Text>
                 <Button
                   size="xs"
                   variant="ghost"
@@ -63,7 +78,10 @@ export function DescriptionListOverview() {
               </View>
             </DescriptionDetails>
           </DescriptionItem>
-          <Pair term="Shipping address" details="12 St James's Square, London SW1Y 4LB, United Kingdom" />
+          <Pair
+            term="Shipping address"
+            details="12 St James's Square, London SW1Y 4LB, United Kingdom"
+          />
           <DescriptionItem>
             <DescriptionTerm>
               <Text>Total</Text>
@@ -79,7 +97,12 @@ export function DescriptionListOverview() {
 }`,
 
   above: `import { Text } from "nsh";
-import { DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm } from "nsh-ui";
+import {
+  DescriptionDetails,
+  DescriptionItem,
+  DescriptionList,
+  DescriptionTerm,
+} from "nsh-ui";
 
 function Pair(props: { term: string; details: string }) {
   return (
@@ -96,7 +119,12 @@ function Pair(props: { term: string; details: string }) {
 
 export function DescriptionListAbove() {
   return (
-    <DescriptionList class="max-w-[520px]" orientation="vertical" columns={2} accessibilityLabel="Profile">
+    <DescriptionList
+      class="max-w-[520px]"
+      orientation="vertical"
+      columns={2}
+      accessibilityLabel="Profile"
+    >
       <Pair term="Name" details="Ada Lovelace" />
       <Pair term="Role" details="Analyst" />
       <Pair term="Email" details="ada@example.com" />
@@ -106,7 +134,10 @@ export function DescriptionListAbove() {
           <Text>About</Text>
         </DescriptionTerm>
         <DescriptionDetails>
-          <Text>Writes the notes that explain how the engine computes, and which numbers it can reach.</Text>
+          <Text>
+            Writes the notes that explain how the engine computes, and which
+            numbers it can reach.
+          </Text>
         </DescriptionDetails>
       </DescriptionItem>
     </DescriptionList>
@@ -114,7 +145,12 @@ export function DescriptionListAbove() {
 }`,
 
   sizes: `import { Text, View } from "nsh";
-import { DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm } from "nsh-ui";
+import {
+  DescriptionDetails,
+  DescriptionItem,
+  DescriptionList,
+  DescriptionTerm,
+} from "nsh-ui";
 
 const sizes = ["xs", "sm", "md", "lg"] as const;
 
@@ -145,7 +181,12 @@ export function DescriptionListSizes() {
 }`,
 
   edgesBetweenRows: `import { Text } from "nsh";
-import { DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm } from "nsh-ui";
+import {
+  DescriptionDetails,
+  DescriptionItem,
+  DescriptionList,
+  DescriptionTerm,
+} from "nsh-ui";
 
 const file = [
   { term: "Size", details: "2.4 MB" },
@@ -172,7 +213,12 @@ export function DescriptionListEdgesBetweenRows() {
 }`,
 
   plain: `import { Text } from "nsh";
-import { DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm } from "nsh-ui";
+import {
+  DescriptionDetails,
+  DescriptionItem,
+  DescriptionList,
+  DescriptionTerm,
+} from "nsh-ui";
 
 const file = [
   { term: "Size", details: "2.4 MB" },
@@ -205,7 +251,13 @@ export function DescriptionListPlain() {
 }`,
 
   dense: `import { Text } from "nsh";
-import { DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm, ThemeScope } from "nsh-ui";
+import {
+  DescriptionDetails,
+  DescriptionItem,
+  DescriptionList,
+  DescriptionTerm,
+  ThemeScope,
+} from "nsh-ui";
 
 const file = [
   { term: "Size", details: "2.4 MB" },
@@ -229,7 +281,12 @@ function Pair(props: { term: string; details: string }) {
 
 export function DescriptionListDense() {
   return (
-    <ThemeScope tokens={{ "description-list-term-width": "80px", "description-list-row-gap": "4px" }}>
+    <ThemeScope
+      tokens={{
+        "description-list-term-width": "80px",
+        "description-list-row-gap": "4px",
+      }}
+    >
       <DescriptionList class="w-full sm:w-[280px]">
         {file.map((f) => (
           <Pair term={f.term} details={f.details} />

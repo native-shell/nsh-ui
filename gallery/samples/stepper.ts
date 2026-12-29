@@ -5,9 +5,21 @@ export default {
 import { Button, Stepper, StepperItem } from "nsh-ui";
 
 const checkout = [
-  { title: "Account", description: "Your details", body: "Sign in, or continue as a guest with an email address." },
-  { title: "Shipping", description: "Where to send it", body: "A delivery address and how fast it should arrive." },
-  { title: "Payment", description: "How to pay", body: "A card, or a payment method saved to your account." },
+  {
+    title: "Account",
+    description: "Your details",
+    body: "Sign in, or continue as a guest with an email address.",
+  },
+  {
+    title: "Shipping",
+    description: "Where to send it",
+    body: "A delivery address and how fast it should arrive.",
+  },
+  {
+    title: "Payment",
+    description: "How to pay",
+    body: "A card, or a payment method saved to your account.",
+  },
 ];
 
 export function StepperOverview() {
@@ -30,13 +42,21 @@ export function StepperOverview() {
         ))}
       </Stepper>
       <View class="gap-1 rounded-lg border border-border px-4 py-3">
-        <Text class="text-sm font-medium text-foreground">{done() ? "Order placed" : current().title}</Text>
+        <Text class="text-sm font-medium text-foreground">
+          {done() ? "Order placed" : current().title}
+        </Text>
         <Text class="text-sm text-muted-foreground">
-          {done() ? "A receipt is on its way. Press a step to look at it again." : current().body}
+          {done()
+            ? "A receipt is on its way. Press a step to look at it again."
+            : current().body}
         </Text>
       </View>
       <View class="flex-row justify-end gap-2">
-        <Button variant="outline" disabled={step() === 1} onPress={() => step.set(step() - 1)}>
+        <Button
+          variant="outline"
+          disabled={step() === 1}
+          onPress={() => step.set(step() - 1)}
+        >
           <Text>Back</Text>
         </Button>
         <Button disabled={done()} onPress={() => step.set(step() + 1)}>
@@ -53,11 +73,24 @@ import { Stepper, StepperItem } from "nsh-ui";
 export function StepperVertical() {
   return (
     <View class="w-full sm:max-w-[360px] self-center">
-      <Stepper step={3} orientation="vertical" accessibilityLabel="Import contacts">
-        <StepperItem step={1} icon="archive" description="contacts.csv, 1,204 rows">
+      <Stepper
+        step={3}
+        orientation="vertical"
+        accessibilityLabel="Import contacts"
+      >
+        <StepperItem
+          step={1}
+          icon="archive"
+          description="contacts.csv, 1,204 rows"
+        >
           <Text>Upload a file</Text>
         </StepperItem>
-        <StepperItem step={2} icon="settings" invalid description="3 rows have no email address">
+        <StepperItem
+          step={2}
+          icon="settings"
+          invalid
+          description="3 rows have no email address"
+        >
           <Text>Map the columns</Text>
         </StepperItem>
         <StepperItem step={3} icon="user" description="Check who will be added">
@@ -79,8 +112,14 @@ export function StepperStates() {
     <View class="gap-8">
       {[1, 3, 5].map((at) => (
         <View class="w-full sm:max-w-[560px] self-center gap-2">
-          <Text class="text-xs text-muted-foreground">{at > 4 ? "step 5: every step done" : \`step \${at}\`}</Text>
-          <Stepper step={at} orientation="horizontal" accessibilityLabel={\`Setup, step \${at}\`}>
+          <Text class="text-xs text-muted-foreground">
+            {at > 4 ? "step 5: every step done" : \`step \${at}\`}
+          </Text>
+          <Stepper
+            step={at}
+            orientation="horizontal"
+            accessibilityLabel={\`Setup, step \${at}\`}
+          >
             <StepperItem step={1}>
               <Text>Project</Text>
             </StepperItem>
@@ -106,7 +145,11 @@ import { Stepper, StepperItem } from "nsh-ui";
 export function StepperProgress() {
   return (
     <View class="w-full sm:max-w-[560px] self-center">
-      <Stepper step={3} orientation="horizontal" accessibilityLabel="Order status">
+      <Stepper
+        step={3}
+        orientation="horizontal"
+        accessibilityLabel="Order status"
+      >
         <StepperItem step={1} description="Dec 2">
           <Text>Ordered</Text>
         </StepperItem>

@@ -2,7 +2,17 @@
 
 export default {
   overview: `import { signal, Text, View } from "nsh";
-import { Button, Field, FieldDescription, FieldError, FieldLabel, Input, InputGroup, InputGroupAddon, InputGroupPasswordToggle } from "nsh-ui";
+import {
+  Button,
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  Input,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupPasswordToggle,
+} from "nsh-ui";
 
 export function InputGroupOverview() {
   const password = signal("");
@@ -60,13 +70,23 @@ export function InputGroupOverview() {
 }`,
 
   hidden: `import { View } from "nsh";
-import { Input, InputGroup, InputGroupAddon, InputGroupPasswordToggle } from "nsh-ui";
+import {
+  Input,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupPasswordToggle,
+} from "nsh-ui";
 
 export function InputGroupHidden() {
   return (
     <View class="w-full sm:max-w-72">
       <InputGroup>
-        <Input masked defaultValue="correct horse" autoComplete="password" accessibilityLabel="Password" />
+        <Input
+          masked
+          defaultValue="correct horse"
+          autoComplete="password"
+          accessibilityLabel="Password"
+        />
         <InputGroupAddon align="inlineEnd">
           <InputGroupPasswordToggle />
         </InputGroupAddon>
@@ -76,25 +96,46 @@ export function InputGroupHidden() {
 }`,
 
   shown: `import { signal, Text, View } from "nsh";
-import { Input, InputGroup, InputGroupAddon, InputGroupPasswordToggle } from "nsh-ui";
+import {
+  Input,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupPasswordToggle,
+} from "nsh-ui";
 
 export function InputGroupShown() {
   const shown = signal(true);
   return (
     <View class="w-full sm:max-w-72 gap-1">
       <InputGroup>
-        <Input masked defaultValue="correct horse" accessibilityLabel="Password, shown" />
+        <Input
+          masked
+          defaultValue="correct horse"
+          accessibilityLabel="Password, shown"
+        />
         <InputGroupAddon align="inlineEnd">
-          <InputGroupPasswordToggle shown={shown()} onChange={({ shown: next }) => shown.set(next)} />
+          <InputGroupPasswordToggle
+            shown={shown()}
+            onChange={({ shown: next }) => shown.set(next)}
+          />
         </InputGroupAddon>
       </InputGroup>
-      <Text class="text-xs text-muted-foreground">{shown() ? "Shown: the app keeps the state." : "Hidden."}</Text>
+      <Text class="text-xs text-muted-foreground">
+        {shown() ? "Shown: the app keeps the state." : "Hidden."}
+      </Text>
     </View>
   );
 }`,
 
   icon: `import { keymap, signal, Text, View } from "nsh";
-import { Icon, Input, InputGroup, InputGroupAddon, InputGroupButton, Kbd } from "nsh-ui";
+import {
+  Icon,
+  Input,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  Kbd,
+} from "nsh-ui";
 
 export function InputGroupIcon() {
   const query = signal("");
@@ -104,10 +145,20 @@ export function InputGroupIcon() {
         <InputGroupAddon>
           <Icon name="search" />
         </InputGroupAddon>
-        <Input value={query()} onChange={({ value }) => query.set(value)} placeholder="Search" accessibilityLabel="Search" />
+        <Input
+          value={query()}
+          onChange={({ value }) => query.set(value)}
+          placeholder="Search"
+          accessibilityLabel="Search"
+        />
         <InputGroupAddon align="inlineEnd">
           {query() ? (
-            <InputGroupButton iconOnly icon="x" accessibilityLabel="Clear" onPress={() => query.set("")} />
+            <InputGroupButton
+              iconOnly
+              icon="x"
+              accessibilityLabel="Clear"
+              onPress={() => query.set("")}
+            />
           ) : (
             <Kbd>
               <Text>{keymap.label("mod+k")}</Text>
@@ -120,7 +171,13 @@ export function InputGroupIcon() {
 }`,
 
   searchButton: `import { Text, View } from "nsh";
-import { Icon, Input, InputGroup, InputGroupAddon, InputGroupButton } from "nsh-ui";
+import {
+  Icon,
+  Input,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+} from "nsh-ui";
 
 export function InputGroupSearchButton() {
   return (
@@ -129,7 +186,10 @@ export function InputGroupSearchButton() {
         <InputGroupAddon>
           <Icon name="search" />
         </InputGroupAddon>
-        <Input placeholder="Search the docs" accessibilityLabel="Search the docs" />
+        <Input
+          placeholder="Search the docs"
+          accessibilityLabel="Search the docs"
+        />
         <InputGroupAddon align="inlineEnd">
           <InputGroupButton variant="secondary">
             <Text>Search</Text>
@@ -150,7 +210,12 @@ export function InputGroupUrl() {
         <InputGroupAddon>
           <Text>https://</Text>
         </InputGroupAddon>
-        <Input placeholder="example.com" keyboardType="url" autoCapitalize="none" accessibilityLabel="Website address" />
+        <Input
+          placeholder="example.com"
+          keyboardType="url"
+          autoCapitalize="none"
+          accessibilityLabel="Website address"
+        />
       </InputGroup>
     </View>
   );
@@ -163,7 +228,11 @@ export function InputGroupEmail() {
   return (
     <View class="w-full sm:max-w-80">
       <InputGroup>
-        <Input placeholder="ada" autoCapitalize="none" accessibilityLabel="Email name, at example.com" />
+        <Input
+          placeholder="ada"
+          autoCapitalize="none"
+          accessibilityLabel="Email name, at example.com"
+        />
         <InputGroupAddon align="inlineEnd">
           <Text>@example.com</Text>
         </InputGroupAddon>
@@ -182,7 +251,11 @@ export function InputGroupAmount() {
         <InputGroupAddon>
           <Text>$</Text>
         </InputGroupAddon>
-        <Input placeholder="0.00" keyboardType="decimal-pad" accessibilityLabel="Amount in US dollars" />
+        <Input
+          placeholder="0.00"
+          keyboardType="decimal-pad"
+          accessibilityLabel="Amount in US dollars"
+        />
         <InputGroupAddon align="inlineEnd">
           <Text>USD</Text>
         </InputGroupAddon>
@@ -202,7 +275,11 @@ export function InputGroupPriceRange() {
           <InputGroupAddon>
             <Text>$</Text>
           </InputGroupAddon>
-          <Input placeholder="Min" keyboardType="decimal-pad" accessibilityLabel="Lowest price in dollars" />
+          <Input
+            placeholder="Min"
+            keyboardType="decimal-pad"
+            accessibilityLabel="Lowest price in dollars"
+          />
         </InputGroup>
       </View>
       <Text class="w-4 text-center text-sm text-muted-foreground">to</Text>
@@ -211,7 +288,11 @@ export function InputGroupPriceRange() {
           <InputGroupAddon>
             <Text>$</Text>
           </InputGroupAddon>
-          <Input placeholder="Max" keyboardType="decimal-pad" accessibilityLabel="Highest price in dollars" />
+          <Input
+            placeholder="Max"
+            keyboardType="decimal-pad"
+            accessibilityLabel="Highest price in dollars"
+          />
         </InputGroup>
       </View>
     </View>
@@ -273,18 +354,35 @@ export function InputGroupChecking() {
           accessibilityLabel="User name"
         />
         <InputGroupAddon align="inlineEnd">
-          {checking() ? <Spinner /> : taken() ? <Icon name="x" class="text-destructive" /> : <Icon name="check" />}
+          {checking() ? (
+            <Spinner />
+          ) : taken() ? (
+            <Icon name="x" class="text-destructive" />
+          ) : (
+            <Icon name="check" />
+          )}
         </InputGroupAddon>
       </InputGroup>
-      <Text class={\`text-xs \${!checking() && taken() ? "text-destructive" : "text-muted-foreground"}\`}>
-        {checking() ? "Checking…" : taken() ? "That name is taken." : "Available. Try admin."}
+      <Text
+        class={\`text-xs \${!checking() && taken() ? "text-destructive" : "text-muted-foreground"}\`}
+      >
+        {checking()
+          ? "Checking…"
+          : taken()
+            ? "That name is taken."
+            : "Available. Try admin."}
       </Text>
     </View>
   );
 }`,
 
   toolbar: `import { signal, Text, View } from "nsh";
-import { InputGroup, InputGroupAddon, InputGroupButton, Textarea } from "nsh-ui";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  Textarea,
+} from "nsh-ui";
 
 export function InputGroupToolbar() {
   const message = signal("");
@@ -299,7 +397,11 @@ export function InputGroupToolbar() {
           accessibilityLabel="Message"
         />
         <InputGroupAddon align="blockEnd">
-          <InputGroupButton iconOnly icon="plus" accessibilityLabel="Attach a file" />
+          <InputGroupButton
+            iconOnly
+            icon="plus"
+            accessibilityLabel="Attach a file"
+          />
           <Text class="flex-1">{\`\${message().length} / 280\`}</Text>
           <InputGroupButton
             variant="default"
@@ -327,14 +429,25 @@ export function InputGroupHeader() {
           <Text class="flex-1">Release notes</Text>
           <Text>Markdown</Text>
         </InputGroupAddon>
-        <Textarea placeholder="What changed in this version" accessibilityLabel="Release notes" />
+        <Textarea
+          placeholder="What changed in this version"
+          accessibilityLabel="Release notes"
+        />
       </InputGroup>
     </View>
   );
 }`,
 
   sizes: `import { Text, View } from "nsh";
-import { Button, Icon, Input, InputGroup, InputGroupAddon, InputGroupButton, type Size } from "nsh-ui";
+import {
+  Button,
+  Icon,
+  Input,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  type Size,
+} from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
 
@@ -348,9 +461,16 @@ export function InputGroupSizes() {
               <InputGroupAddon>
                 <Icon name="search" />
               </InputGroupAddon>
-              <Input placeholder="Search projects" accessibilityLabel={\`Search projects, \${size}\`} />
+              <Input
+                placeholder="Search projects"
+                accessibilityLabel={\`Search projects, \${size}\`}
+              />
               <InputGroupAddon align="inlineEnd">
-                <InputGroupButton iconOnly icon="x" accessibilityLabel="Clear" />
+                <InputGroupButton
+                  iconOnly
+                  icon="x"
+                  accessibilityLabel="Clear"
+                />
               </InputGroupAddon>
             </InputGroup>
           </View>
@@ -364,9 +484,22 @@ export function InputGroupSizes() {
 }`,
 
   states: `import { Text, View } from "nsh";
-import { Icon, Input, InputGroup, InputGroupAddon, InputGroupButton } from "nsh-ui";
+import {
+  Icon,
+  Input,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+} from "nsh-ui";
 
-function StateGroup(props: { label: string; note: string; value: string; invalid?: boolean; readonly?: boolean; disabled?: boolean }) {
+function StateGroup(props: {
+  label: string;
+  note: string;
+  value: string;
+  invalid?: boolean;
+  readonly?: boolean;
+  disabled?: boolean;
+}) {
   return (
     <View class="flex-1 min-w-56 gap-2">
       <Text class="text-sm font-medium text-foreground">{props.label}</Text>
@@ -383,12 +516,19 @@ function StateGroup(props: { label: string; note: string; value: string; invalid
             accessibilityLabel={props.label}
           />
           <InputGroupAddon align="inlineEnd">
-            <InputGroupButton icon="copy" accessibilityLabel={\`Copy, \${props.label}\`}>
+            <InputGroupButton
+              icon="copy"
+              accessibilityLabel={\`Copy, \${props.label}\`}
+            >
               <Text>Copy</Text>
             </InputGroupButton>
           </InputGroupAddon>
         </InputGroup>
-        <Text class={\`text-xs \${props.invalid ? "text-destructive" : "text-muted-foreground"}\`}>{props.note}</Text>
+        <Text
+          class={\`text-xs \${props.invalid ? "text-destructive" : "text-muted-foreground"}\`}
+        >
+          {props.note}
+        </Text>
       </View>
     </View>
   );
@@ -397,9 +537,24 @@ function StateGroup(props: { label: string; note: string; value: string; invalid
 export function InputGroupStates() {
   return (
     <View class="w-full flex-row flex-wrap gap-x-8 gap-y-6">
-      <StateGroup label="Invalid" note="Enter a whole address." invalid value="ada@" />
-      <StateGroup label="Read-only" note="Copy still works." readonly value="ACC-20931" />
-      <StateGroup label="Disabled" note="Nothing takes presses." disabled value="Europe (Frankfurt)" />
+      <StateGroup
+        label="Invalid"
+        note="Enter a whole address."
+        invalid
+        value="ada@"
+      />
+      <StateGroup
+        label="Read-only"
+        note="Copy still works."
+        readonly
+        value="ACC-20931"
+      />
+      <StateGroup
+        label="Disabled"
+        note="Nothing takes presses."
+        disabled
+        value="Europe (Frankfurt)"
+      />
     </View>
   );
 }`,

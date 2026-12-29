@@ -2,7 +2,16 @@
 
 export default {
   overview: `import { Text, View } from "nsh";
-import { Button, Icon, Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "nsh-ui";
+import {
+  Button,
+  Icon,
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from "nsh-ui";
 
 export function ItemOverview() {
   return (
@@ -32,7 +41,13 @@ export function ItemOverview() {
           </ItemTitle>
         </ItemContent>
         <ItemActions>
-          <Button variant="ghost" size="sm" iconOnly icon="chevron-right" accessibilityLabel="Open profile" />
+          <Button
+            variant="ghost"
+            size="sm"
+            iconOnly
+            icon="chevron-right"
+            accessibilityLabel="Open profile"
+          />
         </ItemActions>
       </Item>
     </View>
@@ -40,7 +55,14 @@ export function ItemOverview() {
 }`,
 
   variants: `import { Text, View } from "nsh";
-import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "nsh-ui";
+import {
+  Button,
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemTitle,
+} from "nsh-ui";
 
 export function ItemVariants() {
   return (
@@ -52,7 +74,10 @@ export function ItemVariants() {
               <Text>{\`variant="\${variant}"\`}</Text>
             </ItemTitle>
             <ItemDescription>
-              <Text>Two-factor authentication: verify it is you with a code from your phone.</Text>
+              <Text>
+                Two-factor authentication: verify it is you with a code from
+                your phone.
+              </Text>
             </ItemDescription>
           </ItemContent>
           <ItemActions>
@@ -67,7 +92,16 @@ export function ItemVariants() {
 }`,
 
   sizes: `import { Text, View } from "nsh";
-import { Button, Icon, Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "nsh-ui";
+import {
+  Button,
+  Icon,
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from "nsh-ui";
 
 const sizes = ["xs", "sm", "md", "lg"] as const;
 
@@ -99,7 +133,14 @@ export function ItemSizes() {
 }`,
 
   icon: `import { Text } from "nsh";
-import { Icon, Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "nsh-ui";
+import {
+  Icon,
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from "nsh-ui";
 
 export function ItemIcon() {
   return (
@@ -120,7 +161,15 @@ export function ItemIcon() {
 }`,
 
   avatar: `import { Text } from "nsh";
-import { Avatar, Badge, Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "nsh-ui";
+import {
+  Avatar,
+  Badge,
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from "nsh-ui";
 
 export function ItemAvatar() {
   return (
@@ -144,7 +193,13 @@ export function ItemAvatar() {
 }`,
 
   image: `import { Text, View } from "nsh";
-import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "nsh-ui";
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from "nsh-ui";
 
 export function ItemImage() {
   return (
@@ -165,7 +220,18 @@ export function ItemImage() {
 }`,
 
   people: `import { Text } from "nsh";
-import { Avatar, Button, Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle, Separator } from "nsh-ui";
+import {
+  Avatar,
+  Button,
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
+  Separator,
+} from "nsh-ui";
 
 const people = [
   { name: "Sofia Davis", email: "sofia@example.com" },
@@ -175,7 +241,10 @@ const people = [
 
 export function ItemPeople() {
   return (
-    <ItemGroup class="rounded-md border border-border" accessibilityLabel="People">
+    <ItemGroup
+      class="rounded-md border border-border"
+      accessibilityLabel="People"
+    >
       {people.map((p, i) => (
         <>
           {i > 0 ? <Separator /> : null}
@@ -192,7 +261,13 @@ export function ItemPeople() {
               </ItemDescription>
             </ItemContent>
             <ItemActions>
-              <Button variant="ghost" size="sm" iconOnly icon="ellipsis" accessibilityLabel={\`More for \${p.name}\`} />
+              <Button
+                variant="ghost"
+                size="sm"
+                iconOnly
+                icon="ellipsis"
+                accessibilityLabel={\`More for \${p.name}\`}
+              />
             </ItemActions>
           </Item>
         </>
@@ -202,13 +277,27 @@ export function ItemPeople() {
 }`,
 
   settings: `import { signal, Text } from "nsh";
-import { Icon, Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle, Separator, Switch } from "nsh-ui";
+import {
+  Icon,
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
+  Separator,
+  Switch,
+} from "nsh-ui";
 
 export function ItemSettings() {
   const updates = signal(true);
   const previews = signal(false);
   return (
-    <ItemGroup class="rounded-md border border-border" accessibilityLabel="Settings">
+    <ItemGroup
+      class="rounded-md border border-border"
+      accessibilityLabel="Settings"
+    >
       <Item size="sm">
         <ItemMedia variant="icon">
           <Icon name="download" />
@@ -222,7 +311,11 @@ export function ItemSettings() {
           </ItemDescription>
         </ItemContent>
         <ItemActions>
-          <Switch accessibilityLabel="Automatic updates" checked={updates()} onChange={({ checked }) => updates.set(checked)} />
+          <Switch
+            accessibilityLabel="Automatic updates"
+            checked={updates()}
+            onChange={({ checked }) => updates.set(checked)}
+          />
         </ItemActions>
       </Item>
       <Separator />
@@ -239,7 +332,11 @@ export function ItemSettings() {
           </ItemDescription>
         </ItemContent>
         <ItemActions>
-          <Switch accessibilityLabel="Show previews" checked={previews()} onChange={({ checked }) => previews.set(checked)} />
+          <Switch
+            accessibilityLabel="Show previews"
+            checked={previews()}
+            onChange={({ checked }) => previews.set(checked)}
+          />
         </ItemActions>
       </Item>
     </ItemGroup>
@@ -247,7 +344,19 @@ export function ItemSettings() {
 }`,
 
   headerFooter: `import { Text, View } from "nsh";
-import { Badge, Button, Icon, Item, ItemActions, ItemContent, ItemDescription, ItemFooter, ItemHeader, ItemMedia, ItemTitle } from "nsh-ui";
+import {
+  Badge,
+  Button,
+  Icon,
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemFooter,
+  ItemHeader,
+  ItemMedia,
+  ItemTitle,
+} from "nsh-ui";
 
 export function ItemHeaderFooter() {
   return (
@@ -276,7 +385,9 @@ export function ItemHeaderFooter() {
           </Button>
         </ItemActions>
         <ItemFooter>
-          <Text class="text-xs text-muted-foreground">Deployed 2 hours ago</Text>
+          <Text class="text-xs text-muted-foreground">
+            Deployed 2 hours ago
+          </Text>
           <Button variant="link" size="sm">
             <Text>Roll back</Text>
           </Button>
@@ -287,7 +398,14 @@ export function ItemHeaderFooter() {
 }`,
 
   plain: `import { Text } from "nsh";
-import { Icon, Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "nsh-ui";
+import {
+  Icon,
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from "nsh-ui";
 
 export function ItemPlain() {
   return (
@@ -308,7 +426,15 @@ export function ItemPlain() {
 }`,
 
   dense: `import { Text } from "nsh";
-import { Icon, Item, ItemContent, ItemDescription, ItemMedia, ItemTitle, ThemeScope } from "nsh-ui";
+import {
+  Icon,
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+  ThemeScope,
+} from "nsh-ui";
 
 export function ItemDense() {
   return (

@@ -2,7 +2,20 @@
 
 export default {
   overview: `import { signal, Text, View } from "nsh";
-import { Button, Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, Input, type InputRef, Label } from "nsh-ui";
+import {
+  Button,
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Checkbox,
+  Input,
+  type InputRef,
+  Label,
+} from "nsh-ui";
 
 export function CardOverview() {
   const email = signal<InputRef>();
@@ -12,7 +25,9 @@ export function CardOverview() {
     <Card class="w-full sm:max-w-[380px]">
       <CardHeader>
         <CardTitle>Sign in</CardTitle>
-        <CardDescription>Enter your email below to sign in to your account.</CardDescription>
+        <CardDescription>
+          Enter your email below to sign in to your account.
+        </CardDescription>
         <CardAction>
           {/* The button is taller than the title's line: centered on it, not below it. */}
           <Button variant="link" size="sm" class="-my-1.5 px-0">
@@ -25,7 +40,12 @@ export function CardOverview() {
           <Label htmlFor={email()}>
             <Text>Email</Text>
           </Label>
-          <Input ref={email} placeholder="m@example.com" accessibilityLabel="Email" autoComplete="email" />
+          <Input
+            ref={email}
+            placeholder="m@example.com"
+            accessibilityLabel="Email"
+            autoComplete="email"
+          />
         </View>
         <View class="gap-2">
           <View class="flex-row items-center justify-between">
@@ -36,9 +56,17 @@ export function CardOverview() {
               Forgot your password?
             </Button>
           </View>
-          <Input ref={password} masked defaultValue="hunter22" accessibilityLabel="Password" />
+          <Input
+            ref={password}
+            masked
+            defaultValue="hunter22"
+            accessibilityLabel="Password"
+          />
         </View>
-        <Checkbox checked={remember()} onChange={(e) => remember.set(e.checked)}>
+        <Checkbox
+          checked={remember()}
+          onChange={(e) => remember.set(e.checked)}
+        >
           Remember me for 30 days
         </Checkbox>
       </CardContent>
@@ -51,11 +79,29 @@ export function CardOverview() {
 }`,
 
   figures: `import { Text, View } from "nsh";
-import { Badge, Card, CardAction, CardDescription, CardFooter, CardHeader, CardTitle } from "nsh-ui";
+import {
+  Badge,
+  Card,
+  CardAction,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "nsh-ui";
 
 const stats = [
-  { title: "Total revenue", value: "$15,231.89", note: "+20.1% from last month", trend: "+20.1%" },
-  { title: "Subscriptions", value: "+2,350", note: "+180.1% from last month", trend: "+180%" },
+  {
+    title: "Total revenue",
+    value: "$15,231.89",
+    note: "+20.1% from last month",
+    trend: "+20.1%",
+  },
+  {
+    title: "Subscriptions",
+    value: "+2,350",
+    note: "+180.1% from last month",
+    trend: "+180%",
+  },
 ];
 
 export function CardFigures() {
@@ -86,7 +132,16 @@ export function CardFigures() {
 }`,
 
   dividers: `import { signal, Text, View } from "nsh";
-import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Switch } from "nsh-ui";
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Switch,
+} from "nsh-ui";
 
 const messages = [
   { title: "Your call has been confirmed.", time: "1 hour ago" },
@@ -109,16 +164,26 @@ export function CardDividers() {
       <CardContent class="gap-4">
         <View class="flex-row items-center gap-4 rounded-md border border-border p-4">
           <View class="flex-1 gap-1">
-            <Text class="text-sm font-medium text-card-foreground">Push notifications</Text>
-            <Text class="text-sm text-muted-foreground">Send notifications to this device.</Text>
+            <Text class="text-sm font-medium text-card-foreground">
+              Push notifications
+            </Text>
+            <Text class="text-sm text-muted-foreground">
+              Send notifications to this device.
+            </Text>
           </View>
-          <Switch checked={push()} onChange={(e) => push.set(e.checked)} accessibilityLabel="Push notifications" />
+          <Switch
+            checked={push()}
+            onChange={(e) => push.set(e.checked)}
+            accessibilityLabel="Push notifications"
+          />
         </View>
         {messages.map((m) => (
           <View class="flex-row items-start gap-3">
             <View class="mt-1.5 size-2 rounded-full bg-primary" />
             <View class="flex-1 gap-1">
-              <Text class="text-sm font-medium text-card-foreground">{m.title}</Text>
+              <Text class="text-sm font-medium text-card-foreground">
+                {m.title}
+              </Text>
               <Text class="text-sm text-muted-foreground">{m.time}</Text>
             </View>
           </View>
@@ -134,7 +199,13 @@ export function CardDividers() {
 }`,
 
   plain: `import { Text, View } from "nsh";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "nsh-ui";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "nsh-ui";
 
 const projects = [
   { name: "acme-web", note: "Deployed 2 minutes ago" },
@@ -165,7 +236,14 @@ export function CardPlain() {
 }`,
 
   dense: `import { Text, View } from "nsh";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, ThemeScope } from "nsh-ui";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  ThemeScope,
+} from "nsh-ui";
 
 const projects = [
   { name: "acme-web", note: "Deployed 2 minutes ago" },
@@ -197,7 +275,9 @@ function ProjectsCard() {
 
 export function CardDense() {
   return (
-    <ThemeScope tokens={{ "card-shadow": 0, "card-padding": "16px", "card-gap": "12px" }}>
+    <ThemeScope
+      tokens={{ "card-shadow": 0, "card-padding": "16px", "card-gap": "12px" }}
+    >
       <ProjectsCard />
     </ThemeScope>
   );

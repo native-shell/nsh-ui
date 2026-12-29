@@ -14,21 +14,28 @@ export function ShimmerOverview() {
   effect(() => {
     round();
     untracked(() => step.set(0));
-    const timers = [1, 2, 3].map((n) => setTimeout(() => step.set(n), n * 2400));
+    const timers = [1, 2, 3].map((n) =>
+      setTimeout(() => step.set(n), n * 2400),
+    );
     return () => timers.forEach(clearTimeout);
   });
   const run = () => round.set(round() + 1);
   return (
     <View class="w-full sm:max-w-[440px] gap-4">
       <View class="self-end rounded-lg bg-secondary px-3 py-2">
-        <Text class="text-sm text-secondary-foreground">How did revenue change last quarter?</Text>
+        <Text class="text-sm text-secondary-foreground">
+          How did revenue change last quarter?
+        </Text>
       </View>
       <Card class="w-full">
         <CardContent class="gap-3">
           {step() < 3 ? (
             <Shimmer class="text-sm">{steps[step()]}</Shimmer>
           ) : (
-            <Text class="text-sm text-card-foreground">Revenue grew 12% over the quarter before, led by the new subscription plans.</Text>
+            <Text class="text-sm text-card-foreground">
+              Revenue grew 12% over the quarter before, led by the new
+              subscription plans.
+            </Text>
           )}
         </CardContent>
       </Card>
@@ -64,7 +71,9 @@ export function ShimmerMedium() {
     <View class="items-start gap-3">
       <Shimmer class="text-sm font-medium">Thinking…</Shimmer>
       <View class="w-[220px]">
-        <Shimmer class="text-sm">Reading the quarterly report and the notes from last week’s review…</Shimmer>
+        <Shimmer class="text-sm">
+          Reading the quarterly report and the notes from last week’s review…
+        </Shimmer>
       </View>
     </View>
   );

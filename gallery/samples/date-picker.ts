@@ -2,7 +2,15 @@
 
 export default {
   overview: `import { signal, Text, View } from "nsh";
-import { Button, DatePicker, type DatePickerValue, Input, Label, Select, type SelectItem } from "nsh-ui";
+import {
+  Button,
+  DatePicker,
+  type DatePickerValue,
+  Input,
+  Label,
+  Select,
+  type SelectItem,
+} from "nsh-ui";
 
 const rooms: SelectItem[] = [
   { value: "atlas", title: "Atlas (8 seats)" },
@@ -17,7 +25,9 @@ export function DatePickerOverview() {
     <View class="w-full sm:max-w-[420px] gap-5">
       <View class="gap-1">
         <Text class="text-sm font-medium text-foreground">New meeting</Text>
-        <Text class="text-sm text-muted-foreground">Everyone invited gets the time in their own zone.</Text>
+        <Text class="text-sm text-muted-foreground">
+          Everyone invited gets the time in their own zone.
+        </Text>
       </View>
       <View class="gap-2">
         <Label>
@@ -42,7 +52,13 @@ export function DatePickerOverview() {
           <Label>
             <Text>Room</Text>
           </Label>
-          <Select class="w-full" items={rooms} value={room()} onChange={(e) => room.set(e.value)} accessibilityLabel="Room" />
+          <Select
+            class="w-full"
+            items={rooms}
+            value={room()}
+            onChange={(e) => room.set(e.value)}
+            accessibilityLabel="Room"
+          />
         </View>
       </View>
       <View class="flex-row justify-end gap-2 pt-1">
@@ -67,9 +83,18 @@ export function DatePickerSizes() {
     <View class="gap-4">
       {sizes.map((size) => (
         <View class="flex-row flex-wrap items-center gap-3">
-          <DatePicker class="w-full sm:w-48" size={size} defaultValue="2026-11-26" accessibilityLabel={\`Date, \${size}\`} />
+          <DatePicker
+            class="w-full sm:w-48"
+            size={size}
+            defaultValue="2026-11-26"
+            accessibilityLabel={\`Date, \${size}\`}
+          />
           <View class="flex-1 min-w-32 sm:max-w-48">
-            <Input size={size} placeholder="Title" accessibilityLabel={\`Title, \${size}\`} />
+            <Input
+              size={size}
+              placeholder="Title"
+              accessibilityLabel={\`Title, \${size}\`}
+            />
           </View>
           <Button size={size}>
             <Text>Save</Text>
@@ -83,7 +108,13 @@ export function DatePickerSizes() {
   states: `import { Text, View } from "nsh";
 import { DatePicker, Label } from "nsh-ui";
 
-const states: { label: string; note: string; value?: string; invalid?: boolean; disabled?: boolean }[] = [
+const states: {
+  label: string;
+  note: string;
+  value?: string;
+  invalid?: boolean;
+  disabled?: boolean;
+}[] = [
   { label: "Start date", note: "Placeholder" },
   { label: "Due date", note: "With a value", value: "2026-12-15" },
   { label: "Delivery", note: "Invalid", invalid: true },
@@ -105,7 +136,9 @@ export function DatePickerStates() {
             disabled={s.disabled}
             accessibilityLabel={s.label}
           />
-          <Text class={\`text-xs \${s.invalid ? "text-destructive" : "text-muted-foreground"}\`}>
+          <Text
+            class={\`text-xs \${s.invalid ? "text-destructive" : "text-muted-foreground"}\`}
+          >
             {s.invalid ? "Pick a delivery day." : s.note}
           </Text>
         </View>
@@ -193,18 +226,37 @@ export function DatePickerHourCycle23() {
 }`,
 
   inDialog: `import { Text } from "nsh";
-import { Button, DatePicker, Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "nsh-ui";
+import {
+  Button,
+  DatePicker,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "nsh-ui";
 
 export function DatePickerInDialog() {
   return (
-    <Dialog trigger={<Button variant="outline"><Text>Move the deadline</Text></Button>}>
+    <Dialog
+      trigger={
+        <Button variant="outline">
+          <Text>Move the deadline</Text>
+        </Button>
+      }
+    >
       <DialogContent class="max-w-sm">
         <DialogHeader>
           <DialogTitle>
             <Text>Move the deadline</Text>
           </DialogTitle>
         </DialogHeader>
-        <DatePicker class="w-full" defaultValue="2026-11-20" accessibilityLabel="Deadline in a dialog" />
+        <DatePicker
+          class="w-full"
+          defaultValue="2026-11-20"
+          accessibilityLabel="Deadline in a dialog"
+        />
         <DialogFooter>
           <DialogClose>
             <Text>Cancel</Text>
@@ -219,18 +271,39 @@ export function DatePickerInDialog() {
 }`,
 
   periodInDialog: `import { Text } from "nsh";
-import { Button, DatePicker, Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "nsh-ui";
+import {
+  Button,
+  DatePicker,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "nsh-ui";
 
 export function DatePickerPeriodInDialog() {
   return (
-    <Dialog trigger={<Button variant="outline"><Text>Filter by period</Text></Button>}>
+    <Dialog
+      trigger={
+        <Button variant="outline">
+          <Text>Filter by period</Text>
+        </Button>
+      }
+    >
       <DialogContent class="max-w-sm">
         <DialogHeader>
           <DialogTitle>
             <Text>Filter by period</Text>
           </DialogTitle>
         </DialogHeader>
-        <DatePicker class="w-full" range confirm defaultValue={["2026-11-02", "2026-11-08"]} accessibilityLabel="Period in a dialog" />
+        <DatePicker
+          class="w-full"
+          range
+          confirm
+          defaultValue={["2026-11-02", "2026-11-08"]}
+          accessibilityLabel="Period in a dialog"
+        />
         <DialogFooter>
           <DialogClose>
             <Text>Cancel</Text>
@@ -258,7 +331,12 @@ export function DatePickerSheet() {
         "menu-sheet-title-font-weight": 600,
       }}
     >
-      <DatePicker class="w-full sm:w-48" defaultValue="2026-11-26" sheetTitle="Delivery date" accessibilityLabel="Delivery" />
+      <DatePicker
+        class="w-full sm:w-48"
+        defaultValue="2026-11-26"
+        sheetTitle="Delivery date"
+        accessibilityLabel="Delivery"
+      />
     </ThemeScope>
   );
 }`,
@@ -274,7 +352,13 @@ export function DatePickerSheetApply() {
         "menu-sheet-close-button-visible": 1,
       }}
     >
-      <DatePicker class="w-full sm:w-64" range confirm defaultValue={["2026-11-02", "2026-11-08"]} accessibilityLabel="Stay" />
+      <DatePicker
+        class="w-full sm:w-64"
+        range
+        confirm
+        defaultValue={["2026-11-02", "2026-11-08"]}
+        accessibilityLabel="Stay"
+      />
     </ThemeScope>
   );
 }`,
@@ -293,7 +377,10 @@ function addDays(iso: string, n: number): string {
 
 export function DatePickerPeriod() {
   const today = isoDate(new Date());
-  const period = signal<DatePickerValue>([addDays(today, 7), addDays(today, 20)]);
+  const period = signal<DatePickerValue>([
+    addDays(today, 7),
+    addDays(today, 20),
+  ]);
   const presets: DateRangePreset[] = [
     { label: "Today", value: today },
     { label: "Next 7 days", value: [today, addDays(today, 6)] },
@@ -366,7 +453,9 @@ export function DatePickerAnalytics() {
         />
       </View>
       <Text class="text-xs text-muted-foreground">
-        {Array.isArray(period()) ? \`Showing \${(period() as string[]).join(" to ")}\` : "No period"}
+        {Array.isArray(period())
+          ? \`Showing \${(period() as string[]).join(" to ")}\`
+          : "No period"}
       </Text>
     </View>
   );
@@ -386,9 +475,19 @@ export function DatePickerToolbar() {
         value={day()}
         onChange={(e) => day.set(e.value)}
         accessibilityLabel="Jump to date"
-        trigger={<Button variant="ghost" size="sm" iconOnly icon="calendar" accessibilityLabel="Jump to date" />}
+        trigger={
+          <Button
+            variant="ghost"
+            size="sm"
+            iconOnly
+            icon="calendar"
+            accessibilityLabel="Jump to date"
+          />
+        }
       />
-      <Text class="px-2 text-sm text-foreground">{typeof day() === "string" ? (day() as string) : ""}</Text>
+      <Text class="px-2 text-sm text-foreground">
+        {typeof day() === "string" ? (day() as string) : ""}
+      </Text>
     </View>
   );
 }`,

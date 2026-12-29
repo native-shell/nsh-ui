@@ -23,9 +23,13 @@ export function BadgeOverview() {
             <Icon name="check" />
             <Text>Open</Text>
           </Badge>
-          <Text class="text-xs text-muted-foreground">#1284 · opened 2 days ago</Text>
+          <Text class="text-xs text-muted-foreground">
+            #1284 · opened 2 days ago
+          </Text>
         </View>
-        <Text class="text-lg font-semibold tracking-tight text-foreground">The sidebar flickers while the window resizes</Text>
+        <Text class="text-lg font-semibold tracking-tight text-foreground">
+          The sidebar flickers while the window resizes
+        </Text>
         <View class="flex-row flex-wrap items-center gap-1.5">
           <Badge variant="destructive">
             <Text>bug</Text>
@@ -55,9 +59,19 @@ export function BadgeOverview() {
   statuses: `import { Text, View } from "nsh";
 import { Badge, type BadgeVariant } from "nsh-ui";
 
-const releases: { name: string; date: string; status: string; variant: BadgeVariant }[] = [
+const releases: {
+  name: string;
+  date: string;
+  status: string;
+  variant: BadgeVariant;
+}[] = [
   { name: "v2.4.0", date: "Today", status: "Published", variant: "default" },
-  { name: "v2.4.0-rc.2", date: "Yesterday", status: "Draft", variant: "secondary" },
+  {
+    name: "v2.4.0-rc.2",
+    date: "Yesterday",
+    status: "Draft",
+    variant: "secondary",
+  },
   { name: "v2.3.9", date: "Mar 12", status: "Failed", variant: "destructive" },
   { name: "v2.3.8", date: "Mar 4", status: "Archived", variant: "outline" },
 ];
@@ -66,7 +80,9 @@ export function BadgeStatuses() {
   return (
     <View class="w-full sm:max-w-[460px] self-center rounded-lg border border-border">
       {releases.map((r, i) => (
-        <View class={\`flex-row items-center gap-3 px-4 py-3 \${i > 0 ? "border-t border-border" : ""}\`}>
+        <View
+          class={\`flex-row items-center gap-3 px-4 py-3 \${i > 0 ? "border-t border-border" : ""}\`}
+        >
           <Text class="flex-1 font-mono text-sm text-foreground">{r.name}</Text>
           <Text class="text-sm text-muted-foreground">{r.date}</Text>
           <View class="w-24 items-end">
@@ -83,19 +99,51 @@ export function BadgeStatuses() {
   tints: `import { Text, View } from "nsh";
 import { Badge, type BadgeVariant } from "nsh-ui";
 
-const tickets: { id: string; title: string; status: string; variant: BadgeVariant }[] = [
-  { id: "#1042", title: "Refund request", status: "Resolved", variant: "success" },
-  { id: "#1041", title: "Address change", status: "Waiting", variant: "warning" },
-  { id: "#1040", title: "Card not received", status: "In progress", variant: "info" },
-  { id: "#1039", title: "Duplicate charge", status: "Escalated", variant: "destructive" },
-  { id: "#1038", title: "Password reset", status: "Closed", variant: "secondary" },
+const tickets: {
+  id: string;
+  title: string;
+  status: string;
+  variant: BadgeVariant;
+}[] = [
+  {
+    id: "#1042",
+    title: "Refund request",
+    status: "Resolved",
+    variant: "success",
+  },
+  {
+    id: "#1041",
+    title: "Address change",
+    status: "Waiting",
+    variant: "warning",
+  },
+  {
+    id: "#1040",
+    title: "Card not received",
+    status: "In progress",
+    variant: "info",
+  },
+  {
+    id: "#1039",
+    title: "Duplicate charge",
+    status: "Escalated",
+    variant: "destructive",
+  },
+  {
+    id: "#1038",
+    title: "Password reset",
+    status: "Closed",
+    variant: "secondary",
+  },
 ];
 
 export function BadgeTints() {
   return (
     <View class="w-full sm:max-w-[460px] self-center rounded-lg border border-border">
       {tickets.map((r, i) => (
-        <View class={\`flex-row items-center gap-3 px-4 py-3 \${i > 0 ? "border-t border-border" : ""}\`}>
+        <View
+          class={\`flex-row items-center gap-3 px-4 py-3 \${i > 0 ? "border-t border-border" : ""}\`}
+        >
           <Text class="font-mono text-sm text-muted-foreground">{r.id}</Text>
           <Text class="flex-1 text-sm text-foreground">{r.title}</Text>
           <View class="w-24 items-end">
@@ -112,19 +160,51 @@ export function BadgeTints() {
   dot: `import { Text, View } from "nsh";
 import { Badge, type BadgeVariant } from "nsh-ui";
 
-const tickets: { id: string; title: string; status: string; variant: BadgeVariant }[] = [
-  { id: "#1042", title: "Refund request", status: "Resolved", variant: "success" },
-  { id: "#1041", title: "Address change", status: "Waiting", variant: "warning" },
-  { id: "#1040", title: "Card not received", status: "In progress", variant: "info" },
-  { id: "#1039", title: "Duplicate charge", status: "Escalated", variant: "destructive" },
-  { id: "#1038", title: "Password reset", status: "Closed", variant: "secondary" },
+const tickets: {
+  id: string;
+  title: string;
+  status: string;
+  variant: BadgeVariant;
+}[] = [
+  {
+    id: "#1042",
+    title: "Refund request",
+    status: "Resolved",
+    variant: "success",
+  },
+  {
+    id: "#1041",
+    title: "Address change",
+    status: "Waiting",
+    variant: "warning",
+  },
+  {
+    id: "#1040",
+    title: "Card not received",
+    status: "In progress",
+    variant: "info",
+  },
+  {
+    id: "#1039",
+    title: "Duplicate charge",
+    status: "Escalated",
+    variant: "destructive",
+  },
+  {
+    id: "#1038",
+    title: "Password reset",
+    status: "Closed",
+    variant: "secondary",
+  },
 ];
 
 export function BadgeDot() {
   return (
     <View class="w-full sm:max-w-[460px] self-center rounded-lg border border-border">
       {tickets.map((r, i) => (
-        <View class={\`flex-row items-center gap-3 px-4 py-3 \${i > 0 ? "border-t border-border" : ""}\`}>
+        <View
+          class={\`flex-row items-center gap-3 px-4 py-3 \${i > 0 ? "border-t border-border" : ""}\`}
+        >
           <Text class="font-mono text-sm text-muted-foreground">{r.id}</Text>
           <Text class="flex-1 text-sm text-foreground">{r.title}</Text>
           <View class="w-28">
@@ -177,7 +257,10 @@ export function BadgeCounts() {
           <Text class="text-sm text-foreground">{item.label}</Text>
           <View class="justify-center">
             <If when={item.count}>
-              <Badge variant={item.label === "Mentions" ? "default" : "secondary"} class="px-1 tabular-nums">
+              <Badge
+                variant={item.label === "Mentions" ? "default" : "secondary"}
+                class="px-1 tabular-nums"
+              >
                 <Text>{item.count}</Text>
               </Badge>
             </If>

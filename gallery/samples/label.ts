@@ -2,7 +2,13 @@
 
 export default {
   overview: `import { signal, Text, View } from "nsh";
-import { Input, type InputRef, Label, Textarea, type TextareaRef } from "nsh-ui";
+import {
+  Input,
+  type InputRef,
+  Label,
+  Textarea,
+  type TextareaRef,
+} from "nsh-ui";
 
 export function LabelOverview() {
   const name = signal<InputRef>();
@@ -14,22 +20,37 @@ export function LabelOverview() {
         <Label htmlFor={name()}>
           <Text>Project name</Text>
         </Label>
-        <Input ref={name} placeholder="Acme Web" accessibilityLabel="Project name" />
+        <Input
+          ref={name}
+          placeholder="Acme Web"
+          accessibilityLabel="Project name"
+        />
       </View>
       <View class="gap-2">
         <Label htmlFor={slug()}>
           <Text>Address</Text>
           <Text class="font-normal text-muted-foreground">acme.app/</Text>
         </Label>
-        <Input ref={slug} placeholder="acme-web" autoCapitalize="none" accessibilityLabel="Address" />
+        <Input
+          ref={slug}
+          placeholder="acme-web"
+          autoCapitalize="none"
+          accessibilityLabel="Address"
+        />
       </View>
       <View class="gap-2">
         <Label htmlFor={about()}>
           <Text>Description</Text>
         </Label>
-        <Textarea ref={about} placeholder="What the project is for" accessibilityLabel="Description" />
+        <Textarea
+          ref={about}
+          placeholder="What the project is for"
+          accessibilityLabel="Description"
+        />
       </View>
-      <Text class="text-xs text-muted-foreground">Press a label: its field takes the focus.</Text>
+      <Text class="text-xs text-muted-foreground">
+        Press a label: its field takes the focus.
+      </Text>
     </View>
   );
 }`,
@@ -61,7 +82,11 @@ export function LabelWithElements() {
   lineHeight: `import { Text, View } from "nsh";
 import { Label } from "nsh-ui";
 
-const lineHeightSamples = ["Typography gjpqy", "显示名称", "表示名 · 표시 이름"];
+const lineHeightSamples = [
+  "Typography gjpqy",
+  "显示名称",
+  "表示名 · 표시 이름",
+];
 
 export function LabelLineHeight() {
   return (
@@ -89,9 +114,18 @@ export function LabelLocked() {
         <Label htmlFor={field()} disabled={locked()}>
           <Text>Account ID</Text>
         </Label>
-        <Input ref={field} disabled={locked()} defaultValue="ACC-20931" accessibilityLabel="Account ID" />
+        <Input
+          ref={field}
+          disabled={locked()}
+          defaultValue="ACC-20931"
+          accessibilityLabel="Account ID"
+        />
       </View>
-      <Switch checked={!locked()} onChange={(e) => locked.set(!e.checked)} size="sm">
+      <Switch
+        checked={!locked()}
+        onChange={(e) => locked.set(!e.checked)}
+        size="sm"
+      >
         <Text>Allow editing</Text>
       </Switch>
     </View>

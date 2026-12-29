@@ -2,7 +2,15 @@
 
 export default {
   overview: `import { Text } from "nsh";
-import { AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "nsh-ui";
+import {
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "nsh-ui";
 
 export function AlertDialogOverview() {
   return (
@@ -12,7 +20,10 @@ export function AlertDialogOverview() {
           <Text>Are you absolutely sure?</Text>
         </AlertDialogTitle>
         <AlertDialogDescription>
-          <Text>This action cannot be undone. This will permanently delete your account and remove your data from our servers.</Text>
+          <Text>
+            This action cannot be undone. This will permanently delete your
+            account and remove your data from our servers.
+          </Text>
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
@@ -28,7 +39,17 @@ export function AlertDialogOverview() {
 }`,
 
   small: `import { Text, View } from "nsh";
-import { AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogMedia, AlertDialogTitle, Icon } from "nsh-ui";
+import {
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogMedia,
+  AlertDialogTitle,
+  Icon,
+} from "nsh-ui";
 
 function DeleteFilesPanel() {
   return (
@@ -65,7 +86,17 @@ export function AlertDialogSmall() {
 }`,
 
   medium: `import { Text } from "nsh";
-import { AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogMedia, AlertDialogTitle, Icon } from "nsh-ui";
+import {
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogMedia,
+  AlertDialogTitle,
+  Icon,
+} from "nsh-ui";
 
 export function AlertDialogMedium() {
   return (
@@ -94,25 +125,49 @@ export function AlertDialogMedium() {
 }`,
 
   open: `import { signal, Text, View } from "nsh";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogMedia, AlertDialogTitle, Button, Icon, toast } from "nsh-ui";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogMedia,
+  AlertDialogTitle,
+  Button,
+  Icon,
+  toast,
+} from "nsh-ui";
 
 function ShowDialog() {
   return (
-    <AlertDialog trigger={<Button variant="outline"><Text>Show dialog</Text></Button>}>
+    <AlertDialog
+      trigger={
+        <Button variant="outline">
+          <Text>Show dialog</Text>
+        </Button>
+      }
+    >
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
             <Text>Are you absolutely sure?</Text>
           </AlertDialogTitle>
           <AlertDialogDescription>
-            <Text>This action cannot be undone. This will permanently delete your account and remove your data from our servers.</Text>
+            <Text>
+              This action cannot be undone. This will permanently delete your
+              account and remove your data from our servers.
+            </Text>
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>
             <Text>Cancel</Text>
           </AlertDialogCancel>
-          <AlertDialogAction onPress={() => toast("Account deleted", { kind: "success" })}>
+          <AlertDialogAction
+            onPress={() => toast("Account deleted", { kind: "success" })}
+          >
             <Text>Continue</Text>
           </AlertDialogAction>
         </AlertDialogFooter>
@@ -123,7 +178,13 @@ function ShowDialog() {
 
 function DeleteDialog() {
   return (
-    <AlertDialog trigger={<Button variant="destructive" icon="trash-2"><Text>Delete files</Text></Button>}>
+    <AlertDialog
+      trigger={
+        <Button variant="destructive" icon="trash-2">
+          <Text>Delete files</Text>
+        </Button>
+      }
+    >
       <AlertDialogContent size="sm">
         <AlertDialogHeader>
           <AlertDialogMedia>
@@ -142,7 +203,11 @@ function DeleteDialog() {
           </AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
-            onPress={() => toast("3 files deleted", { action: { id: "undo", label: "Undo" } })}
+            onPress={() =>
+              toast("3 files deleted", {
+                action: { id: "undo", label: "Undo" },
+              })
+            }
           >
             <Text>Delete</Text>
           </AlertDialogAction>
@@ -170,7 +235,11 @@ function SlowActionDialog() {
           open.set(e.open);
         }
       }}
-      trigger={<Button variant="outline"><Text>Sign out everywhere</Text></Button>}
+      trigger={
+        <Button variant="outline">
+          <Text>Sign out everywhere</Text>
+        </Button>
+      }
     >
       <AlertDialogContent>
         <AlertDialogHeader>
@@ -178,7 +247,10 @@ function SlowActionDialog() {
             <Text>Sign out of every device?</Text>
           </AlertDialogTitle>
           <AlertDialogDescription>
-            <Text>You will need to sign in again on your phone and your other computers.</Text>
+            <Text>
+              You will need to sign in again on your phone and your other
+              computers.
+            </Text>
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -205,26 +277,55 @@ export function AlertDialogOpen() {
 }`,
 
   bottomSheet: `import { Text } from "nsh";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, Button, ThemeScope, toast } from "nsh-ui";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  Button,
+  ThemeScope,
+  toast,
+} from "nsh-ui";
 
 export function AlertDialogBottomSheet() {
   return (
-    <ThemeScope tokens={{ "dialog-presentation": 1, "sheet-radius": "16px", "sheet-footer-layout": 2 }}>
-      <AlertDialog trigger={<Button variant="outline"><Text>Remove device</Text></Button>}>
+    <ThemeScope
+      tokens={{
+        "dialog-presentation": 1,
+        "sheet-radius": "16px",
+        "sheet-footer-layout": 2,
+      }}
+    >
+      <AlertDialog
+        trigger={
+          <Button variant="outline">
+            <Text>Remove device</Text>
+          </Button>
+        }
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
               <Text>Remove this device?</Text>
             </AlertDialogTitle>
             <AlertDialogDescription>
-              <Text>It will be signed out and need a new code to sign in again.</Text>
+              <Text>
+                It will be signed out and need a new code to sign in again.
+              </Text>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>
               <Text>Cancel</Text>
             </AlertDialogCancel>
-            <AlertDialogAction variant="destructive" onPress={() => toast("Device removed")}>
+            <AlertDialogAction
+              variant="destructive"
+              onPress={() => toast("Device removed")}
+            >
               <Text>Remove</Text>
             </AlertDialogAction>
           </AlertDialogFooter>

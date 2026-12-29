@@ -2,7 +2,16 @@
 
 export default {
   overview: `import { Text, View } from "nsh";
-import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Icon } from "nsh-ui";
+import {
+  Button,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  Icon,
+} from "nsh-ui";
 
 export function EmptyOverview() {
   return (
@@ -15,7 +24,10 @@ export function EmptyOverview() {
           <Text>No projects yet</Text>
         </EmptyTitle>
         <EmptyDescription>
-          <Text>You haven't created any projects yet. Get started by creating your first project.</Text>
+          <Text>
+            You haven't created any projects yet. Get started by creating your
+            first project.
+          </Text>
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
@@ -38,7 +50,13 @@ export function EmptyOverview() {
   icon: `import { Text } from "nsh";
 import { Icon } from "nsh-icon";
 import { Inbox } from "nsh-icon-lucide";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "nsh-ui";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "nsh-ui";
 
 export function EmptyIcon() {
   return (
@@ -59,7 +77,17 @@ export function EmptyIcon() {
 }`,
 
   avatars: `import { Text } from "nsh";
-import { Avatar, AvatarGroup, Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "nsh-ui";
+import {
+  Avatar,
+  AvatarGroup,
+  Button,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "nsh-ui";
 
 const team = ["Sofia Davis", "Jackson Lee", "Isabella Nguyen"];
 
@@ -91,7 +119,16 @@ export function EmptyAvatars() {
 }`,
 
   noResults: `import { Text } from "nsh";
-import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Icon } from "nsh-ui";
+import {
+  Button,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  Icon,
+} from "nsh-ui";
 
 export function EmptyNoResults() {
   return (
@@ -117,7 +154,16 @@ export function EmptyNoResults() {
 }`,
 
   firstRun: `import { Text } from "nsh";
-import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Icon } from "nsh-ui";
+import {
+  Button,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  Icon,
+} from "nsh-ui";
 
 export function EmptyFirstRun() {
   return (
@@ -130,7 +176,9 @@ export function EmptyFirstRun() {
           <Text>Build your first dashboard</Text>
         </EmptyTitle>
         <EmptyDescription>
-          <Text>Dashboards gather the charts you check every day in one place.</Text>
+          <Text>
+            Dashboards gather the charts you check every day in one place.
+          </Text>
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
@@ -145,7 +193,15 @@ export function EmptyFirstRun() {
   missingPermission: `import { Text } from "nsh";
 import { Icon } from "nsh-icon";
 import { Lock } from "nsh-icon-lucide";
-import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "nsh-ui";
+import {
+  Button,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "nsh-ui";
 
 export function EmptyMissingPermission() {
   return (
@@ -173,7 +229,15 @@ export function EmptyMissingPermission() {
   offline: `import { Text } from "nsh";
 import { Icon } from "nsh-icon";
 import { CloudOff } from "nsh-icon-lucide";
-import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "nsh-ui";
+import {
+  Button,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "nsh-ui";
 
 export function EmptyOffline() {
   return (
@@ -199,7 +263,16 @@ export function EmptyOffline() {
 }`,
 
   bordered: `import { Text } from "nsh";
-import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Icon } from "nsh-ui";
+import {
+  Button,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  Icon,
+} from "nsh-ui";
 
 export function EmptyBordered() {
   return (
@@ -225,7 +298,14 @@ export function EmptyBordered() {
 }`,
 
   filled: `import { Text } from "nsh";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Icon } from "nsh-ui";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  Icon,
+} from "nsh-ui";
 
 export function EmptyFilled() {
   return (
@@ -246,7 +326,19 @@ export function EmptyFilled() {
 }`,
 
   inCard: `import { Text } from "nsh";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Icon } from "nsh-ui";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  Icon,
+} from "nsh-ui";
 
 export function EmptyInCard() {
   return (
@@ -279,7 +371,16 @@ export function EmptyInCard() {
 }`,
 
   plain: `import { Text } from "nsh";
-import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Icon } from "nsh-ui";
+import {
+  Button,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  Icon,
+} from "nsh-ui";
 
 export function EmptyPlain() {
   return (
@@ -305,7 +406,17 @@ export function EmptyPlain() {
 }`,
 
   dense: `import { Text } from "nsh";
-import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Icon, ThemeScope } from "nsh-ui";
+import {
+  Button,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  Icon,
+  ThemeScope,
+} from "nsh-ui";
 
 function PanelEmpty() {
   return (

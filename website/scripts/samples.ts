@@ -1,7 +1,8 @@
 // Writes the code the gallery shows under its examples (`gallery/samples/<page>.ts`) from the pages
 // themselves, so it cannot differ from what runs above it. An example is a `Demo` with
 // `code={samples.<name>}`; its code is a module of its own: the `Demo`'s children (or the function they are, where
-// they are one of the page's), what they use of the function around them and of the page, and the imports.
+// they are one of the page's), what they use of the function around them and of the page, and the imports, laid out
+// by Prettier.
 //
 // What is the gallery's and no app's is written as an app would: `Demo` and `Row` as the `View` they lay out as,
 // `Glyph` as `nsh-icon`'s `Icon`, and what differs on a phone or a narrow window (`narrow`, `framed`, `edge`, `pad`)
@@ -14,6 +15,7 @@
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
+import { format } from 'prettier';
 import ts from 'typescript';
 
 const gallery = join(import.meta.dir, '../../gallery');
@@ -419,6 +421,8 @@ const modules = new Map<string, string>();
 for (const file of readdirSync(join(gallery, 'pages')).filter((f) => f.endsWith('.tsx')).sort()) {
   const page = basename(file, '.tsx');
   const samples = samplesOf(page);
+  // The pages' lines are wider than the box the code is read in, which would scroll sideways.
+  for (const [name, code] of samples) samples.set(name, (await format(code, { parser: 'typescript', printWidth: 80 })).trimEnd());
   if (samples.size === 0) continue;
   for (const [name, code] of samples) modules.set(`${page}-${name}.tsx`, code);
   const entries = [...samples].map(([name, code]) => `  ${name}: ${literal(code)},\n`).join('\n');

@@ -2,30 +2,42 @@
 
 export default {
   overview: `import { signal, Text, View } from "nsh";
-import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "nsh-ui";
+import {
+  Accordion,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
+} from "nsh-ui";
 
 const faq = [
   {
     value: "shipping",
     title: "What are your shipping options?",
-    answer: "Standard delivery takes 5–7 business days, express 2–3. Orders over $50 ship free.",
+    answer:
+      "Standard delivery takes 5–7 business days, express 2–3. Orders over $50 ship free.",
   },
   {
     value: "returns",
     title: "What is your return policy?",
-    answer: "Return any item within 30 days in its original packaging for a full refund.",
+    answer:
+      "Return any item within 30 days in its original packaging for a full refund.",
   },
   {
     value: "support",
     title: "How do I reach support?",
-    answer: "Write to us from the Help menu; we answer within one business day.",
+    answer:
+      "Write to us from the Help menu; we answer within one business day.",
   },
 ];
 
 function Faq(props: { open: string[]; disabled?: string; all?: boolean }) {
   const open = signal(props.open);
   return (
-    <Accordion value={open()} onChange={({ value }) => open.set(value)} disabled={props.all ?? false}>
+    <Accordion
+      value={open()}
+      onChange={({ value }) => open.set(value)}
+      disabled={props.all ?? false}
+    >
       {faq.map((q) => (
         <AccordionItem value={q.value} disabled={q.value === props.disabled}>
           <AccordionTrigger>
@@ -49,30 +61,42 @@ export function AccordionOverview() {
 }`,
 
   single: `import { signal, Text, View } from "nsh";
-import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "nsh-ui";
+import {
+  Accordion,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
+} from "nsh-ui";
 
 const faq = [
   {
     value: "shipping",
     title: "What are your shipping options?",
-    answer: "Standard delivery takes 5–7 business days, express 2–3. Orders over $50 ship free.",
+    answer:
+      "Standard delivery takes 5–7 business days, express 2–3. Orders over $50 ship free.",
   },
   {
     value: "returns",
     title: "What is your return policy?",
-    answer: "Return any item within 30 days in its original packaging for a full refund.",
+    answer:
+      "Return any item within 30 days in its original packaging for a full refund.",
   },
   {
     value: "support",
     title: "How do I reach support?",
-    answer: "Write to us from the Help menu; we answer within one business day.",
+    answer:
+      "Write to us from the Help menu; we answer within one business day.",
   },
 ];
 
 function Faq(props: { open: string[]; disabled?: string; all?: boolean }) {
   const open = signal(props.open);
   return (
-    <Accordion value={open()} onChange={({ value }) => open.set(value)} disabled={props.all ?? false}>
+    <Accordion
+      value={open()}
+      onChange={({ value }) => open.set(value)}
+      disabled={props.all ?? false}
+    >
       {faq.map((q) => (
         <AccordionItem value={q.value} disabled={q.value === props.disabled}>
           <AccordionTrigger>
@@ -96,18 +120,35 @@ export function AccordionSingle() {
 }`,
 
   multiple: `import { signal, Text, View } from "nsh";
-import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "nsh-ui";
+import {
+  Accordion,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
+} from "nsh-ui";
 
 const filters = [
-  { value: "price", title: "Price", options: ["Under $25", "$25 to $50", "Over $50"] },
+  {
+    value: "price",
+    title: "Price",
+    options: ["Under $25", "$25 to $50", "Over $50"],
+  },
   { value: "brand", title: "Brand", options: ["Acme", "Globex", "Initech"] },
-  { value: "rating", title: "Rating", options: ["4 stars and up", "3 stars and up"] },
+  {
+    value: "rating",
+    title: "Rating",
+    options: ["4 stars and up", "3 stars and up"],
+  },
 ];
 
 function Filters() {
   const open = signal(["price", "brand"]);
   return (
-    <Accordion multiple value={open()} onChange={({ value }) => open.set(value)}>
+    <Accordion
+      multiple
+      value={open()}
+      onChange={({ value }) => open.set(value)}
+    >
       {filters.map((f) => (
         <AccordionItem value={f.value}>
           <AccordionTrigger>
@@ -133,30 +174,42 @@ export function AccordionMultiple() {
 }`,
 
   disabledItem: `import { signal, Text, View } from "nsh";
-import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "nsh-ui";
+import {
+  Accordion,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
+} from "nsh-ui";
 
 const faq = [
   {
     value: "shipping",
     title: "What are your shipping options?",
-    answer: "Standard delivery takes 5–7 business days, express 2–3. Orders over $50 ship free.",
+    answer:
+      "Standard delivery takes 5–7 business days, express 2–3. Orders over $50 ship free.",
   },
   {
     value: "returns",
     title: "What is your return policy?",
-    answer: "Return any item within 30 days in its original packaging for a full refund.",
+    answer:
+      "Return any item within 30 days in its original packaging for a full refund.",
   },
   {
     value: "support",
     title: "How do I reach support?",
-    answer: "Write to us from the Help menu; we answer within one business day.",
+    answer:
+      "Write to us from the Help menu; we answer within one business day.",
   },
 ];
 
 function Faq(props: { open: string[]; disabled?: string; all?: boolean }) {
   const open = signal(props.open);
   return (
-    <Accordion value={open()} onChange={({ value }) => open.set(value)} disabled={props.all ?? false}>
+    <Accordion
+      value={open()}
+      onChange={({ value }) => open.set(value)}
+      disabled={props.all ?? false}
+    >
       {faq.map((q) => (
         <AccordionItem value={q.value} disabled={q.value === props.disabled}>
           <AccordionTrigger>
@@ -180,30 +233,42 @@ export function AccordionDisabledItem() {
 }`,
 
   disabled: `import { signal, Text, View } from "nsh";
-import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "nsh-ui";
+import {
+  Accordion,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
+} from "nsh-ui";
 
 const faq = [
   {
     value: "shipping",
     title: "What are your shipping options?",
-    answer: "Standard delivery takes 5–7 business days, express 2–3. Orders over $50 ship free.",
+    answer:
+      "Standard delivery takes 5–7 business days, express 2–3. Orders over $50 ship free.",
   },
   {
     value: "returns",
     title: "What is your return policy?",
-    answer: "Return any item within 30 days in its original packaging for a full refund.",
+    answer:
+      "Return any item within 30 days in its original packaging for a full refund.",
   },
   {
     value: "support",
     title: "How do I reach support?",
-    answer: "Write to us from the Help menu; we answer within one business day.",
+    answer:
+      "Write to us from the Help menu; we answer within one business day.",
   },
 ];
 
 function Faq(props: { open: string[]; disabled?: string; all?: boolean }) {
   const open = signal(props.open);
   return (
-    <Accordion value={open()} onChange={({ value }) => open.set(value)} disabled={props.all ?? false}>
+    <Accordion
+      value={open()}
+      onChange={({ value }) => open.set(value)}
+      disabled={props.all ?? false}
+    >
       {faq.map((q) => (
         <AccordionItem value={q.value} disabled={q.value === props.disabled}>
           <AccordionTrigger>
@@ -227,7 +292,15 @@ export function AccordionDisabled() {
 }`,
 
   richContent: `import { signal, Text, View } from "nsh";
-import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger, Badge, Button, Switch } from "nsh-ui";
+import {
+  Accordion,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
+  Badge,
+  Button,
+  Switch,
+} from "nsh-ui";
 
 function Settings() {
   const open = signal(["notifications"]);
@@ -243,16 +316,28 @@ function Settings() {
           <View class="flex-row items-center justify-between gap-4">
             <View class="flex-1 gap-0.5">
               <Text class="font-medium">Email</Text>
-              <Text class="text-muted-foreground">A summary of the day's activity.</Text>
+              <Text class="text-muted-foreground">
+                A summary of the day's activity.
+              </Text>
             </View>
-            <Switch checked={email()} onChange={(e) => email.set(e.checked)} accessibilityLabel="Email" />
+            <Switch
+              checked={email()}
+              onChange={(e) => email.set(e.checked)}
+              accessibilityLabel="Email"
+            />
           </View>
           <View class="flex-row items-center justify-between gap-4">
             <View class="flex-1 gap-0.5">
               <Text class="font-medium">Push</Text>
-              <Text class="text-muted-foreground">Mentions and replies, as they come.</Text>
+              <Text class="text-muted-foreground">
+                Mentions and replies, as they come.
+              </Text>
             </View>
-            <Switch checked={push()} onChange={(e) => push.set(e.checked)} accessibilityLabel="Push" />
+            <Switch
+              checked={push()}
+              onChange={(e) => push.set(e.checked)}
+              accessibilityLabel="Push"
+            />
           </View>
         </AccordionPanel>
       </AccordionItem>
@@ -264,7 +349,10 @@ function Settings() {
           </Badge>
         </AccordionTrigger>
         <AccordionPanel class="items-start gap-3">
-          <Text class="text-muted-foreground">Your plan renews on 1 January. Change it or the card it is paid with at any time.</Text>
+          <Text class="text-muted-foreground">
+            Your plan renews on 1 January. Change it or the card it is paid with
+            at any time.
+          </Text>
           <Button size="sm" variant="outline">
             <Text>Manage plan</Text>
           </Button>
@@ -283,32 +371,47 @@ export function AccordionRichContent() {
 }`,
 
   cards: `import { signal, Text, View } from "nsh";
-import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "nsh-ui";
+import {
+  Accordion,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
+} from "nsh-ui";
 
 const faq = [
   {
     value: "shipping",
     title: "What are your shipping options?",
-    answer: "Standard delivery takes 5–7 business days, express 2–3. Orders over $50 ship free.",
+    answer:
+      "Standard delivery takes 5–7 business days, express 2–3. Orders over $50 ship free.",
   },
   {
     value: "returns",
     title: "What is your return policy?",
-    answer: "Return any item within 30 days in its original packaging for a full refund.",
+    answer:
+      "Return any item within 30 days in its original packaging for a full refund.",
   },
   {
     value: "support",
     title: "How do I reach support?",
-    answer: "Write to us from the Help menu; we answer within one business day.",
+    answer:
+      "Write to us from the Help menu; we answer within one business day.",
   },
 ];
 
 function Carded() {
   const open = signal(["shipping"]);
   return (
-    <Accordion value={open()} onChange={({ value }) => open.set(value)} class="gap-2">
+    <Accordion
+      value={open()}
+      onChange={({ value }) => open.set(value)}
+      class="gap-2"
+    >
       {faq.map((q) => (
-        <AccordionItem value={q.value} class="rounded-lg border border-border px-4 last:border-b">
+        <AccordionItem
+          value={q.value}
+          class="rounded-lg border border-border px-4 last:border-b"
+        >
           <AccordionTrigger>
             <Text>{q.title}</Text>
           </AccordionTrigger>
@@ -330,30 +433,43 @@ export function AccordionCards() {
 }`,
 
   tokens: `import { signal, Text, View } from "nsh";
-import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger, ThemeScope } from "nsh-ui";
+import {
+  Accordion,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
+  ThemeScope,
+} from "nsh-ui";
 
 const faq = [
   {
     value: "shipping",
     title: "What are your shipping options?",
-    answer: "Standard delivery takes 5–7 business days, express 2–3. Orders over $50 ship free.",
+    answer:
+      "Standard delivery takes 5–7 business days, express 2–3. Orders over $50 ship free.",
   },
   {
     value: "returns",
     title: "What is your return policy?",
-    answer: "Return any item within 30 days in its original packaging for a full refund.",
+    answer:
+      "Return any item within 30 days in its original packaging for a full refund.",
   },
   {
     value: "support",
     title: "How do I reach support?",
-    answer: "Write to us from the Help menu; we answer within one business day.",
+    answer:
+      "Write to us from the Help menu; we answer within one business day.",
   },
 ];
 
 function Faq(props: { open: string[]; disabled?: string; all?: boolean }) {
   const open = signal(props.open);
   return (
-    <Accordion value={open()} onChange={({ value }) => open.set(value)} disabled={props.all ?? false}>
+    <Accordion
+      value={open()}
+      onChange={({ value }) => open.set(value)}
+      disabled={props.all ?? false}
+    >
       {faq.map((q) => (
         <AccordionItem value={q.value} disabled={q.value === props.disabled}>
           <AccordionTrigger>
@@ -370,7 +486,12 @@ function Faq(props: { open: string[]; disabled?: string; all?: boolean }) {
 
 export function AccordionTokens() {
   return (
-    <ThemeScope tokens={{ "accordion-trigger-padding-y": "10px", "accordion-trigger-icon-foreground": "#2563eb" }}>
+    <ThemeScope
+      tokens={{
+        "accordion-trigger-padding-y": "10px",
+        "accordion-trigger-icon-foreground": "#2563eb",
+      }}
+    >
       <View class="w-full sm:w-[320px]">
         <Faq open={["shipping"]} />
       </View>

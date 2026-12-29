@@ -2,14 +2,27 @@
 
 export default {
   sizes: `import { Text, View } from "nsh";
-import { type Size, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "nsh-ui";
+import {
+  type Size,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
 
 const invoices = [
   { id: "INV-001", status: "Paid", method: "Credit card", amount: "$250.00" },
   { id: "INV-002", status: "Pending", method: "PayPal", amount: "$150.00" },
-  { id: "INV-003", status: "Unpaid", method: "Bank transfer", amount: "$350.00" },
+  {
+    id: "INV-003",
+    status: "Unpaid",
+    method: "Bank transfer",
+    amount: "$350.00",
+  },
   { id: "INV-004", status: "Paid", method: "Credit card", amount: "$450.00" },
   { id: "INV-005", status: "Paid", method: "PayPal", amount: "$550.00" },
 ];
@@ -65,7 +78,14 @@ export function TableSizes() {
 }`,
 
   stickyHeader: `import { Scroll, Text, View } from "nsh";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "nsh-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "nsh-ui";
 
 const trades = Array.from({ length: 24 }, (_, i) => ({
   time: \`09:\${String(30 + i).padStart(2, "0")}\`,
@@ -120,12 +140,27 @@ export function TableStickyHeader() {
 }`,
 
   overview: `import { Text, View } from "nsh";
-import { Badge, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "nsh-ui";
+import {
+  Badge,
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "nsh-ui";
 
 const invoices = [
   { id: "INV-001", status: "Paid", method: "Credit card", amount: "$250.00" },
   { id: "INV-002", status: "Pending", method: "PayPal", amount: "$150.00" },
-  { id: "INV-003", status: "Unpaid", method: "Bank transfer", amount: "$350.00" },
+  {
+    id: "INV-003",
+    status: "Unpaid",
+    method: "Bank transfer",
+    amount: "$350.00",
+  },
   { id: "INV-004", status: "Paid", method: "Credit card", amount: "$450.00" },
   { id: "INV-005", status: "Paid", method: "PayPal", amount: "$550.00" },
 ];
@@ -137,7 +172,8 @@ const col = {
   amount: "w-[96px] flex-none items-end",
 };
 
-const statusVariant = (s: string) => (s === "Paid" ? "secondary" : s === "Pending" ? "outline" : "destructive");
+const statusVariant = (s: string) =>
+  s === "Paid" ? "secondary" : s === "Pending" ? "outline" : "destructive";
 
 export function TableOverview() {
   return (
@@ -198,12 +234,25 @@ export function TableOverview() {
 }`,
 
   pick: `import { signal, Text, View } from "nsh";
-import { Checkbox, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "nsh-ui";
+import {
+  Checkbox,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "nsh-ui";
 
 const invoices = [
   { id: "INV-001", status: "Paid", method: "Credit card", amount: "$250.00" },
   { id: "INV-002", status: "Pending", method: "PayPal", amount: "$150.00" },
-  { id: "INV-003", status: "Unpaid", method: "Bank transfer", amount: "$350.00" },
+  {
+    id: "INV-003",
+    status: "Unpaid",
+    method: "Bank transfer",
+    amount: "$350.00",
+  },
   { id: "INV-004", status: "Paid", method: "Credit card", amount: "$450.00" },
   { id: "INV-005", status: "Paid", method: "PayPal", amount: "$550.00" },
 ];
@@ -218,7 +267,8 @@ const col = {
 export function TablePick() {
   const picked = signal<string[]>(["INV-002"]);
   const all = () => picked().length === invoices.length;
-  const toggle = (id: string, on: boolean) => picked.set(on ? [...picked(), id] : picked().filter((x) => x !== id));
+  const toggle = (id: string, on: boolean) =>
+    picked.set(on ? [...picked(), id] : picked().filter((x) => x !== id));
   return (
     <View class="w-full sm:max-w-[560px] self-center gap-3">
       <Table accessibilityLabel="Invoices to export">
@@ -229,7 +279,9 @@ export function TablePick() {
                 accessibilityLabel="Select all"
                 checked={all()}
                 indeterminate={picked().length > 0 && !all()}
-                onChange={(e) => picked.set(e.checked ? invoices.map((i) => i.id) : [])}
+                onChange={(e) =>
+                  picked.set(e.checked ? invoices.map((i) => i.id) : [])
+                }
               />
             </TableHead>
             <TableHead class={col.invoice}>
@@ -272,7 +324,18 @@ export function TablePick() {
 }`,
 
   actions: `import { Text, View } from "nsh";
-import { Button, DropdownMenu, DropdownMenuItem, DropdownMenuSeparator, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "nsh-ui";
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "nsh-ui";
 
 const members = [
   { name: "Sofia Davis", email: "sofia@example.com", role: "Owner" },
@@ -313,7 +376,13 @@ export function TableActions() {
               <TableCell class="w-[48px] flex-none items-end">
                 <DropdownMenu
                   trigger={
-                    <Button variant="ghost" size="sm" iconOnly icon="ellipsis" accessibilityLabel={\`Actions for \${m.name}\`} />
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      iconOnly
+                      icon="ellipsis"
+                      accessibilityLabel={\`Actions for \${m.name}\`}
+                    />
                   }
                 >
                   <DropdownMenuItem icon="settings">
@@ -337,12 +406,38 @@ export function TableActions() {
 }`,
 
   wide: `import { Scroll, Text, View } from "nsh";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Tooltip } from "nsh-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Tooltip,
+} from "nsh-ui";
 
 const refunds = [
-  { id: "RF-1042", date: "Mar 04", customer: "Sofia Davis", note: "Duplicate charge on the March invoice, refunded to the card on file", amount: "$250.00" },
-  { id: "RF-1043", date: "Mar 06", customer: "Jackson Lee", note: "Order cancelled before shipping", amount: "$89.00" },
-  { id: "RF-1044", date: "Mar 09", customer: "Isabella Nguyen", note: "Partial refund: two of five items arrived damaged and were returned by courier", amount: "$120.50" },
+  {
+    id: "RF-1042",
+    date: "Mar 04",
+    customer: "Sofia Davis",
+    note: "Duplicate charge on the March invoice, refunded to the card on file",
+    amount: "$250.00",
+  },
+  {
+    id: "RF-1043",
+    date: "Mar 06",
+    customer: "Jackson Lee",
+    note: "Order cancelled before shipping",
+    amount: "$89.00",
+  },
+  {
+    id: "RF-1044",
+    date: "Mar 09",
+    customer: "Isabella Nguyen",
+    note: "Partial refund: two of five items arrived damaged and were returned by courier",
+    amount: "$120.50",
+  },
 ];
 
 const wide = {
@@ -390,7 +485,10 @@ export function TableWide() {
                   <TableCell class={wide.customer}>
                     <Text>{r.customer}</Text>
                   </TableCell>
-                  <TableCell class={wide.note} tooltip={<Tooltip>{r.note}</Tooltip>}>
+                  <TableCell
+                    class={wide.note}
+                    tooltip={<Tooltip>{r.note}</Tooltip>}
+                  >
                     <Text class="text-muted-foreground">{r.note}</Text>
                   </TableCell>
                   <TableCell class={wide.amount}>

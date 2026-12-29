@@ -5,9 +5,21 @@ export default {
 import { Badge, Separator, Switch } from "nsh-ui";
 
 const settings = [
-  { id: "sync", title: "Sync across devices", description: "Your settings follow you to every signed-in device." },
-  { id: "updates", title: "Install updates automatically", description: "Restart when you are ready; nothing is lost." },
-  { id: "beta", title: "Try features early", description: "Turn on what is still being built. It may change." },
+  {
+    id: "sync",
+    title: "Sync across devices",
+    description: "Your settings follow you to every signed-in device.",
+  },
+  {
+    id: "updates",
+    title: "Install updates automatically",
+    description: "Restart when you are ready; nothing is lost.",
+  },
+  {
+    id: "beta",
+    title: "Try features early",
+    description: "Turn on what is still being built. It may change.",
+  },
 ];
 
 export function SwitchOverview() {
@@ -22,7 +34,9 @@ export function SwitchOverview() {
           <View class="flex-row items-center gap-6 p-4">
             <View class="flex-1 gap-1">
               <View class="h-5 flex-row items-center gap-2">
-                <Text class="text-sm font-medium text-card-foreground">{s.title}</Text>
+                <Text class="text-sm font-medium text-card-foreground">
+                  {s.title}
+                </Text>
                 <If when={s.id === "beta"}>
                   <Badge variant="outline">
                     <Text>Beta</Text>
@@ -34,7 +48,11 @@ export function SwitchOverview() {
             <Switch
               checked={on().includes(s.id)}
               accessibilityLabel={s.title}
-              onChange={(e) => on.set(e.checked ? [...on(), s.id] : on().filter((x) => x !== s.id))}
+              onChange={(e) =>
+                on.set(
+                  e.checked ? [...on(), s.id] : on().filter((x) => x !== s.id),
+                )
+              }
             />
           </View>
         </View>
@@ -62,7 +80,13 @@ export function SwitchStates() {
           <Switch
             checked={on().includes(s.label)}
             disabled={s.disabled}
-            onChange={(e) => on.set(e.checked ? [...on(), s.label] : on().filter((x) => x !== s.label))}
+            onChange={(e) =>
+              on.set(
+                e.checked
+                  ? [...on(), s.label]
+                  : on().filter((x) => x !== s.label),
+              )
+            }
           >
             <Text>{s.label}</Text>
           </Switch>
@@ -85,10 +109,18 @@ export function SwitchSizes() {
       {sizes.map((size) => (
         <View class="flex-row flex-wrap items-center gap-3">
           <View class="flex-row items-center gap-8">
-            <Switch size={size} checked={on()} onChange={(e) => on.set(e.checked)}>
+            <Switch
+              size={size}
+              checked={on()}
+              onChange={(e) => on.set(e.checked)}
+            >
               <Text>Airplane mode</Text>
             </Switch>
-            <Switch size={size} checked={bluetooth()} onChange={(e) => bluetooth.set(e.checked)}>
+            <Switch
+              size={size}
+              checked={bluetooth()}
+              onChange={(e) => bluetooth.set(e.checked)}
+            >
               <Text>Bluetooth</Text>
             </Switch>
           </View>
@@ -121,14 +153,27 @@ import { Switch } from "nsh-ui";
 export function SwitchLabelFirst() {
   const wifi = signal(true);
   return (
-    <Switch checked={wifi()} onChange={(e) => wifi.set(e.checked)} class="flex-row-reverse">
+    <Switch
+      checked={wifi()}
+      onChange={(e) => wifi.set(e.checked)}
+      class="flex-row-reverse"
+    >
       <Text>Wi-Fi</Text>
     </Switch>
   );
 }`,
 
   flags: `import { signal, Text, View } from "nsh";
-import { Badge, Switch, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "nsh-ui";
+import {
+  Badge,
+  Switch,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "nsh-ui";
 
 const flags = [
   { name: "new-checkout", env: "Production", on: true },
@@ -170,7 +215,13 @@ export function SwitchFlags() {
                   size="sm"
                   checked={on().includes(f.name)}
                   accessibilityLabel={f.name}
-                  onChange={(e) => on.set(e.checked ? [...on(), f.name] : on().filter((x) => x !== f.name))}
+                  onChange={(e) =>
+                    on.set(
+                      e.checked
+                        ? [...on(), f.name]
+                        : on().filter((x) => x !== f.name),
+                    )
+                  }
                 />
               </TableCell>
             </TableRow>

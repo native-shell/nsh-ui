@@ -2,7 +2,15 @@
 
 export default {
   overview: `import { signal, Text, View } from "nsh";
-import { Button, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, FilterChip, Input } from "nsh-ui";
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  FilterChip,
+  Input,
+} from "nsh-ui";
 
 const statuses = ["Open", "Waiting", "Resolved", "Closed"];
 
@@ -14,10 +22,15 @@ export function FilterChipOverview() {
   const status = signal<string | null>("Open");
   const owners_ = signal<string[]>([]);
   const period = signal<string | null>(null);
-  const applied = () => (status() ? 1 : 0) + (owners_().length ? 1 : 0) + (period() ? 1 : 0);
+  const applied = () =>
+    (status() ? 1 : 0) + (owners_().length ? 1 : 0) + (period() ? 1 : 0);
   const ownerText = () => {
     const o = owners_();
-    return o.length === 0 ? null : o.length === 1 ? o[0] : \`\${o.length} selected\`;
+    return o.length === 0
+      ? null
+      : o.length === 1
+        ? o[0]
+        : \`\${o.length} selected\`;
   };
   return (
     <View class="w-full sm:max-w-[640px] gap-3">
@@ -27,9 +40,18 @@ export function FilterChipOverview() {
         </View>
         <DropdownMenu
           align="start"
-          trigger={<FilterChip label="Status" valueText={status()} onClear={() => status.set(null)} />}
+          trigger={
+            <FilterChip
+              label="Status"
+              valueText={status()}
+              onClear={() => status.set(null)}
+            />
+          }
         >
-          <DropdownMenuRadioGroup value={status() ?? ""} onChange={(e) => status.set(e.value)}>
+          <DropdownMenuRadioGroup
+            value={status() ?? ""}
+            onChange={(e) => status.set(e.value)}
+          >
             {statuses.map((s) => (
               <DropdownMenuRadioItem value={s}>
                 <Text>{s}</Text>
@@ -39,12 +61,24 @@ export function FilterChipOverview() {
         </DropdownMenu>
         <DropdownMenu
           align="start"
-          trigger={<FilterChip label="Owner" valueText={ownerText()} onClear={() => owners_.set([])} />}
+          trigger={
+            <FilterChip
+              label="Owner"
+              valueText={ownerText()}
+              onClear={() => owners_.set([])}
+            />
+          }
         >
           {owners.map((o) => (
             <DropdownMenuCheckboxItem
               checked={owners_().includes(o)}
-              onChange={(e) => owners_.set(e.checked ? [...owners_(), o] : owners_().filter((x) => x !== o))}
+              onChange={(e) =>
+                owners_.set(
+                  e.checked
+                    ? [...owners_(), o]
+                    : owners_().filter((x) => x !== o),
+                )
+              }
             >
               <Text>{o}</Text>
             </DropdownMenuCheckboxItem>
@@ -52,9 +86,18 @@ export function FilterChipOverview() {
         </DropdownMenu>
         <DropdownMenu
           align="start"
-          trigger={<FilterChip label="Created" valueText={period()} onClear={() => period.set(null)} />}
+          trigger={
+            <FilterChip
+              label="Created"
+              valueText={period()}
+              onClear={() => period.set(null)}
+            />
+          }
         >
-          <DropdownMenuRadioGroup value={period() ?? ""} onChange={(e) => period.set(e.value)}>
+          <DropdownMenuRadioGroup
+            value={period() ?? ""}
+            onChange={(e) => period.set(e.value)}
+          >
             {periods.map((p) => (
               <DropdownMenuRadioItem value={p}>
                 <Text>{p}</Text>
@@ -77,7 +120,9 @@ export function FilterChipOverview() {
         ) : null}
       </View>
       <Text class="text-sm text-muted-foreground">
-        {applied() === 0 ? "All tickets" : \`\${applied()} filter\${applied() > 1 ? "s" : ""} applied\`}
+        {applied() === 0
+          ? "All tickets"
+          : \`\${applied()} filter\${applied() > 1 ? "s" : ""} applied\`}
       </Text>
     </View>
   );
@@ -102,7 +147,9 @@ export function FilterChipNotApplied() {
   cleanable: `import { FilterChip } from "nsh-ui";
 
 export function FilterChipCleanable() {
-  return <FilterChip label="Period" valueText="Last 30 days" cleanable={false} />;
+  return (
+    <FilterChip label="Period" valueText="Last 30 days" cleanable={false} />
+  );
 }`,
 
   sizes: `import { View } from "nsh";

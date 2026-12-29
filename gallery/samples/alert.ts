@@ -2,7 +2,13 @@
 
 export default {
   overview: `import { Text, View } from "nsh";
-import { Alert, AlertAction, AlertDescription, AlertTitle, Button } from "nsh-ui";
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+  Button,
+} from "nsh-ui";
 
 export function AlertOverview() {
   return (
@@ -20,7 +26,10 @@ export function AlertOverview() {
           <Text>Payment failed</Text>
         </AlertTitle>
         <AlertDescription>
-          <Text>Your card was declined. Update your billing details to keep your plan.</Text>
+          <Text>
+            Your card was declined. Update your billing details to keep your
+            plan.
+          </Text>
         </AlertDescription>
         <AlertAction>
           <Button size="xs" variant="outline">
@@ -175,7 +184,13 @@ export function AlertParagraphs() {
 }`,
 
   button: `import { Text } from "nsh";
-import { Alert, AlertAction, AlertDescription, AlertTitle, Button } from "nsh-ui";
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+  Button,
+} from "nsh-ui";
 
 export function AlertButton() {
   return (
@@ -205,7 +220,13 @@ export function AlertClose() {
         <Text>Invitation sent</Text>
       </AlertTitle>
       <AlertAction>
-        <Button size="xs" variant="ghost" iconOnly icon="x" accessibilityLabel="Dismiss" />
+        <Button
+          size="xs"
+          variant="ghost"
+          iconOnly
+          icon="x"
+          accessibilityLabel="Dismiss"
+        />
       </AlertAction>
     </Alert>
   );

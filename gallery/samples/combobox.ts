@@ -31,8 +31,12 @@ export function ComboboxOverview() {
   return (
     <View class="w-full sm:max-w-[380px] gap-5 rounded-xl border border-border bg-card p-6">
       <View class="gap-1">
-        <Text class="text-base font-semibold text-card-foreground">New project</Text>
-        <Text class="text-sm text-muted-foreground">Pick a framework and where it runs. Type to filter.</Text>
+        <Text class="text-base font-semibold text-card-foreground">
+          New project
+        </Text>
+        <Text class="text-sm text-muted-foreground">
+          Pick a framework and where it runs. Type to filter.
+        </Text>
       </View>
       <View class="gap-2">
         <Label>
@@ -131,7 +135,9 @@ export function ComboboxTags() {
         }}
         accessibilityLabel="Topics"
       />
-      <Text class="text-xs text-muted-foreground">Type a topic that is not listed, then Enter.</Text>
+      <Text class="text-xs text-muted-foreground">
+        Type a topic that is not listed, then Enter.
+      </Text>
     </View>
   );
 }`,
@@ -166,7 +172,9 @@ export function ComboboxFolder() {
         placeholder="Choose or name a folder"
         accessibilityLabel="Folder"
       />
-      <Text class="text-xs text-muted-foreground">A new name makes a folder and moves it there.</Text>
+      <Text class="text-xs text-muted-foreground">
+        A new name makes a folder and moves it there.
+      </Text>
     </View>
   );
 }`,
@@ -175,17 +183,37 @@ export function ComboboxFolder() {
 import { Combobox, Label, type SelectItem } from "nsh-ui";
 
 const airports: SelectItem[] = [
-  ["sfo", "San Francisco (SFO)"], ["sjc", "San José (SJC)"], ["san", "San Diego (SAN)"], ["scl", "Santiago (SCL)"],
-  ["gru", "São Paulo (GRU)"], ["sin", "Singapore (SIN)"], ["icn", "Seoul (ICN)"], ["syd", "Sydney (SYD)"],
-  ["pvg", "Shanghai (PVG)"], ["hnd", "Tokyo (HND)"], ["ist", "İstanbul (IST)"], ["zrh", "Zürich (ZRH)"],
-  ["lhr", "London (LHR)"], ["cdg", "Paris (CDG)"], ["fra", "Frankfurt (FRA)"], ["muc", "München (MUC)"],
-  ["dxb", "Dubai (DXB)"], ["hkg", "Hong Kong (HKG)"], ["lax", "Los Angeles (LAX)"], ["jfk", "New York (JFK)"],
-  ["kef", "Reykjavík (KEF)"], ["ams", "Amsterdam (AMS)"],
+  ["sfo", "San Francisco (SFO)"],
+  ["sjc", "San José (SJC)"],
+  ["san", "San Diego (SAN)"],
+  ["scl", "Santiago (SCL)"],
+  ["gru", "São Paulo (GRU)"],
+  ["sin", "Singapore (SIN)"],
+  ["icn", "Seoul (ICN)"],
+  ["syd", "Sydney (SYD)"],
+  ["pvg", "Shanghai (PVG)"],
+  ["hnd", "Tokyo (HND)"],
+  ["ist", "İstanbul (IST)"],
+  ["zrh", "Zürich (ZRH)"],
+  ["lhr", "London (LHR)"],
+  ["cdg", "Paris (CDG)"],
+  ["fra", "Frankfurt (FRA)"],
+  ["muc", "München (MUC)"],
+  ["dxb", "Dubai (DXB)"],
+  ["hkg", "Hong Kong (HKG)"],
+  ["lax", "Los Angeles (LAX)"],
+  ["jfk", "New York (JFK)"],
+  ["kef", "Reykjavík (KEF)"],
+  ["ams", "Amsterdam (AMS)"],
 ].map(([value, title]) => ({ value, title }));
 
 function withRecent(recent: string[]): SelectItem[] {
-  const first = recent.flatMap((v) => airports.filter((a) => a.value === v)).map((a) => ({ ...a, group: "Recent" }));
-  const rest = airports.filter((a) => !recent.includes(a.value)).map((a) => ({ ...a, group: "All airports" }));
+  const first = recent
+    .flatMap((v) => airports.filter((a) => a.value === v))
+    .map((a) => ({ ...a, group: "Recent" }));
+  const rest = airports
+    .filter((a) => !recent.includes(a.value))
+    .map((a) => ({ ...a, group: "All airports" }));
   return [...first, ...rest];
 }
 
@@ -204,13 +232,20 @@ export function ComboboxRecent() {
         value={airport()}
         onChange={(e) => {
           airport.set(e.value);
-          recent.set([...e.value, ...recent().filter((v) => !e.value.includes(v))].slice(0, 3));
+          recent.set(
+            [...e.value, ...recent().filter((v) => !e.value.includes(v))].slice(
+              0,
+              3,
+            ),
+          );
         }}
         placeholder="Search airports"
         cleanable
         accessibilityLabel="Flying from"
       />
-      <Text class="text-xs text-muted-foreground">Open it with nothing typed: the last three come first.</Text>
+      <Text class="text-xs text-muted-foreground">
+        Open it with nothing typed: the last three come first.
+      </Text>
     </View>
   );
 }`,
@@ -235,10 +270,19 @@ export function ComboboxSizes() {
       {sizes.map((size) => (
         <View class="flex-row flex-wrap items-center gap-3">
           <View class="w-full sm:w-52">
-            <Combobox size={size} items={frameworks} placeholder="Framework" accessibilityLabel={\`Framework, \${size}\`} />
+            <Combobox
+              size={size}
+              items={frameworks}
+              placeholder="Framework"
+              accessibilityLabel={\`Framework, \${size}\`}
+            />
           </View>
           <View class="flex-1 min-w-32 sm:max-w-48">
-            <Input size={size} placeholder="Project name" accessibilityLabel={\`Project name, \${size}\`} />
+            <Input
+              size={size}
+              placeholder="Project name"
+              accessibilityLabel={\`Project name, \${size}\`}
+            />
           </View>
           <Button size={size}>
             <Text>Create</Text>
@@ -267,7 +311,11 @@ const regions: SelectItem[] = [
 export function ComboboxGrouped() {
   return (
     <View class="w-full sm:max-w-[280px]">
-      <Combobox items={regions} placeholder="Select a region" accessibilityLabel="Region" />
+      <Combobox
+        items={regions}
+        placeholder="Select a region"
+        accessibilityLabel="Region"
+      />
     </View>
   );
 }`,
@@ -276,23 +324,80 @@ export function ComboboxGrouped() {
 import { Combobox, type SelectItem } from "nsh-ui";
 
 const countries: SelectItem[] = [
-  "Argentina", "Australia", "Austria", "Belgium", "Brazil", "Canada", "Chile", "China", "Colombia", "Czechia",
-  "Denmark", "Egypt", "Finland", "France", "Germany", "Greece", "Hungary", "India", "Indonesia", "Ireland", "Israel",
-  "Italy", "Japan", "Kenya", "Malaysia", "Mexico", "Netherlands", "New Zealand", "Nigeria", "Norway", "Peru",
-  "Philippines", "Poland", "Portugal", "Singapore", "South Africa", "South Korea", "Spain", "Sweden", "Switzerland",
-  "Thailand", "Turkey", "Ukraine", "United Kingdom", "United States", "Vietnam",
+  "Argentina",
+  "Australia",
+  "Austria",
+  "Belgium",
+  "Brazil",
+  "Canada",
+  "Chile",
+  "China",
+  "Colombia",
+  "Czechia",
+  "Denmark",
+  "Egypt",
+  "Finland",
+  "France",
+  "Germany",
+  "Greece",
+  "Hungary",
+  "India",
+  "Indonesia",
+  "Ireland",
+  "Israel",
+  "Italy",
+  "Japan",
+  "Kenya",
+  "Malaysia",
+  "Mexico",
+  "Netherlands",
+  "New Zealand",
+  "Nigeria",
+  "Norway",
+  "Peru",
+  "Philippines",
+  "Poland",
+  "Portugal",
+  "Singapore",
+  "South Africa",
+  "South Korea",
+  "Spain",
+  "Sweden",
+  "Switzerland",
+  "Thailand",
+  "Turkey",
+  "Ukraine",
+  "United Kingdom",
+  "United States",
+  "Vietnam",
 ].map((c) => ({ value: c.toLowerCase().replace(/ /g, "-"), title: c }));
 
 export function ComboboxLong() {
   return (
     <View class="w-full sm:max-w-[280px]">
-      <Combobox items={countries} placeholder="Select a country" cleanable accessibilityLabel="Country" />
+      <Combobox
+        items={countries}
+        placeholder="Select a country"
+        cleanable
+        accessibilityLabel="Country"
+      />
     </View>
   );
 }`,
 
   inDialog: `import { Text, View } from "nsh";
-import { Button, Combobox, Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, Label, type SelectItem } from "nsh-ui";
+import {
+  Button,
+  Combobox,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Label,
+  type SelectItem,
+} from "nsh-ui";
 
 const labels: SelectItem[] = [
   { value: "bug", title: "Bug" },
@@ -305,7 +410,13 @@ const labels: SelectItem[] = [
 
 export function ComboboxInDialog() {
   return (
-    <Dialog trigger={<Button variant="outline"><Text>Label the issue</Text></Button>}>
+    <Dialog
+      trigger={
+        <Button variant="outline">
+          <Text>Label the issue</Text>
+        </Button>
+      }
+    >
       <DialogContent class="max-w-sm">
         <DialogHeader>
           <DialogTitle>
@@ -316,7 +427,13 @@ export function ComboboxInDialog() {
           <Label>
             <Text>Labels</Text>
           </Label>
-          <Combobox class="w-full" multiple items={labels} defaultValue={["bug"]} accessibilityLabel="Labels in a dialog" />
+          <Combobox
+            class="w-full"
+            multiple
+            items={labels}
+            defaultValue={["bug"]}
+            accessibilityLabel="Labels in a dialog"
+          />
         </View>
         <DialogFooter>
           <DialogClose>
@@ -359,15 +476,24 @@ export function ComboboxStates() {
           placeholder="Required"
           accessibilityLabel="Owner"
         />
-        <Text class={\`text-xs \${owner().length === 0 ? "text-destructive" : "text-muted-foreground"}\`}>
-          {owner().length === 0 ? "Choose one to go on." : "Invalid until chosen"}
+        <Text
+          class={\`text-xs \${owner().length === 0 ? "text-destructive" : "text-muted-foreground"}\`}
+        >
+          {owner().length === 0
+            ? "Choose one to go on."
+            : "Invalid until chosen"}
         </Text>
       </View>
       <View class="flex-1 min-w-44 gap-2">
         <Label disabled>
           <Text>Locked</Text>
         </Label>
-        <Combobox items={frameworks} defaultValue={["next"]} disabled accessibilityLabel="Locked" />
+        <Combobox
+          items={frameworks}
+          defaultValue={["next"]}
+          disabled
+          accessibilityLabel="Locked"
+        />
         <Text class="text-xs text-muted-foreground">Disabled</Text>
       </View>
       <View class="flex-1 min-w-44 gap-2">
@@ -391,12 +517,28 @@ export function ComboboxStates() {
 import { Combobox, Label, type SelectItem } from "nsh-ui";
 
 const airports: SelectItem[] = [
-  ["sfo", "San Francisco (SFO)"], ["sjc", "San José (SJC)"], ["san", "San Diego (SAN)"], ["scl", "Santiago (SCL)"],
-  ["gru", "São Paulo (GRU)"], ["sin", "Singapore (SIN)"], ["icn", "Seoul (ICN)"], ["syd", "Sydney (SYD)"],
-  ["pvg", "Shanghai (PVG)"], ["hnd", "Tokyo (HND)"], ["ist", "İstanbul (IST)"], ["zrh", "Zürich (ZRH)"],
-  ["lhr", "London (LHR)"], ["cdg", "Paris (CDG)"], ["fra", "Frankfurt (FRA)"], ["muc", "München (MUC)"],
-  ["dxb", "Dubai (DXB)"], ["hkg", "Hong Kong (HKG)"], ["lax", "Los Angeles (LAX)"], ["jfk", "New York (JFK)"],
-  ["kef", "Reykjavík (KEF)"], ["ams", "Amsterdam (AMS)"],
+  ["sfo", "San Francisco (SFO)"],
+  ["sjc", "San José (SJC)"],
+  ["san", "San Diego (SAN)"],
+  ["scl", "Santiago (SCL)"],
+  ["gru", "São Paulo (GRU)"],
+  ["sin", "Singapore (SIN)"],
+  ["icn", "Seoul (ICN)"],
+  ["syd", "Sydney (SYD)"],
+  ["pvg", "Shanghai (PVG)"],
+  ["hnd", "Tokyo (HND)"],
+  ["ist", "İstanbul (IST)"],
+  ["zrh", "Zürich (ZRH)"],
+  ["lhr", "London (LHR)"],
+  ["cdg", "Paris (CDG)"],
+  ["fra", "Frankfurt (FRA)"],
+  ["muc", "München (MUC)"],
+  ["dxb", "Dubai (DXB)"],
+  ["hkg", "Hong Kong (HKG)"],
+  ["lax", "Los Angeles (LAX)"],
+  ["jfk", "New York (JFK)"],
+  ["kef", "Reykjavík (KEF)"],
+  ["ams", "Amsterdam (AMS)"],
 ].map(([value, title]) => ({ value, title }));
 
 export function ComboboxMatching() {
@@ -404,7 +546,9 @@ export function ComboboxMatching() {
   const query = signal(platform.desktop ? "san" : "");
   const picked = signal<string[]>(["sin"]);
   return (
-    <View class={\`w-full sm:max-w-[340px] gap-2 \${platform.desktop ? "min-h-[300px]" : ""}\`}>
+    <View
+      class={\`w-full sm:max-w-[340px] gap-2 \${platform.desktop ? "min-h-[300px]" : ""}\`}
+    >
       <Label>
         <Text>Destinations</Text>
       </Label>

@@ -16,7 +16,11 @@ export function TextareaOverview() {
         </Label>
         <View class="flex-row flex-wrap gap-1">
           {["Bug", "Idea", "Question"].map((t) => (
-            <Button size="xs" variant={topic() === t ? "secondary" : "ghost"} onPress={() => topic.set(t)}>
+            <Button
+              size="xs"
+              variant={topic() === t ? "secondary" : "ghost"}
+              onPress={() => topic.set(t)}
+            >
               <Text>{t}</Text>
             </Button>
           ))}
@@ -51,8 +55,16 @@ export function TextareaSizes() {
       {sizes.map((size) => (
         <View class="flex-1 min-w-40 gap-2">
           <Text class="text-xs text-muted-foreground">{size}</Text>
-          <Input size={size} placeholder="Title" accessibilityLabel={\`Title, \${size}\`} />
-          <Textarea size={size} placeholder="Notes" accessibilityLabel={\`Notes, \${size}\`} />
+          <Input
+            size={size}
+            placeholder="Title"
+            accessibilityLabel={\`Title, \${size}\`}
+          />
+          <Textarea
+            size={size}
+            placeholder="Notes"
+            accessibilityLabel={\`Notes, \${size}\`}
+          />
         </View>
       ))}
     </View>
@@ -62,10 +74,32 @@ export function TextareaSizes() {
   states: `import { Text, View } from "nsh";
 import { Label, Textarea } from "nsh-ui";
 
-const states: { label: string; note: string; value: string; invalid?: boolean; readonly?: boolean; disabled?: boolean }[] = [
-  { label: "Summary", note: "At least 20 characters.", value: "Too short", invalid: true },
-  { label: "Build log", note: "Read-only: focusable, selectable", value: "✓ compiled 214 files\\n✓ 38 tests passed", readonly: true },
-  { label: "Notes", note: "Disabled", value: "Archived with the project.", disabled: true },
+const states: {
+  label: string;
+  note: string;
+  value: string;
+  invalid?: boolean;
+  readonly?: boolean;
+  disabled?: boolean;
+}[] = [
+  {
+    label: "Summary",
+    note: "At least 20 characters.",
+    value: "Too short",
+    invalid: true,
+  },
+  {
+    label: "Build log",
+    note: "Read-only: focusable, selectable",
+    value: "✓ compiled 214 files\\n✓ 38 tests passed",
+    readonly: true,
+  },
+  {
+    label: "Notes",
+    note: "Disabled",
+    value: "Archived with the project.",
+    disabled: true,
+  },
 ];
 
 export function TextareaStates() {
@@ -84,7 +118,11 @@ export function TextareaStates() {
               disabled={s.disabled}
               accessibilityLabel={s.label}
             />
-            <Text class={\`text-xs \${s.invalid ? "text-destructive" : "text-muted-foreground"}\`}>{s.note}</Text>
+            <Text
+              class={\`text-xs \${s.invalid ? "text-destructive" : "text-muted-foreground"}\`}
+            >
+              {s.note}
+            </Text>
           </View>
         </View>
       ))}
@@ -100,7 +138,9 @@ export function TextareaCapped() {
     <View class="w-full sm:max-w-64">
       <Textarea
         class="max-h-28"
-        defaultValue={"Monday: plan\\nTuesday: build\\nWednesday: review\\nThursday: fix\\nFriday: ship\\nSaturday: rest\\nSunday: rest"}
+        defaultValue={
+          "Monday: plan\\nTuesday: build\\nWednesday: review\\nThursday: fix\\nFriday: ship\\nSaturday: rest\\nSunday: rest"
+        }
         accessibilityLabel="Capped"
       />
     </View>
@@ -113,7 +153,11 @@ import { Textarea } from "nsh-ui";
 export function TextareaFixed() {
   return (
     <View class="w-full sm:max-w-64">
-      <Textarea class="h-32" placeholder="Fixed at 128" accessibilityLabel="Fixed" />
+      <Textarea
+        class="h-32"
+        placeholder="Fixed at 128"
+        accessibilityLabel="Fixed"
+      />
     </View>
   );
 }`,
@@ -168,8 +212,14 @@ export function TextareaComposer() {
     <View class="w-full sm:max-w-[440px] self-center gap-3">
       <View class="gap-2">
         {sent().map((m, i) => (
-          <View class={\`max-w-[80%] rounded-lg px-3 py-2 \${i === 0 ? "self-start bg-muted" : "self-end bg-primary"}\`}>
-            <Text class={\`text-sm \${i === 0 ? "text-foreground" : "text-primary-foreground"}\`}>{m}</Text>
+          <View
+            class={\`max-w-[80%] rounded-lg px-3 py-2 \${i === 0 ? "self-start bg-muted" : "self-end bg-primary"}\`}
+          >
+            <Text
+              class={\`text-sm \${i === 0 ? "text-foreground" : "text-primary-foreground"}\`}
+            >
+              {m}
+            </Text>
           </View>
         ))}
       </View>

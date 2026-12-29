@@ -3,7 +3,14 @@
 export default {
   overview: `import { signal, Text, View } from "nsh";
 import { Icon } from "nsh-icon";
-import { AlignCenter, AlignLeft, AlignRight, Bold, Italic, Underline } from "nsh-icon-lucide";
+import {
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
+  Bold,
+  Italic,
+  Underline,
+} from "nsh-icon-lucide";
 import { ToggleGroup, ToggleGroupItem } from "nsh-ui";
 
 const aligns = [
@@ -26,7 +33,11 @@ export function ToggleGroupOverview() {
       style().includes("bold") ? "font-semibold" : "",
       style().includes("italic") ? "italic" : "",
       style().includes("underline") ? "underline" : "",
-      align() === "center" ? "text-center" : align() === "right" ? "text-right" : "text-left",
+      align() === "center"
+        ? "text-center"
+        : align() === "right"
+          ? "text-right"
+          : "text-left",
     ].join(" ");
   return (
     <View class="w-full sm:max-w-[460px] rounded-xl border border-border bg-card">
@@ -59,9 +70,12 @@ export function ToggleGroupOverview() {
         </ToggleGroup>
       </View>
       <View class="gap-2 p-5">
-        <Text class="text-xs font-medium text-muted-foreground">Announcement</Text>
+        <Text class="text-xs font-medium text-muted-foreground">
+          Announcement
+        </Text>
         <Text class={\`text-base leading-7 text-card-foreground \${textClass()}\`}>
-          The office is closed on Friday. Shared drives stay online, and support answers within the hour.
+          The office is closed on Friday. Shared drives stay online, and support
+          answers within the hour.
         </Text>
       </View>
     </View>
@@ -81,7 +95,11 @@ const aligns = [
   { value: "right", label: "Align right", icon: AlignRight },
 ];
 
-function AlignGroup(props: { variant?: "default" | "outline"; size?: Size; spacing?: number }) {
+function AlignGroup(props: {
+  variant?: "default" | "outline";
+  size?: Size;
+  spacing?: number;
+}) {
   const align = signal("left");
   return (
     <ToggleGroup
@@ -118,7 +136,11 @@ const aligns = [
   { value: "right", label: "Align right", icon: AlignRight },
 ];
 
-function AlignGroup(props: { variant?: "default" | "outline"; size?: Size; spacing?: number }) {
+function AlignGroup(props: {
+  variant?: "default" | "outline";
+  size?: Size;
+  spacing?: number;
+}) {
   const align = signal("left");
   return (
     <ToggleGroup
@@ -155,7 +177,11 @@ const aligns = [
   { value: "right", label: "Align right", icon: AlignRight },
 ];
 
-function AlignGroup(props: { variant?: "default" | "outline"; size?: Size; spacing?: number }) {
+function AlignGroup(props: {
+  variant?: "default" | "outline";
+  size?: Size;
+  spacing?: number;
+}) {
   const align = signal("left");
   return (
     <ToggleGroup
@@ -194,7 +220,11 @@ const aligns = [
   { value: "right", label: "Align right", icon: AlignRight },
 ];
 
-function AlignGroup(props: { variant?: "default" | "outline"; size?: Size; spacing?: number }) {
+function AlignGroup(props: {
+  variant?: "default" | "outline";
+  size?: Size;
+  spacing?: number;
+}) {
   const align = signal("left");
   return (
     <ToggleGroup
@@ -241,14 +271,22 @@ export function ToggleGroupMultiple() {
   const on = signal<string[]>(["bold", "underline"]);
   return (
     <View class="items-center gap-3">
-      <ToggleGroup multiple spacing={1} value={on()} onChange={(e) => on.set(e.value)} accessibilityLabel="Text style">
+      <ToggleGroup
+        multiple
+        spacing={1}
+        value={on()}
+        onChange={(e) => on.set(e.value)}
+        accessibilityLabel="Text style"
+      >
         {marks.map((m) => (
           <ToggleGroupItem value={m.value} accessibilityLabel={m.label}>
             <Icon icon={m.icon} />
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-      <Text class="text-sm text-muted-foreground">{on().length ? on().join(", ") : "None"}</Text>
+      <Text class="text-sm text-muted-foreground">
+        {on().length ? on().join(", ") : "None"}
+      </Text>
     </View>
   );
 }`,
@@ -265,7 +303,12 @@ const marks = [
 
 export function ToggleGroupDisabled() {
   return (
-    <ToggleGroup variant="outline" disabled value={["bold"]} accessibilityLabel="Text style, disabled">
+    <ToggleGroup
+      variant="outline"
+      disabled
+      value={["bold"]}
+      accessibilityLabel="Text style, disabled"
+    >
       {marks.map((m) => (
         <ToggleGroupItem value={m.value} accessibilityLabel={m.label}>
           <Icon icon={m.icon} />

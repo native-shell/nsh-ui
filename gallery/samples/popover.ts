@@ -2,7 +2,16 @@
 
 export default {
   overview: `import { signal, Text, View } from "nsh";
-import { Button, Input, type InputRef, Label, Popover, PopoverDescription, PopoverHeader, PopoverTitle } from "nsh-ui";
+import {
+  Button,
+  Input,
+  type InputRef,
+  Label,
+  Popover,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+} from "nsh-ui";
 
 function DimensionsPopover() {
   const fields = [
@@ -17,7 +26,11 @@ function DimensionsPopover() {
       open={open()}
       onOpenChange={(e) => open.set(e.open)}
       class="w-80"
-      trigger={<Button variant="outline"><Text>Open popover</Text></Button>}
+      trigger={
+        <Button variant="outline">
+          <Text>Open popover</Text>
+        </Button>
+      }
     >
       <View class="gap-4">
         <PopoverHeader>
@@ -55,7 +68,13 @@ export function PopoverOverview() {
 }`,
 
   placement: `import { Text, View } from "nsh";
-import { Button, Popover, PopoverDescription, PopoverHeader, PopoverTitle } from "nsh-ui";
+import {
+  Button,
+  Popover,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+} from "nsh-ui";
 
 const sides = ["top", "right", "bottom", "left"] as const;
 
@@ -67,7 +86,11 @@ export function PopoverPlacement() {
       {sides.map((p) => (
         <Popover
           placement={p}
-          trigger={<Button variant="outline"><Text>{title(p)}</Text></Button>}
+          trigger={
+            <Button variant="outline">
+              <Text>{title(p)}</Text>
+            </Button>
+          }
         >
           <PopoverHeader>
             <PopoverTitle>
@@ -94,7 +117,15 @@ export function PopoverAlign() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       {aligns.map((a) => (
-        <Popover align={a} class="w-56" trigger={<Button variant="outline"><Text>{title(a)}</Text></Button>}>
+        <Popover
+          align={a}
+          class="w-56"
+          trigger={
+            <Button variant="outline">
+              <Text>{title(a)}</Text>
+            </Button>
+          }
+        >
           <Text class="text-sm">{\`Aligned to the trigger's \${a}.\`}</Text>
         </Popover>
       ))}
@@ -103,7 +134,16 @@ export function PopoverAlign() {
 }`,
 
   share: `import { Text, View } from "nsh";
-import { Badge, Button, Input, Popover, PopoverDescription, PopoverHeader, PopoverTitle, Separator } from "nsh-ui";
+import {
+  Badge,
+  Button,
+  Input,
+  Popover,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  Separator,
+} from "nsh-ui";
 
 const people = [
   { initials: "SD", name: "Sofia Davis", access: "Can edit" },
@@ -116,9 +156,19 @@ export function PopoverShare() {
       <View class="flex-row items-center gap-3">
         <View class="flex-1 gap-0.5">
           <Text class="text-sm font-medium text-foreground">Q3 planning</Text>
-          <Text class="text-xs text-muted-foreground">Edited 5 minutes ago</Text>
+          <Text class="text-xs text-muted-foreground">
+            Edited 5 minutes ago
+          </Text>
         </View>
-        <Popover align="end" class="w-80" trigger={<Button size="sm" icon="plus"><Text>Share</Text></Button>}>
+        <Popover
+          align="end"
+          class="w-80"
+          trigger={
+            <Button size="sm" icon="plus">
+              <Text>Share</Text>
+            </Button>
+          }
+        >
           <View class="gap-4">
             <PopoverHeader>
               <PopoverTitle>
@@ -130,7 +180,12 @@ export function PopoverShare() {
             </PopoverHeader>
             <View class="flex-row gap-2">
               <View class="flex-1">
-                <Input size="sm" defaultValue="https://example.com/d/q3-plan" accessibilityLabel="Link" readonly />
+                <Input
+                  size="sm"
+                  defaultValue="https://example.com/d/q3-plan"
+                  accessibilityLabel="Link"
+                  readonly
+                />
               </View>
               <Button size="sm" variant="secondary">
                 <Text>Copy</Text>
@@ -141,7 +196,10 @@ export function PopoverShare() {
               <Text class="text-sm font-medium">People with access</Text>
               {people.map((p) => (
                 <View class="flex-row items-center gap-3">
-                  <Badge variant="secondary" class="size-8 rounded-full px-0 py-0">
+                  <Badge
+                    variant="secondary"
+                    class="size-8 rounded-full px-0 py-0"
+                  >
                     <Text>{p.initials}</Text>
                   </Badge>
                   <Text class="flex-1 text-sm">{p.name}</Text>
@@ -177,7 +235,11 @@ export function PopoverFilter() {
           class="w-56 p-2"
           trigger={
             <Button size="sm" variant="outline" iconEnd="chevron-down">
-              <Text>{picked().length === 0 ? "Status" : \`Status · \${picked().length}\`}</Text>
+              <Text>
+                {picked().length === 0
+                  ? "Status"
+                  : \`Status · \${picked().length}\`}
+              </Text>
             </Button>
           }
         >
@@ -187,7 +249,13 @@ export function PopoverFilter() {
                 <Checkbox
                   size="sm"
                   checked={picked().includes(s)}
-                  onChange={(e) => picked.set(e.checked ? [...picked(), s] : picked().filter((x) => x !== s))}
+                  onChange={(e) =>
+                    picked.set(
+                      e.checked
+                        ? [...picked(), s]
+                        : picked().filter((x) => x !== s),
+                    )
+                  }
                 >
                   <Text>{s}</Text>
                 </Checkbox>
@@ -216,7 +284,15 @@ export function PopoverFilter() {
 }`,
 
   anchor: `import { signal, Text, View, type ViewRef } from "nsh";
-import { Checkbox, Icon, Input, InputGroup, InputGroupAddon, InputGroupButton, Popover } from "nsh-ui";
+import {
+  Checkbox,
+  Icon,
+  Input,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  Popover,
+} from "nsh-ui";
 
 export function PopoverAnchor() {
   const field = signal<ViewRef | null>(null);
@@ -234,12 +310,24 @@ export function PopoverAnchor() {
             anchor={field()}
             align="start"
             class="w-80 gap-3"
-            trigger={<InputGroupButton iconOnly icon="chevron-down" accessibilityLabel="Search options" />}
+            trigger={
+              <InputGroupButton
+                iconOnly
+                icon="chevron-down"
+                accessibilityLabel="Search options"
+              />
+            }
           >
-            <Checkbox checked={comments()} onChange={(e) => comments.set(e.checked)}>
+            <Checkbox
+              checked={comments()}
+              onChange={(e) => comments.set(e.checked)}
+            >
               <Text>Search in comments</Text>
             </Checkbox>
-            <Checkbox checked={archived()} onChange={(e) => archived.set(e.checked)}>
+            <Checkbox
+              checked={archived()}
+              onChange={(e) => archived.set(e.checked)}
+            >
               <Text>Include archived issues</Text>
             </Checkbox>
           </Popover>
@@ -250,7 +338,14 @@ export function PopoverAnchor() {
 }`,
 
   controlled: `import { signal, Text, View } from "nsh";
-import { Button, Popover, PopoverDescription, PopoverHeader, PopoverTitle, Switch } from "nsh-ui";
+import {
+  Button,
+  Popover,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  Switch,
+} from "nsh-ui";
 
 export function PopoverControlled() {
   const open = signal(false);
@@ -263,7 +358,11 @@ export function PopoverControlled() {
           open.set(e.open);
           reason.set(e.reason);
         }}
-        trigger={<Button variant="outline"><Text>Notifications</Text></Button>}
+        trigger={
+          <Button variant="outline">
+            <Text>Notifications</Text>
+          </Button>
+        }
       >
         <PopoverHeader>
           <PopoverTitle>

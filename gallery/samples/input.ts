@@ -9,14 +9,20 @@ export function InputOverview() {
   const email = signal<InputRef>();
   const site = signal<InputRef>();
   const address = signal("ada@");
-  const invalid = () => address().length > 0 && !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(address());
+  const invalid = () =>
+    address().length > 0 && !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(address());
   return (
     <View class="w-full sm:max-w-[400px] gap-4">
       <View class="gap-2">
         <Label htmlFor={name()}>
           <Text>Name</Text>
         </Label>
-        <Input ref={name} defaultValue="Ada Lovelace" accessibilityLabel="Name" autoComplete="name" />
+        <Input
+          ref={name}
+          defaultValue="Ada Lovelace"
+          accessibilityLabel="Name"
+          autoComplete="name"
+        />
       </View>
       <View class="gap-2">
         <Label htmlFor={email()}>
@@ -33,8 +39,12 @@ export function InputOverview() {
             autoCapitalize="none"
             accessibilityLabel="Email"
           />
-          <Text class={\`text-xs \${invalid() ? "text-destructive" : "text-muted-foreground"}\`}>
-            {invalid() ? "Finish the address: it turns valid as you type." : "We send receipts here."}
+          <Text
+            class={\`text-xs \${invalid() ? "text-destructive" : "text-muted-foreground"}\`}
+          >
+            {invalid()
+              ? "Finish the address: it turns valid as you type."
+              : "We send receipts here."}
           </Text>
         </View>
       </View>
@@ -42,7 +52,13 @@ export function InputOverview() {
         <Label htmlFor={site()}>
           <Text>Website</Text>
         </Label>
-        <Input ref={site} placeholder="https://" keyboardType="url" autoCapitalize="none" accessibilityLabel="Website" />
+        <Input
+          ref={site}
+          placeholder="https://"
+          keyboardType="url"
+          autoCapitalize="none"
+          accessibilityLabel="Website"
+        />
       </View>
       <View class="flex-row justify-end gap-2 pt-2">
         <Button variant="ghost">
@@ -67,7 +83,11 @@ export function InputSizes() {
       {sizes.map((size) => (
         <View class="flex-row flex-wrap items-center gap-3">
           <View class="flex-1 min-w-40 max-w-80">
-            <Input size={size} placeholder="Search projects" accessibilityLabel={\`Search, \${size}\`} />
+            <Input
+              size={size}
+              placeholder="Search projects"
+              accessibilityLabel={\`Search, \${size}\`}
+            />
           </View>
           <Button size={size} variant="outline">
             <Text>Search</Text>
@@ -81,12 +101,30 @@ export function InputSizes() {
   states: `import { signal, Text, View } from "nsh";
 import { Input, type InputRef, Label } from "nsh-ui";
 
-const states: { label: string; note: string; value?: string; placeholder?: string; invalid?: boolean; readonly?: boolean; disabled?: boolean }[] = [
+const states: {
+  label: string;
+  note: string;
+  value?: string;
+  placeholder?: string;
+  invalid?: boolean;
+  readonly?: boolean;
+  disabled?: boolean;
+}[] = [
   { label: "Display name", note: "Placeholder", placeholder: "Ada Lovelace" },
   { label: "Company", note: "With a value", value: "Analytical Engines Ltd" },
   { label: "Email", note: "Invalid", value: "ada@", invalid: true },
-  { label: "Account ID", note: "Read-only: focusable, selectable", value: "ACC-20931", readonly: true },
-  { label: "Region", note: "Disabled", value: "Europe (Frankfurt)", disabled: true },
+  {
+    label: "Account ID",
+    note: "Read-only: focusable, selectable",
+    value: "ACC-20931",
+    readonly: true,
+  },
+  {
+    label: "Region",
+    note: "Disabled",
+    value: "Europe (Frankfurt)",
+    disabled: true,
+  },
 ];
 
 function StateField(props: (typeof states)[number]) {
@@ -106,7 +144,9 @@ function StateField(props: (typeof states)[number]) {
           disabled={props.disabled}
           accessibilityLabel={props.label}
         />
-        <Text class={\`text-xs \${props.invalid ? "text-destructive" : "text-muted-foreground"}\`}>
+        <Text
+          class={\`text-xs \${props.invalid ? "text-destructive" : "text-muted-foreground"}\`}
+        >
           {props.invalid ? "Enter a whole address, with a domain." : props.note}
         </Text>
       </View>
@@ -133,7 +173,12 @@ export function InputPassword() {
       <Label>
         <Text>Password</Text>
       </Label>
-      <Input masked autoComplete="password" defaultValue="correct horse" accessibilityLabel="Password" />
+      <Input
+        masked
+        autoComplete="password"
+        defaultValue="correct horse"
+        accessibilityLabel="Password"
+      />
     </View>
   );
 }`,
@@ -145,7 +190,10 @@ export function InputSearch() {
   return (
     <View class="w-full sm:max-w-80 flex-row gap-2">
       <View class="flex-1">
-        <Input placeholder="Search the docs" accessibilityLabel="Search the docs" />
+        <Input
+          placeholder="Search the docs"
+          accessibilityLabel="Search the docs"
+        />
       </View>
       <Button>
         <Text>Search</Text>
@@ -173,7 +221,9 @@ export function InputAddMore() {
         placeholder="Add a label, then Return"
         accessibilityLabel="Add a label"
       />
-      <Text class="text-xs text-muted-foreground">{entries().length === 0 ? "No labels yet" : entries().join(", ")}</Text>
+      <Text class="text-xs text-muted-foreground">
+        {entries().length === 0 ? "No labels yet" : entries().join(", ")}
+      </Text>
     </View>
   );
 }`,
@@ -203,7 +253,12 @@ import { Input } from "nsh-ui";
 export function InputUncontrolled() {
   return (
     <View class="w-full sm:max-w-72">
-      <Input cleanable defaultValue="Frankfurt" placeholder="City" accessibilityLabel="City, uncontrolled" />
+      <Input
+        cleanable
+        defaultValue="Frankfurt"
+        placeholder="City"
+        accessibilityLabel="City, uncontrolled"
+      />
     </View>
   );
 }`,

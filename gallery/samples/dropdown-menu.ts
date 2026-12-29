@@ -2,13 +2,25 @@
 
 export default {
   overview: `import { keymap, platform, signal, Text, View } from "nsh";
-import { Button, DropdownMenu, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubTrigger } from "nsh-ui";
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+} from "nsh-ui";
 
 function AppHeader() {
   const last = signal("");
   const open = signal(platform.desktop);
   return (
-    <View class={\`w-full justify-between gap-6 \${platform.desktop ? "min-h-[400px]" : ""}\`}>
+    <View
+      class={\`w-full justify-between gap-6 \${platform.desktop ? "min-h-[400px]" : ""}\`}
+    >
       <View class="flex-row items-center gap-4 rounded-xl border border-border bg-background px-4 py-3">
         <View class="flex-row items-center gap-2">
           <View class="size-7 items-center justify-center rounded-md bg-primary">
@@ -24,14 +36,26 @@ function AppHeader() {
             <Text>Deployments</Text>
           </Button>
         </View>
-        <AccountMenu open={open()} onOpenChange={(o) => open.set(o)} onSelect={(what) => last.set(what)} />
+        <AccountMenu
+          open={open()}
+          onOpenChange={(o) => open.set(o)}
+          onSelect={(what) => last.set(what)}
+        />
       </View>
-      <Text class="text-xs text-muted-foreground">{last() === "" ? "Choose an item: the menu reports it and closes." : \`Chose: \${last()}\`}</Text>
+      <Text class="text-xs text-muted-foreground">
+        {last() === ""
+          ? "Choose an item: the menu reports it and closes."
+          : \`Chose: \${last()}\`}
+      </Text>
     </View>
   );
 }
 
-function AccountMenu(props: { open: boolean; onOpenChange: (open: boolean) => void; onSelect: (what: string) => void }) {
+function AccountMenu(props: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSelect: (what: string) => void;
+}) {
   return (
     <DropdownMenu
       open={props.open}
@@ -82,7 +106,9 @@ function AccountMenu(props: { open: boolean; onOpenChange: (open: boolean) => vo
           <DropdownMenuItem onSelect={() => props.onSelect("Invite by email")}>
             <Text>Email</Text>
           </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => props.onSelect("Invite by message")}>
+          <DropdownMenuItem
+            onSelect={() => props.onSelect("Invite by message")}
+          >
             <Text>Message</Text>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
@@ -120,7 +146,16 @@ export function DropdownMenuOverview() {
 }`,
 
   overflowMenu: `import { keymap, signal, Text, View } from "nsh";
-import { Badge, Button, DropdownMenu, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubTrigger } from "nsh-ui";
+import {
+  Badge,
+  Button,
+  DropdownMenu,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+} from "nsh-ui";
 
 const files = [
   { name: "Q3 roadmap.pdf", note: "2.4 MB · Edited 2 hours ago" },
@@ -133,9 +168,13 @@ const folders = ["Design", "Planning", "Archive"];
 function FileRow(props: { name: string; note: string; last: boolean }) {
   const moved = signal<string | null>(null);
   return (
-    <View class={\`flex-row items-center gap-3 py-3 \${props.last ? "" : "border-b border-border"}\`}>
+    <View
+      class={\`flex-row items-center gap-3 py-3 \${props.last ? "" : "border-b border-border"}\`}
+    >
       <View class="flex-1 gap-0.5">
-        <Text class="truncate text-sm font-medium text-foreground">{props.name}</Text>
+        <Text class="truncate text-sm font-medium text-foreground">
+          {props.name}
+        </Text>
         <Text class="text-xs text-muted-foreground">{props.note}</Text>
       </View>
       <If when={moved()}>
@@ -145,7 +184,15 @@ function FileRow(props: { name: string; note: string; last: boolean }) {
       </If>
       <DropdownMenu
         align="end"
-        trigger={<Button variant="ghost" size="sm" iconOnly icon="ellipsis" accessibilityLabel={\`Actions for \${props.name}\`} />}
+        trigger={
+          <Button
+            variant="ghost"
+            size="sm"
+            iconOnly
+            icon="ellipsis"
+            accessibilityLabel={\`Actions for \${props.name}\`}
+          />
+        }
       >
         <DropdownMenuItem inset>
           <Text>Rename</Text>
@@ -189,7 +236,13 @@ export function DropdownMenuOverflowMenu() {
 }`,
 
   sizes: `import { Text, View } from "nsh";
-import { Button, DropdownMenu, DropdownMenuItem, DropdownMenuSeparator, type Size } from "nsh-ui";
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  type Size,
+} from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
 
@@ -252,7 +305,13 @@ export function DropdownMenuSides() {
 }`,
 
   phoneRows: `import { Text } from "nsh";
-import { Button, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuItem, ThemeScope } from "nsh-ui";
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuItem,
+  ThemeScope,
+} from "nsh-ui";
 
 export function DropdownMenuPhoneRows() {
   return (
@@ -286,7 +345,15 @@ export function DropdownMenuPhoneRows() {
 }`,
 
   viewMenu: `import { signal, Text } from "nsh";
-import { Button, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator } from "nsh-ui";
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+} from "nsh-ui";
 
 export function DropdownMenuViewMenu() {
   const statusBar = signal(true);
@@ -305,20 +372,32 @@ export function DropdownMenuViewMenu() {
       <DropdownMenuLabel>
         <Text>Appearance</Text>
       </DropdownMenuLabel>
-      <DropdownMenuCheckboxItem checked={statusBar()} onChange={(e) => statusBar.set(e.checked)}>
+      <DropdownMenuCheckboxItem
+        checked={statusBar()}
+        onChange={(e) => statusBar.set(e.checked)}
+      >
         <Text>Status Bar</Text>
       </DropdownMenuCheckboxItem>
-      <DropdownMenuCheckboxItem checked={activityBar()} onChange={(e) => activityBar.set(e.checked)}>
+      <DropdownMenuCheckboxItem
+        checked={activityBar()}
+        onChange={(e) => activityBar.set(e.checked)}
+      >
         <Text>Activity Bar</Text>
       </DropdownMenuCheckboxItem>
-      <DropdownMenuCheckboxItem checked={minimap()} onChange={(e) => minimap.set(e.checked)}>
+      <DropdownMenuCheckboxItem
+        checked={minimap()}
+        onChange={(e) => minimap.set(e.checked)}
+      >
         <Text>Minimap</Text>
       </DropdownMenuCheckboxItem>
       <DropdownMenuSeparator />
       <DropdownMenuLabel>
         <Text>Panel Position</Text>
       </DropdownMenuLabel>
-      <DropdownMenuRadioGroup value={position()} onChange={(e) => position.set(e.value)}>
+      <DropdownMenuRadioGroup
+        value={position()}
+        onChange={(e) => position.set(e.value)}
+      >
         <DropdownMenuRadioItem value="top">
           <Text>Top</Text>
         </DropdownMenuRadioItem>
@@ -336,7 +415,17 @@ export function DropdownMenuViewMenu() {
   ownRows: `import { keymap, signal, Text } from "nsh";
 import { Icon } from "nsh-icon";
 import { Bookmark, FileText, Star } from "nsh-icon-lucide";
-import { Badge, Button, DropdownMenu, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut } from "nsh-ui";
+import {
+  Badge,
+  Button,
+  DropdownMenu,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+} from "nsh-ui";
 
 export function DropdownMenuOwnRows() {
   const plan = signal("team");
@@ -371,11 +460,20 @@ export function DropdownMenuOwnRows() {
       <DropdownMenuLabel>
         <Text>Plan</Text>
       </DropdownMenuLabel>
-      <DropdownMenuRadioGroup value={plan()} onChange={(e) => plan.set(e.value)}>
-        <DropdownMenuRadioItem value="personal" description="One person, every feature">
+      <DropdownMenuRadioGroup
+        value={plan()}
+        onChange={(e) => plan.set(e.value)}
+      >
+        <DropdownMenuRadioItem
+          value="personal"
+          description="One person, every feature"
+        >
           <Text>Personal</Text>
         </DropdownMenuRadioItem>
-        <DropdownMenuRadioItem value="team" description="Shared spaces and roles">
+        <DropdownMenuRadioItem
+          value="team"
+          description="Shared spaces and roles"
+        >
           <Text>Team</Text>
         </DropdownMenuRadioItem>
       </DropdownMenuRadioGroup>
@@ -384,7 +482,18 @@ export function DropdownMenuOwnRows() {
 }`,
 
   speedMenu: `import { keymap, signal, Text } from "nsh";
-import { Button, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubTrigger } from "nsh-ui";
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+} from "nsh-ui";
 
 export function DropdownMenuSpeedMenu() {
   const speed = signal("balanced");
@@ -398,7 +507,10 @@ export function DropdownMenuSpeedMenu() {
         </Button>
       }
     >
-      <DropdownMenuRadioGroup value={speed()} onChange={(e) => speed.set(e.value)}>
+      <DropdownMenuRadioGroup
+        value={speed()}
+        onChange={(e) => speed.set(e.value)}
+      >
         <DropdownMenuRadioItem icon="activity" value="fast">
           <Text>Fast</Text>
         </DropdownMenuRadioItem>
@@ -410,7 +522,11 @@ export function DropdownMenuSpeedMenu() {
         </DropdownMenuRadioItem>
       </DropdownMenuRadioGroup>
       <DropdownMenuSeparator />
-      <DropdownMenuCheckboxItem icon="download" checked={stream()} onChange={(e) => stream.set(e.checked)}>
+      <DropdownMenuCheckboxItem
+        icon="download"
+        checked={stream()}
+        onChange={(e) => stream.set(e.checked)}
+      >
         <Text>Streaming</Text>
         <DropdownMenuShortcut>
           <Text>{keymap.label("mod+shift+s")}</Text>

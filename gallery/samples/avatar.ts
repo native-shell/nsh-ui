@@ -12,8 +12,16 @@ export function AvatarInitials() {
       <Avatar name="Ada Lovelace" size="lg" />
       <Avatar name="Grace Hopper" size="lg" />
       <Avatar name="王小明" size="lg" />
-      <Avatar name="Olivia Martin" src="https://invalid.example/olivia.png" size="lg" />
-      <Avatar name="Support" size="lg" fallback={<Icon icon={User} size={20} />} />
+      <Avatar
+        name="Olivia Martin"
+        src="https://invalid.example/olivia.png"
+        size="lg"
+      />
+      <Avatar
+        name="Support"
+        size="lg"
+        fallback={<Icon icon={User} size={20} />}
+      />
     </View>
   );
 }`,
@@ -27,11 +35,36 @@ function portrait(backdrop: string, skin: string, shirt: string): string {
 }
 
 const team = [
-  { name: "Sofia Davis", role: "Design lead", photo: portrait("#c7d2fe", "#f2c9a0", "#4f46e5"), online: true },
-  { name: "Jackson Lee", role: "Engineer", photo: portrait("#bbf7d0", "#d9a27a", "#15803d"), online: true },
-  { name: "Isabella Nguyen", role: "Product manager", photo: undefined, online: false },
-  { name: "William Kim", role: "Engineer", photo: portrait("#fde68a", "#8d5a3b", "#b45309"), online: false },
-  { name: "Olivia Martin", role: "Support", photo: "https://invalid.example/olivia.png", online: true },
+  {
+    name: "Sofia Davis",
+    role: "Design lead",
+    photo: portrait("#c7d2fe", "#f2c9a0", "#4f46e5"),
+    online: true,
+  },
+  {
+    name: "Jackson Lee",
+    role: "Engineer",
+    photo: portrait("#bbf7d0", "#d9a27a", "#15803d"),
+    online: true,
+  },
+  {
+    name: "Isabella Nguyen",
+    role: "Product manager",
+    photo: undefined,
+    online: false,
+  },
+  {
+    name: "William Kim",
+    role: "Engineer",
+    photo: portrait("#fde68a", "#8d5a3b", "#b45309"),
+    online: false,
+  },
+  {
+    name: "Olivia Martin",
+    role: "Support",
+    photo: "https://invalid.example/olivia.png",
+    online: true,
+  },
 ];
 
 export function AvatarBadges() {
@@ -63,11 +96,36 @@ function portrait(backdrop: string, skin: string, shirt: string): string {
 }
 
 const team = [
-  { name: "Sofia Davis", role: "Design lead", photo: portrait("#c7d2fe", "#f2c9a0", "#4f46e5"), online: true },
-  { name: "Jackson Lee", role: "Engineer", photo: portrait("#bbf7d0", "#d9a27a", "#15803d"), online: true },
-  { name: "Isabella Nguyen", role: "Product manager", photo: undefined, online: false },
-  { name: "William Kim", role: "Engineer", photo: portrait("#fde68a", "#8d5a3b", "#b45309"), online: false },
-  { name: "Olivia Martin", role: "Support", photo: "https://invalid.example/olivia.png", online: true },
+  {
+    name: "Sofia Davis",
+    role: "Design lead",
+    photo: portrait("#c7d2fe", "#f2c9a0", "#4f46e5"),
+    online: true,
+  },
+  {
+    name: "Jackson Lee",
+    role: "Engineer",
+    photo: portrait("#bbf7d0", "#d9a27a", "#15803d"),
+    online: true,
+  },
+  {
+    name: "Isabella Nguyen",
+    role: "Product manager",
+    photo: undefined,
+    online: false,
+  },
+  {
+    name: "William Kim",
+    role: "Engineer",
+    photo: portrait("#fde68a", "#8d5a3b", "#b45309"),
+    online: false,
+  },
+  {
+    name: "Olivia Martin",
+    role: "Support",
+    photo: "https://invalid.example/olivia.png",
+    online: true,
+  },
 ];
 
 export function AvatarGroups() {
@@ -107,11 +165,36 @@ function portrait(backdrop: string, skin: string, shirt: string): string {
 }
 
 const team = [
-  { name: "Sofia Davis", role: "Design lead", photo: portrait("#c7d2fe", "#f2c9a0", "#4f46e5"), online: true },
-  { name: "Jackson Lee", role: "Engineer", photo: portrait("#bbf7d0", "#d9a27a", "#15803d"), online: true },
-  { name: "Isabella Nguyen", role: "Product manager", photo: undefined, online: false },
-  { name: "William Kim", role: "Engineer", photo: portrait("#fde68a", "#8d5a3b", "#b45309"), online: false },
-  { name: "Olivia Martin", role: "Support", photo: "https://invalid.example/olivia.png", online: true },
+  {
+    name: "Sofia Davis",
+    role: "Design lead",
+    photo: portrait("#c7d2fe", "#f2c9a0", "#4f46e5"),
+    online: true,
+  },
+  {
+    name: "Jackson Lee",
+    role: "Engineer",
+    photo: portrait("#bbf7d0", "#d9a27a", "#15803d"),
+    online: true,
+  },
+  {
+    name: "Isabella Nguyen",
+    role: "Product manager",
+    photo: undefined,
+    online: false,
+  },
+  {
+    name: "William Kim",
+    role: "Engineer",
+    photo: portrait("#fde68a", "#8d5a3b", "#b45309"),
+    online: false,
+  },
+  {
+    name: "Olivia Martin",
+    role: "Support",
+    photo: "https://invalid.example/olivia.png",
+    online: true,
+  },
 ];
 
 export function AvatarSizes() {
@@ -129,7 +212,13 @@ export function AvatarSizes() {
 }`,
 
   overview: `import { Text, View } from "nsh";
-import { Avatar, AvatarBadge, AvatarGroup, AvatarGroupCount, Badge } from "nsh-ui";
+import {
+  Avatar,
+  AvatarBadge,
+  AvatarGroup,
+  AvatarGroupCount,
+  Badge,
+} from "nsh-ui";
 
 function portrait(backdrop: string, skin: string, shirt: string): string {
   const svg = \`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="\${backdrop}"/><circle cx="32" cy="26" r="12" fill="\${skin}"/><path d="M10 64c2-14 11-21 22-21s20 7 22 21z" fill="\${shirt}"/></svg>\`;
@@ -137,11 +226,36 @@ function portrait(backdrop: string, skin: string, shirt: string): string {
 }
 
 const team = [
-  { name: "Sofia Davis", role: "Design lead", photo: portrait("#c7d2fe", "#f2c9a0", "#4f46e5"), online: true },
-  { name: "Jackson Lee", role: "Engineer", photo: portrait("#bbf7d0", "#d9a27a", "#15803d"), online: true },
-  { name: "Isabella Nguyen", role: "Product manager", photo: undefined, online: false },
-  { name: "William Kim", role: "Engineer", photo: portrait("#fde68a", "#8d5a3b", "#b45309"), online: false },
-  { name: "Olivia Martin", role: "Support", photo: "https://invalid.example/olivia.png", online: true },
+  {
+    name: "Sofia Davis",
+    role: "Design lead",
+    photo: portrait("#c7d2fe", "#f2c9a0", "#4f46e5"),
+    online: true,
+  },
+  {
+    name: "Jackson Lee",
+    role: "Engineer",
+    photo: portrait("#bbf7d0", "#d9a27a", "#15803d"),
+    online: true,
+  },
+  {
+    name: "Isabella Nguyen",
+    role: "Product manager",
+    photo: undefined,
+    online: false,
+  },
+  {
+    name: "William Kim",
+    role: "Engineer",
+    photo: portrait("#fde68a", "#8d5a3b", "#b45309"),
+    online: false,
+  },
+  {
+    name: "Olivia Martin",
+    role: "Support",
+    photo: "https://invalid.example/olivia.png",
+    online: true,
+  },
 ];
 
 export function AvatarOverview() {
@@ -166,8 +280,15 @@ export function AvatarOverview() {
       </View>
       {team.slice(0, 4).map((m) => (
         <View class="flex-row items-center gap-3">
-          <Avatar name={m.name} src={m.photo} size="lg" accessibilityLabel={\`\${m.name}, \${m.online ? "online" : "away"}\`}>
-            <AvatarBadge class={m.online ? "bg-green-600" : "bg-muted-foreground"} />
+          <Avatar
+            name={m.name}
+            src={m.photo}
+            size="lg"
+            accessibilityLabel={\`\${m.name}, \${m.online ? "online" : "away"}\`}
+          >
+            <AvatarBadge
+              class={m.online ? "bg-green-600" : "bg-muted-foreground"}
+            />
           </Avatar>
           <View class="flex-1 gap-0.5">
             <Text class="text-sm font-medium text-foreground">{m.name}</Text>

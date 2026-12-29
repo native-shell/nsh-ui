@@ -2,7 +2,18 @@
 
 export default {
   overview: `import { signal, type Signal, Text, View } from "nsh";
-import { Input, type InputRef, Label, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, toast } from "nsh-ui";
+import {
+  Input,
+  type InputRef,
+  Label,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  toast,
+} from "nsh-ui";
 
 function ProfileFields(props: { name?: Signal<InputRef | undefined> }) {
   const name = props.name ?? signal<InputRef>();
@@ -33,12 +44,17 @@ function ProfileBody() {
           <Text>Edit profile</Text>
         </SheetTitle>
         <SheetDescription>
-          <Text>Make changes to your profile here. Click save when you're done.</Text>
+          <Text>
+            Make changes to your profile here. Click save when you're done.
+          </Text>
         </SheetDescription>
       </SheetHeader>
       <ProfileFields />
       <SheetFooter>
-        <SheetClose variant="default" onPress={() => toast("Profile saved", { kind: "success" })}>
+        <SheetClose
+          variant="default"
+          onPress={() => toast("Profile saved", { kind: "success" })}
+        >
           <Text>Save changes</Text>
         </SheetClose>
         <SheetClose>
@@ -58,7 +74,20 @@ export function SheetOverview() {
 }`,
 
   edges: `import { signal, type Signal, Text, View } from "nsh";
-import { Button, Input, type InputRef, Label, Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, toast } from "nsh-ui";
+import {
+  Button,
+  Input,
+  type InputRef,
+  Label,
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  toast,
+} from "nsh-ui";
 
 function ProfileFields(props: { name?: Signal<InputRef | undefined> }) {
   const name = props.name ?? signal<InputRef>();
@@ -89,12 +118,17 @@ function ProfileBody() {
           <Text>Edit profile</Text>
         </SheetTitle>
         <SheetDescription>
-          <Text>Make changes to your profile here. Click save when you're done.</Text>
+          <Text>
+            Make changes to your profile here. Click save when you're done.
+          </Text>
         </SheetDescription>
       </SheetHeader>
       <ProfileFields />
       <SheetFooter>
-        <SheetClose variant="default" onPress={() => toast("Profile saved", { kind: "success" })}>
+        <SheetClose
+          variant="default"
+          onPress={() => toast("Profile saved", { kind: "success" })}
+        >
           <Text>Save changes</Text>
         </SheetClose>
         <SheetClose>
@@ -107,7 +141,13 @@ function ProfileBody() {
 
 function EditProfileSheet() {
   return (
-    <Sheet trigger={<Button variant="outline"><Text>Right</Text></Button>}>
+    <Sheet
+      trigger={
+        <Button variant="outline">
+          <Text>Right</Text>
+        </Button>
+      }
+    >
       <SheetContent>
         <ProfileBody />
       </SheetContent>
@@ -120,7 +160,13 @@ const places = ["Inbox", "Drafts", "Sent", "Archive", "Trash"];
 function NavigationSheet() {
   const current = signal("Inbox");
   return (
-    <Sheet trigger={<Button variant="outline"><Text>Left</Text></Button>}>
+    <Sheet
+      trigger={
+        <Button variant="outline">
+          <Text>Left</Text>
+        </Button>
+      }
+    >
       <SheetContent side="left">
         <SheetHeader>
           <SheetTitle>
@@ -145,7 +191,13 @@ function NavigationSheet() {
 
 function SearchSheet() {
   return (
-    <Sheet trigger={<Button variant="outline"><Text>Top</Text></Button>}>
+    <Sheet
+      trigger={
+        <Button variant="outline">
+          <Text>Top</Text>
+        </Button>
+      }
+    >
       <SheetContent side="top">
         <SheetHeader>
           <SheetTitle>
@@ -165,7 +217,13 @@ function SearchSheet() {
 
 function ActionsSheet() {
   return (
-    <Sheet trigger={<Button variant="outline"><Text>Bottom</Text></Button>}>
+    <Sheet
+      trigger={
+        <Button variant="outline">
+          <Text>Bottom</Text>
+        </Button>
+      }
+    >
       <SheetContent side="bottom" closeButton={false}>
         <SheetHeader>
           <SheetTitle>
@@ -200,7 +258,17 @@ export function SheetEdges() {
 }`,
 
   longBody: `import { Scroll, signal, Text, View } from "nsh";
-import { Button, Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Switch } from "nsh-ui";
+import {
+  Button,
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  Switch,
+} from "nsh-ui";
 
 const settings = [
   ["Email notifications", "Get a message for every reply."],
@@ -217,7 +285,13 @@ export function SheetLongBody() {
   // Controlled switches: each row's value, kept here.
   const on = settings.map((_, i) => signal(i % 3 !== 2));
   return (
-    <Sheet trigger={<Button variant="outline"><Text>Notification settings</Text></Button>}>
+    <Sheet
+      trigger={
+        <Button variant="outline">
+          <Text>Notification settings</Text>
+        </Button>
+      }
+    >
       <SheetContent>
         <SheetHeader>
           <SheetTitle>
@@ -253,11 +327,25 @@ export function SheetLongBody() {
 }`,
 
   bottomSheet: `import { signal, Text, View } from "nsh";
-import { Button, Sheet, SheetClose, SheetContent, SheetFooter, SheetHeader, SheetTitle, ThemeScope, toast } from "nsh-ui";
+import {
+  Button,
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  ThemeScope,
+  toast,
+} from "nsh-ui";
 
 const accounts = ["Main account", "Savings", "Joint account"];
 
-function PickSheet(props: { label: string; radius: number; overlap?: boolean }) {
+function PickSheet(props: {
+  label: string;
+  radius: number;
+  overlap?: boolean;
+}) {
   const picked = signal(accounts[0]);
   return (
     <ThemeScope
@@ -272,7 +360,14 @@ function PickSheet(props: { label: string; radius: number; overlap?: boolean }) 
         "sheet-safe-area-overlap": props.overlap ? 1 : 0,
       }}
     >
-      <Sheet closeOnSwipe trigger={<Button variant="outline"><Text>{props.label}</Text></Button>}>
+      <Sheet
+        closeOnSwipe
+        trigger={
+          <Button variant="outline">
+            <Text>{props.label}</Text>
+          </Button>
+        }
+      >
         <SheetContent side="bottom" grabber>
           <SheetHeader>
             <SheetTitle>
@@ -281,7 +376,11 @@ function PickSheet(props: { label: string; radius: number; overlap?: boolean }) 
           </SheetHeader>
           <View class="px-4">
             {accounts.map((name) => (
-              <Button variant={picked() === name ? "secondary" : "ghost"} class="justify-start" onPress={() => picked.set(name)}>
+              <Button
+                variant={picked() === name ? "secondary" : "ghost"}
+                class="justify-start"
+                onPress={() => picked.set(name)}
+              >
                 <Text>{name}</Text>
               </Button>
             ))}
@@ -290,7 +389,10 @@ function PickSheet(props: { label: string; radius: number; overlap?: boolean }) 
             <SheetClose>
               <Text>Cancel</Text>
             </SheetClose>
-            <SheetClose variant="default" onPress={() => toast(\`\${picked()} chosen\`)}>
+            <SheetClose
+              variant="default"
+              onPress={() => toast(\`\${picked()} chosen\`)}
+            >
               <Text>Confirm</Text>
             </SheetClose>
           </SheetFooter>
@@ -311,7 +413,19 @@ export function SheetBottomSheet() {
 }`,
 
   controlled: `import { signal, type Signal, Text, View } from "nsh";
-import { Button, Input, type InputRef, Label, Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "nsh-ui";
+import {
+  Button,
+  Input,
+  type InputRef,
+  Label,
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "nsh-ui";
 
 function ProfileFields(props: { name?: Signal<InputRef | undefined> }) {
   const name = props.name ?? signal<InputRef>();
@@ -389,7 +503,9 @@ export function SheetEvents() {
       {log().length === 0 ? (
         <Text class="text-sm text-muted-foreground">Nothing yet</Text>
       ) : (
-        log().map((l) => <Text class="font-mono text-xs text-foreground">{l}</Text>)
+        log().map((l) => (
+          <Text class="font-mono text-xs text-foreground">{l}</Text>
+        ))
       )}
     </View>
   );

@@ -2,7 +2,17 @@
 
 export default {
   overview: `import { signal, Text, View } from "nsh";
-import { Badge, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, toast } from "nsh-ui";
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  toast,
+} from "nsh-ui";
 
 export function ToastOverview() {
   const created = signal(false);
@@ -30,7 +40,9 @@ export function ToastOverview() {
             <Text>{created() ? "On your calendar" : "Not added"}</Text>
           </Badge>
         </View>
-        <Text class="text-sm text-muted-foreground">Weekly planning with the design and platform teams.</Text>
+        <Text class="text-sm text-muted-foreground">
+          Weekly planning with the design and platform teams.
+        </Text>
       </CardContent>
       <CardFooter>
         <Button class="flex-1" disabled={created()} onPress={create}>
@@ -44,12 +56,35 @@ export function ToastOverview() {
   kinds: `import { Text, View } from "nsh";
 import { Button, dismissToast, toast, type ToastKind } from "nsh-ui";
 
-const kinds: { kind: ToastKind; label: string; title: string; description?: string }[] = [
-  { kind: "default", label: "Default", title: "Event has been created", description: "Sunday, December 03, 2023 at 9:00 AM" },
+const kinds: {
+  kind: ToastKind;
+  label: string;
+  title: string;
+  description?: string;
+}[] = [
+  {
+    kind: "default",
+    label: "Default",
+    title: "Event has been created",
+    description: "Sunday, December 03, 2023 at 9:00 AM",
+  },
   { kind: "success", label: "Success", title: "Changes saved" },
-  { kind: "info", label: "Info", title: "Be at the area 10 minutes before the event time" },
-  { kind: "warning", label: "Warning", title: "Event start time cannot be earlier than 8am" },
-  { kind: "error", label: "Error", title: "Event has not been created", description: "Check your connection and try again." },
+  {
+    kind: "info",
+    label: "Info",
+    title: "Be at the area 10 minutes before the event time",
+  },
+  {
+    kind: "warning",
+    label: "Warning",
+    title: "Event start time cannot be earlier than 8am",
+  },
+  {
+    kind: "error",
+    label: "Error",
+    title: "Event has not been created",
+    description: "Check your connection and try again.",
+  },
   { kind: "loading", label: "Loading", title: "Syncing your calendar…" },
 ];
 
@@ -59,7 +94,13 @@ export function ToastKinds() {
       {kinds.map((k) => (
         <Button
           variant="outline"
-          onPress={() => toast(k.title, { kind: k.kind, description: k.description, id: k.kind === "loading" ? "sync" : undefined })}
+          onPress={() =>
+            toast(k.title, {
+              kind: k.kind,
+              description: k.description,
+              id: k.kind === "loading" ? "sync" : undefined,
+            })
+          }
         >
           <Text>{k.label}</Text>
         </Button>
@@ -105,7 +146,13 @@ export function ToastUpload() {
       busy.set(false);
       if (fails) {
         // It stays until answered, so it gives its own way out: no "×" shows under the default tokens.
-        const { action } = await toast("Upload failed", { id: "upload", kind: "error", description: "Check your connection.", duration: Infinity, action: { id: "retry", label: "Retry" } });
+        const { action } = await toast("Upload failed", {
+          id: "upload",
+          kind: "error",
+          description: "Check your connection.",
+          duration: Infinity,
+          action: { id: "retry", label: "Retry" },
+        });
         if (action === "retry") upload(false);
       } else {
         toast("Uploaded report.pdf", { id: "upload", kind: "success" });
@@ -143,7 +190,11 @@ export function ToastUndo() {
       <Button variant="outline" disabled={projects() === 0} onPress={remove}>
         <Text>Delete project</Text>
       </Button>
-      <Button variant="ghost" disabled={projects() === 3} onPress={() => projects.set(3)}>
+      <Button
+        variant="ghost"
+        disabled={projects() === 3}
+        onPress={() => projects.set(3)}
+      >
         <Text>Reset</Text>
       </Button>
     </View>

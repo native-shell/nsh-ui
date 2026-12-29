@@ -5,18 +5,50 @@ export default {
 import { Command, type CommandItem } from "nsh-ui";
 
 const commands: CommandItem[] = [
-  { id: "calendar", label: "Calendar", group: "Suggestions", keywords: ["date", "events"] },
+  {
+    id: "calendar",
+    label: "Calendar",
+    group: "Suggestions",
+    keywords: ["date", "events"],
+  },
   { id: "emoji", label: "Search Emoji", group: "Suggestions" },
-  { id: "calculator", label: "Calculator", group: "Suggestions", disabled: true },
-  { id: "profile", label: "Profile", group: "Settings", keywords: ["account", "user"], shortcut: "mod+p" },
-  { id: "billing", label: "Billing", group: "Settings", keywords: ["plan", "invoice"], shortcut: "mod+b" },
-  { id: "settings", label: "Settings", group: "Settings", keywords: ["preferences"], shortcut: "mod+s" },
+  {
+    id: "calculator",
+    label: "Calculator",
+    group: "Suggestions",
+    disabled: true,
+  },
+  {
+    id: "profile",
+    label: "Profile",
+    group: "Settings",
+    keywords: ["account", "user"],
+    shortcut: "mod+p",
+  },
+  {
+    id: "billing",
+    label: "Billing",
+    group: "Settings",
+    keywords: ["plan", "invoice"],
+    shortcut: "mod+b",
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    group: "Settings",
+    keywords: ["preferences"],
+    shortcut: "mod+s",
+  },
 ];
 
 export function CommandOverview() {
   return (
     <View class="w-full sm:max-w-[450px]">
-      <Command items={commands} placeholder="Type a command or search…" accessibilityLabel="Commands" />
+      <Command
+        items={commands}
+        placeholder="Type a command or search…"
+        accessibilityLabel="Commands"
+      />
     </View>
   );
 }`,
@@ -27,12 +59,40 @@ import { Search } from "nsh-icon-lucide";
 import { Button, Command, CommandDialog, type CommandItem, Kbd } from "nsh-ui";
 
 const commands: CommandItem[] = [
-  { id: "calendar", label: "Calendar", group: "Suggestions", keywords: ["date", "events"] },
+  {
+    id: "calendar",
+    label: "Calendar",
+    group: "Suggestions",
+    keywords: ["date", "events"],
+  },
   { id: "emoji", label: "Search Emoji", group: "Suggestions" },
-  { id: "calculator", label: "Calculator", group: "Suggestions", disabled: true },
-  { id: "profile", label: "Profile", group: "Settings", keywords: ["account", "user"], shortcut: "mod+p" },
-  { id: "billing", label: "Billing", group: "Settings", keywords: ["plan", "invoice"], shortcut: "mod+b" },
-  { id: "settings", label: "Settings", group: "Settings", keywords: ["preferences"], shortcut: "mod+s" },
+  {
+    id: "calculator",
+    label: "Calculator",
+    group: "Suggestions",
+    disabled: true,
+  },
+  {
+    id: "profile",
+    label: "Profile",
+    group: "Settings",
+    keywords: ["account", "user"],
+    shortcut: "mod+p",
+  },
+  {
+    id: "billing",
+    label: "Billing",
+    group: "Settings",
+    keywords: ["plan", "invoice"],
+    shortcut: "mod+b",
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    group: "Settings",
+    keywords: ["preferences"],
+    shortcut: "mod+s",
+  },
 ];
 
 export function CommandPalette() {
@@ -46,9 +106,20 @@ export function CommandPalette() {
         <Text>Search…</Text>
         <Kbd>{keymap.label("mod+k")}</Kbd>
       </Button>
-      <Text class="text-xs text-muted-foreground">{ran() ? \`Ran: \${ran()}\` : \`Press \${keymap.label("mod+k")} or the button.\`}</Text>
-      <CommandDialog open={open()} onOpenChange={({ open: next }) => open.set(next)}>
-        <Command items={commands} placeholder="Type a command or search…" onSelect={({ id }) => ran.set(id)} />
+      <Text class="text-xs text-muted-foreground">
+        {ran()
+          ? \`Ran: \${ran()}\`
+          : \`Press \${keymap.label("mod+k")} or the button.\`}
+      </Text>
+      <CommandDialog
+        open={open()}
+        onOpenChange={({ open: next }) => open.set(next)}
+      >
+        <Command
+          items={commands}
+          placeholder="Type a command or search…"
+          onSelect={({ id }) => ran.set(id)}
+        />
       </CommandDialog>
     </View>
   );
@@ -60,12 +131,40 @@ import { Calendar, FileText, Search, Star } from "nsh-icon-lucide";
 import { Command, type CommandItem } from "nsh-ui";
 
 const commands: CommandItem[] = [
-  { id: "calendar", label: "Calendar", group: "Suggestions", keywords: ["date", "events"] },
+  {
+    id: "calendar",
+    label: "Calendar",
+    group: "Suggestions",
+    keywords: ["date", "events"],
+  },
   { id: "emoji", label: "Search Emoji", group: "Suggestions" },
-  { id: "calculator", label: "Calculator", group: "Suggestions", disabled: true },
-  { id: "profile", label: "Profile", group: "Settings", keywords: ["account", "user"], shortcut: "mod+p" },
-  { id: "billing", label: "Billing", group: "Settings", keywords: ["plan", "invoice"], shortcut: "mod+b" },
-  { id: "settings", label: "Settings", group: "Settings", keywords: ["preferences"], shortcut: "mod+s" },
+  {
+    id: "calculator",
+    label: "Calculator",
+    group: "Suggestions",
+    disabled: true,
+  },
+  {
+    id: "profile",
+    label: "Profile",
+    group: "Settings",
+    keywords: ["account", "user"],
+    shortcut: "mod+p",
+  },
+  {
+    id: "billing",
+    label: "Billing",
+    group: "Settings",
+    keywords: ["plan", "invoice"],
+    shortcut: "mod+b",
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    group: "Settings",
+    keywords: ["preferences"],
+    shortcut: "mod+s",
+  },
 ];
 
 const icons: Record<string, string> = {
@@ -105,10 +204,20 @@ export function CommandChoice() {
       { id: "light", label: "Light" },
       { id: "dark", label: "Dark" },
       { id: "system", label: "System" },
-    ].map((t) => ({ id: t.id, label: t.label, group: "Theme", checked: t.id === theme() }));
+    ].map((t) => ({
+      id: t.id,
+      label: t.label,
+      group: "Theme",
+      checked: t.id === theme(),
+    }));
   return (
     <View class="w-full sm:max-w-[300px]">
-      <Command items={themes()} searchable={false} accessibilityLabel="Theme" onSelect={({ id }) => theme.set(id)} />
+      <Command
+        items={themes()}
+        searchable={false}
+        accessibilityLabel="Theme"
+        onSelect={({ id }) => theme.set(id)}
+      />
     </View>
   );
 }`,
@@ -117,9 +226,28 @@ export function CommandChoice() {
 import { Command, type CommandItem } from "nsh-ui";
 
 const pages = [
-  "Getting started", "Installation", "Theming", "Tokens", "Dark mode", "Button", "Card", "Combobox", "Command",
-  "Data table", "Date picker", "Dialog", "Dropdown menu", "Field", "Input", "Popover", "Select", "Slider", "Table",
-  "Tabs", "Toast", "Tooltip",
+  "Getting started",
+  "Installation",
+  "Theming",
+  "Tokens",
+  "Dark mode",
+  "Button",
+  "Card",
+  "Combobox",
+  "Command",
+  "Data table",
+  "Date picker",
+  "Dialog",
+  "Dropdown menu",
+  "Field",
+  "Input",
+  "Popover",
+  "Select",
+  "Slider",
+  "Table",
+  "Tabs",
+  "Toast",
+  "Tooltip",
 ];
 
 export function CommandSearch() {
@@ -156,7 +284,11 @@ export function CommandSearch() {
         query={query()}
         onQueryChange={({ query }) => search(query)}
         placeholder="Search the docs"
-        empty={<Text>{query().trim() ? "No pages match." : "Type to search the docs."}</Text>}
+        empty={
+          <Text>
+            {query().trim() ? "No pages match." : "Type to search the docs."}
+          </Text>
+        }
         accessibilityLabel="Docs"
       />
     </View>
@@ -169,12 +301,40 @@ import { Command, type CommandItem, type Size } from "nsh-ui";
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
 
 const commands: CommandItem[] = [
-  { id: "calendar", label: "Calendar", group: "Suggestions", keywords: ["date", "events"] },
+  {
+    id: "calendar",
+    label: "Calendar",
+    group: "Suggestions",
+    keywords: ["date", "events"],
+  },
   { id: "emoji", label: "Search Emoji", group: "Suggestions" },
-  { id: "calculator", label: "Calculator", group: "Suggestions", disabled: true },
-  { id: "profile", label: "Profile", group: "Settings", keywords: ["account", "user"], shortcut: "mod+p" },
-  { id: "billing", label: "Billing", group: "Settings", keywords: ["plan", "invoice"], shortcut: "mod+b" },
-  { id: "settings", label: "Settings", group: "Settings", keywords: ["preferences"], shortcut: "mod+s" },
+  {
+    id: "calculator",
+    label: "Calculator",
+    group: "Suggestions",
+    disabled: true,
+  },
+  {
+    id: "profile",
+    label: "Profile",
+    group: "Settings",
+    keywords: ["account", "user"],
+    shortcut: "mod+p",
+  },
+  {
+    id: "billing",
+    label: "Billing",
+    group: "Settings",
+    keywords: ["plan", "invoice"],
+    shortcut: "mod+b",
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    group: "Settings",
+    keywords: ["preferences"],
+    shortcut: "mod+s",
+  },
 ];
 
 export function CommandSizes() {
@@ -200,18 +360,50 @@ export function CommandSizes() {
 import { Command, type CommandItem } from "nsh-ui";
 
 const commands: CommandItem[] = [
-  { id: "calendar", label: "Calendar", group: "Suggestions", keywords: ["date", "events"] },
+  {
+    id: "calendar",
+    label: "Calendar",
+    group: "Suggestions",
+    keywords: ["date", "events"],
+  },
   { id: "emoji", label: "Search Emoji", group: "Suggestions" },
-  { id: "calculator", label: "Calculator", group: "Suggestions", disabled: true },
-  { id: "profile", label: "Profile", group: "Settings", keywords: ["account", "user"], shortcut: "mod+p" },
-  { id: "billing", label: "Billing", group: "Settings", keywords: ["plan", "invoice"], shortcut: "mod+b" },
-  { id: "settings", label: "Settings", group: "Settings", keywords: ["preferences"], shortcut: "mod+s" },
+  {
+    id: "calculator",
+    label: "Calculator",
+    group: "Suggestions",
+    disabled: true,
+  },
+  {
+    id: "profile",
+    label: "Profile",
+    group: "Settings",
+    keywords: ["account", "user"],
+    shortcut: "mod+p",
+  },
+  {
+    id: "billing",
+    label: "Billing",
+    group: "Settings",
+    keywords: ["plan", "invoice"],
+    shortcut: "mod+b",
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    group: "Settings",
+    keywords: ["preferences"],
+    shortcut: "mod+s",
+  },
 ];
 
 export function CommandEmpty() {
   return (
     <View class="w-full sm:max-w-[320px]">
-      <Command items={commands} defaultQuery="xyz" accessibilityLabel="No match" />
+      <Command
+        items={commands}
+        defaultQuery="xyz"
+        accessibilityLabel="No match"
+      />
     </View>
   );
 }`,
@@ -222,7 +414,12 @@ import { Command } from "nsh-ui";
 export function CommandOwnEmpty() {
   return (
     <View class="w-full sm:max-w-[320px]">
-      <Command items={[]} empty={<Text>No recent files.</Text>} placeholder="Open a recent file" accessibilityLabel="Recent files" />
+      <Command
+        items={[]}
+        empty={<Text>No recent files.</Text>}
+        placeholder="Open a recent file"
+        accessibilityLabel="Recent files"
+      />
     </View>
   );
 }`,
@@ -231,20 +428,56 @@ export function CommandOwnEmpty() {
 import { Command, type CommandItem, ThemeScope } from "nsh-ui";
 
 const commands: CommandItem[] = [
-  { id: "calendar", label: "Calendar", group: "Suggestions", keywords: ["date", "events"] },
+  {
+    id: "calendar",
+    label: "Calendar",
+    group: "Suggestions",
+    keywords: ["date", "events"],
+  },
   { id: "emoji", label: "Search Emoji", group: "Suggestions" },
-  { id: "calculator", label: "Calculator", group: "Suggestions", disabled: true },
-  { id: "profile", label: "Profile", group: "Settings", keywords: ["account", "user"], shortcut: "mod+p" },
-  { id: "billing", label: "Billing", group: "Settings", keywords: ["plan", "invoice"], shortcut: "mod+b" },
-  { id: "settings", label: "Settings", group: "Settings", keywords: ["preferences"], shortcut: "mod+s" },
+  {
+    id: "calculator",
+    label: "Calculator",
+    group: "Suggestions",
+    disabled: true,
+  },
+  {
+    id: "profile",
+    label: "Profile",
+    group: "Settings",
+    keywords: ["account", "user"],
+    shortcut: "mod+p",
+  },
+  {
+    id: "billing",
+    label: "Billing",
+    group: "Settings",
+    keywords: ["plan", "invoice"],
+    shortcut: "mod+b",
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    group: "Settings",
+    keywords: ["preferences"],
+    shortcut: "mod+s",
+  },
 ];
 
 export function CommandPhoneRows() {
   return (
     <View class="w-full sm:max-w-[360px]">
-      <ThemeScope tokens={{ "menu-item-separator": "var(--border)", "menu-item-check-size-md": "20px" }}>
+      <ThemeScope
+        tokens={{
+          "menu-item-separator": "var(--border)",
+          "menu-item-check-size-md": "20px",
+        }}
+      >
         <Command
-          items={[...commands.slice(3), { id: "dark", label: "Dark theme", checked: true }]}
+          items={[
+            ...commands.slice(3),
+            { id: "dark", label: "Dark theme", checked: true },
+          ]}
           placeholder="Search settings"
           accessibilityLabel="Settings, a phone's rows"
         />

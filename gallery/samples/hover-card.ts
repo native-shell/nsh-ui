@@ -5,8 +5,19 @@ export default {
 import { Avatar, Button, HoverCard } from "nsh-ui";
 
 const people = {
-  ada: { name: "Ada Lovelace", handle: "@ada", about: "Writes the notes nobody else reads twice. Maps, engines and long footnotes.", joined: "Joined December 2021" },
-  grace: { name: "Grace Hopper", handle: "@grace", about: "Compilers, nanoseconds and plain words for machines.", joined: "Joined March 2022" },
+  ada: {
+    name: "Ada Lovelace",
+    handle: "@ada",
+    about:
+      "Writes the notes nobody else reads twice. Maps, engines and long footnotes.",
+    joined: "Joined December 2021",
+  },
+  grace: {
+    name: "Grace Hopper",
+    handle: "@grace",
+    about: "Compilers, nanoseconds and plain words for machines.",
+    joined: "Joined March 2022",
+  },
 };
 
 type Person = (typeof people)["ada"];
@@ -19,7 +30,9 @@ function Profile(props: { person: Person }) {
         <Text class="text-sm font-semibold">{props.person.name}</Text>
         <Text class="text-xs text-muted-foreground">{props.person.handle}</Text>
         <Text class="text-sm">{props.person.about}</Text>
-        <Text class="pt-1 text-xs text-muted-foreground">{props.person.joined}</Text>
+        <Text class="pt-1 text-xs text-muted-foreground">
+          {props.person.joined}
+        </Text>
       </View>
     </View>
   );
@@ -43,8 +56,19 @@ export function HoverCardOverview() {
 import { Avatar, HoverCard } from "nsh-ui";
 
 const people = {
-  ada: { name: "Ada Lovelace", handle: "@ada", about: "Writes the notes nobody else reads twice. Maps, engines and long footnotes.", joined: "Joined December 2021" },
-  grace: { name: "Grace Hopper", handle: "@grace", about: "Compilers, nanoseconds and plain words for machines.", joined: "Joined March 2022" },
+  ada: {
+    name: "Ada Lovelace",
+    handle: "@ada",
+    about:
+      "Writes the notes nobody else reads twice. Maps, engines and long footnotes.",
+    joined: "Joined December 2021",
+  },
+  grace: {
+    name: "Grace Hopper",
+    handle: "@grace",
+    about: "Compilers, nanoseconds and plain words for machines.",
+    joined: "Joined March 2022",
+  },
 };
 
 type Person = (typeof people)["ada"];
@@ -57,7 +81,9 @@ function Profile(props: { person: Person }) {
         <Text class="text-sm font-semibold">{props.person.name}</Text>
         <Text class="text-xs text-muted-foreground">{props.person.handle}</Text>
         <Text class="text-sm">{props.person.about}</Text>
-        <Text class="pt-1 text-xs text-muted-foreground">{props.person.joined}</Text>
+        <Text class="pt-1 text-xs text-muted-foreground">
+          {props.person.joined}
+        </Text>
       </View>
     </View>
   );
@@ -65,7 +91,13 @@ function Profile(props: { person: Person }) {
 
 function Mention(props: { person: Person }) {
   return (
-    <HoverCard trigger={<Text class="text-sm font-medium text-foreground underline">{props.person.handle}</Text>}>
+    <HoverCard
+      trigger={
+        <Text class="text-sm font-medium text-foreground underline">
+          {props.person.handle}
+        </Text>
+      }
+    >
       <Profile person={props.person} />
     </HoverCard>
   );
@@ -76,7 +108,10 @@ function LinkPreview() {
     <View class="gap-2">
       <View class="h-24 rounded-md bg-muted" />
       <Text class="text-sm font-semibold">Search, rebuilt: the design</Text>
-      <Text class="text-sm text-muted-foreground">Why results come back in pages, how ranking is tuned, and what we left for later.</Text>
+      <Text class="text-sm text-muted-foreground">
+        Why results come back in pages, how ranking is tuned, and what we left
+        for later.
+      </Text>
       <Text class="text-xs text-muted-foreground">docs.example.com</Text>
     </View>
   );
@@ -96,7 +131,11 @@ export function HoverCardMentions() {
           placement="top"
           align="start"
           class="w-80"
-          trigger={<Text class="text-sm font-medium text-foreground underline">Search, rebuilt: the design</Text>}
+          trigger={
+            <Text class="text-sm font-medium text-foreground underline">
+              Search, rebuilt: the design
+            </Text>
+          }
         >
           <LinkPreview />
         </HoverCard>
@@ -136,8 +175,19 @@ export function HoverCardSides() {
 import { Avatar, Badge, HoverCard } from "nsh-ui";
 
 const people = {
-  ada: { name: "Ada Lovelace", handle: "@ada", about: "Writes the notes nobody else reads twice. Maps, engines and long footnotes.", joined: "Joined December 2021" },
-  grace: { name: "Grace Hopper", handle: "@grace", about: "Compilers, nanoseconds and plain words for machines.", joined: "Joined March 2022" },
+  ada: {
+    name: "Ada Lovelace",
+    handle: "@ada",
+    about:
+      "Writes the notes nobody else reads twice. Maps, engines and long footnotes.",
+    joined: "Joined December 2021",
+  },
+  grace: {
+    name: "Grace Hopper",
+    handle: "@grace",
+    about: "Compilers, nanoseconds and plain words for machines.",
+    joined: "Joined March 2022",
+  },
 };
 
 type Person = (typeof people)["ada"];
@@ -150,7 +200,9 @@ function Profile(props: { person: Person }) {
         <Text class="text-sm font-semibold">{props.person.name}</Text>
         <Text class="text-xs text-muted-foreground">{props.person.handle}</Text>
         <Text class="text-sm">{props.person.about}</Text>
-        <Text class="pt-1 text-xs text-muted-foreground">{props.person.joined}</Text>
+        <Text class="pt-1 text-xs text-muted-foreground">
+          {props.person.joined}
+        </Text>
       </View>
     </View>
   );
@@ -164,7 +216,15 @@ export function HoverCardDelays() {
         { label: "Default", open: 600, close: 300 },
         { label: "Slow, stays", open: 1000, close: Infinity },
       ].map((d) => (
-        <HoverCard openDelay={d.open} closeDelay={d.close} trigger={<Badge variant="secondary"><Text>{d.label}</Text></Badge>}>
+        <HoverCard
+          openDelay={d.open}
+          closeDelay={d.close}
+          trigger={
+            <Badge variant="secondary">
+              <Text>{d.label}</Text>
+            </Badge>
+          }
+        >
           <Profile person={people.grace} />
         </HoverCard>
       ))}
@@ -176,8 +236,19 @@ export function HoverCardDelays() {
 import { Avatar, Button, HoverCard, Switch } from "nsh-ui";
 
 const people = {
-  ada: { name: "Ada Lovelace", handle: "@ada", about: "Writes the notes nobody else reads twice. Maps, engines and long footnotes.", joined: "Joined December 2021" },
-  grace: { name: "Grace Hopper", handle: "@grace", about: "Compilers, nanoseconds and plain words for machines.", joined: "Joined March 2022" },
+  ada: {
+    name: "Ada Lovelace",
+    handle: "@ada",
+    about:
+      "Writes the notes nobody else reads twice. Maps, engines and long footnotes.",
+    joined: "Joined December 2021",
+  },
+  grace: {
+    name: "Grace Hopper",
+    handle: "@grace",
+    about: "Compilers, nanoseconds and plain words for machines.",
+    joined: "Joined March 2022",
+  },
 };
 
 type Person = (typeof people)["ada"];
@@ -190,7 +261,9 @@ function Profile(props: { person: Person }) {
         <Text class="text-sm font-semibold">{props.person.name}</Text>
         <Text class="text-xs text-muted-foreground">{props.person.handle}</Text>
         <Text class="text-sm">{props.person.about}</Text>
-        <Text class="pt-1 text-xs text-muted-foreground">{props.person.joined}</Text>
+        <Text class="pt-1 text-xs text-muted-foreground">
+          {props.person.joined}
+        </Text>
       </View>
     </View>
   );

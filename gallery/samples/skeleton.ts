@@ -5,8 +5,16 @@ export default {
 import { Button, Card, CardContent, CardHeader, Skeleton } from "nsh-ui";
 
 const posts = [
-  { initials: "OM", name: "Olivia Martin", text: "Shipped the new billing page. Thanks for the reviews, everyone!" },
-  { initials: "JL", name: "Jackson Lee", text: "The staging database moves to the new cluster on Friday." },
+  {
+    initials: "OM",
+    name: "Olivia Martin",
+    text: "Shipped the new billing page. Thanks for the reviews, everyone!",
+  },
+  {
+    initials: "JL",
+    name: "Jackson Lee",
+    text: "The staging database moves to the new cluster on Friday.",
+  },
 ];
 
 export function SkeletonOverview() {
@@ -20,8 +28,14 @@ export function SkeletonOverview() {
       <Card class="w-full">
         <CardHeader>
           <View class="flex-row items-center justify-between">
-            <Text class="text-sm font-semibold text-card-foreground">Team updates</Text>
-            <Button size="xs" variant="outline" onPress={() => (loading() ? loading.set(false) : reload())}>
+            <Text class="text-sm font-semibold text-card-foreground">
+              Team updates
+            </Text>
+            <Button
+              size="xs"
+              variant="outline"
+              onPress={() => (loading() ? loading.set(false) : reload())}
+            >
               <Text>{loading() ? "Show posts" : "Reload"}</Text>
             </Button>
           </View>
@@ -32,7 +46,11 @@ export function SkeletonOverview() {
               {loading() ? (
                 <>
                   <Skeleton class="size-9 rounded-full" />
-                  <View class="flex-1 gap-2 pt-1" accessibilityLabel="Loading post" accessibilityState={{ busy: true }}>
+                  <View
+                    class="flex-1 gap-2 pt-1"
+                    accessibilityLabel="Loading post"
+                    accessibilityState={{ busy: true }}
+                  >
                     <Skeleton class="h-3.5 w-28" />
                     <Skeleton class="h-3 w-full" />
                     <Skeleton class="h-3 w-3/5" />
@@ -41,10 +59,14 @@ export function SkeletonOverview() {
               ) : (
                 <>
                   <View class="size-9 items-center justify-center rounded-full bg-muted">
-                    <Text class="text-xs font-medium text-muted-foreground">{p.initials}</Text>
+                    <Text class="text-xs font-medium text-muted-foreground">
+                      {p.initials}
+                    </Text>
                   </View>
                   <View class="flex-1 gap-1">
-                    <Text class="text-sm font-medium text-card-foreground">{p.name}</Text>
+                    <Text class="text-sm font-medium text-card-foreground">
+                      {p.name}
+                    </Text>
                     <Text class="text-sm text-muted-foreground">{p.text}</Text>
                   </View>
                 </>
@@ -64,7 +86,11 @@ const lines = ["w-full sm:w-[250px]", "w-4/5 sm:w-[200px]"];
 
 export function SkeletonProfile() {
   return (
-    <View class="w-full flex-row items-center gap-4 sm:w-auto" accessibilityLabel="Loading profile" accessibilityState={{ busy: true }}>
+    <View
+      class="w-full flex-row items-center gap-4 sm:w-auto"
+      accessibilityLabel="Loading profile"
+      accessibilityState={{ busy: true }}
+    >
       <Skeleton class="size-12 rounded-full" />
       <View class="flex-1 gap-2 sm:flex-none">
         {lines.map((w) => (
@@ -82,7 +108,11 @@ const lines = ["w-full sm:w-[250px]", "w-4/5 sm:w-[200px]"];
 
 export function SkeletonCard() {
   return (
-    <View class="w-full gap-3 sm:w-auto" accessibilityLabel="Loading card" accessibilityState={{ busy: true }}>
+    <View
+      class="w-full gap-3 sm:w-auto"
+      accessibilityLabel="Loading card"
+      accessibilityState={{ busy: true }}
+    >
       <Skeleton class="h-[125px] w-full sm:w-[250px] rounded-xl" />
       <View class="gap-2">
         {lines.map((w) => (
@@ -94,13 +124,24 @@ export function SkeletonCard() {
 }`,
 
   table: `import { Text, View } from "nsh";
-import { Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "nsh-ui";
+import {
+  Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "nsh-ui";
 
 const columns = ["w-24", "flex-1", "w-28"];
 
 export function SkeletonTable() {
   return (
-    <View class="w-full sm:max-w-[560px] self-center overflow-hidden rounded-lg border border-border" accessibilityState={{ busy: true }}>
+    <View
+      class="w-full sm:max-w-[560px] self-center overflow-hidden rounded-lg border border-border"
+      accessibilityState={{ busy: true }}
+    >
       <Table size="lg" accessibilityLabel="Loading invoices">
         <TableHeader>
           <TableRow>

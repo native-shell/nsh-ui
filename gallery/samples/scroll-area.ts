@@ -10,7 +10,9 @@ export function ScrollAreaOverview() {
   return (
     <ScrollArea class="h-72 w-full sm:w-48 rounded-md border border-border">
       <View class="p-4">
-        <Text class="mb-4 text-sm font-medium leading-none text-foreground">Tags</Text>
+        <Text class="mb-4 text-sm font-medium leading-none text-foreground">
+          Tags
+        </Text>
         {tags.map((tag, i) => (
           <View>
             <If when={i > 0}>
@@ -38,7 +40,10 @@ const works = [
 
 export function ScrollAreaHorizontal() {
   return (
-    <ScrollArea orientation="horizontal" class="w-full max-w-[384px] rounded-md border border-border">
+    <ScrollArea
+      orientation="horizontal"
+      class="w-full max-w-[384px] rounded-md border border-border"
+    >
       <View class="flex-row gap-4 p-4">
         {works.map((w) => (
           <View class="w-[150px] gap-2">
@@ -57,7 +62,16 @@ export function ScrollAreaHorizontal() {
   both: `import { Text, View } from "nsh";
 import { ScrollArea } from "nsh-ui";
 
-const columns = ["Symbol", "Name", "Sector", "Region", "Currency", "Exchange", "Lot", "Listed"];
+const columns = [
+  "Symbol",
+  "Name",
+  "Sector",
+  "Region",
+  "Currency",
+  "Exchange",
+  "Lot",
+  "Listed",
+];
 
 const rows = Array.from({ length: 30 }, (_, i) => [
   \`SYM\${String(i + 1).padStart(2, "0")}\`,
@@ -66,23 +80,31 @@ const rows = Array.from({ length: 30 }, (_, i) => [
   ["Europe", "Americas", "Asia"][i % 3],
   ["EUR", "USD", "JPY"][i % 3],
   ["XAMS", "XNYS", "XTKS"][i % 3],
-  String((i % 4 + 1) * 100),
+  String(((i % 4) + 1) * 100),
   \`20\${10 + (i % 15)}\`,
 ]);
 
 export function ScrollAreaBoth() {
   return (
-    <ScrollArea orientation="both" mode="always" class="h-64 w-full max-w-[384px] rounded-md border border-border">
+    <ScrollArea
+      orientation="both"
+      mode="always"
+      class="h-64 w-full max-w-[384px] rounded-md border border-border"
+    >
       <View class="w-[800px]">
         <View class="flex-row border-b border-border bg-muted/50">
           {columns.map((c) => (
-            <Text class="w-[100px] px-3 py-2 text-xs font-medium text-muted-foreground">{c}</Text>
+            <Text class="w-[100px] px-3 py-2 text-xs font-medium text-muted-foreground">
+              {c}
+            </Text>
           ))}
         </View>
         {rows.map((r) => (
           <View class="flex-row border-b border-border">
             {r.map((cell) => (
-              <Text class="w-[100px] px-3 py-2 text-sm text-foreground">{cell}</Text>
+              <Text class="w-[100px] px-3 py-2 text-sm text-foreground">
+                {cell}
+              </Text>
             ))}
           </View>
         ))}
@@ -96,12 +118,16 @@ import { ScrollArea } from "nsh-ui";
 
 const notes = Array.from(
   { length: 12 },
-  (_, i) => \`Release \${12 - i}: faster start, smaller downloads, and fixes for scrolling inside dialogs.\`,
+  (_, i) =>
+    \`Release \${12 - i}: faster start, smaller downloads, and fixes for scrolling inside dialogs.\`,
 );
 
 function Notes(props: { mode: "hover" | "scrolling" | "always" }) {
   return (
-    <ScrollArea mode={props.mode} class="h-40 w-full max-w-[220px] rounded-md border border-border">
+    <ScrollArea
+      mode={props.mode}
+      class="h-40 w-full max-w-[220px] rounded-md border border-border"
+    >
       <View class="gap-3 p-4">
         {notes.map((n) => (
           <Text class="text-sm text-foreground">{n}</Text>
@@ -120,12 +146,16 @@ import { ScrollArea } from "nsh-ui";
 
 const notes = Array.from(
   { length: 12 },
-  (_, i) => \`Release \${12 - i}: faster start, smaller downloads, and fixes for scrolling inside dialogs.\`,
+  (_, i) =>
+    \`Release \${12 - i}: faster start, smaller downloads, and fixes for scrolling inside dialogs.\`,
 );
 
 function Notes(props: { mode: "hover" | "scrolling" | "always" }) {
   return (
-    <ScrollArea mode={props.mode} class="h-40 w-full max-w-[220px] rounded-md border border-border">
+    <ScrollArea
+      mode={props.mode}
+      class="h-40 w-full max-w-[220px] rounded-md border border-border"
+    >
       <View class="gap-3 p-4">
         {notes.map((n) => (
           <Text class="text-sm text-foreground">{n}</Text>
@@ -144,12 +174,16 @@ import { ScrollArea } from "nsh-ui";
 
 const notes = Array.from(
   { length: 12 },
-  (_, i) => \`Release \${12 - i}: faster start, smaller downloads, and fixes for scrolling inside dialogs.\`,
+  (_, i) =>
+    \`Release \${12 - i}: faster start, smaller downloads, and fixes for scrolling inside dialogs.\`,
 );
 
 function Notes(props: { mode: "hover" | "scrolling" | "always" }) {
   return (
-    <ScrollArea mode={props.mode} class="h-40 w-full max-w-[220px] rounded-md border border-border">
+    <ScrollArea
+      mode={props.mode}
+      class="h-40 w-full max-w-[220px] rounded-md border border-border"
+    >
       <View class="gap-3 p-4">
         {notes.map((n) => (
           <Text class="text-sm text-foreground">{n}</Text>
@@ -168,7 +202,8 @@ import { ScrollArea } from "nsh-ui";
 
 const notes = Array.from(
   { length: 12 },
-  (_, i) => \`Release \${12 - i}: faster start, smaller downloads, and fixes for scrolling inside dialogs.\`,
+  (_, i) =>
+    \`Release \${12 - i}: faster start, smaller downloads, and fixes for scrolling inside dialogs.\`,
 );
 
 export function ScrollAreaOwnLook() {

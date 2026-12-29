@@ -99,7 +99,7 @@ export function TooltipCutTitle() {
       <Text
         class="flex-1 truncate text-sm text-foreground"
         tooltip={
-          <Tooltip  placement="top">
+          <Tooltip placement="top">
             <Text>{long}</Text>
           </Tooltip>
         }

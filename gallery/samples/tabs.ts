@@ -2,7 +2,21 @@
 
 export default {
   overview: `import { Text, View } from "nsh";
-import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Input, Label, Tabs, TabsContent, TabsList, TabsTrigger } from "nsh-ui";
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Input,
+  Label,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "nsh-ui";
 
 export function TabsOverview() {
   return (
@@ -22,7 +36,9 @@ export function TabsOverview() {
               <Text>Account</Text>
             </CardTitle>
             <CardDescription>
-              <Text>Make changes to your account here. Click save when you're done.</Text>
+              <Text>
+                Make changes to your account here. Click save when you're done.
+              </Text>
             </CardDescription>
           </CardHeader>
           <CardContent class="gap-4">
@@ -53,7 +69,9 @@ export function TabsOverview() {
               <Text>Password</Text>
             </CardTitle>
             <CardDescription>
-              <Text>Change your password here. After saving, you'll be logged out.</Text>
+              <Text>
+                Change your password here. After saving, you'll be logged out.
+              </Text>
             </CardDescription>
           </CardHeader>
           <CardContent class="gap-4">
@@ -177,7 +195,9 @@ export function TabsMetric() {
           ))}
         </TabsList>
       </Tabs>
-      <Text class="text-sm text-muted-foreground">Showing: {queues.find((q) => q.value === queue())?.label}</Text>
+      <Text class="text-sm text-muted-foreground">
+        Showing: {queues.find((q) => q.value === queue())?.label}
+      </Text>
     </View>
   );
 }`,
@@ -225,8 +245,12 @@ export function TabsProjectTabs() {
       </TabsList>
       <TabsContent value="overview">
         <View class="gap-1">
-          <Text class="text-2xl font-semibold tabular-nums text-foreground">99.98%</Text>
-          <Text class="text-sm text-muted-foreground">Uptime over the last 30 days.</Text>
+          <Text class="text-2xl font-semibold tabular-nums text-foreground">
+            99.98%
+          </Text>
+          <Text class="text-sm text-muted-foreground">
+            Uptime over the last 30 days.
+          </Text>
         </View>
       </TabsContent>
       <TabsContent value="activity">
@@ -234,18 +258,29 @@ export function TabsProjectTabs() {
           <Badge variant="secondary">
             <Text>Ready</Text>
           </Badge>
-          <Text class="text-sm text-muted-foreground">Olivia deployed main 2 minutes ago.</Text>
+          <Text class="text-sm text-muted-foreground">
+            Olivia deployed main 2 minutes ago.
+          </Text>
         </View>
       </TabsContent>
       <TabsContent value="settings">
-        <Text class="text-sm text-muted-foreground">Domains, environment variables and build settings.</Text>
+        <Text class="text-sm text-muted-foreground">
+          Domains, environment variables and build settings.
+        </Text>
       </TabsContent>
     </Tabs>
   );
 }`,
 
   files: `import { signal, Text, View } from "nsh";
-import { Button, Tabs, TabsClose, TabsContent, TabsList, TabsTrigger } from "nsh-ui";
+import {
+  Button,
+  Tabs,
+  TabsClose,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "nsh-ui";
 
 const files = ["Report.pdf", "Notes.md", "Budget.xlsx", "Roadmap.key"];
 
@@ -262,7 +297,12 @@ export function TabsFiles() {
   return (
     <View class="gap-4">
       <Tabs value={tab()} onChange={(e) => tab.set(e.value)} class="w-full">
-        <TabsList variant="enclosed" overflow="scroll" accessibilityLabel="Open files" class="w-full">
+        <TabsList
+          variant="enclosed"
+          overflow="scroll"
+          accessibilityLabel="Open files"
+          class="w-full"
+        >
           {open().map((name) => (
             <TabsTrigger value={name} onClose={() => close(name)}>
               <Text>{name}</Text>
@@ -277,7 +317,15 @@ export function TabsFiles() {
         ))}
       </Tabs>
       <View class="flex-row justify-end">
-        <Button variant="outline" size="sm" disabled={open().length === files.length} onPress={() => { open.set(files); tab.set(files[0]); }}>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={open().length === files.length}
+          onPress={() => {
+            open.set(files);
+            tab.set(files[0]);
+          }}
+        >
           <Text>Reopen all</Text>
         </Button>
       </View>
@@ -298,10 +346,17 @@ const issues = [
 
 export function TabsFilter() {
   const status = signal("all");
-  const shown = () => issues.filter((i) => status() === "all" || i.open === (status() === "open"));
+  const shown = () =>
+    issues.filter(
+      (i) => status() === "all" || i.open === (status() === "open"),
+    );
   return (
     <View class="gap-4">
-      <Tabs value={status()} onChange={(e) => status.set(e.value)} class="gap-3">
+      <Tabs
+        value={status()}
+        onChange={(e) => status.set(e.value)}
+        class="gap-3"
+      >
         <TabsList role="radiogroup" accessibilityLabel="Status">
           {statuses.map((s) => (
             <TabsTrigger value={s.toLowerCase()}>
@@ -322,7 +377,16 @@ export function TabsFilter() {
   scrolling: `import { signal, Text, View } from "nsh";
 import { Tabs, TabsList, TabsTrigger } from "nsh-ui";
 
-const sections = ["Overview", "Analytics", "Reports", "Notifications", "Settings", "Billing", "Members", "Integrations"];
+const sections = [
+  "Overview",
+  "Analytics",
+  "Reports",
+  "Notifications",
+  "Settings",
+  "Billing",
+  "Members",
+  "Integrations",
+];
 
 export function TabsScrolling() {
   const tab = signal("overview");
@@ -330,7 +394,11 @@ export function TabsScrolling() {
     <View class="gap-4">
       <View class="w-full max-w-md">
         <Tabs value={tab()} onChange={(e) => tab.set(e.value)}>
-          <TabsList overflow="scroll" variant="outline" accessibilityLabel="Sections, scrolling">
+          <TabsList
+            overflow="scroll"
+            variant="outline"
+            accessibilityLabel="Sections, scrolling"
+          >
             {sections.map((s) => (
               <TabsTrigger value={s.toLowerCase()}>{s}</TabsTrigger>
             ))}
@@ -345,7 +413,16 @@ export function TabsScrolling() {
   overflow: `import { signal, Text, View } from "nsh";
 import { Tabs, TabsList, TabsTrigger, type TabsVariant } from "nsh-ui";
 
-const sections = ["Overview", "Analytics", "Reports", "Notifications", "Settings", "Billing", "Members", "Integrations"];
+const sections = [
+  "Overview",
+  "Analytics",
+  "Reports",
+  "Notifications",
+  "Settings",
+  "Billing",
+  "Members",
+  "Integrations",
+];
 
 export function TabsOverflow() {
   const tab = signal("overview");
@@ -418,16 +495,28 @@ export function TabsSettings() {
 import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from "nsh-ui";
 
 const steps = [
-  { value: "details", title: "Details", body: "Name the project and pick its region." },
+  {
+    value: "details",
+    title: "Details",
+    body: "Name the project and pick its region.",
+  },
   { value: "team", title: "Team", body: "Invite the people who deploy it." },
-  { value: "deploy", title: "Deploy", body: "Connect a repository and ship the first build." },
+  {
+    value: "deploy",
+    title: "Deploy",
+    body: "Connect a repository and ship the first build.",
+  },
 ];
 
 export function TabsWizard() {
   const step = signal(0);
   return (
     <View class="gap-4">
-      <Tabs value={steps[step()].value} onChange={(e) => step.set(steps.findIndex((s) => s.value === e.value))} class="gap-4">
+      <Tabs
+        value={steps[step()].value}
+        onChange={(e) => step.set(steps.findIndex((s) => s.value === e.value))}
+        class="gap-4"
+      >
         <TabsList variant="line" accessibilityLabel="Steps">
           {steps.map((s, i) => (
             <TabsTrigger value={s.value}>
@@ -442,10 +531,19 @@ export function TabsWizard() {
         ))}
       </Tabs>
       <View class="flex-row justify-end gap-2">
-        <Button variant="outline" size="sm" disabled={step() === 0} onPress={() => step.set(step() - 1)}>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={step() === 0}
+          onPress={() => step.set(step() - 1)}
+        >
           <Text>Back</Text>
         </Button>
-        <Button size="sm" disabled={step() === steps.length - 1} onPress={() => step.set(step() + 1)}>
+        <Button
+          size="sm"
+          disabled={step() === steps.length - 1}
+          onPress={() => step.set(step() + 1)}
+        >
           <Text>Next</Text>
         </Button>
       </View>

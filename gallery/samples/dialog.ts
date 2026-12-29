@@ -2,7 +2,18 @@
 
 export default {
   overview: `import { signal, type Signal, Text, View } from "nsh";
-import { Button, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, type InputRef, Label } from "nsh-ui";
+import {
+  Button,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Input,
+  type InputRef,
+  Label,
+} from "nsh-ui";
 
 function ProfileFields(props: { name?: Signal<InputRef | undefined> }) {
   const name = props.name ?? signal<InputRef>();
@@ -33,7 +44,9 @@ export function DialogOverview() {
           <Text>Edit profile</Text>
         </DialogTitle>
         <DialogDescription>
-          <Text>Make changes to your profile here. Click save when you're done.</Text>
+          <Text>
+            Make changes to your profile here. Click save when you're done.
+          </Text>
         </DialogDescription>
       </DialogHeader>
       <ProfileFields />
@@ -50,7 +63,22 @@ export function DialogOverview() {
 }`,
 
   open: `import { Scroll, signal, type Signal, Text, View } from "nsh";
-import { Button, Checkbox, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, type InputRef, Label, Textarea, toast } from "nsh-ui";
+import {
+  Button,
+  Checkbox,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Input,
+  type InputRef,
+  Label,
+  Textarea,
+  toast,
+} from "nsh-ui";
 
 const terms = [
   "These terms apply to your use of the service and every workspace you join.",
@@ -84,14 +112,22 @@ function ProfileFields(props: { name?: Signal<InputRef | undefined> }) {
 
 function EditProfileDialog() {
   return (
-    <Dialog trigger={<Button variant="outline"><Text>Edit profile</Text></Button>}>
+    <Dialog
+      trigger={
+        <Button variant="outline">
+          <Text>Edit profile</Text>
+        </Button>
+      }
+    >
       <DialogContent class="max-w-md">
         <DialogHeader>
           <DialogTitle>
             <Text>Edit profile</Text>
           </DialogTitle>
           <DialogDescription>
-            <Text>Make changes to your profile here. Click save when you're done.</Text>
+            <Text>
+              Make changes to your profile here. Click save when you're done.
+            </Text>
           </DialogDescription>
         </DialogHeader>
         <ProfileFields />
@@ -99,7 +135,10 @@ function EditProfileDialog() {
           <DialogClose>
             <Text>Cancel</Text>
           </DialogClose>
-          <DialogClose variant="default" onPress={() => toast("Profile saved", { kind: "success" })}>
+          <DialogClose
+            variant="default"
+            onPress={() => toast("Profile saved", { kind: "success" })}
+          >
             <Text>Save changes</Text>
           </DialogClose>
         </DialogFooter>
@@ -111,7 +150,13 @@ function EditProfileDialog() {
 function TermsDialog() {
   const agreed = signal(false);
   return (
-    <Dialog trigger={<Button variant="outline"><Text>Terms of service</Text></Button>}>
+    <Dialog
+      trigger={
+        <Button variant="outline">
+          <Text>Terms of service</Text>
+        </Button>
+      }
+    >
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
@@ -144,7 +189,13 @@ function TermsDialog() {
 
 function ShareDialog() {
   return (
-    <Dialog trigger={<Button variant="outline"><Text>Share link</Text></Button>}>
+    <Dialog
+      trigger={
+        <Button variant="outline">
+          <Text>Share link</Text>
+        </Button>
+      }
+    >
       <DialogContent closeButton={false} class="max-w-[448px]">
         <DialogHeader>
           <DialogTitle>
@@ -154,7 +205,11 @@ function ShareDialog() {
             <Text>Anyone who has this link will be able to view this.</Text>
           </DialogDescription>
         </DialogHeader>
-        <Input defaultValue="https://example.com/docs/installation" accessibilityLabel="Link" readonly />
+        <Input
+          defaultValue="https://example.com/docs/installation"
+          accessibilityLabel="Link"
+          readonly
+        />
         <DialogFooter class="justify-start">
           <DialogClose variant="secondary">
             <Text>Close</Text>
@@ -168,17 +223,31 @@ function ShareDialog() {
 function FeedbackDialog() {
   const text = signal("");
   return (
-    <Dialog trigger={<Button variant="ghost"><Text>Send feedback</Text></Button>} closeOnBackdropPress={false}>
+    <Dialog
+      trigger={
+        <Button variant="ghost">
+          <Text>Send feedback</Text>
+        </Button>
+      }
+      closeOnBackdropPress={false}
+    >
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
             <Text>Send feedback</Text>
           </DialogTitle>
           <DialogDescription>
-            <Text>A press outside does not close this one: what you typed stays.</Text>
+            <Text>
+              A press outside does not close this one: what you typed stays.
+            </Text>
           </DialogDescription>
         </DialogHeader>
-        <Textarea placeholder="Tell us what you think…" accessibilityLabel="Feedback" value={text()} onChange={(e) => text.set(e.value)} />
+        <Textarea
+          placeholder="Tell us what you think…"
+          accessibilityLabel="Feedback"
+          value={text()}
+          onChange={(e) => text.set(e.value)}
+        />
         <DialogFooter>
           <DialogClose>
             <Text>Cancel</Text>
@@ -187,7 +256,9 @@ function FeedbackDialog() {
             variant="default"
             disabled={text().trim() === ""}
             onPress={() => {
-              toast("Thanks for the feedback", { description: \`\${text().length} characters sent.\` });
+              toast("Thanks for the feedback", {
+                description: \`\${text().length} characters sent.\`,
+              });
               text.set("");
             }}
           >
@@ -211,7 +282,17 @@ export function DialogOpen() {
 }`,
 
   placement: `import { Scroll, signal, Text, View } from "nsh";
-import { Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input } from "nsh-ui";
+import {
+  Button,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Input,
+} from "nsh-ui";
 
 const terms = [
   "These terms apply to your use of the service and every workspace you join.",
@@ -222,22 +303,45 @@ const terms = [
   "Either of us may end this agreement at any time. When it ends, you can export your data for 30 days.",
 ];
 
-const pages = ["Installation", "Theming", "Dark mode", "Tokens", "Typography", "Dialog", "Dropdown menu", "Toast"];
+const pages = [
+  "Installation",
+  "Theming",
+  "Dark mode",
+  "Tokens",
+  "Typography",
+  "Dialog",
+  "Dropdown menu",
+  "Toast",
+];
 
 function SearchDialog() {
   const query = signal("");
-  const found = () => pages.filter((page) => page.toLowerCase().includes(query().toLowerCase()));
+  const found = () =>
+    pages.filter((page) => page.toLowerCase().includes(query().toLowerCase()));
   return (
-    <Dialog trigger={<Button variant="outline"><Text>Search the docs</Text></Button>}>
+    <Dialog
+      trigger={
+        <Button variant="outline">
+          <Text>Search the docs</Text>
+        </Button>
+      }
+    >
       <DialogContent placement="top" closeButton={false} class="gap-3">
         <DialogHeader>
           <DialogTitle>
             <Text>Search the docs</Text>
           </DialogTitle>
         </DialogHeader>
-        <Input value={query()} onChange={({ value }) => query.set(value)} placeholder="Type a page's name" accessibilityLabel="Search" />
+        <Input
+          value={query()}
+          onChange={({ value }) => query.set(value)}
+          placeholder="Type a page's name"
+          accessibilityLabel="Search"
+        />
         <View class="gap-1">
-          {found().length === 0 ? <Text class="text-muted-foreground">No page by that name.</Text> : null}
+          {found().length === 0 ? (
+            <Text class="text-muted-foreground">No page by that name.</Text>
+          ) : null}
           {found().map((page) => (
             <Text class="py-1">{page}</Text>
           ))}
@@ -249,7 +353,13 @@ function SearchDialog() {
 
 function PreviewDialog() {
   return (
-    <Dialog trigger={<Button variant="outline"><Text>Full screen</Text></Button>}>
+    <Dialog
+      trigger={
+        <Button variant="outline">
+          <Text>Full screen</Text>
+        </Button>
+      }
+    >
       <DialogContent placement="fullScreen">
         <DialogHeader>
           <DialogTitle>
@@ -286,7 +396,18 @@ export function DialogPlacement() {
 }`,
 
   longContent: `import { Scroll, signal, Text, View } from "nsh";
-import { Button, Checkbox, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input } from "nsh-ui";
+import {
+  Button,
+  Checkbox,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Input,
+} from "nsh-ui";
 
 const shippingFields = [
   "Full name",
@@ -305,14 +426,23 @@ const shippingFields = [
 export function DialogLongContent() {
   const billing = signal(true);
   return (
-    <Dialog trigger={<Button variant="outline"><Text>Shipping address</Text></Button>}>
+    <Dialog
+      trigger={
+        <Button variant="outline">
+          <Text>Shipping address</Text>
+        </Button>
+      }
+    >
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
             <Text>Shipping address</Text>
           </DialogTitle>
           <DialogDescription>
-            <Text>Where the order goes. Tab moves through the fields and scrolls to each.</Text>
+            <Text>
+              Where the order goes. Tab moves through the fields and scrolls to
+              each.
+            </Text>
           </DialogDescription>
         </DialogHeader>
         <Scroll class="flex-auto" contentClass="gap-4">
@@ -322,7 +452,10 @@ export function DialogLongContent() {
               <Input accessibilityLabel={field} placeholder={field} />
             </View>
           ))}
-          <Checkbox checked={billing()} onChange={(e) => billing.set(e.checked)}>
+          <Checkbox
+            checked={billing()}
+            onChange={(e) => billing.set(e.checked)}
+          >
             <Text>Use as the billing address</Text>
           </Checkbox>
         </Scroll>
@@ -340,9 +473,24 @@ export function DialogLongContent() {
 }`,
 
   bottomSheet: `import { Text, View } from "nsh";
-import { Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, ThemeScope, toast } from "nsh-ui";
+import {
+  Button,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  ThemeScope,
+  toast,
+} from "nsh-ui";
 
-function BottomSheetDialog(props: { label: string; footerLayout: number; presentation?: number }) {
+function BottomSheetDialog(props: {
+  label: string;
+  footerLayout: number;
+  presentation?: number;
+}) {
   return (
     <ThemeScope
       tokens={{
@@ -352,21 +500,33 @@ function BottomSheetDialog(props: { label: string; footerLayout: number; present
         "dialog-close-button-visible": 0,
       }}
     >
-      <Dialog closeOnSwipe trigger={<Button variant="outline"><Text>{props.label}</Text></Button>}>
+      <Dialog
+        closeOnSwipe
+        trigger={
+          <Button variant="outline">
+            <Text>{props.label}</Text>
+          </Button>
+        }
+      >
         <DialogContent grabber>
           <DialogHeader>
             <DialogTitle>
               <Text>Discard this draft?</Text>
             </DialogTitle>
             <DialogDescription>
-              <Text>Your changes will be lost. Press Keep editing to go back.</Text>
+              <Text>
+                Your changes will be lost. Press Keep editing to go back.
+              </Text>
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <DialogClose>
               <Text>Keep editing</Text>
             </DialogClose>
-            <DialogClose variant="destructive" onPress={() => toast("Draft discarded")}>
+            <DialogClose
+              variant="destructive"
+              onPress={() => toast("Draft discarded")}
+            >
               <Text>Discard</Text>
             </DialogClose>
           </DialogFooter>
@@ -381,13 +541,29 @@ export function DialogBottomSheet() {
     <View class="flex-row flex-wrap items-center gap-3">
       <BottomSheetDialog label="Stacked buttons" footerLayout={3} />
       <BottomSheetDialog label="Buttons in a row" footerLayout={2} />
-      <BottomSheetDialog label="On phones only" footerLayout={2} presentation={2} />
+      <BottomSheetDialog
+        label="On phones only"
+        footerLayout={2}
+        presentation={2}
+      />
     </View>
   );
 }`,
 
   controlled: `import { signal, type Signal, Text, View } from "nsh";
-import { Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, type InputRef, Label } from "nsh-ui";
+import {
+  Button,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Input,
+  type InputRef,
+  Label,
+} from "nsh-ui";
 
 function ProfileFields(props: { name?: Signal<InputRef | undefined> }) {
   const name = props.name ?? signal<InputRef>();
@@ -465,7 +641,9 @@ export function DialogEvents() {
       {log().length === 0 ? (
         <Text class="text-sm text-muted-foreground">Nothing yet</Text>
       ) : (
-        log().map((l) => <Text class="font-mono text-xs text-foreground">{l}</Text>)
+        log().map((l) => (
+          <Text class="font-mono text-xs text-foreground">{l}</Text>
+        ))
       )}
     </View>
   );

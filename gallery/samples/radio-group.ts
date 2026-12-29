@@ -2,13 +2,25 @@
 
 export default {
   overview: `import { signal, Text, View } from "nsh";
-import { Field, FieldContent, FieldDescription, FieldLabel, RadioGroup, RadioGroupItem } from "nsh-ui";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldLabel,
+  RadioGroup,
+  RadioGroupItem,
+} from "nsh-ui";
 
 const shipping = [
   { value: "standard", label: "Standard", note: "4 to 6 business days · Free" },
   { value: "express", label: "Express", note: "2 to 3 business days · $9" },
   { value: "overnight", label: "Overnight", note: "Next business day · $24" },
-  { value: "pickup", label: "Pick up in store", note: "No store near this address", disabled: true },
+  {
+    value: "pickup",
+    label: "Pick up in store",
+    note: "No store near this address",
+    disabled: true,
+  },
 ];
 
 export function RadioGroupOverview() {
@@ -17,7 +29,9 @@ export function RadioGroupOverview() {
     <View class="w-full sm:max-w-[380px] gap-4">
       <View class="gap-1">
         <Text class="text-sm font-medium text-foreground">Delivery</Text>
-        <Text class="text-sm text-muted-foreground">Arrives at 221B Baker Street.</Text>
+        <Text class="text-sm text-muted-foreground">
+          Arrives at 221B Baker Street.
+        </Text>
       </View>
       <RadioGroup
         accessibilityLabel="Delivery"
@@ -52,7 +66,12 @@ const plans = [
   { value: "lifetime", label: "Lifetime", disabled: true },
 ];
 
-const states: { label: string; value?: string; invalid?: boolean; disabled?: boolean }[] = [
+const states: {
+  label: string;
+  value?: string;
+  invalid?: boolean;
+  disabled?: boolean;
+}[] = [
   { label: "At rest", value: "monthly" },
   { label: "Nothing checked" },
   { label: "Invalid", invalid: true },
@@ -64,8 +83,15 @@ export function RadioGroupStates() {
     <View class="w-full flex-row flex-wrap gap-x-10 gap-y-6">
       {states.map((s) => (
         <View class="flex-1 min-w-36 gap-3">
-          <Text class="text-xs font-medium text-muted-foreground">{s.label}</Text>
-          <RadioGroup accessibilityLabel={s.label} value={s.value} invalid={s.invalid} disabled={s.disabled}>
+          <Text class="text-xs font-medium text-muted-foreground">
+            {s.label}
+          </Text>
+          <RadioGroup
+            accessibilityLabel={s.label}
+            value={s.value}
+            invalid={s.invalid}
+            disabled={s.disabled}
+          >
             {plans.map((p) => (
               <RadioGroupItem value={p.value} disabled={p.disabled}>
                 <Text>{p.label}</Text>
@@ -84,7 +110,11 @@ import { RadioGroup, RadioGroupItem } from "nsh-ui";
 export function RadioGroupDestructive() {
   return (
     <RadioGroup accessibilityLabel="Parts" value="a" class="flex-row gap-6">
-      <RadioGroupItem value="a" indicatorClass="border-destructive" dotClass="bg-destructive">
+      <RadioGroupItem
+        value="a"
+        indicatorClass="border-destructive"
+        dotClass="bg-destructive"
+      >
         <Text>Delete</Text>
       </RadioGroupItem>
       <RadioGroupItem value="b">
@@ -121,11 +151,19 @@ const languages = [
 
 function LanguageList(props: { atEnd?: boolean }) {
   return (
-    <RadioGroup accessibilityLabel="Language" value="en" class="w-full gap-0 sm:w-56">
+    <RadioGroup
+      accessibilityLabel="Language"
+      value="en"
+      class="w-full gap-0 sm:w-56"
+    >
       {languages.map((l) => (
         <RadioGroupItem
           value={l.value}
-          class={props.atEnd ? "w-full flex-row-reverse justify-between py-3" : "w-full py-3"}
+          class={
+            props.atEnd
+              ? "w-full flex-row-reverse justify-between py-3"
+              : "w-full py-3"
+          }
           labelClass="flex-1 font-normal"
         >
           <Text>{l.label}</Text>
@@ -150,11 +188,19 @@ const languages = [
 
 function LanguageList(props: { atEnd?: boolean }) {
   return (
-    <RadioGroup accessibilityLabel="Language" value="en" class="w-full gap-0 sm:w-56">
+    <RadioGroup
+      accessibilityLabel="Language"
+      value="en"
+      class="w-full gap-0 sm:w-56"
+    >
       {languages.map((l) => (
         <RadioGroupItem
           value={l.value}
-          class={props.atEnd ? "w-full flex-row-reverse justify-between py-3" : "w-full py-3"}
+          class={
+            props.atEnd
+              ? "w-full flex-row-reverse justify-between py-3"
+              : "w-full py-3"
+          }
           labelClass="flex-1 font-normal"
         >
           <Text>{l.label}</Text>
@@ -212,9 +258,25 @@ export function RadioGroupSort() {
 import { Badge, RadioGroup, RadioGroupItem } from "nsh-ui";
 
 const tiers = [
-  { value: "starter", label: "Starter", price: "$0", note: "1 project, community support" },
-  { value: "pro", label: "Pro", price: "$20", note: "Unlimited projects, email support", badge: "Popular" },
-  { value: "scale", label: "Scale", price: "$90", note: "SSO, audit logs, an uptime promise" },
+  {
+    value: "starter",
+    label: "Starter",
+    price: "$0",
+    note: "1 project, community support",
+  },
+  {
+    value: "pro",
+    label: "Pro",
+    price: "$20",
+    note: "Unlimited projects, email support",
+    badge: "Popular",
+  },
+  {
+    value: "scale",
+    label: "Scale",
+    price: "$90",
+    note: "SSO, audit logs, an uptime promise",
+  },
 ];
 
 export function RadioGroupTier() {
@@ -229,7 +291,8 @@ export function RadioGroupTier() {
       {tiers.map((t) => (
         <RadioGroupItem
           value={t.value}
-          class={\`flex-1 min-w-44 items-start rounded-lg border p-4 \${tier() === t.value ? "border-primary bg-accent/40" : "border-border"
+          class={\`flex-1 min-w-44 items-start rounded-lg border p-4 \${
+            tier() === t.value ? "border-primary bg-accent/40" : "border-border"
           }\`}
         >
           <View class="flex-1 gap-1.5">
@@ -242,7 +305,9 @@ export function RadioGroupTier() {
               </If>
             </View>
             <Text class="text-2xl font-semibold tabular-nums">{t.price}</Text>
-            <Text class="text-xs font-normal text-muted-foreground">{t.note}</Text>
+            <Text class="text-xs font-normal text-muted-foreground">
+              {t.note}
+            </Text>
           </View>
         </RadioGroupItem>
       ))}

@@ -2,7 +2,17 @@
 
 export default {
   overview: `import { signal, Text, View } from "nsh";
-import { Button, Calendar, type CalendarValue, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "nsh-ui";
+import {
+  Button,
+  Calendar,
+  type CalendarValue,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "nsh-ui";
 
 function fromIsoDate(s: string): Date {
   const [y, m, d] = s.split("-").map(Number);
@@ -10,11 +20,26 @@ function fromIsoDate(s: string): Date {
 }
 
 function nights(start: string, end: string): number {
-  return Math.round((fromIsoDate(end).getTime() - fromIsoDate(start).getTime()) / 86_400_000);
+  return Math.round(
+    (fromIsoDate(end).getTime() - fromIsoDate(start).getTime()) / 86_400_000,
+  );
 }
 
 function short(s: string): string {
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const months = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ];
   const d = fromIsoDate(s);
   return \`\${months[d.getMonth()]} \${d.getDate()}\`;
 }
@@ -36,15 +61,24 @@ export function CalendarOverview() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Calendar range numberOfMonths={2} value={stay()} onChange={(e) => stay.set(e.value)} />
+        <Calendar
+          range
+          numberOfMonths={2}
+          value={stay()}
+          onChange={(e) => stay.set(e.value)}
+        />
       </CardContent>
       <CardFooter class="justify-between gap-4">
         <View class="gap-0.5">
           <Text class="text-sm font-medium text-foreground">
-            {range() ? \`\${short(range()!.start)} – \${short(range()!.end)}\` : "No dates yet"}
+            {range()
+              ? \`\${short(range()!.start)} – \${short(range()!.end)}\`
+              : "No dates yet"}
           </Text>
           <Text class="text-sm text-muted-foreground">
-            {range() ? \`\${nights(range()!.start, range()!.end)} nights\` : "Choose two days"}
+            {range()
+              ? \`\${nights(range()!.start, range()!.end)} nights\`
+              : "Choose two days"}
           </Text>
         </View>
         <Button disabled={!range()}>
@@ -66,7 +100,11 @@ export function CalendarSizes() {
       {sizes.map((size) => (
         <View class="gap-2">
           <Text class="text-xs text-muted-foreground">{size}</Text>
-          <Calendar class="rounded-lg border border-border" size={size} defaultValue="2026-11-12" />
+          <Calendar
+            class="rounded-lg border border-border"
+            size={size}
+            defaultValue="2026-11-12"
+          />
         </View>
       ))}
     </View>
@@ -76,11 +114,24 @@ export function CalendarSizes() {
   dayRange: `import { Calendar } from "nsh-ui";
 
 export function CalendarDayRange() {
-  return <Calendar class="rounded-lg border border-border" range defaultValue={["2026-11-18", "2026-11-18"]} />;
+  return (
+    <Calendar
+      class="rounded-lg border border-border"
+      range
+      defaultValue={["2026-11-18", "2026-11-18"]}
+    />
+  );
 }`,
 
   inCard: `import { Text } from "nsh";
-import { Calendar, Card, CardContent, CardDescription, CardHeader, CardTitle } from "nsh-ui";
+import {
+  Calendar,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "nsh-ui";
 
 export function CalendarInCard() {
   return (
@@ -107,7 +158,12 @@ export function CalendarFirstDay() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       {[0, 1].map((first) => (
-        <Calendar class="rounded-lg border border-border" size="sm" firstDayOfWeek={first} defaultValue="2026-11-26" />
+        <Calendar
+          class="rounded-lg border border-border"
+          size="sm"
+          firstDayOfWeek={first}
+          defaultValue="2026-11-26"
+        />
       ))}
     </View>
   );
@@ -133,7 +189,9 @@ export function CalendarSingle() {
       class="rounded-lg border border-border"
       value={day()}
       onChange={(e) => day.set(e.value)}
-      disabledMatcher={(date) => date < today || [0, 6].includes(fromIsoDate(date).getDay())}
+      disabledMatcher={(date) =>
+        date < today || [0, 6].includes(fromIsoDate(date).getDay())
+      }
     />
   );
 }`,
@@ -144,7 +202,12 @@ import { Calendar, type CalendarValue } from "nsh-ui";
 export function CalendarRange() {
   const period = signal<CalendarValue>(["2026-11-09", "2026-11-20"]);
   return (
-    <Calendar class="rounded-lg border border-border" range value={period()} onChange={(e) => period.set(e.value)} />
+    <Calendar
+      class="rounded-lg border border-border"
+      range
+      value={period()}
+      onChange={(e) => period.set(e.value)}
+    />
   );
 }`,
 
@@ -161,7 +224,11 @@ export function CalendarPrices() {
   const fare = (iso: string | null | undefined) => {
     if (!iso) return "";
     const weekday = fromIsoDate(iso).getDay();
-    return weekday === 2 || weekday === 3 ? "$89" : weekday === 5 || weekday === 6 ? "$149" : "$119";
+    return weekday === 2 || weekday === 3
+      ? "$89"
+      : weekday === 5 || weekday === 6
+        ? "$149"
+        : "$119";
   };
   return (
     <View class="flex-row flex-wrap items-center gap-3">
@@ -173,7 +240,9 @@ export function CalendarPrices() {
         renderItem={(entry) => (
           <View class="items-center">
             <Text>{String(entry.value)}</Text>
-            <Text class="text-[10px] leading-3 opacity-70">{fare(entry.date)}</Text>
+            <Text class="text-[10px] leading-3 opacity-70">
+              {fare(entry.date)}
+            </Text>
           </View>
         )}
       />

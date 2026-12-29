@@ -22,7 +22,10 @@ export function ResizableOverview() {
           <Pane label="Sidebar" />
         </ResizablePanel>
         <ResizablePanel>
-          <ResizablePanelGroup axis="vertical" handleAccessibilityLabel="Output height">
+          <ResizablePanelGroup
+            axis="vertical"
+            handleAccessibilityLabel="Output height"
+          >
             <ResizablePanel>
               <Pane label="Editor" />
             </ResizablePanel>
@@ -113,7 +116,9 @@ export function ResizableKeepingSizes() {
         <ResizablePanelGroup
           handleThumb
           handleAccessibilityLabel="Column width"
-          onResize={({ sizes: s }) => sizes.set(s.map((n) => Math.round(n)).join(" · "))}
+          onResize={({ sizes: s }) =>
+            sizes.set(s.map((n) => Math.round(n)).join(" · "))
+          }
         >
           <ResizablePanel minSize={80}>
             <Pane label="A" />
@@ -147,7 +152,10 @@ const frame = "w-full overflow-hidden rounded-lg border border-border";
 export function ResizableLocked() {
   return (
     <View class={\`\${frame} h-[160px]\`}>
-      <ResizablePanelGroup handleClass="w-[3px] bg-muted" handleAccessibilityLabel="Width">
+      <ResizablePanelGroup
+        handleClass="w-[3px] bg-muted"
+        handleAccessibilityLabel="Width"
+      >
         <ResizablePanel>
           <Pane label="One" />
         </ResizablePanel>
@@ -175,7 +183,11 @@ const frame = "w-full overflow-hidden rounded-lg border border-border";
 export function ResizableDisabled() {
   return (
     <View class={\`\${frame} h-[160px]\`}>
-      <ResizablePanelGroup disabled handleThumb handleAccessibilityLabel="Width">
+      <ResizablePanelGroup
+        disabled
+        handleThumb
+        handleAccessibilityLabel="Width"
+      >
         <ResizablePanel preferredSize={120}>
           <Pane label="Fixed" />
         </ResizablePanel>

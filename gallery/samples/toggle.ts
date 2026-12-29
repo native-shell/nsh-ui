@@ -20,23 +20,46 @@ export function ToggleOverview() {
   return (
     <View class="w-full sm:max-w-[460px] rounded-xl border border-border bg-card">
       <View class="flex-row items-center gap-1 border-b border-border p-2">
-        <Toggle size="sm" pressed={bold()} onChange={(e) => bold.set(e.pressed)} accessibilityLabel="Bold">
+        <Toggle
+          size="sm"
+          pressed={bold()}
+          onChange={(e) => bold.set(e.pressed)}
+          accessibilityLabel="Bold"
+        >
           <Icon icon={Bold} size={14} />
         </Toggle>
-        <Toggle size="sm" pressed={italic()} onChange={(e) => italic.set(e.pressed)} accessibilityLabel="Italic">
+        <Toggle
+          size="sm"
+          pressed={italic()}
+          onChange={(e) => italic.set(e.pressed)}
+          accessibilityLabel="Italic"
+        >
           <Icon icon={Italic} size={14} />
         </Toggle>
-        <Toggle size="sm" pressed={underline()} onChange={(e) => underline.set(e.pressed)} accessibilityLabel="Underline">
+        <Toggle
+          size="sm"
+          pressed={underline()}
+          onChange={(e) => underline.set(e.pressed)}
+          accessibilityLabel="Underline"
+        >
           <Icon icon={Underline} size={14} />
         </Toggle>
-        <Toggle size="sm" pressed={strike()} onChange={(e) => strike.set(e.pressed)} accessibilityLabel="Strikethrough">
+        <Toggle
+          size="sm"
+          pressed={strike()}
+          onChange={(e) => strike.set(e.pressed)}
+          accessibilityLabel="Strikethrough"
+        >
           <Icon icon={Strikethrough} size={14} />
         </Toggle>
       </View>
       <View class="gap-2 p-5">
-        <Text class="text-xs font-medium text-muted-foreground">Release notes</Text>
+        <Text class="text-xs font-medium text-muted-foreground">
+          Release notes
+        </Text>
         <Text class={\`text-base leading-7 text-card-foreground \${style()}\`}>
-          Charts now load twice as fast, and every table remembers its sort order between visits.
+          Charts now load twice as fast, and every table remembers its sort
+          order between visits.
         </Text>
       </View>
     </View>
@@ -165,7 +188,11 @@ export function ToggleSizes() {
           <Live size={size} on accessibilityLabel={\`Bold, \${size}\`}>
             <Icon icon={Bold} size={iconSizes[size]} />
           </Live>
-          <Live size={size} variant="outline" accessibilityLabel={\`Italic, \${size}\`}>
+          <Live
+            size={size}
+            variant="outline"
+            accessibilityLabel={\`Italic, \${size}\`}
+          >
             <Icon icon={Italic} size={iconSizes[size]} />
           </Live>
           <Live size={size} variant="outline">
@@ -237,15 +264,30 @@ export function ToggleFilters() {
   const unread = signal(false);
   return (
     <View class="flex-row flex-wrap items-center gap-3">
-      <Toggle variant="outline" size="sm" pressed={starred()} onChange={(e) => starred.set(e.pressed)}>
+      <Toggle
+        variant="outline"
+        size="sm"
+        pressed={starred()}
+        onChange={(e) => starred.set(e.pressed)}
+      >
         <Icon icon={Star} size={14} />
         <Text>Starred</Text>
       </Toggle>
-      <Toggle variant="outline" size="sm" pressed={liked()} onChange={(e) => liked.set(e.pressed)}>
+      <Toggle
+        variant="outline"
+        size="sm"
+        pressed={liked()}
+        onChange={(e) => liked.set(e.pressed)}
+      >
         <Icon icon={Heart} size={14} />
         <Text>Liked</Text>
       </Toggle>
-      <Toggle variant="outline" size="sm" pressed={unread()} onChange={(e) => unread.set(e.pressed)}>
+      <Toggle
+        variant="outline"
+        size="sm"
+        pressed={unread()}
+        onChange={(e) => unread.set(e.pressed)}
+      >
         <Text>Unread only</Text>
       </Toggle>
     </View>

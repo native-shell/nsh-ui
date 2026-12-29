@@ -2,7 +2,14 @@
 
 export default {
   slash: `import { Text } from "nsh";
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "nsh-ui";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "nsh-ui";
 
 export function BreadcrumbSlash() {
   return (
@@ -35,7 +42,15 @@ export function BreadcrumbSlash() {
 }`,
 
   icon: `import { Text } from "nsh";
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Icon } from "nsh-ui";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+  Icon,
+} from "nsh-ui";
 
 export function BreadcrumbIcon() {
   return (
@@ -65,14 +80,27 @@ export function BreadcrumbIcon() {
 }`,
 
   longTrail: `import { Text, View } from "nsh";
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "nsh-ui";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "nsh-ui";
 
 export function BreadcrumbLongTrail() {
   return (
     <View class="w-full sm:max-w-[300px] self-center">
       <Breadcrumb accessibilityLabel="A long trail">
         <BreadcrumbList>
-          {["Organization", "Engineering", "Platform", "Design system", "Components"].flatMap((level, i) => [
+          {[
+            "Organization",
+            "Engineering",
+            "Platform",
+            "Design system",
+            "Components",
+          ].flatMap((level, i) => [
             <BreadcrumbItem>
               <BreadcrumbLink href={\`/\${i}\`}>
                 <Text>{level}</Text>
@@ -92,11 +120,24 @@ export function BreadcrumbLongTrail() {
 }`,
 
   overview: `import { signal, Text, View } from "nsh";
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button } from "nsh-ui";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+  Button,
+} from "nsh-ui";
 
 const folders = ["Home", "Projects", "Website", "Assets", "Icons"];
 
-const pathOf = (depth: number) => "/" + folders.slice(1, depth + 1).map((f) => f.toLowerCase()).join("/");
+const pathOf = (depth: number) =>
+  "/" +
+  folders
+    .slice(1, depth + 1)
+    .map((f) => f.toLowerCase())
+    .join("/");
 
 export function BreadcrumbOverview() {
   const depth = signal(folders.length - 1);
@@ -105,30 +146,40 @@ export function BreadcrumbOverview() {
       <Breadcrumb accessibilityLabel="Folders">
         <BreadcrumbList>
           {folders.slice(0, depth() + 1).flatMap((folder, i) =>
-              i < depth()
-                ? [
-                    <BreadcrumbItem>
-                      <BreadcrumbLink href={pathOf(i)} onOpen={() => depth.set(i)}>
-                        <Text>{folder}</Text>
-                      </BreadcrumbLink>
-                    </BreadcrumbItem>,
-                    <BreadcrumbSeparator />,
-                  ]
-                : [
-                    <BreadcrumbItem>
-                      <BreadcrumbPage>
-                        <Text>{folder}</Text>
-                      </BreadcrumbPage>
-                    </BreadcrumbItem>,
-                  ],
+            i < depth()
+              ? [
+                  <BreadcrumbItem>
+                    <BreadcrumbLink
+                      href={pathOf(i)}
+                      onOpen={() => depth.set(i)}
+                    >
+                      <Text>{folder}</Text>
+                    </BreadcrumbLink>
+                  </BreadcrumbItem>,
+                  <BreadcrumbSeparator />,
+                ]
+              : [
+                  <BreadcrumbItem>
+                    <BreadcrumbPage>
+                      <Text>{folder}</Text>
+                    </BreadcrumbPage>
+                  </BreadcrumbItem>,
+                ],
           )}
         </BreadcrumbList>
       </Breadcrumb>
       <View class="gap-1 rounded-lg border border-border px-4 py-3">
-        <Text class="text-sm font-medium text-foreground">{folders[depth()]}</Text>
+        <Text class="text-sm font-medium text-foreground">
+          {folders[depth()]}
+        </Text>
         <Text class="text-xs text-muted-foreground">{pathOf(depth())}</Text>
       </View>
-      <Button variant="outline" size="sm" class="self-start" onPress={() => depth.set(folders.length - 1)}>
+      <Button
+        variant="outline"
+        size="sm"
+        class="self-start"
+        onPress={() => depth.set(folders.length - 1)}
+      >
         <Text>Back to Icons</Text>
       </Button>
     </View>
@@ -136,7 +187,18 @@ export function BreadcrumbOverview() {
 }`,
 
   collapsed: `import { signal, Text, View } from "nsh";
-import { Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, DropdownMenu, DropdownMenuItem } from "nsh-ui";
+import {
+  Breadcrumb,
+  BreadcrumbEllipsis,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+  Button,
+  DropdownMenu,
+  DropdownMenuItem,
+} from "nsh-ui";
 
 export function BreadcrumbCollapsed() {
   const opened = signal("");
@@ -153,7 +215,12 @@ export function BreadcrumbCollapsed() {
           <BreadcrumbItem>
             <DropdownMenu
               trigger={
-                <Button variant="ghost" size="xs" iconOnly accessibilityLabel="Show more levels">
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  iconOnly
+                  accessibilityLabel="Show more levels"
+                >
                   <BreadcrumbEllipsis />
                 </Button>
               }
@@ -171,7 +238,10 @@ export function BreadcrumbCollapsed() {
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbLink href="/docs/components" onOpen={({ href }) => opened.set(href)}>
+            <BreadcrumbLink
+              href="/docs/components"
+              onOpen={({ href }) => opened.set(href)}
+            >
               <Text>Components</Text>
             </BreadcrumbLink>
           </BreadcrumbItem>
@@ -183,7 +253,11 @@ export function BreadcrumbCollapsed() {
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
-      <Text class="text-xs text-muted-foreground">{opened() ? \`Opened \${opened()}\` : "Press a link or a level in the menu."}</Text>
+      <Text class="text-xs text-muted-foreground">
+        {opened()
+          ? \`Opened \${opened()}\`
+          : "Press a link or a level in the menu."}
+      </Text>
     </View>
   );
 }`,

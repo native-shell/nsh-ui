@@ -35,7 +35,14 @@ export function PaginationSizes() {
   disabled: `import { Pagination } from "nsh-ui";
 
 export function PaginationDisabled() {
-  return <Pagination page={3} totalPages={12} disabled accessibilityLabel="Results pages, loading" />;
+  return (
+    <Pagination
+      page={3}
+      totalPages={12}
+      disabled
+      accessibilityLabel="Results pages, loading"
+    />
+  );
 }`,
 
   overview: `import { signal, Text, View } from "nsh";
@@ -64,8 +71,14 @@ export function PaginationOverview() {
           </View>
         ))}
       </View>
-      <Pagination page={page()} totalPages={pages} compact={false} visiblePages={7} onChange={({ page: next }) => page.set(next)} accessibilityLabel="Results pages">
-      </Pagination>
+      <Pagination
+        page={page()}
+        totalPages={pages}
+        compact={false}
+        visiblePages={7}
+        onChange={({ page: next }) => page.set(next)}
+        accessibilityLabel="Results pages"
+      ></Pagination>
     </View>
   );
 }`,
@@ -77,7 +90,13 @@ export function PaginationCompact() {
   const page = signal(3);
   return (
     <View class="w-full sm:max-w-[320px] self-center">
-      <Pagination page={page()} totalPages={12} compact onChange={({ page: next }) => page.set(next)} accessibilityLabel="Photos">
+      <Pagination
+        page={page()}
+        totalPages={12}
+        compact
+        onChange={({ page: next }) => page.set(next)}
+        accessibilityLabel="Photos"
+      >
         <Text class="px-2 text-sm tabular-nums text-muted-foreground">{\`\${page()} / 12\`}</Text>
       </Pagination>
     </View>

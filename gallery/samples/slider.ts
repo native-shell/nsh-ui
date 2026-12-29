@@ -13,30 +13,50 @@ export function SliderOverview() {
   return (
     <View class="w-full sm:max-w-[400px] gap-6 rounded-xl border border-border bg-card p-6">
       <View class="gap-1">
-        <Text class="text-base font-semibold text-card-foreground">Sound and display</Text>
-        <Text class="text-sm text-muted-foreground">Changes apply as you drag.</Text>
+        <Text class="text-base font-semibold text-card-foreground">
+          Sound and display
+        </Text>
+        <Text class="text-sm text-muted-foreground">
+          Changes apply as you drag.
+        </Text>
       </View>
       <View class="gap-3">
         <View class="flex-row items-center gap-2">
           <Icon icon={Volume2} size={16} class="text-muted-foreground" />
-          <Text class="flex-1 text-sm font-medium text-card-foreground">Volume</Text>
+          <Text class="flex-1 text-sm font-medium text-card-foreground">
+            Volume
+          </Text>
           <Text class="text-sm tabular-nums text-muted-foreground">{\`\${volume()}%\`}</Text>
         </View>
-        <Slider value={volume()} onChange={(e) => volume.set(e.value as number)} accessibilityLabel="Volume" />
+        <Slider
+          value={volume()}
+          onChange={(e) => volume.set(e.value as number)}
+          accessibilityLabel="Volume"
+        />
       </View>
       <View class="gap-3">
         <View class="flex-row items-center gap-2">
           <Icon icon={Sun} size={16} class="text-muted-foreground" />
-          <Text class="flex-1 text-sm font-medium text-card-foreground">Brightness</Text>
+          <Text class="flex-1 text-sm font-medium text-card-foreground">
+            Brightness
+          </Text>
           <Text class="text-sm tabular-nums text-muted-foreground">{\`\${brightness()}%\`}</Text>
         </View>
-        <Slider value={brightness()} onChange={(e) => brightness.set(e.value as number)} accessibilityLabel="Brightness" />
+        <Slider
+          value={brightness()}
+          onChange={(e) => brightness.set(e.value as number)}
+          accessibilityLabel="Brightness"
+        />
       </View>
       <View class="gap-3">
         <View class="flex-row items-center justify-between">
           <Text class="text-sm font-medium text-card-foreground">Balance</Text>
           <Text class="text-sm tabular-nums text-muted-foreground">
-            {balance() === 0 ? "Center" : balance() < 0 ? \`L \${-balance()}\` : \`R \${balance()}\`}
+            {balance() === 0
+              ? "Center"
+              : balance() < 0
+                ? \`L \${-balance()}\`
+                : \`R \${balance()}\`}
           </Text>
         </View>
         <Slider
@@ -83,8 +103,8 @@ export function SliderRange() {
 import { Input, Label, Slider } from "nsh-ui";
 
 const nightly = [
-  2, 5, 9, 16, 27, 38, 46, 51, 49, 44, 38, 33, 28, 24, 20, 17, 14, 12, 10, 9,
-  8, 7, 6, 5, 5, 4, 4, 3, 3, 3, 2, 2, 2, 1, 1, 2, 1, 1, 0, 3,
+  2, 5, 9, 16, 27, 38, 46, 51, 49, 44, 38, 33, 28, 24, 20, 17, 14, 12, 10, 9, 8,
+  7, 6, 5, 5, 4, 4, 3, 3, 3, 2, 2, 2, 1, 1, 2, 1, 1, 0, 3,
 ];
 
 const stays = nightly.reduce((a, b) => a + b, 0);
@@ -94,7 +114,10 @@ function staysIn(lo: number, hi: number) {
   return Math.round(
     nightly.reduce((sum, n, i) => {
       const from = i * width;
-      const covered = Math.max(0, Math.min(hi, from + width) - Math.max(lo, from));
+      const covered = Math.max(
+        0,
+        Math.min(hi, from + width) - Math.max(lo, from),
+      );
       return sum + (n * covered) / width;
     }, 0),
   );
@@ -125,14 +148,19 @@ export function SliderPriceFilter() {
     }
     const at = Math.round(n / 10) * 10;
     const next: [number, number] =
-      end === 0 ? [Math.min(Math.max(at, 0), hi), hi] : [lo, Math.max(Math.min(at, 1000), lo)];
+      end === 0
+        ? [Math.min(Math.max(at, 0), hi), hi]
+        : [lo, Math.max(Math.min(at, 1000), lo)];
     if (commit) show(next);
-    else if (end === 0 ? n >= 0 && n <= hi : n >= lo && n <= 1000) range.set(next);
+    else if (end === 0 ? n >= 0 && n <= hi : n >= lo && n <= 1000)
+      range.set(next);
   };
   return (
     <View class="w-full sm:max-w-[400px] gap-5 rounded-xl border border-border bg-card p-6">
       <View class="gap-1">
-        <Text class="text-base font-semibold text-card-foreground">Price range</Text>
+        <Text class="text-base font-semibold text-card-foreground">
+          Price range
+        </Text>
         <Text class="text-sm text-muted-foreground">
           {\`Nightly prices, fees included · \${staysIn(range()[0], range()[1])} of \${stays} stays\`}
         </Text>
@@ -231,7 +259,15 @@ export function SliderTicks() {
         step={2}
         value={size()}
         onChange={(e) => size.set(e.value as number)}
-        marks={[{ value: 12, label: "Smaller" }, 14, 16, 18, 20, 22, { value: 24, label: "Larger" }]}
+        marks={[
+          { value: 12, label: "Smaller" },
+          14,
+          16,
+          18,
+          20,
+          22,
+          { value: 24, label: "Larger" },
+        ]}
         accessibilityLabel="Text size"
       />
     </View>
@@ -245,7 +281,12 @@ export function SliderPercent() {
   return (
     <View class="w-full sm:max-w-[320px] gap-3 pt-8">
       <Text class="text-sm font-medium text-foreground">Layer opacity</Text>
-      <Slider bubble="auto" formatValue={(v) => \`\${v}%\`} defaultValue={80} accessibilityLabel="Layer opacity" />
+      <Slider
+        bubble="auto"
+        formatValue={(v) => \`\${v}%\`}
+        defaultValue={80}
+        accessibilityLabel="Layer opacity"
+      />
     </View>
   );
 }`,
@@ -264,7 +305,13 @@ export function SliderHours() {
         formatValue={(v) => \`\${String(v).padStart(2, "0")}:00\`}
         value={hours()}
         onChange={(e) => hours.set(e.value as [number, number])}
-        marks={[{ value: 0, label: "00:00" }, 6, { value: 12, label: "12:00" }, 18, { value: 24, label: "24:00" }]}
+        marks={[
+          { value: 0, label: "00:00" },
+          6,
+          { value: 12, label: "12:00" },
+          18,
+          { value: 24, label: "24:00" },
+        ]}
         startAccessibilityLabel="From"
         accessibilityLabel="Until"
       />
@@ -283,7 +330,9 @@ export function SliderSteps() {
     <View class="w-full sm:max-w-[280px] gap-3">
       <View class="flex-row items-center justify-between">
         <Text class="text-sm font-medium text-foreground">Export quality</Text>
-        <Text class="text-sm text-muted-foreground">{qualities[quality()]}</Text>
+        <Text class="text-sm text-muted-foreground">
+          {qualities[quality()]}
+        </Text>
       </View>
       <Slider
         max={qualities.length - 1}
@@ -377,8 +426,8 @@ export function SliderDisabled() {
 import { Slider } from "nsh-ui";
 
 const nightly = [
-  2, 5, 9, 16, 27, 38, 46, 51, 49, 44, 38, 33, 28, 24, 20, 17, 14, 12, 10, 9,
-  8, 7, 6, 5, 5, 4, 4, 3, 3, 3, 2, 2, 2, 1, 1, 2, 1, 1, 0, 3,
+  2, 5, 9, 16, 27, 38, 46, 51, 49, 44, 38, 33, 28, 24, 20, 17, 14, 12, 10, 9, 8,
+  7, 6, 5, 5, 4, 4, 3, 3, 3, 2, 2, 2, 1, 1, 2, 1, 1, 0, 3,
 ];
 
 export function SliderDisabledMarks() {
@@ -391,7 +440,11 @@ export function SliderDisabledMarks() {
         step={10}
         value={[150, 600]}
         histogram={nightly}
-        marks={[{ value: 0, label: "$0" }, 500, { value: 1000, label: "$1,000" }]}
+        marks={[
+          { value: 0, label: "$0" },
+          500,
+          { value: 1000, label: "$1,000" },
+        ]}
         startAccessibilityLabel="Minimum price"
         accessibilityLabel="Maximum price"
       />

@@ -10,8 +10,12 @@ export function SeparatorOverview() {
   return (
     <View class="w-full sm:max-w-[360px] gap-4">
       <View class="gap-1">
-        <Text class="text-sm font-medium leading-none text-foreground">NSH Primitives</Text>
-        <Text class="text-sm text-muted-foreground">Unstyled components for native apps.</Text>
+        <Text class="text-sm font-medium leading-none text-foreground">
+          NSH Primitives
+        </Text>
+        <Text class="text-sm text-muted-foreground">
+          Unstyled components for native apps.
+        </Text>
       </View>
       <Separator />
       <View class="h-5 flex-row items-center gap-4">
@@ -33,7 +37,9 @@ export function SeparatorShort() {
   return (
     <View class="h-8 flex-row items-center gap-3 rounded-md border border-border px-3">
       {formats.flatMap((f, i) => [
-        ...(i > 0 ? [<Separator orientation="vertical" class="h-4 self-center" />] : []),
+        ...(i > 0
+          ? [<Separator orientation="vertical" class="h-4 self-center" />]
+          : []),
         <Text class="text-sm text-foreground">{f}</Text>,
       ])}
     </View>

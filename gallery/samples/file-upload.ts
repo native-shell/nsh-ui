@@ -2,7 +2,15 @@
 
 export default {
   overview: `import { signal, Text, View } from "nsh";
-import { FileUpload, FileUploadDescription, FileUploadDropzone, type FileUploadFiles, FileUploadItem, FileUploadList, FileUploadTitle } from "nsh-ui";
+import {
+  FileUpload,
+  FileUploadDescription,
+  FileUploadDropzone,
+  type FileUploadFiles,
+  FileUploadItem,
+  FileUploadList,
+  FileUploadTitle,
+} from "nsh-ui";
 
 function names(e: FileUploadFiles): string[] {
   return [
@@ -27,8 +35,12 @@ export function FileUploadOverview() {
         onFiles={add}
       >
         <FileUploadDropzone size={files().length ? "sm" : "md"}>
-          <FileUploadTitle>{files().length ? "Upload more" : "Drop files or click to choose"}</FileUploadTitle>
-          <FileUploadDescription>PDF, text or Word, up to 10 MB each</FileUploadDescription>
+          <FileUploadTitle>
+            {files().length ? "Upload more" : "Drop files or click to choose"}
+          </FileUploadTitle>
+          <FileUploadDescription>
+            PDF, text or Word, up to 10 MB each
+          </FileUploadDescription>
         </FileUploadDropzone>
         <FileUploadList>
           {files().map((name) => (
@@ -44,13 +56,21 @@ export function FileUploadOverview() {
           ))}
         </FileUploadList>
       </FileUpload>
-      <Text class="text-xs text-muted-foreground">{opened() ? \`Opened \${opened()}\` : "Press a name to open it."}</Text>
+      <Text class="text-xs text-muted-foreground">
+        {opened() ? \`Opened \${opened()}\` : "Press a name to open it."}
+      </Text>
     </View>
   );
 }`,
 
   sizes: `import { View } from "nsh";
-import { FileUpload, FileUploadDescription, FileUploadDropzone, FileUploadTitle, type Size } from "nsh-ui";
+import {
+  FileUpload,
+  FileUploadDescription,
+  FileUploadDropzone,
+  FileUploadTitle,
+  type Size,
+} from "nsh-ui";
 
 const sizes: Size[] = ["sm", "md", "lg"];
 
@@ -61,7 +81,9 @@ export function FileUploadSizes() {
         <FileUpload onFiles={() => {}}>
           <FileUploadDropzone size={size}>
             <FileUploadTitle>Drop files or click to choose</FileUploadTitle>
-            <FileUploadDescription>Any file, up to 256 MB</FileUploadDescription>
+            <FileUploadDescription>
+              Any file, up to 256 MB
+            </FileUploadDescription>
           </FileUploadDropzone>
         </FileUpload>
       ))}
@@ -93,7 +115,9 @@ export function FileUploadTile() {
         multiple
         limit={3 - photos().length}
         disabled={photos().length >= 3}
-        accept={[{ name: "Images", extensions: ["png", "jpg", "jpeg", "heic"] }]}
+        accept={[
+          { name: "Images", extensions: ["png", "jpg", "jpeg", "heic"] },
+        ]}
         onFiles={(e) => photos.set([...photos(), ...names(e)].slice(0, 3))}
       >
         <FileUploadTrigger accessibilityLabel="Add photos">{\`\${photos().length}/3\`}</FileUploadTrigger>
@@ -102,7 +126,12 @@ export function FileUploadTile() {
   );
 }`,
 
-  invalid: `import { FileUpload, FileUploadDescription, FileUploadDropzone, FileUploadTitle } from "nsh-ui";
+  invalid: `import {
+  FileUpload,
+  FileUploadDescription,
+  FileUploadDropzone,
+  FileUploadTitle,
+} from "nsh-ui";
 
 export function FileUploadInvalid() {
   return (
@@ -115,7 +144,12 @@ export function FileUploadInvalid() {
   );
 }`,
 
-  disabled: `import { FileUpload, FileUploadDescription, FileUploadDropzone, FileUploadTitle } from "nsh-ui";
+  disabled: `import {
+  FileUpload,
+  FileUploadDescription,
+  FileUploadDropzone,
+  FileUploadTitle,
+} from "nsh-ui";
 
 export function FileUploadDisabled() {
   return (
@@ -128,7 +162,12 @@ export function FileUploadDisabled() {
   );
 }`,
 
-  loading: `import { FileUpload, FileUploadDescription, FileUploadDropzone, FileUploadTitle } from "nsh-ui";
+  loading: `import {
+  FileUpload,
+  FileUploadDescription,
+  FileUploadDropzone,
+  FileUploadTitle,
+} from "nsh-ui";
 
 export function FileUploadLoading() {
   return (
@@ -141,11 +180,23 @@ export function FileUploadLoading() {
   );
 }`,
 
-  dense: `import { FileUpload, FileUploadDescription, FileUploadDropzone, FileUploadTitle, ThemeScope } from "nsh-ui";
+  dense: `import {
+  FileUpload,
+  FileUploadDescription,
+  FileUploadDropzone,
+  FileUploadTitle,
+  ThemeScope,
+} from "nsh-ui";
 
 export function FileUploadDense() {
   return (
-    <ThemeScope tokens={{ "file-upload-height-md": "96px", "file-upload-padding": "8px", "file-upload-icon-size": "16px" }}>
+    <ThemeScope
+      tokens={{
+        "file-upload-height-md": "96px",
+        "file-upload-padding": "8px",
+        "file-upload-icon-size": "16px",
+      }}
+    >
       <FileUpload onFiles={() => {}}>
         <FileUploadDropzone>
           <FileUploadTitle>Drop a file</FileUploadTitle>
