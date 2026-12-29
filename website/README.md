@@ -31,6 +31,9 @@ bun run site    # the whole Pages site into site/: the gallery's web build and t
 - the style registry (`registry/`) as `r/<name>.json`, listed in `r/registry.json`;
 - this page as `index.html`.
 
+The code under a component page's examples (`gallery/samples/`) is generated from the pages: run
+`bun scripts/samples.ts` after changing a `Demo` that has `code`. `bun run site` fails while it is out of date.
+
 `SITE_BASE` sets the base (default `/`). `PUBLIC_SITE_URL` sets the origin used in the share links (default `https://ui.nsh.dev`).
 
 Cloudflare Pages (project `nsh-ui`) builds each push to `main` with `scripts/cloudflare-build.sh`, output directory

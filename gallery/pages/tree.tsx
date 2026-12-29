@@ -3,6 +3,7 @@
 
 import { signal, Text, View } from "nsh";
 import { Icon, type Size, Tree, type TreeEntry, type TreeItem } from "nsh-ui";
+import samples from "../samples/tree";
 import { Demo, Demos, edge, Page, Row, Section } from "../ui/layout";
 import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
@@ -106,7 +107,7 @@ export function TreePage() {
       title="Tree"
       description="Items that hold items: files and folders, a settings sidebar, an outline. Folders expand and collapse with a chevron, one item is selected, guides show the levels, and the keys move through it."
     >
-      <Demo phone="flush" hero>
+      <Demo code={samples.overview} phone="flush" hero>
         <ExplorerDemo />
       </Demo>
 
@@ -114,7 +115,7 @@ export function TreePage() {
         title="Sizes"
         description="A row is as tall as a control of its size, so a tree lines up with the buttons and fields beside it. A level is the chevron's width and the gap: a child's chevron sits under its parent's label."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.sizes} class="items-stretch">
           {sizes.map((size) => (
             <Row label={size}>
               <Tree
@@ -143,7 +144,7 @@ export function TreePage() {
         description="A disabled item is dimmed, the keys pass over it and presses do nothing; a disabled tree takes no focus, presses or keys."
       >
         <Demos>
-          <Demo label="Disabled items">
+          <Demo code={samples.disabledItems} label="Disabled items">
             <Tree
               class="h-[180px] w-full sm:w-[220px]"
               items={withDisabled}
@@ -152,7 +153,7 @@ export function TreePage() {
               accessibilityLabel="Documents"
             />
           </Demo>
-          <Demo label="A disabled tree">
+          <Demo code={samples.disabledTree} label="A disabled tree">
             <Tree
               class="h-[180px] w-full sm:w-[220px]"
               items={withDisabled}
@@ -169,7 +170,7 @@ export function TreePage() {
         title="Thousands of items"
         description="5,050 items in 50 folders: the rows are virtualized, so only those in view are made and the children of a collapsed folder never are. Type a folder's number to jump to it."
       >
-        <Demo>
+        <Demo code={samples.thousands}>
           <Tree
             class="h-[280px] w-full sm:w-[260px]"
             size="sm"
@@ -220,7 +221,7 @@ function ExplorerDemo() {
 function SettingsDemo() {
   const page = signal<string | null>("security");
   return (
-    <Demo>
+    <Demo code={samples.settings}>
       <View class="w-full sm:max-w-[520px] gap-4 sm:flex-row sm:gap-6">
         <Tree
           class="h-[260px] w-full sm:w-[200px]"

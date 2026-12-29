@@ -17,6 +17,7 @@ import {
   ThemeScope,
   Tooltip,
 } from "nsh-ui";
+import samples from "../samples/description-list";
 import { Demo, Demos, Page, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -110,12 +111,12 @@ export function DescriptionListPage() {
       title="Description List"
       description="Read-only term and details pairs: each term beside its details or above them, in one column or several. Not interactive."
     >
-      <Demo phone="flush" hero>
+      <Demo code={samples.overview} phone="flush" hero>
         <OrderCard />
       </Demo>
 
       <Section title="Above, in columns" description='orientation="vertical" puts each term above its details; columns={2} fills two equal columns row by row. An item spans both with class="col-span-2".'>
-        <Demo>
+        <Demo code={samples.above}>
           <DescriptionList class="max-w-[520px]" orientation="vertical" columns={2} accessibilityLabel="Profile">
             <Pair term="Name" details="Ada Lovelace" />
             <Pair term="Role" details="Analyst" />
@@ -134,20 +135,18 @@ export function DescriptionListPage() {
       </Section>
 
       <Section title="Sizes" description="size sets the text of the terms and details as a control's of that size: 12, 14, 14, 16. The same on touch screens.">
-        <Demos>
+        <Demo code={samples.sizes} row class="gap-x-10 gap-y-6">
           {sizes.map((size) => (
-            <Demo label={size}>
-              <DescriptionList class="w-full sm:w-[256px]" size={size}>
-                <Pair term="Size" details="2.4 MB" />
-                <Pair term="Modified" details="Dec 1, 2026" />
-              </DescriptionList>
-            </Demo>
+            <DescriptionList class="w-full sm:w-[256px]" size={size}>
+              <Pair term="Size" details="2.4 MB" />
+              <Pair term="Modified" details="Dec 1, 2026" />
+            </DescriptionList>
           ))}
-        </Demos>
+        </Demo>
       </Section>
 
       <Section title="Edges between rows" description="No variant: border-b and pb-3 on the items, removed from the last, draw a line between rows.">
-        <Demo>
+        <Demo code={samples.edgesBetweenRows}>
           <DescriptionList class="max-w-[440px]">
             {file.map((f) => (
               <DescriptionItem class="border-b border-border pb-3 last:border-b-0 last:pb-0">
@@ -165,14 +164,14 @@ export function DescriptionListPage() {
 
       <Section desktop title="Scoped tokens" description="Narrow terms and tight rows for a side panel: two tokens in a ThemeScope around it.">
         <Demos>
-          <Demo label="Default">
+          <Demo code={samples.plain} label="Default">
             <DescriptionList class="w-full sm:w-[280px]">
               {file.map((f) => (
                 <Pair term={f.term} details={f.details} />
               ))}
             </DescriptionList>
           </Demo>
-          <Demo label="description-list-term-width 80, description-list-row-gap 4">
+          <Demo code={samples.dense} label="description-list-term-width 80, description-list-row-gap 4">
             <ThemeScope tokens={{ "description-list-term-width": "80px", "description-list-row-gap": "4px" }}>
               <DescriptionList class="w-full sm:w-[280px]">
                 {file.map((f) => (

@@ -16,8 +16,8 @@ import {
   type Size,
   toast,
 } from "nsh-ui";
-import { numberOf } from "../theme";
-import { Caption, Demo, Page, Row, Section } from "../ui/layout";
+import samples from "../samples/selection-bar";
+import { Demo, Page, Row, Section } from "../ui/layout";
 import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
 
@@ -57,11 +57,6 @@ const narrowColumns: DataTableColumn[] = [
 
 const sizes: Size[] = ["sm", "md", "lg"];
 
-/** Room for a bar of `size` and its offset above and below, so it sits on its row's center. */
-const barRoom = (size: Size) =>
-  numberOf(`control-height-${size}`) +
-  2 * (numberOf("selection-bar-padding") + numberOf("border-width") + numberOf("selection-bar-offset"));
-
 export function SelectionBarPage() {
   return (
     <Page
@@ -75,10 +70,10 @@ export function SelectionBarPage() {
         title="Sizes"
         description="The bar's size is its actions' and its count's: Button's heights, taller on touch screens."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.sizes} class="items-stretch">
           {sizes.map((size) => (
             <Row label={size}>
-              <View class="flex-1" style={{ height: barRoom(size) }}>
+              <View class="h-20 flex-1">
                 <SelectionBar placement="container" size={size} count={3} onClear={() => {}}>
                   <SelectionBarAction icon="tag" label="Tags" />
                   <SelectionBarAction icon="archive" label="Archive" />
@@ -95,7 +90,7 @@ export function SelectionBarPage() {
         title="A dark bar, its own words"
         description="appearance draws the bar, and the menus it opens, in the dark values on a light page. label says what is selected; a filled Button stands out as the main action."
       >
-        <Demo class={`items-stretch ${narrow() ? "px-0" : ""}`}>
+        <Demo code={samples.darkBar} class={`items-stretch ${narrow() ? "px-0" : ""}`}>
           <View class="h-[120px] w-full">
             <SelectionBar
               placement="container"
@@ -131,7 +126,7 @@ export function SelectionBarPage() {
         title="Short of room"
         description="Step by step, each while the one before does not fit: the actions with an icon show it alone (the label in a tooltip and in what screen readers say), then the count shows its number alone (screen readers still hear the words), then the actions scroll sideways, fading out where more of them are."
       >
-        <Demo class="items-center gap-6">
+        <Demo code={samples.shortRoom} class="items-center gap-6">
           <If when={!narrow()}>
             <Panel width={440} caption="440 points: icons alone" />
             <Panel width={340} caption="340 points: the number alone" />
@@ -159,7 +154,7 @@ function Panel(props: { width: number; caption: string }) {
           <SelectionBarAction icon="trash-2" variant="destructive" label="Delete" />
         </SelectionBar>
       </View>
-      <Caption>{props.caption}</Caption>
+      <Text class="text-xs text-muted-foreground">{props.caption}</Text>
     </View>
   );
 }
@@ -178,6 +173,7 @@ function HeroDemo() {
   };
   return (
     <Demo
+      code={samples.overview}
       hero
       class="items-stretch sm:p-6"
       label="Check rows to raise the bar; the list scrolls, and its last rows come up above the bar. Escape clears the selection from the bar; in the table, the page listens for it."

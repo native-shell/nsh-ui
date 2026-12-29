@@ -14,6 +14,7 @@ import {
   type FileUploadFiles,
   type Size,
 } from "nsh-ui";
+import samples from "../samples/file-upload";
 import { Demo, Demos, Page, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -35,34 +36,32 @@ export function FileUploadPage() {
       title="File Upload"
       description="Files the user picks with the system's picker or drops: a dashed area or a square tile, kept to the accepted types, a count and a size, and the list of the files chosen. The app keeps the files."
     >
-      <Demo hero class="items-stretch">
+      <Demo code={samples.overview} hero class="items-stretch">
         <Attachments />
       </Demo>
 
       <Section title="Sizes" description="sm is one row, to add more once files are chosen (its description hidden); md a box; lg a tall box.">
-        <Demos>
+        <Demo code={samples.sizes} class="items-stretch">
           {sizes.map((size) => (
-            <Demo label={`size="${size}"`} class="items-stretch">
-              <FileUpload onFiles={() => {}}>
-                <FileUploadDropzone size={size}>
-                  <FileUploadTitle>Drop files or click to choose</FileUploadTitle>
-                  <FileUploadDescription>Any file, up to 256 MB</FileUploadDescription>
-                </FileUploadDropzone>
-              </FileUpload>
-            </Demo>
+            <FileUpload onFiles={() => {}}>
+              <FileUploadDropzone size={size}>
+                <FileUploadTitle>Drop files or click to choose</FileUploadTitle>
+                <FileUploadDescription>Any file, up to 256 MB</FileUploadDescription>
+              </FileUploadDropzone>
+            </FileUpload>
           ))}
-        </Demos>
+        </Demo>
       </Section>
 
       <Section title="Tile" description="A square with a +, pressed or dropped on as the dropzone, beside the pictures already chosen; its caption counts them.">
-        <Demo>
+        <Demo code={samples.tile}>
           <Photos />
         </Demo>
       </Section>
 
       <Section title="States" description="invalid takes a destructive edge; disabled is dimmed and takes no press or drop; loading shows a spinner, takes no press or drop and says busy. Drag files over a dropzone to see its highlight.">
         <Demos>
-          <Demo label="invalid" class="items-stretch">
+          <Demo code={samples.invalid} label="invalid" class="items-stretch">
             <FileUpload invalid onFiles={() => {}}>
               <FileUploadDropzone>
                 <FileUploadTitle>Add the signed contract</FileUploadTitle>
@@ -70,7 +69,7 @@ export function FileUploadPage() {
               </FileUploadDropzone>
             </FileUpload>
           </Demo>
-          <Demo label="disabled" class="items-stretch">
+          <Demo code={samples.disabled} label="disabled" class="items-stretch">
             <FileUpload disabled onFiles={() => {}}>
               <FileUploadDropzone>
                 <FileUploadTitle>Uploads are paused</FileUploadTitle>
@@ -78,7 +77,7 @@ export function FileUploadPage() {
               </FileUploadDropzone>
             </FileUpload>
           </Demo>
-          <Demo label="loading" class="items-stretch">
+          <Demo code={samples.loading} label="loading" class="items-stretch">
             <FileUpload loading onFiles={() => {}}>
               <FileUploadDropzone>
                 <FileUploadTitle>Uploading…</FileUploadTitle>
@@ -90,7 +89,7 @@ export function FileUploadPage() {
       </Section>
 
       <Section desktop title="Scoped tokens" description="A denser dropzone for a side panel: a few tokens in a ThemeScope around it.">
-        <Demo label="file-upload-height-md 96, file-upload-padding 8, file-upload-icon-size 16" class="items-stretch">
+        <Demo code={samples.dense} label="file-upload-height-md 96, file-upload-padding 8, file-upload-icon-size 16" class="items-stretch">
           <ThemeScope tokens={{ "file-upload-height-md": "96px", "file-upload-padding": "8px", "file-upload-icon-size": "16px" }}>
             <FileUpload onFiles={() => {}}>
               <FileUploadDropzone>

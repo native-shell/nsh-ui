@@ -3,6 +3,7 @@
 
 import { Text, View } from "nsh";
 import { Badge, Button, Icon, type Size, Spinner } from "nsh-ui";
+import samples from "../samples/spinner";
 import { Demo, Demos, edge, Page, Section } from "../ui/layout";
 import { FileText, Glyph } from "../ui/icons";
 import { TokensSection } from "../ui/tokens";
@@ -27,7 +28,7 @@ export function SpinnerPage() {
       title="Spinner"
       description="Something is going on and how long it takes is unknown. It keeps turning with reduced motion: its turning is what it says."
     >
-      <Demo phone="flush" hero>
+      <Demo code={samples.overview} phone="flush" hero>
         <View class={`w-full sm:max-w-[400px] ${edge("rounded-lg border border-border")}`}>
           {uploads.map((u, i) => (
             <View class={`h-14 flex-row items-center gap-3 px-4 ${i > 0 ? "border-t border-border" : ""}`}>
@@ -58,13 +59,13 @@ export function SpinnerPage() {
 
       <Section title="Sizes and colors" description="The icon sizes, 12 / 14 / 16 / 16, and larger with a class. Foreground by default, the text color of the part it sits in, or a class color.">
         <Demos>
-          <Demo row class="gap-8" label="xs, sm, md, lg and size-8">
+          <Demo code={samples.sizes} row class="gap-8" label="xs, sm, md, lg and size-8">
             {sizes.map((s) => (
               <Spinner size={s} />
             ))}
             <Spinner class="size-8" />
           </Demo>
-          <Demo row class="gap-8" label="foreground, muted, primary, destructive">
+          <Demo code={samples.colors} row class="gap-8" label="foreground, muted, primary, destructive">
             {colors.map((c) => (
               <Spinner class={c.class} />
             ))}
@@ -74,13 +75,13 @@ export function SpinnerPage() {
 
       <Section title="In place" description="Beside a status, and in a button, where it takes the button's size and color. A button's own wait is its loading prop.">
         <Demos>
-          <Demo row label="A status line">
+          <Demo code={samples.statusLine} row label="A status line">
             <View class="flex-row items-center gap-2">
               <Spinner size="sm" class="text-muted-foreground" />
               <Text class="text-sm text-muted-foreground">Syncing 3 of 12 files…</Text>
             </View>
           </Demo>
-          <Demo row label="Buttons that wait">
+          <Demo code={samples.inButtons} row label="Buttons that wait">
             <Button variant="outline" size="sm" disabled>
               <Spinner />
               <Text>Please wait</Text>

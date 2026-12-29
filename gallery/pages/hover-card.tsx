@@ -3,6 +3,7 @@
 
 import { signal, Text, View } from "nsh";
 import { Avatar, Badge, Button, HoverCard, Switch } from "nsh-ui";
+import samples from "../samples/hover-card";
 import { Demo, Demos, edge, Page, Section } from "../ui/layout";
 import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
@@ -25,7 +26,7 @@ export function HoverCardPage() {
       title="Hover Card"
       description="A preview of what a mention or a link points at, next to it while the pointer rests on it. The keyboard focus opens nothing; on touch screens a press opens it."
     >
-      <Demo hero class={`justify-start ${narrow() ? "pb-56 pt-10" : "pb-48 pt-16"}`} inView={heroShown.set}>
+      <Demo code={samples.overview} hero class={`justify-start ${narrow() ? "pb-56 pt-10" : "pb-48 pt-16"}`} inView={heroShown.set}>
         <HoverCard
           open={heroShown()}
           trigger={
@@ -39,7 +40,7 @@ export function HoverCardPage() {
       </Demo>
 
       <Section title="Mentions and links" description="Rest the pointer on a mention or on the link: the card opens after openDelay (600) and stays while the pointer moves onto it, closing closeDelay (300) after it left both.">
-        <Demo phone="flush" class="items-stretch">
+        <Demo code={samples.mentions} phone="flush" class="items-stretch">
           {/* Gaps, not spaces, part the labels from the triggers: separate texts in a row trim their spaces. */}
           <View class={`w-full sm:max-w-[560px] gap-3 ${edge("rounded-lg border border-border")} p-4`}>
             <View class="flex-row flex-wrap items-center gap-x-3 gap-y-1">
@@ -63,7 +64,7 @@ export function HoverCardPage() {
       </Section>
 
       <Section title="Sides and alignment" description="Shown here held open. On the trigger's side, flipped to the other when only that one has room.">
-        <Demo row={!narrow()} class={narrow() ? "gap-24 py-20" : "gap-x-48 gap-y-32 py-32 px-40"} inView={sidesShown.set}>
+        <Demo code={samples.sides} row={!narrow()} class={narrow() ? "gap-24 py-20" : "gap-x-48 gap-y-32 py-32 px-40"} inView={sidesShown.set}>
           {sides.map((p) => (
             <HoverCard
               placement={p}
@@ -83,19 +84,17 @@ export function HoverCardPage() {
       </Section>
 
       <Section desktop title="Delays" description="openDelay and closeDelay, in milliseconds. Infinity: only Escape, a press outside or the app close it.">
-        <Demos>
+        <Demo code={samples.delays} row>
           {[
             { label: "At once", open: 0, close: 300 },
             { label: "Default", open: 600, close: 300 },
             { label: "Slow, stays", open: 1000, close: Infinity },
           ].map((d) => (
-            <Demo label={`openDelay ${d.open} · closeDelay ${d.close}`}>
-              <HoverCard openDelay={d.open} closeDelay={d.close} trigger={<Badge variant="secondary"><Text>{d.label}</Text></Badge>}>
-                <Profile person={people.grace} />
-              </HoverCard>
-            </Demo>
+            <HoverCard openDelay={d.open} closeDelay={d.close} trigger={<Badge variant="secondary"><Text>{d.label}</Text></Badge>}>
+              <Profile person={people.grace} />
+            </HoverCard>
           ))}
-        </Demos>
+        </Demo>
       </Section>
 
       <Section title="Controlled" description="The app owns open: a switch elsewhere opens it too, and onOpenChange says why it asked.">
@@ -153,7 +152,7 @@ function ControlledDemo() {
   const open = signal(false);
   const reason = signal("—");
   return (
-    <Demo row class={`gap-6 ${narrow() ? "" : "pb-48 pt-12"}`} label={`open: ${open()} · last change: ${reason()}`}>
+    <Demo code={samples.controlled} row class={`gap-6 ${narrow() ? "" : "pb-48 pt-12"}`} label={`open: ${open()} · last change: ${reason()}`}>
       <HoverCard
         open={open()}
         onOpenChange={(e) => {

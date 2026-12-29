@@ -12,6 +12,7 @@ import { canPreview, framed, markSection, previewing } from "../preview";
 import { headerHeight, narrow, pageScroll, SWITCH_RISE } from "./screen";
 import { LargeTitle } from "./phone-app";
 import { ViewportSwitch } from "./phone";
+import { ExampleCode } from "./example-code";
 import { DISPLAY, site } from "./site";
 import { Kicker } from "./site-ui";
 import { Ground } from "./ground";
@@ -161,6 +162,9 @@ const SHADOW = "0 1px 2px #0000000a, 0 4px 16px -8px #00000014";
  * hairline, a soft shadow), with its caption (`label`) in the frame's foot. The ground is plain unless the scene
  * asks for the dots (`texture`).
  * `hero` is the large one at the top of a component page.
+ *
+ * With `code` the scene is an example: as wide as the page, its caption over the frame and its source in the foot
+ * (`ExampleCode`). On the phone, an app's screen, there is no code.
  */
 export function Demo(props: {
   children?: JSX.Element;
@@ -168,6 +172,11 @@ export function Demo(props: {
   hero?: boolean;
   label?: string;
   row?: boolean;
+  /**
+   * The scene's source, `samples.<name>` of the page's file in `samples/`, which `website/scripts/samples.ts` writes
+   * from this very element: a new or changed example is followed by running it.
+   */
+  code?: string;
   /**
    * What stands in for the scene's frame on the phone, where a frame around a card around a field would leave the
    * field no room. `"flush"`: the content is one panel (a Card, a list with an edge: `edge`) and becomes the group.
@@ -230,29 +239,34 @@ export function Demo(props: {
   // Inside the edge: the fills turn with the frame's corners.
   const inner = RADIUS - 1;
   const arriving = props.hero ? arrive({ rise: 24, delay: 40 }) : undefined;
-  return (
+  const { code } = props;
+  const foot = () => code !== undefined || !!props.label;
+  const frame = () => (
     <View
-      class="flex-1 min-w-[240px]"
+      class={code === undefined ? "flex-1 min-w-[240px]" : "w-full"}
       style={{ ...arriving, borderRadius: RADIUS, borderWidth: 1, borderColor: s().border, boxShadow: SHADOW, backgroundColor: s().band }}
       ref={(r: ViewRef) => (sceneRef = r)}
     >
       <View
-        class={`flex-1 items-center justify-center bg-background ${
+        class={`${code === undefined ? "flex-1" : ""} items-center justify-center bg-background ${
           props.hero ? `min-h-[216px] ${narrow() ? "p-5" : "px-10 py-12"}` : `min-h-[148px] ${narrow() ? "p-4" : "p-7"}`
         } ${props.row ? "flex-row flex-wrap content-center gap-3" : "gap-4"} ${props.class ?? ""}`}
         style={{
           borderTopLeftRadius: inner,
           borderTopRightRadius: inner,
-          borderBottomLeftRadius: props.label ? 0 : inner,
-          borderBottomRightRadius: props.label ? 0 : inner,
+          borderBottomLeftRadius: foot() ? 0 : inner,
+          borderBottomRightRadius: foot() ? 0 : inner,
         }}
       >
         <If when={props.texture === "dots"}>
-          <Ground radius={inner} bottom={props.label ? 0 : inner} />
+          <Ground radius={inner} bottom={foot() ? 0 : inner} />
         </If>
         {props.children}
       </View>
-      <If when={props.label}>
+      <If when={code !== undefined}>
+        <ExampleCode text={code!} radius={inner} />
+      </If>
+      <If when={code === undefined && props.label}>
         <View
           class="justify-center"
           style={{
@@ -270,12 +284,18 @@ export function Demo(props: {
       </If>
     </View>
   );
+  if (code === undefined || !props.label) return frame();
+  return (
+    <View class="w-full gap-2.5">
+      <Text style={{ color: s().ink, fontSize: 14, lineHeight: 20, fontWeight: "500" }}>{props.label}</Text>
+      {frame()}
+    </View>
+  );
 }
 
-/** Scenes side by side, wrapping to a column when narrow. */
+/** Scenes one under the other, each as wide as the page: their code is. */
 export function Demos(props: { children?: JSX.Element }) {
-  if (framed()) return <View class="gap-4">{props.children}</View>;
-  return <View class="flex-row flex-wrap gap-5">{props.children}</View>;
+  return <View class={framed() ? "gap-4" : "gap-8"}>{props.children}</View>;
 }
 
 /** A small muted caption. */

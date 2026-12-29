@@ -25,7 +25,7 @@ import {
   type TabsVariant,
   ThemeScope,
 } from "nsh-ui";
-import { numberOf } from "../theme";
+import samples from "../samples/tabs";
 import { Demo, Demos, Page, Row, Section } from "../ui/layout";
 import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
@@ -53,7 +53,7 @@ export function TabsPage() {
       title="Tabs"
       description="Views of one page, one shown at a time: a list of triggers and a panel for each. A pill on a muted track, or a line under the chosen tab; horizontal or vertical."
     >
-      <Demo phone="flat" hero>
+      <Demo code={samples.overview} phone="flat" hero>
         <AccountTabs />
       </Demo>
 
@@ -61,34 +61,26 @@ export function TabsPage() {
         title="Variants"
         description={`The default look puts the chosen tab on a raised pill; variant="line" underlines it in a row and fills it in a column, for a page's sections; variant="outline" frames each tab as a pill, the chosen one's frame and text in the primary color.`}
       >
-        <Demos>
+        <Demo code={samples.variants} class="gap-6">
           {variants.map((variant) => (
-            <Demo label={variant}>
-              <Tabs defaultValue="week">
-                {/* Outline pills are framed and spaced, so a row of four at md outgrows a third of the page: shown at
-                    sm, the size an outline tab bar is usually used at. */}
-                <TabsList
-                  variant={variant}
-                  size={variant === "outline" ? "sm" : undefined}
-                  accessibilityLabel={`Range, ${variant}`}
-                >
-                  {ranges.map((r) => (
-                    <TabsTrigger value={r.toLowerCase()}>
-                      <Text>{r}</Text>
-                    </TabsTrigger>
-                  ))}
-                </TabsList>
-              </Tabs>
-            </Demo>
+            <Tabs defaultValue="week">
+              <TabsList variant={variant} accessibilityLabel={`Range, ${variant}`}>
+                {ranges.map((r) => (
+                  <TabsTrigger value={r.toLowerCase()}>
+                    <Text>{r}</Text>
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
           ))}
-        </Demos>
+        </Demo>
       </Section>
 
       <Section
         title="Filling the row"
         description="A theme that sets tabs-list-fill makes a segmented list as wide as its parent, its tabs sharing the width equally. The other variants keep their widths."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.fillingRow} class="items-stretch">
           <ThemeScope tokens={{ "tabs-list-fill": 1 }}>
             <Tabs defaultValue="following">
               <TabsList accessibilityLabel="Feed, filled">
@@ -105,7 +97,7 @@ export function TabsPage() {
       </Section>
 
       <Section title="Sizes" description="The size is set on the list: its height, the triggers' text and padding, as a Button of that size.">
-        <Demo class="items-stretch">
+        <Demo code={samples.sizes} class="items-stretch">
           {sizes.map((size) => (
             <Row label={size}>
               <Tabs defaultValue="week">
@@ -154,7 +146,6 @@ export function TabsPage() {
       >
         <ScrollingDemo />
         <OverflowDemo />
-        <OverflowDemo variant="outline" />
       </Section>
 
       <Section
@@ -173,12 +164,12 @@ export function TabsPage() {
       >
         {/* A row of its own: the columns need the width a long label ("Resolved today") takes. */}
         <Demos>
-          <Demo label="metric" class="items-stretch">
+          <Demo code={samples.metric} label="metric" class="items-stretch">
             <MetricDemo />
           </Demo>
         </Demos>
         <Demos>
-          <Demo label="count on a segmented list">
+          <Demo code={samples.countSegmentedList} label="count on a segmented list">
             <Tabs defaultValue="all">
               <TabsList accessibilityLabel="Tickets">
                 <TabsTrigger value="all" count="128">
@@ -282,7 +273,7 @@ function AccountTabs() {
 /** A project's views, underlined, with icons; billing is not open to this member. */
 function ProjectTabs() {
   return (
-    <Demo class="items-stretch justify-start">
+    <Demo code={samples.projectTabs} class="items-stretch justify-start">
       <Tabs defaultValue="overview" class="w-full gap-4">
         <TabsList variant="line" overflow="scroll" accessibilityLabel="Project">
           <TabsTrigger value="overview" icon="layout-dashboard">
@@ -332,7 +323,7 @@ function FilesDemo() {
     if (tab() === name) tab.set(rest[Math.min(at, rest.length - 1)] ?? null);
   };
   return (
-    <Demo label={`${open().length} open`} class="items-stretch justify-start">
+    <Demo code={samples.files} label={`${open().length} open`} class="items-stretch justify-start">
       <Tabs value={tab()} onChange={(e) => tab.set(e.value)} class="w-full">
         <TabsList variant="enclosed" overflow="scroll" accessibilityLabel="Open files" class="w-full">
           {open().map((name) => (
@@ -362,7 +353,7 @@ function FilterDemo() {
   const status = signal("all");
   const shown = () => issues.filter((i) => status() === "all" || i.open === (status() === "open"));
   return (
-    <Demo label={`role="radiogroup"`} class="items-stretch justify-start">
+    <Demo code={samples.filter} label={`role="radiogroup"`} class="items-stretch justify-start">
       <Tabs value={status()} onChange={(e) => status.set(e.value)} class="gap-3">
         <TabsList role="radiogroup" accessibilityLabel="Status">
           {statuses.map((s) => (
@@ -387,7 +378,7 @@ const sections = ["Overview", "Analytics", "Reports", "Notifications", "Settings
 function ScrollingDemo() {
   const tab = signal("overview");
   return (
-    <Demo label={`overflow="scroll"`} class="items-stretch justify-start">
+    <Demo code={samples.scrolling} label={`overflow="scroll"`} class="items-stretch justify-start">
       <View class="w-full max-w-md">
         <Tabs value={tab()} onChange={(e) => tab.set(e.value)}>
           <TabsList overflow="scroll" variant="outline" accessibilityLabel="Sections, scrolling">
@@ -403,25 +394,26 @@ function ScrollingDemo() {
 }
 
 /** Eight tabs in a column narrower than they are: the rest in "More". */
-function OverflowDemo(props: { variant?: TabsVariant }) {
+function OverflowDemo() {
   const tab = signal("overview");
-  const variant = props.variant ?? "line";
   return (
-    <Demo label={`overflow="menu" variant="${variant}"`} class="items-stretch justify-start">
-      <View class="w-full max-w-md">
-        <Tabs value={tab()} onChange={(e) => tab.set(e.value)}>
-          <TabsList
-            overflow="menu"
-            variant={variant}
-            accessibilityLabel={variant === "line" ? "Project sections" : `Sections, ${variant}`}
-          >
-            {sections.map((s) => (
-              <TabsTrigger value={s.toLowerCase()} textValue={s}>
-                {s}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+    <Demo code={samples.overflow} label={`overflow="menu"`} class="items-stretch justify-start">
+      <View class="w-full max-w-md gap-4">
+        {(["line", "outline"] as TabsVariant[]).map((variant) => (
+          <Tabs value={tab()} onChange={(e) => tab.set(e.value)}>
+            <TabsList
+              overflow="menu"
+              variant={variant}
+              accessibilityLabel={`Sections, ${variant}`}
+            >
+              {sections.map((s) => (
+                <TabsTrigger value={s.toLowerCase()} textValue={s}>
+                  {s}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+        ))}
       </View>
       <Text class="text-sm text-muted-foreground">{`Selected: ${tab()}`}</Text>
     </Demo>
@@ -431,7 +423,7 @@ function OverflowDemo(props: { variant?: TabsVariant }) {
 /** Settings in a side column. */
 function SettingsDemo() {
   return (
-    <Demo label={`orientation="vertical" variant="line"`} class="items-stretch justify-start">
+    <Demo code={samples.settings} label={`orientation="vertical" variant="line"`} class="items-stretch justify-start">
       <Tabs defaultValue="general" orientation="vertical" class="gap-6">
         <TabsList variant="line" accessibilityLabel="Settings sections">
           <TabsTrigger value="general">
@@ -462,7 +454,7 @@ function SettingsDemo() {
 function WizardDemo() {
   const step = signal(0);
   return (
-    <Demo label={`value: ${steps[step()].value}`} class="items-stretch justify-start">
+    <Demo code={samples.wizard} label={`value: ${steps[step()].value}`} class="items-stretch justify-start">
       <Tabs value={steps[step()].value} onChange={(e) => step.set(steps.findIndex((s) => s.value === e.value))} class="gap-4">
         <TabsList variant="line" accessibilityLabel="Steps">
           {steps.map((s, i) => (
@@ -496,7 +488,7 @@ function WizardDemo() {
 function Setting(props: { label: string; on?: boolean }) {
   const on = signal(props.on ?? false);
   return (
-    <View class={`justify-center h-[${numberOf("tabs-list-height-md")}px]`}>
+    <View class="h-8 justify-center">
       <Switch checked={on()} onChange={(e) => on.set(e.checked)}>
         <Text>{props.label}</Text>
       </Switch>

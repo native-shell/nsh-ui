@@ -18,6 +18,7 @@ import {
   type SelectItem,
   type Size,
 } from "nsh-ui";
+import samples from "../samples/combobox";
 import { Demo, Demos, edge, Page, Row, Section, pad } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -88,12 +89,12 @@ export function ComboboxPage() {
       title="Combobox"
       description="A field that filters a list as you type: one value, or several as chips. The field is an Input's, the list a Select's; Arrow keys move through the rows and Enter chooses."
     >
-      <Demo phone="flush" hero>
+      <Demo code={samples.overview} phone="flush" hero>
         <ProjectDemo />
       </Demo>
 
       <Section title="Several values" description="multiple shows the values as chips whose buttons remove them; choosing a row toggles it and the list stays open.">
-        <Demo>
+        <Demo code={samples.multiple}>
           <LabelsDemo />
         </Demo>
       </Section>
@@ -110,10 +111,10 @@ export function ComboboxPage() {
         description="creatable adds a last row, Create “…”, while no item is called what was typed. Return on it reports onCreate with the query and the app adds the item. With several values the query empties for the next one; with one the list closes."
       >
         <Demos>
-          <Demo label="Tags, several">
+          <Demo code={samples.tags} label="Tags, several">
             <TagsDemo />
           </Demo>
-          <Demo label="A folder, one">
+          <Demo code={samples.folder} label="A folder, one">
             <FolderDemo />
           </Demo>
         </Demos>
@@ -123,13 +124,13 @@ export function ComboboxPage() {
         title="Recent choices"
         description="Items are data, so while nothing is typed the app can lead with what was chosen last, under a group of its own. It watches the query with onQueryChange; once a query filters the list, every airport shows."
       >
-        <Demo>
+        <Demo code={samples.recent}>
           <RecentDemo />
         </Demo>
       </Section>
 
       <Section title="Sizes" description="The field is an Input of the same size, so a combobox, a field and a button line up.">
-        <Demo class="items-stretch">
+        <Demo code={samples.sizes} class="items-stretch">
           {sizes.map((size) => (
             <Row label={size}>
               <View class="w-full sm:w-52">
@@ -148,12 +149,12 @@ export function ComboboxPage() {
 
       <Section title="Groups and long lists" description="Items with a group are listed under its heading. A long list scrolls inside a capped height.">
         <Demos>
-          <Demo label="Grouped">
+          <Demo code={samples.grouped} label="Grouped">
             <View class="w-full sm:max-w-[280px]">
               <Combobox items={regions} placeholder="Select a region" accessibilityLabel="Region" />
             </View>
           </Demo>
-          <Demo label="46 countries">
+          <Demo code={samples.long} label="46 countries">
             <View class="w-full sm:max-w-[280px]">
               <Combobox items={countries} placeholder="Select a country" cleanable accessibilityLabel="Country" />
             </View>
@@ -169,7 +170,7 @@ export function ComboboxPage() {
         title="In a dialog"
         description="Opened in a dialog, the list is drawn over it. Escape closes the list first and leaves the focus in the field."
       >
-        <Demo>
+        <Demo code={samples.inDialog}>
           <Dialog trigger={<Button variant="outline"><Text>Label the issue</Text></Button>}>
             <DialogContent class="max-w-sm">
               <DialogHeader>
@@ -264,7 +265,7 @@ function LabelsDemo() {
 function StatesDemo() {
   const owner = signal<string[]>([]);
   return (
-    <Demo class="items-stretch">
+    <Demo code={samples.states} class="items-stretch">
       <View class="w-full flex-row flex-wrap gap-6">
         <View class="flex-1 min-w-44 gap-2">
           <Label>
@@ -319,7 +320,7 @@ function MatchingDemo() {
   const query = signal(platform.desktop ? "san" : "");
   const picked = signal<string[]>(["sin"]);
   return (
-    <Demo class="items-stretch justify-start" inView={shown.set}>
+    <Demo code={samples.matching} class="items-stretch justify-start" inView={shown.set}>
       <View class={`w-full sm:max-w-[340px] gap-2 ${platform.desktop ? "min-h-[300px]" : ""}`}>
         <Label>
           <Text>Destinations</Text>

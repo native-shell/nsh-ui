@@ -3,6 +3,7 @@
 
 import { Text, View } from "nsh";
 import { ScrollArea, Separator } from "nsh-ui";
+import samples from "../samples/scroll-area";
 import { Demo, Demos, Page, Section, edge } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -41,7 +42,7 @@ export function ScrollAreaPage() {
       title="Scroll Area"
       description="A region that scrolls its content, up and down, sideways or both. On the desktops its bars are thin and round in the theme's colors, shown while it scrolls; touch screens keep the system's own."
     >
-      <Demo phone="flush" hero>
+      <Demo code={samples.overview} phone="flush" hero>
         <ScrollArea class={`h-72 w-full sm:w-48 ${edge("rounded-md border border-border")}`}>
           <View class="p-4">
             <Text class="mb-4 text-sm font-medium leading-none text-foreground">Tags</Text>
@@ -62,7 +63,7 @@ export function ScrollAreaPage() {
         description="Sideways for a row wider than its place, both ways for a grid; with both, each bar stops before the corner."
       >
         <Demos>
-          <Demo label='orientation="horizontal"'>
+          <Demo code={samples.horizontal} label='orientation="horizontal"'>
             <ScrollArea orientation="horizontal" class="w-full max-w-[384px] rounded-md border border-border">
               <View class="flex-row gap-4 p-4">
                 {works.map((w) => (
@@ -77,7 +78,7 @@ export function ScrollAreaPage() {
               </View>
             </ScrollArea>
           </Demo>
-          <Demo label='orientation="both" mode="always"'>
+          <Demo code={samples.both} label='orientation="both" mode="always"'>
             <ScrollArea orientation="both" mode="always" class="h-64 w-full max-w-[384px] rounded-md border border-border">
               <View class="w-[800px]">
                 <View class="flex-row border-b border-border bg-muted/50">
@@ -104,13 +105,13 @@ export function ScrollAreaPage() {
         description="scrolling (the default) shows a bar while the content scrolls; hover also when the pointer reaches its edge, where the bar then takes the pointer; always whenever the content overflows."
       >
         <Demos>
-          <Demo label='mode="scrolling"'>
+          <Demo code={samples.scrolling} label='mode="scrolling"'>
             <Notes mode="scrolling" />
           </Demo>
-          <Demo label='mode="hover"'>
+          <Demo code={samples.hover} label='mode="hover"'>
             <Notes mode="hover" />
           </Demo>
-          <Demo label='mode="always"'>
+          <Demo code={samples.always} label='mode="always"'>
             <Notes mode="always" />
           </Demo>
         </Demos>
@@ -120,7 +121,7 @@ export function ScrollAreaPage() {
         title="A look of your own"
         description="The bars' and thumbs' classes come after the library's look: a wider bar with a track, a thumb in the primary color. The bars sit over the content, so content under a filled track keeps room for it."
       >
-        <Demo>
+        <Demo code={samples.ownLook}>
           <ScrollArea
             mode="always"
             scrollbarClass="w-3 bg-muted"

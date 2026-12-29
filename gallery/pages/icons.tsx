@@ -3,6 +3,7 @@
 
 import { Text, View } from "nsh";
 import { Badge, Button, Icon, type IconName, type Size, ThemeScope } from "nsh-ui";
+import samples from "../samples/icons";
 import { Demo, Demos, Page, Section } from "../ui/layout";
 import { columnWidth, contentWidth } from "../ui/screen";
 
@@ -104,14 +105,14 @@ export function IconsPage() {
 
       <Section title="In components" description="Left without a size, an icon takes its control's. Its color is the text color of the part it sits in, foreground outside one, or a class color.">
         <Demos>
-          <Demo row label="In buttons of each size">
+          <Demo code={samples.inButtons} row label="In buttons of each size">
             {sizes.map((size) => (
               <Button size={size} variant="outline" icon="plus">
                 <Text>Add</Text>
               </Button>
             ))}
           </Demo>
-          <Demo row label="In badges, colored as their text">
+          <Demo code={samples.inBadges} row label="In badges, colored as their text">
             <Badge>
               <Icon name="check" />
               <Text>Done</Text>

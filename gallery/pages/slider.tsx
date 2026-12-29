@@ -5,6 +5,7 @@
 import { signal, Text, View } from "nsh";
 import { Input, Label, Slider } from "nsh-ui";
 import { Glyph, Sun, Volume2 } from "../ui/icons";
+import samples from "../samples/slider";
 import { Demo, Demos, edge, Page, Section, pad } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -45,12 +46,12 @@ export function SliderPage() {
       title="Slider"
       description="A number from a range, picked by dragging: a volume, a size, a price range with two thumbs. Arrow keys step it; on touch screens the thumb grows and the whole height takes presses."
     >
-      <Demo phone="flush" hero>
+      <Demo code={samples.overview} phone="flush" hero>
         <PanelDemo />
       </Demo>
 
       <Section title="A range" description="A pair as the value makes two thumbs; each has its own name for screen readers, and they cannot cross.">
-        <Demo>
+        <Demo code={samples.range}>
           <PriceDemo />
         </Demo>
       </Section>
@@ -59,7 +60,7 @@ export function SliderPage() {
         title="A price filter"
         description="histogram draws how many results fall at each price above the track; the bars between the thumbs take the range's color, split exactly where the thumbs are, as they move. The fields below take an exact price: they follow the thumbs, and a typed price moves its thumb, held to the bounds and to the other end on Return or when the field is left."
       >
-        <Demo phone="flush">
+        <Demo code={samples.priceFilter} phone="flush">
           <PriceFilterDemo />
         </Demo>
       </Section>
@@ -69,10 +70,10 @@ export function SliderPage() {
         description="Ticks below the track, with labels where given; a step on the marks makes the thumb stop on them. The labels at the ends line up with the ends instead of overflowing."
       >
         <Demos>
-          <Demo label="Labelled stops: step 25">
+          <Demo code={samples.marks} label="Labelled stops: step 25">
             <VolumeMarksDemo />
           </Demo>
-          <Demo label="A tick per step, labels at the ends">
+          <Demo code={samples.ticks} label="A tick per step, labels at the ends">
             <TextSizeDemo />
           </Demo>
         </Demos>
@@ -83,10 +84,10 @@ export function SliderPage() {
         description="With bubble auto, the value shows above the thumb under the pointer, while it is dragged and while the keyboard focus is on it (not after a click); formatValue gives its text. A range's two bubbles become one when they would touch."
       >
         <Demos>
-          <Demo label="auto, with a percent">
+          <Demo code={samples.percent} label="auto, with a percent">
             <OpacityDemo />
           </Demo>
-          <Demo label="always, a range of hours">
+          <Demo code={samples.hours} label="always, a range of hours">
             <HoursDemo />
           </Demo>
         </Demos>
@@ -94,29 +95,29 @@ export function SliderPage() {
 
       <Section title="Steps" description="Values snap to the step; onChangeEnd reports once when the drag or the key ends, the time to save.">
         <Demos>
-          <Demo>
+          <Demo code={samples.steps}>
             <QualityDemo />
           </Demo>
-          <Demo>
+          <Demo code={samples.changeEnd}>
             <SavedDemo />
           </Demo>
         </Demos>
       </Section>
 
       <Section title="Vertical" description="As tall as its parent, at least slider-vertical-min-height; the rail runs up from the bottom.">
-        <Demo>
+        <Demo code={samples.vertical}>
           <EqualizerDemo />
         </Demo>
       </Section>
 
       <Section title="States" description="Disabled dims it and takes no drags or keys. Hover or Tab rings the thumb.">
         <Demos>
-          <Demo label="Disabled">
+          <Demo code={samples.disabled} label="Disabled">
             <View class="w-full sm:max-w-[280px]">
               <Slider disabled value={40} accessibilityLabel="Locked" />
             </View>
           </Demo>
-          <Demo label="Disabled with a histogram and marks: all dimmed">
+          <Demo code={samples.disabledMarks} label="Disabled with a histogram and marks: all dimmed">
             <View class="w-full sm:max-w-[280px]">
               <Slider
                 disabled
@@ -131,7 +132,7 @@ export function SliderPage() {
               />
             </View>
           </Demo>
-          <Demo label="A quieter range: the app's classes on the parts">
+          <Demo code={samples.parts} label="A quieter range: the app's classes on the parts">
             <View class="w-full sm:max-w-[280px]">
               <Slider
                 defaultValue={65}

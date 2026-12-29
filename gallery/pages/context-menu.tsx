@@ -17,6 +17,7 @@ import {
   DropdownMenuSubTrigger,
   type Size,
 } from "nsh-ui";
+import samples from "../samples/context-menu";
 import { Demo, Page, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -38,6 +39,7 @@ export function ContextMenuPage() {
       description="The actions of a row, a file or an area, where the pointer is: the secondary button opens it with a pointer, a held finger on a touch screen, where it is a sheet at the bottom of a phone. Its items are the Dropdown Menu's."
     >
       <Demo
+        code={samples.overview}
         hero
         class="items-stretch"
         label={last() === "" ? platform.desktop ? "Right-click a file, or hold a finger on it." : "Hold a finger on a file." : `Chose: ${last()}`}
@@ -60,7 +62,7 @@ export function ContextMenuPage() {
         title="Sizes"
         description="The size is set on the menu: its rows' height and text. Touch screens get 44 point rows whatever it is."
       >
-        <Demo row>
+        <Demo code={samples.sizes} row>
           {sizes.map((size) => (
             <ContextMenu
               size={size}
@@ -86,7 +88,7 @@ export function ContextMenuPage() {
       </Section>
 
       <Section title="Disabled" description="A disabled menu does not open: the secondary button and a held finger do nothing there.">
-        <Demo>
+        <Demo code={samples.disabled}>
           <ContextMenu
             disabled
             trigger={
@@ -179,7 +181,7 @@ function CanvasDemo() {
   const rulers = signal(false);
   const zoom = signal("100");
   return (
-    <Demo label={`Grid ${grid() ? "on" : "off"} · rulers ${rulers() ? "on" : "off"} · zoom ${zoom()}%`}>
+    <Demo code={samples.canvas} label={`Grid ${grid() ? "on" : "off"} · rulers ${rulers() ? "on" : "off"} · zoom ${zoom()}%`}>
       <ContextMenu
         contentClass="w-52"
         trigger={

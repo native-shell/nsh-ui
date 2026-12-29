@@ -3,6 +3,7 @@
 
 import { signal, Text, View } from "nsh";
 import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger, Badge, Button, Switch, ThemeScope } from "nsh-ui";
+import samples from "../samples/accordion";
 import { Demo, Demos, Page, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -37,7 +38,7 @@ export function AccordionPage() {
       title="Accordion"
       description="Stacked sections that expand and collapse under their titles: one open at a time, or several. The chevron turns and the content's height grows as one opens."
     >
-      <Demo hero>
+      <Demo code={samples.overview} hero>
         <View class="w-full sm:max-w-[480px]">
           <Faq open={["shipping"]} />
         </View>
@@ -48,12 +49,12 @@ export function AccordionPage() {
         description="Without multiple, opening an item closes the one that was open, and pressing an open item closes it. With multiple, each opens and closes on its own."
       >
         <Demos>
-          <Demo label="One at a time">
+          <Demo code={samples.single} label="One at a time">
             <View class="w-full sm:w-[320px]">
               <Faq open={["returns"]} />
             </View>
           </Demo>
-          <Demo label="multiple">
+          <Demo code={samples.multiple} label="multiple">
             <View class="w-full sm:w-[320px]">
               <Filters />
             </View>
@@ -63,12 +64,12 @@ export function AccordionPage() {
 
       <Section title="Disabled" description="A disabled item keeps its state and takes no presses; disabled on the accordion disables every item.">
         <Demos>
-          <Demo label="One item">
+          <Demo code={samples.disabledItem} label="One item">
             <View class="w-full sm:w-[320px]">
               <Faq open={[]} disabled="support" />
             </View>
           </Demo>
-          <Demo label="The accordion">
+          <Demo code={samples.disabled} label="The accordion">
             <View class="w-full sm:w-[320px]">
               <Faq open={["shipping"]} all />
             </View>
@@ -77,7 +78,7 @@ export function AccordionPage() {
       </Section>
 
       <Section title="Rich content" description="Titles take icons and badges beside their words; the content is any layout, its padding and gaps set with class.">
-        <Demo>
+        <Demo code={samples.richContent}>
           <View class="w-full sm:max-w-[480px]">
             <Settings />
           </View>
@@ -86,12 +87,12 @@ export function AccordionPage() {
 
       <Section title="Cards and scoped tokens" description="A card around each item is the app's class; tokens in a ThemeScope reshape the rows.">
         <Demos>
-          <Demo label="class on each item">
+          <Demo code={samples.cards} label="class on each item">
             <View class="w-full sm:w-[320px]">
               <Carded />
             </View>
           </Demo>
-          <Demo label="accordion-trigger-padding-y 10, accordion-trigger-icon-foreground primary">
+          <Demo code={samples.tokens} label="accordion-trigger-padding-y 10, accordion-trigger-icon-foreground primary">
             <ThemeScope tokens={{ "accordion-trigger-padding-y": "10px", "accordion-trigger-icon-foreground": "#2563eb" }}>
               <View class="w-full sm:w-[320px]">
                 <Faq open={["shipping"]} />

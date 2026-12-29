@@ -26,6 +26,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "nsh-ui";
+import samples from "../samples/field";
 import { Demo, Demos, edge, Page, Section, pad } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -57,7 +58,7 @@ export function FieldPage() {
       title="Field"
       description="The layout of a form: a control with its label, its help and its error, in groups and titled sets. A Field hands its invalid and disabled state, and its help or error for screen readers, to the control inside it."
     >
-      <Demo phone="flush" hero>
+      <Demo code={samples.overview} phone="flush" hero>
         <PaymentDemo />
       </Demo>
 
@@ -65,7 +66,7 @@ export function FieldPage() {
         title="Horizontal"
         description="The label beside the control. With a FieldContent the row aligns to the top and a switch or a checkbox centers on its first line; a press on the label presses the control."
       >
-        <Demo>
+        <Demo code={samples.horizontal}>
           <SettingsDemo />
         </Demo>
       </Section>
@@ -83,10 +84,10 @@ export function FieldPage() {
         description="Invalid turns the label and the control destructive. FieldError shows its children, or a list of messages from a validation library (repeats dropped), and nothing without either; it describes the control while it shows."
       >
         <Demos>
-          <Demo>
+          <Demo code={samples.invalid}>
             <EmailDemo />
           </Demo>
-          <Demo>
+          <Demo code={samples.errors}>
             <PasswordDemo />
           </Demo>
         </Demos>
@@ -97,17 +98,17 @@ export function FieldPage() {
         description="A FieldLabel around a Field is a card the whole of which is the option: a press anywhere checks the control, and the card takes the checked edge and fill."
       >
         <Demos>
-          <Demo>
+          <Demo code={samples.choices}>
             <PlanDemo />
           </Demo>
-          <Demo>
+          <Demo code={samples.choicesSeveral}>
             <BackupDemo />
           </Demo>
         </Demos>
       </Section>
 
       <Section title="Disabled" description="A disabled FieldSet disables every field in it: the labels dim and the controls take no input.">
-        <Demo>
+        <Demo code={samples.disabled}>
           <DisabledDemo />
         </Demo>
       </Section>
@@ -269,7 +270,7 @@ function SettingsDemo() {
 function ResponsiveDemo() {
   const width = signal("wide");
   return (
-    <Demo class="items-stretch gap-6">
+    <Demo code={samples.responsive} class="items-stretch gap-6">
       <ToggleGroup
         variant="outline"
         size="sm"

@@ -18,6 +18,7 @@ import {
   ThemeScope,
   toast,
 } from "nsh-ui";
+import samples from "../samples/alert-dialog";
 import { Demo, Demos, Page, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -28,7 +29,7 @@ export function AlertDialogPage() {
       title="Alert Dialog"
       description="A modal question that must be answered: a title, what it does, Cancel and an action. A press outside does not close it, and it opens with the focus on Cancel."
     >
-      <Demo phone="bare" hero class="bg-muted/40">
+      <Demo code={samples.overview} phone="bare" hero class="bg-muted/40">
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
@@ -54,12 +55,12 @@ export function AlertDialogPage() {
         description="At size sm (and xs) it is 320 wide, centered, its two buttons side by side at every width. A media tile sits above the title, or beside it in a wide md alert."
       >
         <Demos>
-          <Demo phone="bare" label="sm, with media" class="bg-muted/40">
+          <Demo code={samples.small} phone="bare" label="sm, with media" class="bg-muted/40">
             <View class="w-full items-center">
               <DeleteFilesPanel />
             </View>
           </Demo>
-          <Demo phone="bare" label="md, with media" class="bg-muted/40">
+          <Demo code={samples.medium} phone="bare" label="md, with media" class="bg-muted/40">
             <AlertDialogContent>
               <AlertDialogHeader>
                 <AlertDialogMedia>
@@ -86,7 +87,7 @@ export function AlertDialogPage() {
       </Section>
 
       <Section title="Open one" description="Return right after it opens presses Cancel: the safe answer. Escape cancels too.">
-        <Demo row>
+        <Demo code={samples.open} row>
           <ShowDialog />
           <DeleteDialog />
           <SlowActionDialog />
@@ -97,7 +98,7 @@ export function AlertDialogPage() {
         title="As a bottom sheet"
         description="dialog-presentation 1 docks the alert at the window's bottom, as a host's phone apps ask their questions. Neither a swipe nor the overlay closes it: only its buttons, Escape and back."
       >
-        <Demo row>
+        <Demo code={samples.bottomSheet} row>
           <SheetAlertDialog />
         </Demo>
       </Section>

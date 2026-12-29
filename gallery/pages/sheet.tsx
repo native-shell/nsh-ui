@@ -20,6 +20,7 @@ import {
   ThemeScope,
   toast,
 } from "nsh-ui";
+import samples from "../samples/sheet";
 import { Demo, Demos, Page, Section } from "../ui/layout";
 import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
@@ -31,7 +32,7 @@ export function SheetPage() {
       title="Sheet"
       description="A panel that slides in from an edge of the window over a dimmed page: navigation, filters, a row's details or its edit form. The focus and screen readers stay inside until it closes, then the focus goes back."
     >
-      <Demo hero class="items-end overflow-hidden bg-muted/40 p-0">
+      <Demo code={samples.overview} hero class="items-end overflow-hidden bg-muted/40 p-0">
         <ProfilePanel />
       </Demo>
 
@@ -39,7 +40,7 @@ export function SheetPage() {
         title="Each edge"
         description="side is right by default, or left, top or bottom. Escape, the overlay, the × and a SheetClose close it."
       >
-        <Demo row class="gap-3">
+        <Demo code={samples.edges} row class="gap-3">
           <EditProfileSheet />
           <NavigationSheet />
           <SearchSheet />
@@ -51,7 +52,7 @@ export function SheetPage() {
         title="A long body"
         description="The body between the header and the footer is the app's: a Scroll with flex-auto keeps the header at the top and the footer at the bottom."
       >
-        <Demo row class="gap-3">
+        <Demo code={samples.longBody} row class="gap-3">
           <SettingsSheet />
         </Demo>
       </Section>
@@ -60,7 +61,7 @@ export function SheetPage() {
         title="A phone's bottom sheet"
         description="grabber and closeOnSwipe: a bar at the top, and a swipe down closes it. A theme gives the rest: sheet-radius rounds the corners away from the edge (0 and 20 here), sheet-footer-layout 2 puts the buttons in one row of equal widths (sheet-footer-gap 12), sheet-close-icon-size and sheet-close-foreground restyle the ×, and sheet-float-max-width makes it float, centered, on a tablet. sheet-safe-area-overlap (the third here) counts a phone's bottom safe area as the footer's bottom padding: the buttons end right above the home indicator's room, not sheet-padding above it."
       >
-        <Demo row class="gap-3">
+        <Demo code={samples.bottomSheet} row class="gap-3">
           <PickSheet label="Square" radius={0} />
           <PickSheet label="Rounded" radius={20} />
           <PickSheet label="On the safe area" radius={20} overlap />
@@ -320,7 +321,7 @@ function ControlledDemo() {
   const note = (entry: string) => log.set([...log().slice(-3), entry]);
   return (
     <Demos>
-      <Demo row label={`open: ${open()}`}>
+      <Demo code={samples.controlled} row label={`open: ${open()}`}>
         <Button onPress={() => open.set(true)}>
           <Text>Open from the app</Text>
         </Button>
@@ -357,7 +358,7 @@ function ControlledDemo() {
           </SheetContent>
         </Sheet>
       </Demo>
-      <Demo label="Its events, newest last" class="items-start justify-start">
+      <Demo code={samples.events} label="Its events, newest last" class="items-start justify-start">
         {log().length === 0 ? (
           <Text class="text-sm text-muted-foreground">Nothing yet</Text>
         ) : (

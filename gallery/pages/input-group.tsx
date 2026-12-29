@@ -20,6 +20,7 @@ import {
   Spinner,
   Textarea,
 } from "nsh-ui";
+import samples from "../samples/input-group";
 import { Demo, Demos, Page, Row, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -32,7 +33,7 @@ export function InputGroupPage() {
       title="Input Group"
       description="Icons, words, key hints, spinners and buttons around a field, in one frame. The frame shows the field's focus, invalid and disabled states; a press on an addon edits the field."
     >
-      <Demo hero>
+      <Demo code={samples.overview} hero>
         <SignUp />
       </Demo>
 
@@ -41,7 +42,7 @@ export function InputGroupPage() {
         description="The eye shows the password and hides it again; screen readers hear one name, Show password, and whether it is pressed. Clicking it leaves the caret in the field."
       >
         <Demos>
-          <Demo label="Hidden, the eye at the end">
+          <Demo code={samples.hidden} label="Hidden, the eye at the end">
             <View class="w-full sm:max-w-72">
               <InputGroup>
                 <Input masked defaultValue="correct horse" autoComplete="password" accessibilityLabel="Password" />
@@ -51,7 +52,7 @@ export function InputGroupPage() {
               </InputGroup>
             </View>
           </Demo>
-          <Demo label="Shown (controlled)">
+          <Demo code={samples.shown} label="Shown (controlled)">
             <ShownPassword />
           </Demo>
         </Demos>
@@ -62,10 +63,10 @@ export function InputGroupPage() {
         description="A leading icon, a clear button while there is text, the shortcut that focuses the field."
       >
         <Demos>
-          <Demo label="Icon, clear, key hint">
+          <Demo code={samples.icon} label="Icon, clear, key hint">
             <SearchField />
           </Demo>
-          <Demo label="With a search button">
+          <Demo code={samples.searchButton} label="With a search button">
             <View class="w-full sm:max-w-80">
               <InputGroup>
                 <InputGroupAddon>
@@ -88,7 +89,7 @@ export function InputGroupPage() {
         description="Fixed words the value does not include: a scheme, a domain, a currency and its unit. The field's accessibility label says them too."
       >
         <Demos>
-          <Demo label="A URL">
+          <Demo code={samples.url} label="A URL">
             <View class="w-full sm:max-w-80">
               <InputGroup>
                 <InputGroupAddon>
@@ -98,7 +99,7 @@ export function InputGroupPage() {
               </InputGroup>
             </View>
           </Demo>
-          <Demo label="An email at a fixed domain">
+          <Demo code={samples.email} label="An email at a fixed domain">
             <View class="w-full sm:max-w-80">
               <InputGroup>
                 <Input placeholder="ada" autoCapitalize="none" accessibilityLabel="Email name, at example.com" />
@@ -108,7 +109,7 @@ export function InputGroupPage() {
               </InputGroup>
             </View>
           </Demo>
-          <Demo label="An amount with its currency">
+          <Demo code={samples.amount} label="An amount with its currency">
             <View class="w-full sm:max-w-64">
               <InputGroup>
                 <InputGroupAddon>
@@ -121,7 +122,7 @@ export function InputGroupPage() {
               </InputGroup>
             </View>
           </Demo>
-          <Demo label="A price range">
+          <Demo code={samples.priceRange} label="A price range">
             <View class="w-full sm:max-w-80 flex-row items-center gap-2">
               <View class="flex-1">
                 <InputGroup>
@@ -150,10 +151,10 @@ export function InputGroupPage() {
         description="A button on the field's edge, sized to the field and concentric with it; a spinner while the field checks itself, a mark when it is done."
       >
         <Demos>
-          <Demo label="Copy">
+          <Demo code={samples.copy} label="Copy">
             <CopyField />
           </Demo>
-          <Demo label="Checking a user name">
+          <Demo code={samples.checking} label="Checking a user name">
             <UserName />
           </Demo>
         </Demos>
@@ -164,10 +165,10 @@ export function InputGroupPage() {
         description="A block addon makes a column: a toolbar under a Textarea that grows with its text, or a header over it."
       >
         <Demos>
-          <Demo label="A toolbar under it">
+          <Demo code={samples.toolbar} label="A toolbar under it">
             <MessageBox />
           </Demo>
-          <Demo label="A header over it">
+          <Demo code={samples.header} label="A header over it">
             <View class="w-full sm:max-w-96">
               <InputGroup>
                 <InputGroupAddon align="blockStart">
@@ -186,7 +187,7 @@ export function InputGroupPage() {
         title="Sizes"
         description="The group's size sets the field, its words, icons and buttons together; a group lines up with a button of its size. Buttons are the field's height less 8."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.sizes} class="items-stretch">
           {sizes.map((size) => (
             <Row label={size}>
               <View class="flex-1 min-w-40 max-w-80">
@@ -212,7 +213,7 @@ export function InputGroupPage() {
         title="States"
         description="The field's state draws the frame: focus rings it (a focused button rings itself instead), invalid turns it destructive, read-only looks as at rest and keeps its buttons, disabled dims the group and its buttons once."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.states} class="items-stretch">
           <View class="w-full flex-row flex-wrap gap-x-8 gap-y-6">
             <StateGroup label="Invalid" note="Enter a whole address." invalid value="ada@" />
             <StateGroup label="Read-only" note="Copy still works." readonly value="ACC-20931" />

@@ -5,7 +5,7 @@ import { describe, expect, test } from "nsh/test";
 import { box, openPage, TIMEOUT } from "./gallery";
 
 /** The `overflow="menu"` demo's list, eight tabs in a narrower column. */
-const LIST = "label:Project sections";
+const LIST = "label:Sections, line";
 const MORE = `${LIST} >> role:button[More]`;
 
 describe("Tabs", () => {

@@ -17,6 +17,7 @@ import {
   Switch,
   ThemeScope,
 } from "nsh-ui";
+import samples from "../samples/item";
 import { Demo, Demos, edge, Page, Section } from "../ui/layout";
 import { framed } from "../preview";
 import { TokensSection } from "../ui/tokens";
@@ -43,7 +44,7 @@ export function ItemPage() {
       title="Item"
       description="A row of a list or of a settings page: a media, a title and a description, and actions at the end. Not interactive: the controls inside work as usual."
     >
-      <Demo phone="flush" hero class="items-stretch">
+      <Demo code={samples.overview} phone="flush" hero class="items-stretch">
         <View class="w-full sm:max-w-[480px] sm:gap-4 self-center">
           <Item variant={lone()}>
             <ItemContent>
@@ -77,7 +78,7 @@ export function ItemPage() {
       </Demo>
 
       <Section title="Variants" description="default sits on the surface it is on; outline draws an edge; muted a faint fill. Every variant has the same 1-point edge, so they are one size.">
-        <Demo class="items-stretch">
+        <Demo code={samples.variants} class="items-stretch">
           <View class="w-full sm:max-w-[560px] gap-3 self-center">
             {(["default", "outline", "muted"] as const).map((variant) => (
               <Item variant={variant}>
@@ -101,7 +102,7 @@ export function ItemPage() {
       </Section>
 
       <Section title="Sizes" description="xs to lg change the padding, the gap, the text and the icons together. md is shadcn/ui's default, sm its sm.">
-        <Demo phone="flush" class="items-stretch">
+        <Demo code={samples.sizes} phone="flush" class="items-stretch">
           <View class="w-full sm:max-w-[480px] gap-3 self-center">
             {sizes.map((size) => (
               <Item variant={lone()} size={size}>
@@ -129,7 +130,7 @@ export function ItemPage() {
 
       <Section title="Media" description="variant icon draws an icon in a bordered square; image cuts an image to a square; default places its content as it is (an avatar). Beside a description the media sits at the top, by the title. Decorative: the title says what the item is.">
         <Demos>
-          <Demo phone="flush" label='variant="icon"' class="items-stretch">
+          <Demo code={samples.icon} phone="flush" label='variant="icon"' class="items-stretch">
             <Item variant={lone()}>
               <ItemMedia variant="icon">
                 <Icon name="download" />
@@ -144,7 +145,7 @@ export function ItemPage() {
               </ItemContent>
             </Item>
           </Demo>
-          <Demo phone="flush" label='variant="default", an Avatar' class="items-stretch">
+          <Demo code={samples.avatar} phone="flush" label='variant="default", an Avatar' class="items-stretch">
             <Item variant={lone()}>
               <ItemMedia>
                 <Avatar name="Sofia Davis" />
@@ -162,7 +163,7 @@ export function ItemPage() {
               </ItemContent>
             </Item>
           </Demo>
-          <Demo phone="flush" label='variant="image"' class="items-stretch">
+          <Demo code={samples.image} phone="flush" label='variant="image"' class="items-stretch">
             <Item variant={lone()}>
               <ItemMedia variant="image">
                 <View class="size-full bg-primary" />
@@ -182,7 +183,7 @@ export function ItemPage() {
 
       <Section title="A list" description="ItemGroup is a column announced as a list; a Separator divides the items.">
         <Demos>
-          <Demo phone="flush" label="People" class="items-stretch">
+          <Demo code={samples.people} phone="flush" label="People" class="items-stretch">
             <ItemGroup class={`${edge("rounded-md border border-border")}`} accessibilityLabel="People">
               {people.map((p, i) => (
                 <>
@@ -207,7 +208,7 @@ export function ItemPage() {
               ))}
             </ItemGroup>
           </Demo>
-          <Demo phone="flush" label="Settings" class="items-stretch">
+          <Demo code={samples.settings} phone="flush" label="Settings" class="items-stretch">
             <ItemGroup class={`${edge("rounded-md border border-border")}`} accessibilityLabel="Settings">
               <Item size="sm">
                 <ItemMedia variant="icon">
@@ -248,7 +249,7 @@ export function ItemPage() {
       </Section>
 
       <Section title="Header and footer" description="ItemHeader and ItemFooter take a line of their own, above and below the media, the words and the actions.">
-        <Demo phone="flush" class="items-stretch">
+        <Demo code={samples.headerFooter} phone="flush" class="items-stretch">
           <View class="w-full sm:max-w-[480px] self-center">
             <Item variant={lone()}>
               <ItemHeader>
@@ -286,7 +287,7 @@ export function ItemPage() {
 
       <Section desktop title="Scoped tokens" description="A denser list for a side panel is a few tokens in a ThemeScope around it.">
         <Demos>
-          <Demo label="Default" class="items-stretch">
+          <Demo code={samples.plain} label="Default" class="items-stretch">
             <Item variant="muted">
               <ItemMedia variant="icon">
                 <Icon name="user" />
@@ -301,7 +302,7 @@ export function ItemPage() {
               </ItemContent>
             </Item>
           </Demo>
-          <Demo label="item-padding-y-md 8, item-gap-md 8, item-media-size 24, item-media-icon-size 14" class="items-stretch">
+          <Demo code={samples.dense} label="item-padding-y-md 8, item-gap-md 8, item-media-size 24, item-media-icon-size 14" class="items-stretch">
             <ThemeScope
               tokens={{
                 "item-padding-y-md": "8px",

@@ -5,6 +5,7 @@
 
 import { signal, Text, View } from "nsh";
 import { ResizablePanel, ResizablePanelGroup } from "nsh-ui";
+import samples from "../samples/resizable";
 import { Demo, Demos, Page, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -28,7 +29,7 @@ export function ResizablePage() {
       title="Resizable"
       description="Panels side by side or stacked that the user resizes by dragging the line between them. Groups nest; a pill on the line answers the pointer, and a grip can show where to drag."
     >
-      <Demo hero class="items-stretch">
+      <Demo code={samples.overview} hero class="items-stretch">
         <View class={`${frame} h-[320px] max-w-[560px] self-center`}>
           <ResizablePanelGroup handleAccessibilityLabel="Sidebar width">
             <ResizablePanel preferredSize={180} minSize={120} maxSize={280}>
@@ -53,7 +54,7 @@ export function ResizablePage() {
         description="The line is the handle: over it, the resize cursor and a short pill; held, the pill grows and solidifies. A panel stays within its minimum and maximum."
       >
         <Demos>
-          <Demo label="Horizontal" class="items-stretch">
+          <Demo code={samples.horizontal} label="Horizontal" class="items-stretch">
             <View class={`${frame} h-[200px]`}>
               <ResizablePanelGroup handleAccessibilityLabel="Width">
                 <ResizablePanel>
@@ -65,7 +66,7 @@ export function ResizablePage() {
               </ResizablePanelGroup>
             </View>
           </Demo>
-          <Demo label="Vertical" class="items-stretch">
+          <Demo code={samples.vertical} label="Vertical" class="items-stretch">
             <View class={`${frame} h-[200px]`}>
               <ResizablePanelGroup axis="vertical" handleAccessibilityLabel="Height">
                 <ResizablePanel preferredSize={60} minSize={40}>
@@ -84,7 +85,7 @@ export function ResizablePage() {
         title="Keeping the sizes"
         description="When a drag ends, the group reports every panel's size, and each panel its own: pass them back as preferredSize to keep the layout. handleThumb puts a grip on each line, in place of the pill."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.keepingSizes} class="items-stretch">
           <View class="w-full gap-3">
             <View class={`${frame} h-[160px]`}>
               <ResizablePanelGroup
@@ -113,7 +114,7 @@ export function ResizablePage() {
         description="The line's and the grip's classes go over their look. A disabled group keeps its sizes: no drags, no pill, the grip dimmed."
       >
         <Demos>
-          <Demo label={'handleClass="w-[3px] bg-muted"'} class="items-stretch">
+          <Demo code={samples.locked} label={'handleClass="w-[3px] bg-muted"'} class="items-stretch">
             <View class={`${frame} h-[160px]`}>
               <ResizablePanelGroup handleClass="w-[3px] bg-muted" handleAccessibilityLabel="Width">
                 <ResizablePanel>
@@ -125,7 +126,7 @@ export function ResizablePage() {
               </ResizablePanelGroup>
             </View>
           </Demo>
-          <Demo label="disabled" class="items-stretch">
+          <Demo code={samples.disabled} label="disabled" class="items-stretch">
             <View class={`${frame} h-[160px]`}>
               <ResizablePanelGroup disabled handleThumb handleAccessibilityLabel="Width">
                 <ResizablePanel preferredSize={120}>

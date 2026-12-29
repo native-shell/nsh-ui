@@ -20,6 +20,7 @@ import {
   ThemeScope,
   toast,
 } from "nsh-ui";
+import samples from "../samples/dialog";
 import { Demo, Demos, Page, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 
@@ -39,7 +40,7 @@ export function DialogPage() {
       title="Dialog"
       description="A modal window over the app: a centered panel over a dimmed page. The focus and screen readers stay inside until it closes, then the focus goes back."
     >
-      <Demo phone="bare" hero class="bg-muted/40">
+      <Demo code={samples.overview} phone="bare" hero class="bg-muted/40">
         <ProfilePanel />
       </Demo>
 
@@ -47,7 +48,7 @@ export function DialogPage() {
         title="Open one"
         description="Escape, the overlay, the × and a DialogClose close it. Below 640 points wide the header centers and the footer stacks, the first button at the bottom."
       >
-        <Demo row class="gap-3">
+        <Demo code={samples.open} row class="gap-3">
           <EditProfileDialog />
           <TermsDialog />
           <ShareDialog />
@@ -59,7 +60,7 @@ export function DialogPage() {
         title="Where the panel is"
         description={'placement="top" keeps the panel\'s top a fixed distance below the window\'s, so a panel that grows with its results does not jump. placement="fullScreen" fills the window: an editor, a preview.'}
       >
-        <Demo row class="gap-3">
+        <Demo code={samples.placement} row class="gap-3">
           <SearchDialog />
           <PreviewDialog />
         </Demo>
@@ -69,7 +70,7 @@ export function DialogPage() {
         title="Long content"
         description="The panel is never taller than the window leaves it (less its margins and a software keyboard). A body in a Scroll with flex-auto shrinks to the room between the header and the footer and scrolls; Tab brings each control into view."
       >
-        <Demo row class="gap-3">
+        <Demo code={samples.longContent} row class="gap-3">
           <ShippingDialog />
         </Demo>
       </Section>
@@ -78,7 +79,7 @@ export function DialogPage() {
         title="As a bottom sheet"
         description="dialog-presentation 1 docks the same dialog at the window's bottom, as wide as it, its top corners sheet-radius; 2 does so on phones only and stays centered on desktops and tablets. closeOnSwipe and grabber let a swipe close it. Its footer follows sheet-footer-layout."
       >
-        <Demo row class="gap-3">
+        <Demo code={samples.bottomSheet} row class="gap-3">
           <BottomSheetDialog label="Stacked buttons" footerLayout={3} />
           <BottomSheetDialog label="Buttons in a row" footerLayout={2} />
           <BottomSheetDialog label="On phones only" footerLayout={2} presentation={2} />
@@ -375,7 +376,7 @@ function ControlledDemo() {
   const note = (entry: string) => log.set([...log().slice(-3), entry]);
   return (
     <Demos>
-      <Demo row label={`open: ${open()}`}>
+      <Demo code={samples.controlled} row label={`open: ${open()}`}>
         <Button onPress={() => open.set(true)}>
           <Text>Open from the app</Text>
         </Button>
@@ -412,7 +413,7 @@ function ControlledDemo() {
           </DialogContent>
         </Dialog>
       </Demo>
-      <Demo label="Its events, newest last" class="items-start justify-start">
+      <Demo code={samples.events} label="Its events, newest last" class="items-start justify-start">
         {log().length === 0 ? (
           <Text class="text-sm text-muted-foreground">Nothing yet</Text>
         ) : (

@@ -19,6 +19,7 @@ import {
   type ToastKind,
 } from "nsh-ui";
 import { numberOf, resetTokens, setToken } from "../theme";
+import samples from "../samples/toast";
 import { Demo, Demos, Page, Section } from "../ui/layout";
 import { TokensSection } from "../ui/tokens";
 import { toasterTimer } from "../ui/toaster";
@@ -58,12 +59,12 @@ export function ToastPage() {
       title="Toast"
       description="Brief messages at a corner of the window that stack and go by themselves. Place one Toaster at the app's root; call toast() from anywhere."
     >
-      <Demo phone="flush" hero label="Add it to the calendar: the toast shows at the corner of the window, with Undo.">
+      <Demo code={samples.overview} phone="flush" hero label="Add it to the calendar: the toast shows at the corner of the window, with Undo.">
         <EventCard />
       </Demo>
 
       <Section title="Kinds" description="The kind sets the icon before the text, nothing else. A loading toast spins and never times out. The pointer on the stack spreads it out and pauses the time.">
-        <Demo row>
+        <Demo code={samples.kinds} row>
           {kinds.map((k) => (
             <Button
               variant="outline"
@@ -157,7 +158,7 @@ function AnswerDemo() {
     answer.set(action ?? "null (it went by itself, a swipe or ×)");
   };
   return (
-    <Demo row label={`answer: ${answer()}`}>
+    <Demo code={samples.answer} row label={`answer: ${answer()}`}>
       <Button variant="outline" onPress={ask}>
         <Text>Archive</Text>
       </Button>
@@ -182,7 +183,7 @@ function UploadDemo() {
     }, 2000);
   };
   return (
-    <Demo row label="One toast, changed in place">
+    <Demo code={samples.upload} row label="One toast, changed in place">
       <Button variant="outline" disabled={busy()} onPress={() => upload(false)}>
         <Text>Upload</Text>
       </Button>
@@ -206,7 +207,7 @@ function UndoDemo() {
     if (action === "undo") projects.set(projects() + 1);
   };
   return (
-    <Demo row label={`An undo: ${projects()} projects`}>
+    <Demo code={samples.undo} row label={`An undo: ${projects()} projects`}>
       <Button variant="outline" disabled={projects() === 0} onPress={remove}>
         <Text>Delete project</Text>
       </Button>
@@ -238,7 +239,7 @@ function RetryDemo() {
     }, 1500);
   };
   return (
-    <Demo row label={`A retry: ${state()}`}>
+    <Demo code={samples.retry} row label={`A retry: ${state()}`}>
       <Button variant="outline" onPress={send}>
         <Text>Send, failing</Text>
       </Button>

@@ -108,8 +108,9 @@ describe("Command", () => {
     test("Escape clears the query first, then closes it, and the focus goes back to the button", async () => {
       // Opened from the keyboard: a press does not give a button the focus
       // (as on macOS), so the button has it to get back only then. It is
-      // the next stop after the hero's field.
+      // the second stop after the hero's field: its View Code comes first.
       await app.type(FIELD, "");
+      await app.keyboard.press("tab");
       await app.keyboard.press("tab");
       await app.keyboard.press("enter");
       await app.waitFor(PALETTE);

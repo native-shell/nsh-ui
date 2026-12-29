@@ -3,6 +3,7 @@
 
 import { signal, Text, View } from "nsh";
 import { Button, Stepper, StepperItem } from "nsh-ui";
+import samples from "../samples/stepper";
 import { Demo, Page, Section } from "../ui/layout";
 import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
@@ -20,7 +21,7 @@ export function StepperPage() {
       title="Stepper"
       description="The steps of a flow and where the user is in it: done steps checked, the current one filled, the ones to come muted, joined by a line. With selectable, a done step takes a press that goes back to it."
     >
-      <Demo hero class="items-stretch">
+      <Demo code={samples.overview} hero class="items-stretch">
         <Checkout />
       </Demo>
 
@@ -28,7 +29,7 @@ export function StepperPage() {
         title="Vertical"
         description={`orientation="vertical" puts the steps in a column, the line running beside each description: for a side panel, a phone, or steps with long descriptions. icon replaces the number; invalid marks a step whose checks failed.`}
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.vertical} class="items-stretch">
           <View class="w-full sm:max-w-[360px] self-center">
             <Stepper step={3} orientation="vertical" accessibilityLabel="Import contacts">
               <StepperItem step={1} icon="archive" description="contacts.csv, 1,204 rows">
@@ -52,7 +53,7 @@ export function StepperPage() {
         title="States"
         description="Each step's state follows the stepper's step: the steps before it done, the one at it current, the ones after it upcoming. A step past the last shows every step done."
       >
-        <Demo class="items-stretch gap-8">
+        <Demo code={samples.states} class="items-stretch gap-8">
           {[1, 3, 5].map((at) => (
             <View class="w-full sm:max-w-[560px] self-center gap-2">
               <Text class="text-xs text-muted-foreground">{at > 4 ? "step 5: every step done" : `step ${at}`}</Text>
@@ -79,7 +80,7 @@ export function StepperPage() {
         title="Read only"
         description="Without selectable no step takes a press or the focus: a stepper that only reports where something is, as an order's stages."
       >
-        <Demo class="items-stretch">
+        <Demo code={samples.progress} class="items-stretch">
           <View class="w-full sm:max-w-[560px] self-center">
             <Stepper step={3} orientation={narrow() ? "vertical" : "horizontal"} accessibilityLabel="Order status">
               <StepperItem step={1} description="Dec 2">

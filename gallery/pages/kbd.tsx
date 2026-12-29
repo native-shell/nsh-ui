@@ -3,6 +3,7 @@
 
 import { keymap, signal, Text, View } from "nsh";
 import { Button, Kbd, KbdGroup, Separator, Tooltip } from "nsh-ui";
+import samples from "../samples/kbd";
 import { Demo, Demos, edge, Page, Section } from "../ui/layout";
 import { Glyph, Search } from "../ui/icons";
 import { TokensSection } from "../ui/tokens";
@@ -41,12 +42,12 @@ export function KbdPage() {
       title="Kbd"
       description="Key caps for shortcuts in menus, buttons and tooltips. It shows the text it is given: write keys with keymap.label so each platform reads its own."
     >
-      <Demo phone="flush" hero>
+      <Demo code={samples.overview} phone="flush" hero>
         <CommandMenu />
       </Demo>
 
       <Section title="Keys" description="One character is a square; a name widens the cap.">
-        <Demo row>
+        <Demo code={samples.keys} row>
           {keys.map((k) => (
             <Kbd>
               <Text>{k}</Text>
@@ -57,7 +58,7 @@ export function KbdPage() {
 
       <Section title="Groups" description="Caps in a row, 4 apart. Words between them are the app's own text.">
         <Demos>
-          <Demo row label="A chord, written out">
+          <Demo code={samples.chord} row label="A chord, written out">
             <KbdGroup>
               <Kbd>
                 <Text>Ctrl</Text>
@@ -68,7 +69,7 @@ export function KbdPage() {
               </Kbd>
             </KbdGroup>
           </Demo>
-          <Demo row class="gap-6" label="This platform's labels, from keymap.label">
+          <Demo code={samples.platform} row class="gap-6" label="This platform's labels, from keymap.label">
             <Shortcut keys="mod+k" />
             <Shortcut keys="mod+shift+p" />
             <Shortcut keys="alt+enter" />
@@ -78,7 +79,7 @@ export function KbdPage() {
 
       <Section title="In a button and a tooltip" description="Inside a tooltip a cap takes the tooltip's inverted colors by itself.">
         <Demos>
-          <Demo row label="A search button with its shortcut">
+          <Demo code={samples.inButton} row label="A search button with its shortcut">
             <Button variant="outline" class="w-72 justify-between">
               <View class="flex-row items-center gap-2">
                 <Glyph icon={Search} size={14} class="text-muted-foreground" />
@@ -89,7 +90,7 @@ export function KbdPage() {
               </Kbd>
             </Button>
           </Demo>
-          <Demo row label="A tooltip naming its shortcut" class="pt-16" inView={tipShown.set}>
+          <Demo code={samples.inTooltip} row label="A tooltip naming its shortcut" class="pt-16" inView={tipShown.set}>
             <View
               tooltip={
                 <Tooltip open={tipShown()}>
