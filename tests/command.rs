@@ -8,10 +8,10 @@
 //! spinner without it), the ref's methods, `onHighlightChange`, a
 //! controlled query, `searchable` and `filterable` false, the matched
 //! part's emphasis, `renderItem`, the app's `empty`, `header` and
-//! `footer`, and `CommandDialog`: opened by the app's button with the
-//! field focused, closed by a choice and by Escape once the query is
-//! empty, named for screen readers, its panel holding the command without
-//! a frame of its own.
+//! `footer`, the search field's name, and `CommandDialog`: opened by the
+//! app's button with the field focused, closed by a choice and by Escape
+//! once the query is empty, named for screen readers, its panel holding
+//! the command without a frame of its own.
 
 mod common;
 
@@ -443,6 +443,49 @@ fn the_apps_empty_header_and_footer_show() {
     assert!(app.shows("No recent files."));
     assert!(app.shows("Recent"));
     assert!(app.shows("Open a folder"));
+}
+
+/// A command whose search field the app names once its button is pressed,
+/// and one with neither a name nor a placeholder.
+#[component]
+fn FieldNames() -> impl IntoElement {
+    let name = signal(None::<SharedString>);
+    view()
+        .p(px(20.0))
+        .w(px(420.0))
+        .flex_col()
+        .gap(px(8.0))
+        .child(
+            command()
+                .items(items())
+                .placeholder("Try a name or a code")
+                .search_accessibility_label(move || name.get())
+                .accessibility_label("Results"),
+        )
+        .child(command().items(items()).accessibility_label("Plain"))
+        .child(
+            button()
+                .child("Name it")
+                .on_press(move |_: &_| name.set(Some("Search products".into()))),
+        )
+}
+
+/// `searchAccessibilityLabel` names the search field in place of the
+/// placeholder, which still shows; the list keeps its own name.
+#[test]
+fn the_app_can_name_the_search_field_apart_from_its_placeholder() {
+    let mut app = start::<FieldNames>(true);
+    let named = |app: &Headless, name: &str| app.screen().count(&format!("label:{name}")).unwrap();
+    // Left out, the placeholder, else "Search".
+    assert_eq!(named(&app, "Try a name or a code"), 1);
+    assert_eq!(named(&app, "Search"), 1);
+    app.press("role:button[Name it]").unwrap();
+    settle(&mut app);
+    assert_eq!(named(&app, "Search products"), 1);
+    assert_eq!(named(&app, "Try a name or a code"), 0);
+    assert!(app.screen().matches("text:Try a name or a code").unwrap());
+    assert_eq!(named(&app, "Search"), 1);
+    assert_eq!(app.screen().count("role:listbox[Results]").unwrap(), 1);
 }
 
 #[test]

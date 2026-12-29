@@ -98,7 +98,8 @@ pub struct CommandProps {
     #[prop(default = true)]
     pub filterable: Prop<bool>,
     /// What the search field shows while it is empty, and what screen
-    /// readers call it; left out, "Search" (`labels`, translatable).
+    /// readers call it while `searchAccessibilityLabel` is left out; left
+    /// out, "Search" (`labels`, translatable).
     pub placeholder: Prop<Option<SharedString>>,
     /// The search field takes the keyboard focus once shown: a palette
     /// opened to be typed in. A `CommandDialog` focuses it on opening
@@ -132,6 +133,9 @@ pub struct CommandProps {
     pub render_item: Prop<Option<Renderer<CommandEntry>>>,
     /// What screen readers call the list of commands.
     pub accessibility_label: Prop<Option<SharedString>>,
+    /// What screen readers call the search field, where the placeholder is
+    /// a hint and not a name; left out, the placeholder.
+    pub search_accessibility_label: Prop<Option<SharedString>>,
     /// Tailwind classes of the search bar: the row of the magnifier, the
     /// search field and the spinner, with the line under it.
     pub search_bar_class: Prop<Option<SharedString>>,
@@ -296,7 +300,14 @@ pub fn Command(props: CommandProps, cx: Scope<CommandEvent>) -> impl IntoElement
         .searchable(props.searchable)
         .filterable(props.filterable)
         .placeholder(move || Some(placeholder()))
-        .search_accessibility_label(move || Some(placeholder()))
+        .search_accessibility_label(move || {
+            Some(
+                props
+                    .search_accessibility_label
+                    .get()
+                    .unwrap_or_else(placeholder),
+            )
+        })
         .accessibility_label(props.accessibility_label)
         .auto_focus(move || props.auto_focus.get() || focused_in_dialog)
         .loading(props.loading)

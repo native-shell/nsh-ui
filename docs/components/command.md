@@ -47,7 +47,7 @@ the group headings, the separators, the empty state's words, `size`, and `Comman
 | Rows | A virtualized list: thousands of items make only the rows in view; the row reached by a key is scrolled into view |
 | Slots | `header` above the search bar, `footer` below the rows, `empty` while no item shows and no search is `loading` |
 | Ref | `focus()`, `highlight(id)`, `matchedCount()` |
-| Accessibility | The search field (its name the placeholder) controls a `listbox` whose rows are `option`s with `disabled` and `checked`, the highlighted one its active descendant (announced where screen readers do not follow it); headings `header`s; separators hidden; the list `busy` while `loading` |
+| Accessibility | The search field (its name `searchAccessibilityLabel`, else the placeholder) controls a `listbox` whose rows are `option`s with `disabled` and `checked`, the highlighted one its active descendant (announced where screen readers do not follow it); headings `header`s; separators hidden; the list `busy` while `loading` |
 | Terminal | A field with a rule under it and rows of labels; this library's look does not apply there |
 
 ### Commands are data
@@ -76,8 +76,8 @@ highlight and typeahead run over the labels and keywords, and a component cannot
 
 - **Structure**: a `#[component] fn Command` whose root is `nsh_base::command()`, `items`, `searchable`,
   `filterable`, `autoFocus`, `loading`, `separator`, `accessibilityLabel` passed through, the app's `header` and
-  `footer` placed in its slots, and its events forwarded. The placeholder (else "Search", `labels`) is also the search field's name
-  (`searchAccessibilityLabel`), as Select's (its Decisions 8).
+  `footer` placed in its slots, and its events forwarded. The search field's name is `searchAccessibilityLabel`, else
+  the placeholder (else "Search", `labels`; Decisions 5).
 - **The query**: the library holds it (the app's `query` when set, else its own, from `defaultQuery`) and always
   passes it to `nsh/base` controlled, so the rows' emphasis reads the query they are filtered by, as Combobox's:
   trimmed, as `nsh/base` trims it to filter, and none while the field is not shown (`searchable={false}`), whose
@@ -128,7 +128,7 @@ highlight and typeahead run over the labels and keywords, and a component cannot
 | `defaultQuery` | `default_query` | `string` | — | The query at first while uncontrolled |
 | `searchable` | `searchable` | `boolean` | `true` | A search bar above the rows; without it every item shows and the command is one stop of Tab, letters highlighting by typeahead |
 | `filterable` | `filterable` | `boolean` | `true` | The query filters the items; `false` for results the app finds itself (`items`, `loading`), told by `onQueryChange` |
-| `placeholder` | `placeholder` | `string` | "Search" (`labels`) | What the empty search field shows, and its name for screen readers ("Type a command or search…") |
+| `placeholder` | `placeholder` | `string` | "Search" (`labels`) | What the empty search field shows, and its name for screen readers while `searchAccessibilityLabel` is left out ("Type a command or search…") |
 | `autoFocus` | `auto_focus` | `boolean` | `false` | The search field takes the keyboard focus once shown; a `CommandDialog` focuses it without it |
 | `loading` | `loading` | `boolean` | `false` | A search is under way: a spinner at the search bar's end, no empty state, the list busy for screen readers |
 | `separator` | `separator` | `boolean` | `true` | A separator between two groups shown |
@@ -138,6 +138,7 @@ highlight and typeahead run over the labels and keywords, and a component cannot
 | `footer` | `footer` | element (slot) | — | What shows below the rows: the keys' hints, a count |
 | `renderItem` | `render_item` | `(entry: CommandEntry) => element` / `Renderer<CommandEntry>` | — | A row's content in place of its label (an icon and the label); the library still draws the row, the shortcut and the check. `entry` is what the item is (`id`, `label`, `keywords`, `group`, `shortcut`, `shortcutLabel`, `disabled`, `checked`), never its state |
 | `accessibilityLabel` | `accessibility_label` | `string` | — | What screen readers call the list of commands |
+| `searchAccessibilityLabel` | `search_accessibility_label` | `string` | The placeholder | What screen readers call the search field, where the placeholder is a hint ("Try a name, a code or a keyword") and not a name ("Search products") |
 | `class` / `style` | `class` / `style` | | | The root: the surface; its width (`w-[450px]`, `max-w-[640px]`) |
 | `searchBarClass` / `searchBarStyle` | `search_bar_class` / `search_bar_style` | | | The search bar: the magnifier, the field, the spinner, the line under them |
 | `searchClass` / `searchStyle` | `search_class` / `search_style` | | | The search field: `searchStyle` (text styles too: `color`, `fontSize`, `placeholderColor`) is merged after the library's look |
@@ -148,10 +149,9 @@ highlight and typeahead run over the labels and keywords, and a component cannot
 | `separatorClass` / `separatorStyle` | `separator_class` / `separator_style` | | | Each separator between groups |
 | `shortcutClass` / `shortcutStyle` | `shortcut_class` / `shortcut_style` | | | Each row's shortcut |
 
-Not exposed, though `nsh/base` has them: `searchAccessibilityLabel` (the placeholder names the field, Select's
-Decisions 8), `searchPrefix` / `searchSuffix` (the library's magnifier and spinner), `renderGroup` (a heading shows
-its group's name), `groupClass` / `groupStyle` (named `labelClass` / `labelStyle`, as Select's and Combobox's group
-headings; Decisions 9 on its type).
+Not exposed, though `nsh/base` has them: `searchPrefix` / `searchSuffix` (the library's magnifier and spinner),
+`renderGroup` (a heading shows its group's name), `groupClass` / `groupStyle` (named `labelClass` / `labelStyle`, as
+Select's and Combobox's group headings; Decisions 9 on its type).
 
 ### `CommandItem` and `CommandEntry`
 
@@ -280,12 +280,12 @@ the text cursor in the field.
 
 ## Accessibility
 
-`nsh/base`'s (Built on): the search field is named by the placeholder (else "Search") and controls the `listbox`,
-named by `accessibilityLabel`; its rows are `option`s with `disabled` and `checked`, the highlighted one its active
-descendant, and where a screen reader does not follow active descendants the highlighted label is announced; headings
-are `header`s; separators, the magnifier and the check are hidden. The shortcut is part of the row's text. While
-`loading` the list is `busy`. A `CommandDialog` is a `dialog` named by `accessibilityLabel` (else "Command palette",
-`labels`, translatable), trapping the focus and giving it back when it closes (Dialog's).
+`nsh/base`'s (Built on): the search field is named by `searchAccessibilityLabel` (else the placeholder, else "Search")
+and controls the `listbox`, named by `accessibilityLabel`; its rows are `option`s with `disabled` and `checked`, the
+highlighted one its active descendant, and where a screen reader does not follow active descendants the highlighted
+label is announced; headings are `header`s; separators, the magnifier and the check are hidden. The shortcut is part of
+the row's text. While `loading` the list is `busy`. A `CommandDialog` is a `dialog` named by `accessibilityLabel` (else
+"Command palette", `labels`, translatable), trapping the focus and giving it back when it closes (Dialog's).
 
 ## Tokens
 
@@ -409,8 +409,8 @@ both components renames one.
    after it, and the rows' highlight (a state only `nsh/base` knows) as a class made from the tokens, as Select's
    (its NSH gaps 1).
 2. **No test id on the search field**: `nsh/base`'s `Command` takes no `searchTestID` (its `Select` does). A UI test
-   finds the field by its name, the placeholder (`label:Search commands`), and the rows by role and label
-   (`role:option[Billing]`).
+   finds the field by its name, `searchAccessibilityLabel` or the placeholder (`label:Search commands`), and the rows by
+   role and label (`role:option[Billing]`).
 3. **Separators only between groups**: `nsh/base` puts one between two sections shown; a separator inside a group, or
    between two runs of items without a group, is not offered.
 4. **A row found by a keyword shows no emphasis**: the library emphasizes the part of the label the query matches;
@@ -440,8 +440,11 @@ both components renames one.
    closes: a palette runs one command. `false` keeps it open (a palette that picks several things, a theme preview).
    Escape is the command's: the first clears the query, the next (`onCancel`) closes the dialog, as `nsh/base`
    intends; `closeOnEscape={false}` keeps it open then.
-5. **The placeholder names the search field** (Select's Decisions 8), and `accessibilityLabel` the list; no
-   `searchAccessibilityLabel`.
+5. **The placeholder names the search field unless the app does** (`searchAccessibilityLabel`, `nsh/base`'s name, A1),
+   and `accessibilityLabel` the list. A placeholder such as "Search commands" names the field and hints it at once, as
+   Select's (its Decisions 8); one that is only a hint ("Try a name, a code or a keyword") is a poor name to hear each
+   time the field takes the focus. `nsh/base` falls back to `accessibilityLabel` instead; here that is the list's name,
+   never the field's.
 6. **Icons by `renderItem`**, not an `icon` field: `CommandItem` is `nsh/base`'s type (it has none), and an app's icon
    set is its own (DropdownMenu's Decisions 8). The library still draws the row, the shortcut and the check around
    the app's content.
@@ -472,6 +475,6 @@ both components renames one.
    children (and give up virtualization for them), or the library to keep its own registry of child rows beside
    `nsh/base`'s. Data was chosen (Decisions 1); a composed form could come later if apps need rows of mixed content.
 2. **A `trigger` on `CommandDialog`** (Decisions 3), and the room `nsh/base` leaves: `searchPrefix` / `searchSuffix`
-   for the app's own (a "Esc" key hint), `renderGroup`, `searchAccessibilityLabel`. Each is additive.
+   for the app's own (a "Esc" key hint), `renderGroup`. Each is additive.
 3. **The inline shadow**: `command-shadow` is 3 (`md`, the look of shadcn/ui's examples); a command flat on its page
    (0, an edge alone, as a `Card`'s 1) would be the other reading.
