@@ -9,7 +9,7 @@
 import { windowSize } from "nsh";
 import library from "../../package.json";
 import Figtree from "../fonts/Figtree-Variable.woff2";
-import { colorOf, scheme } from "../theme";
+import { scheme, screenColor } from "../theme";
 import { sites } from "./site-colors";
 import { stagePalette } from "./stage-colors";
 
@@ -34,7 +34,7 @@ export const siteWidth = () => Math.min(1280, windowSize().width - 2 * gutter())
  * The stage's colors from the preset's primary in the shown appearance
  * (`stage-colors.ts`).
  */
-export const stageColors = () => stagePalette(colorOf("primary", scheme()), scheme());
+export const stageColors = () => stagePalette(screenColor("primary"), scheme());
 
 export const REPOSITORY = "https://github.com/native-shell/nsh-ui";
 export const NSH_SITE = "https://nsh.dev";

@@ -4,6 +4,7 @@
 // finished before the wasm runs and the live demo takes its place without a
 // jump. They mirror `gallery/ui/hero-demo.tsx`, `gallery/ui/token-demo.tsx`
 // (`WorkspaceCard`) and `gallery/ui/sample.tsx` (`InviteCard`).
+import Workspace from './Workspace.astro';
 import { icon } from '../lib/icons';
 import { swatches } from '../lib/theme-css';
 import { AMOUNT_MAX, amounts, COLLECTED, DUE, money, percent, presence, viewers } from '../../../gallery/ui/hero-data';
@@ -105,27 +106,7 @@ const who = presence(2);
 
 {name === 'tokens' && (
   <div class="p-pad p-pad--tokens">
-    <div class="ui ui-card p-workspace">
-      <div class="ui-card__header">
-        <div class="ui-card__title">Workspace</div>
-        <div class="ui-card__desc">How your team sees Northwind Studio.</div>
-      </div>
-      <div class="ui-card__content p-gap-5">
-        <div class="ui-tabs"><span class="is-on">General</span><span>Members</span><span>Billing</span></div>
-        <div class="ui-field">
-          <div class="ui-label">Name</div>
-          <div class="ui-input">Northwind Studio</div>
-        </div>
-        <div class="ui-between">
-          <div class="ui-row"><span class="ui-label">Weekly digest</span><span class="ui-badge">New</span></div>
-          <span class="ui-switch is-on"><i></i></span>
-        </div>
-      </div>
-      <div class="ui-card__footer">
-        <span class="ui-button ui-button--outline">Cancel</span>
-        <span class="ui-button">Save</span>
-      </div>
-    </div>
+    <Workspace />
   </div>
 )}
 

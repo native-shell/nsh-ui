@@ -22,7 +22,7 @@ import {
   TabsTrigger,
   ThemeScope,
 } from "nsh-ui";
-import { cssColor, evenMeasures, evenTokens } from "../theme";
+import { cssColor, evenMeasures, evenTokens, turnHere } from "../theme";
 import { Code } from "./code";
 import { site } from "./site";
 import { cardStyle } from "./site-ui";
@@ -109,6 +109,7 @@ export function TokenDemo(props: { width: number }) {
 export function WorkspaceCard(props: { tokens: Record<string, string> }) {
   const tab = signal("general");
   const digest = signal(true);
+  turnHere();
   // A new scope for new values: one given new values in place does not pass
   // them on to the components in it.
   return (

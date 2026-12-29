@@ -5,10 +5,11 @@
 // registry's copy of every token with its derived default), so the gallery
 // shows live values in both appearances.
 
-import { batch, colorScheme, computed, effect, setColorScheme, setTheme, signal } from "nsh";
+import { batch, cleanup, colorScheme, computed, effect, reduceMotion, setColorScheme, setTheme, signal, untracked } from "nsh";
 import defaults from "../themes/default.json";
 import Figtree from "./fonts/Figtree-Variable.woff2";
 import { type Axis, axes, type Choices, compose, decode, densities, encode, looks, merge as mergeVars, type ThemeFile, type Vars } from "./create";
+import { colorIn, evaluate, themeBetween, TURN } from "./morph";
 import { type Lab, parseColor, toHex } from "./ui/color";
 
 export type { ThemeFile, Vars };
@@ -139,12 +140,108 @@ function withFonts(theme: ThemeFile): ThemeFile {
   return { ...theme, cssVars: { ...theme.cssVars, theme: { ...vars, "font-sans": family.replace("Figtree", Figtree) } } };
 }
 
+/** The theme on screen: on the way to `currentTheme` while a morph runs. */
+export const onScreen = signal<ThemeFile>({ cssVars: {} });
+/** Whether a morph runs: what a transition of the app's own would only make late. */
+export const turning = signal(false);
+/** How a morph goes: how long it takes, in milliseconds, and how far it is at each point of that time, both 0 to 1. */
+export interface Pace {
+  ms: number;
+  ease: (t: number) => number;
+}
+/** After a press: fast at first, so that a change that takes over from another shows at once. */
+const PRESSED: Pace = { ms: TURN, ease: (t) => 1 - (1 - t) ** 3 };
+/** By itself, to be watched: as the website's backdrop takes its colors (`website/src/lib/backdrop.ts`), which turns with it. */
+export const WATCHED: Pace = { ms: 500, ease: (t) => t * t * (3 - 2 * t) };
+
+/** How the next change of the theme goes, when it is a morph's. */
+let morphNext: Pace | null = null;
+let frame: number | undefined;
+
+/** The color `name` on screen, in the shown appearance. */
+export const screenColor = (name: string, s: Scheme = scheme()): Lab | null => colorIn(onScreen(), s, name);
+
+function show(theme: ThemeFile) {
+  onScreen.set(theme);
+  setTheme(Object.keys(theme.cssVars).length === 0 ? null : withFonts(theme));
+}
+
+/** How many of the demos that turn (the theme studio's preview, the home page's hero) are on screen. */
+let previews = 0;
+/** Called by such a demo as it is made: while it is there, a change of look turns. */
+export function turnHere() {
+  previews++;
+  cleanup(() => previews--);
+}
+
+const canTurn = () => previews > 0 && !reduceMotion();
+
+/** Runs `change`, which picks another look or density: beside a demo that turns, the theme on screen turns into it; elsewhere, and with reduced motion, it changes at once. */
+export function turn(change: () => void, pace = PRESSED) {
+  const before = lookCode();
+  // Before the change: the effect that follows the theme may run within it.
+  morphNext = canTurn() ? pace : null;
+  change();
+  if (lookCode() === before) morphNext = null;
+}
+
+/** The theme with preset `id` in place of the look shown. */
+export const themeWith = (id: string): ThemeFile => merge([find(colorPresets, id), find(densityPresets, densityPreset()), { cssVars: edits() }]);
+
+/** Turns only the corners on screen into preset `id`'s, ahead of the preset itself: choose it then, or `settle`. */
+export function turnCorners(id: string, pace: Pace) {
+  const corners = (theme: ThemeFile, own: boolean) =>
+    Object.fromEntries(Object.entries(theme.cssVars.theme ?? {}).filter(([name]) => name.endsWith("radius") === own));
+  const now = currentTheme();
+  morph({ cssVars: { ...now.cssVars, theme: { ...corners(now, false), ...corners(themeWith(id), true) } } }, pace);
+}
+
+/** Puts the look chosen back on screen, where corners were turned ahead of it. */
+export function settle() {
+  const theme = currentTheme();
+  if (onScreen() === theme) return;
+  if (canTurn()) return morph(theme, PRESSED);
+  stop();
+  show(theme);
+}
+
+function stop() {
+  cancelAnimationFrame(frame);
+  frame = undefined;
+  turning.set(false);
+}
+
+/** Turns the theme on screen into `to`. */
+function morph(to: ThemeFile, pace: Pace) {
+  stop();
+  const at = themeBetween(onScreen(), to);
+  let start: number | undefined;
+  const step = (time: number) => {
+    start ??= time;
+    const t = (time - start) / pace.ms;
+    if (t >= 1) {
+      show(to);
+      return stop();
+    }
+    show(at(pace.ease(t)));
+    frame = requestAnimationFrame(step);
+  };
+  turning.set(true);
+  frame = requestAnimationFrame(step);
+}
+
 /** Keeps the app's theme and color scheme on the gallery's choices. */
 export function followTheme() {
   effect(() => {
     const theme = currentTheme();
-    const empty = Object.keys(theme.cssVars).length === 0;
-    setTheme(empty ? null : withFonts(theme));
+    const pace = morphNext;
+    morphNext = null;
+    // Any change ends the morph that runs: the next starts from where it was, everything else shows at once.
+    untracked(() => {
+      if (pace) return morph(theme, pace);
+      stop();
+      show(theme);
+    });
   });
   effect(() => setColorScheme(appearance()));
 }
@@ -323,34 +420,6 @@ export function cssColor(name: string, s: Scheme = scheme()): string {
 export function numberOf(name: string, s: Scheme = scheme()): number {
   const v = raw(name, s);
   return v === undefined ? NaN : evaluate(substitute(v, s));
-}
-
-/** Evaluates `calc()` arithmetic of `px`, `rem` and plain numbers. */
-function evaluate(expr: string): number {
-  const tokens = expr.replace(/calc\(/g, "(").match(/[\d.]+(px|rem|ms|%)?|[-+*/()]/g) ?? [];
-  let i = 0;
-  const atom = (): number => {
-    const t = tokens[i++];
-    if (t === "(") {
-      const v = sum();
-      i++;
-      return v;
-    }
-    if (t === "-") return -atom();
-    const n = parseFloat(t);
-    return t.endsWith("rem") ? n * 16 : n;
-  };
-  const product = (): number => {
-    let v = atom();
-    while (tokens[i] === "*" || tokens[i] === "/") v = tokens[i++] === "*" ? v * atom() : v / atom();
-    return v;
-  };
-  const sum = (): number => {
-    let v = product();
-    while (tokens[i] === "+" || tokens[i] === "-") v = tokens[i++] === "+" ? v + product() : v - product();
-    return v;
-  };
-  return sum();
 }
 
 /**

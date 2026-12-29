@@ -1,0 +1,36 @@
+---
+// The library's components as a wall of small drawings (`drawings.ts`), each a
+// link to its page. The kinds over it leave only theirs (`wall.ts`); a phone
+// shows the first of them until all are asked for.
+import { components, kinds } from '../lib/components';
+import { cells, drawings } from '../lib/drawings';
+import { icon } from '../lib/icons';
+import { href } from '../lib/site';
+
+const byId = new Map(components.map((c) => [c.id, c]));
+const drawn = new Set(cells.map((c) => c.id));
+for (const c of components) if (!drawn.has(c.id) || !drawings[c.id]) throw new Error(`Wall.astro: no drawing of ${c.id}`);
+---
+
+<div class="wall-block" data-wall>
+  <div class="kinds-bar" role="group" aria-label="Kinds of components">
+    <button type="button" aria-pressed="true" data-kind-choice="">All <small>{components.length}</small></button>
+    {kinds.map((k) => (
+      <button type="button" aria-pressed="false" data-kind-choice={k}>{k} <small>{components.filter((c) => c.kind === k).length}</small></button>
+    ))}
+  </div>
+  <ul class="wall">
+    {cells.map(({ id, size, tone }) => {
+      const c = byId.get(id)!;
+      return (
+        <li class:list={['cell', size && `cell--${size}`, tone && `cell--${tone}`]} data-kind={c.kind}>
+          <a href={href(id)} title={c.line}>
+            <span class="cell__art" aria-hidden="true" set:html={drawings[id]} />
+            <span class="cell__name">{c.label}<Fragment set:html={icon('arrowRight', 13)} /></span>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+  <button type="button" class="wall-more" data-wall-more>Show all {components.length}</button>
+</div>

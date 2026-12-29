@@ -4,6 +4,9 @@ The site's home page, built with [Astro](https://astro.build): HTML and CSS arou
 gallery's web build (`gallery/`, NSH) shown in iframes (`embed/hero`, `embed/tokens`, `embed/sample`). The component
 pages and the theme studio are the gallery itself, at their usual addresses.
 
+The components on the home page are drawings in HTML over the theme's tokens (`src/lib/drawings.ts`), with no demo of their
+own: a new component needs one there and a place in `cells`, or the build fails.
+
 "Desktop / Mobile" by the title of a component's page and of the theme studio shows it on a phone: a frame of the same page at
 `<page>?solo&idiom=phone&preview=<id>`, where NSH runs as on a phone (`gallery/preview.ts`, `gallery/web-host.js`).
 There the page is laid out as an app's, its scenes groups on a muted ground (`gallery/ui/phone-app.tsx`, `gallery/ui/layout.tsx`).

@@ -7,7 +7,7 @@
 
 import { Text, View, type JSX } from "nsh";
 import { SlidersHorizontal } from "nsh-icon-lucide";
-import { choosePreset, colorPreset, colorPresets, customTile, densityPreset, densityPresets, isCustom, presetPrimary, presetTile, scheme } from "../theme";
+import { choosePreset, colorPreset, colorPresets, customTile, densityPreset, densityPresets, isCustom, presetPrimary, presetTile, scheme, turn } from "../theme";
 import { SiteGlyph } from "./icons";
 import { SYSTEM, site } from "./site";
 import { focusRing, ink, Segmented } from "./site-ui";
@@ -76,7 +76,7 @@ export function PresetSwatches(props: { tone?: PickerTone; size?: number; gap?: 
             role="radio"
             accessibilityState={{ checked: on() }}
             accessibilityLabel={p.label}
-            onPress={() => choosePreset(p.id)}
+            onPress={() => turn(() => choosePreset(p.id))}
           >
             <Ring on={on()} tone={tone} radius={size / 2}>
               <PresetSwatch id={p.id} size={size} tone={tone} />
@@ -156,7 +156,7 @@ export function PresetTiles(props: { width: number; onCustomize?: () => void }) 
               role="radio"
               accessibilityState={{ checked: on() }}
               accessibilityLabel={p.label}
-              onPress={() => choosePreset(p.id)}
+              onPress={() => turn(() => choosePreset(p.id))}
             >
               <Ring on={on()} tone="surface" radius={10}>
                 <LookFace look={presetTile(p.id)} />
@@ -205,7 +205,7 @@ export function DensitySwitch() {
       accessibilityLabel="Density"
       segments={densityPresets.map((p) => ({ value: p.id, label: p.label }))}
       value={densityPreset()}
-      onChange={(id) => densityPreset.set(id)}
+      onChange={(id) => turn(() => densityPreset.set(id))}
       size={24}
     />
   );

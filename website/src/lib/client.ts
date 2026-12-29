@@ -7,8 +7,10 @@
 // hands the pointer on to the hero's demo.
 
 import { startBackdrop } from './backdrop';
+import { placeDeck, startDeck } from './deck';
 import { makeLight } from './light';
 import { endSweep, prepareSweep, sweepTheme } from './theme-sweep';
+import { startWall } from './wall';
 
 const KEY = 'nsh-ui:theme';
 const CHANNEL = 'nsh-ui';
@@ -92,6 +94,7 @@ function paint() {
   check('data-density-choice', 'aria-checked', theme.density);
   check('data-appearance-choice', 'aria-checked', theme.appearance);
   check('data-preset-swatch', 'data-on', theme.preset);
+  placeDeck(theme.preset);
 }
 
 /** A change made here: painted, saved and announced. */
@@ -398,4 +401,6 @@ export function start() {
   watchKnobs();
   watchCopy();
   watchReveal();
+  startDeck((preset) => choose({ preset, choices: {} }));
+  startWall(reduced);
 }

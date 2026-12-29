@@ -2,8 +2,9 @@
 // itself in, on a loop. It starts as a draft for one customer, ready to
 // send; then it clears the customer, types another's name and picks the
 // match, picks a due date, slides the amount up, sends, and a note confirms; then
-// the theme moves on (the next preset) and it starts
-// over, so a visitor sees the same components restyled without doing a
+// the theme moves on (the next preset), marked as it goes: its corners, then
+// its colors (`turn-guides.tsx`). It starts
+// over in it, so a visitor sees the same components restyled without doing a
 // thing. Every step is the components' real state, set from timers: a
 // press, a drag or a pick by the visitor, or any control under the sheet,
 // stops the loop and leaves everything live. It does not play while the
@@ -33,15 +34,19 @@ import {
 } from "nsh-ui";
 import { CircleCheck, Moon, Pause, Play, Sun } from "nsh-icon-lucide";
 import { adoptTheme, showPreset } from "../sync";
-import { colorPreset, colorPresets, cssColor, evenMeasures, evenTokens, scheme } from "../theme";
+import { styles } from "../create";
+import { lengthIn } from "../morph";
+import { choices, colorPreset, colorPresets, cssColor, evenMeasures, evenTokens, onScreen, scheme, screenColor, settle, themeWith, turn, turnCorners, turnHere, turning, WATCHED } from "../theme";
+import { toHex } from "./color";
 import { Glyph } from "./icons";
 import { AmountsCard, CollectedCard, Floating, type Pointer, PresenceCard } from "./hero-cards";
 import { COLLECTED, DUE, heroLayout, money, OVERLAP } from "./hero-data";
 import { floatShadow, stageFill, windowShadow } from "./stage";
 import { keyboardUsed } from "./screen";
 import { RollingNumber } from "./rolling-number";
-import { PresetSwatches } from "./theme-picker";
+import { presetLabel, PresetSwatches } from "./theme-picker";
 import { focusRing } from "./site-ui";
+import { ColorMark, CornerMarks, MARK, ThemeName } from "./turn-guides";
 
 const customers: SelectItem[] = [
   { value: "harbor", title: "Harbor & Pine" },
@@ -67,8 +72,10 @@ const START_CUSTOMER = "lumen";
 const START_AMOUNT = 1200;
 const END_AMOUNT = 3400;
 
-/** One run of the loop, in milliseconds from its start. */
-const CYCLE = 9000;
+/** When a run moves the theme on, in milliseconds from its start: the note and the cards are gone. */
+const MOVE_ON = 8200;
+/** How long what has turned can be read, in milliseconds. */
+const READ = 300;
 
 /**
  * The demo, `width` points wide; `inView` says whether the stage is on
@@ -97,6 +104,23 @@ export function HeroDemo(props: { width: number; inView: boolean; bare?: boolean
   const shown = signal([true, true, true]);
   // The loop clears the calendar's side a moment before it opens it.
   const makeWay = signal(false);
+
+  // What is marked while the theme moves on, and what it was before.
+  const marked = signal<"corners" | "color" | null>(null);
+  const before = signal({ card: 0, button: 0, cardTurns: false, buttonTurns: false, color: "#000000" });
+  const buttonHeight = signal(32);
+  turnHere();
+
+  // The theme's name beside the sheet, whoever chose it: the last one goes before the next one comes.
+  const theme = () => ({ name: presetLabel(), line: styles.find((s) => s.id === choices().style)?.line ?? "" });
+  const named = signal(untracked(theme));
+  const nameShown = signal(false);
+  effect(() => {
+    const next = theme();
+    nameShown.set(false);
+    const timer = setTimeout(() => batch(() => (named.set(next), nameShown.set(true))), MARK);
+    return () => clearTimeout(timer);
+  });
 
   const playing = signal(!untracked(reduceMotion) && !untracked(keyboardUsed));
   let ownPreset = untracked(colorPreset);
@@ -180,22 +204,58 @@ export function HeroDemo(props: { width: number; inView: boolean; bare?: boolean
       at(5000, () => sending.set(true));
       at(5200, () => batch(() => (sending.set(false), showNote(2600))));
       // The cards leave before the theme moves on, and come back in it.
-      [0, 1, 2].forEach((i) => at(7650 + i * 110, () => shown.set(shown().map((v, j) => (j === i ? false : v)))));
-      at(8100, () =>
-        batch(() => {
-          const i = colorPresets.findIndex((p) => p.id === colorPreset());
-          ownPreset = colorPresets[(i + 1) % colorPresets.length].id;
-          showPreset(ownPreset);
-        }),
-      );
-      at(CYCLE, loop);
+      [0, 1, 2].forEach((i) => at(7550 + i * 110, () => shown.set(shown().map((v, j) => (j === i ? false : v)))));
+      at(MOVE_ON, moveOn);
+    };
+    // The next preset: its corners first, ahead of it, then the preset with its colors.
+    const moveOn = () => {
+      const i = colorPresets.findIndex((p) => p.id === colorPreset());
+      const next = colorPresets[(i + 1) % colorPresets.length].id;
+      const choose = () => {
+        ownPreset = next;
+        showPreset(next);
+      };
+      // A phone has no room for the marks.
+      if (phone()) {
+        turn(choose, WATCHED);
+        at(WATCHED.ms + READ, loop);
+        return;
+      }
+      const [from, to] = [cornersIn(onScreen()), cornersIn(themeWith(next))];
+      before.set({ ...from, cardTurns: from.card !== to.card, buttonTurns: from.button !== to.button, color: primary() });
+      let ms = 0;
+      // Corners chosen under the sheet stay through every preset.
+      if (radius() === 1 && (before().cardTurns || before().buttonTurns)) {
+        marked.set("corners");
+        at((ms += MARK), () => turnCorners(next, WATCHED));
+        at((ms += WATCHED.ms + READ), () => marked.set(null));
+      }
+      // Under the button, where its corners' label was.
+      at((ms += MARK), () => marked.set("color"));
+      at((ms += MARK), () => turn(choose, WATCHED));
+      at((ms += WATCHED.ms + READ), () => marked.set(null));
+      at((ms += MARK), loop);
     };
     untracked(loop);
     return () => {
       for (const t of timers) clearTimeout(t);
-      untracked(() => batch(() => (open.set(false), dueOpen.set(false), makeWay.set(false))));
+      untracked(() => {
+        batch(() => (open.set(false), dueOpen.set(false), makeWay.set(false), marked.set(null)));
+        settle();
+      });
     };
   });
+
+  /** The sheet's corners and its button's in `theme`, in points: a capsule's are half its height. */
+  const cornersIn = (theme: ReturnType<typeof onScreen>) => ({
+    card: lengthIn(theme, "card-radius"),
+    button: Math.min(lengthIn(theme, "button-radius"), buttonHeight() / 2),
+  });
+  /** The primary color on screen. */
+  const primary = () => {
+    const color = screenColor("primary", look() ?? scheme());
+    return color ? toHex(color) : "#000000";
+  };
 
   const layout = () => heroLayout(props.width);
   const phone = () => layout().phone;
@@ -231,7 +291,7 @@ export function HeroDemo(props: { width: number; inView: boolean; bare?: boolean
       <Each of={[JSON.stringify(evenMeasures())]}>
         {() => (
       <ThemeScope tokens={{ ...evenTokens(), ...corners() }} appearance={look()} class="relative mb-5">
-        <Card style={{ width: sheetWidth(), boxShadow: windowShadow(), transitionProperty: "all", transitionDuration: 250 }}>
+        <Card style={{ width: sheetWidth(), boxShadow: windowShadow(), transitionProperty: "all", transitionDuration: turning() ? 0 : 250 }}>
           <CardHeader>
             <CardTitle>
               <Text>New invoice</Text>
@@ -312,15 +372,27 @@ export function HeroDemo(props: { width: number; inView: boolean; bare?: boolean
             <Button variant="outline" onPress={() => (takeOver(), reset())}>
               <Text>Cancel</Text>
             </Button>
-            <Button
-              loading={sending()}
-              disabled={customer().length === 0}
-              onPress={() => (takeOver(), showNote(3200))}
-            >
-              <Text>Send invoice</Text>
-            </Button>
+            <View onLayout={(e) => buttonHeight.set(e.bounds.size.height)}>
+              <Button
+                loading={sending()}
+                disabled={customer().length === 0}
+                onPress={() => (takeOver(), showNote(3200))}
+              >
+                <Text>Send invoice</Text>
+              </Button>
+              <CornerMarks shown={marked() === "corners" && before().buttonTurns} from={before().button} radius={cornersIn(onScreen()).button} label="under" />
+              <ColorMark shown={marked() === "color"} from={before().color} now={primary()} />
+            </View>
           </CardFooter>
         </Card>
+        <CornerMarks shown={marked() === "corners" && before().cardTurns} from={before().card} radius={cornersIn(onScreen()).card} label="over" />
+
+        {/* Under the amounts, where the note comes when there is room for it: the name makes way. */}
+        <If when={cards() >= 2}>
+          <View class="absolute" style={{ left: sheetWidth() + 28, bottom: 36, width: layout().side - 52, pointerEvents: "none" }}>
+            <ThemeName name={named().name} line={named().line} shown={nameShown() && !(sent() && cards() === 3)} size={cards() === 3 ? 48 : 34} />
+          </View>
+        </If>
 
         {/* Around the sheet, over its edges: who has it open, the amount among the quarter's, the month's collections. */}
         <If when={cards() >= 2}>

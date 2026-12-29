@@ -16,7 +16,7 @@
 
 import { batch, effect, untracked } from "nsh";
 import type { Choices } from "./create";
-import { type Appearance, appearance, changedChoices, choosePreset, colorPreset, colorPresets, densityPreset, densityPresets, edits, knownChoices } from "./theme";
+import { type Appearance, appearance, changedChoices, choosePreset, colorPreset, colorPresets, densityPreset, densityPresets, edits, knownChoices, turn } from "./theme";
 
 const KEY = "nsh-ui:theme";
 
@@ -137,7 +137,9 @@ export function shareTheme(page = "") {
     const shared = known(m);
     if (!m.passing && shared.preset) chosen = shared.preset;
     last = JSON.stringify({ ...untracked(snapshot), ...shared });
-    apply(shared);
+    // A loop's preset is only passing by: what follows it is out of the visitor's view, and changes at once.
+    if (m.passing) apply(shared);
+    else turn(() => apply(shared));
   });
   effect(() => {
     const now = snapshot();

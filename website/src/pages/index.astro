@@ -7,9 +7,11 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import DemoFrame from '../components/DemoFrame.astro';
+import Deck from '../components/Deck.astro';
 import Posters from '../components/Posters.astro';
+import Wall from '../components/Wall.astro';
 import { codeHtml } from '../lib/code';
-import { components, kinds } from '../lib/components';
+import { components } from '../lib/components';
 import { github, icon } from '../lib/icons';
 import { BASE, INSTALL, MCP_INSTALL, NSH_SITE, REPOSITORY, SKILL_INSTALL, STAGE, href } from '../lib/site';
 import { INVITE_FILE, INVITE_SOURCE } from '../../../gallery/ui/sample-source';
@@ -57,7 +59,7 @@ const start = Object.fromEntries(knobs.map((k) => [k.name, k.start]));
       <div class="column">
         <div class="heading">
           <h2>One file restyles all of it.</h2>
-          <p>Every radius, size and color is a token. Move one and every component that reads it follows.</p>
+          <p>Every radius, size and color is a token. Move one and every component follows, in every theme. Pick a card to wear its theme.</p>
         </div>
         <div class="panel panel--tokens">
           <div class="knobs">
@@ -71,10 +73,13 @@ const start = Object.fromEntries(knobs.map((k) => [k.name, k.start]));
             </div>
             <pre class="code code--file" data-token-file><code set:html={codeHtml(tokenFile(start))}></code></pre>
           </div>
-          <div class="preview preview--tokens">
-            <DemoFrame name="tokens" label="A settings card in the tokens above">
-              <Posters name="tokens" />
-            </DemoFrame>
+          {/* The sliders' values from the start: the cards of the deck would take the page's preset's own otherwise. */}
+          <div class="preview preview--tokens" style={knobs.map((k) => `--ui-${k.name}: ${k.start}px`).join('; ')}>
+            <Deck>
+              <DemoFrame name="tokens" label="A settings card in the tokens above">
+                <Posters name="tokens" />
+              </DemoFrame>
+            </Deck>
           </div>
         </div>
       </div>
@@ -134,23 +139,9 @@ const start = Object.fromEntries(knobs.map((k) => [k.name, k.start]));
       <div class="column">
         <div class="heading">
           <h2>{components.length} components.</h2>
-          <p>Each with its own page: the variants, the states and the tokens it reads.</p>
+          <p>All in the theme you picked. Each has its own page: the variants, the states and the tokens it reads.</p>
         </div>
-        <div class="kinds">
-          {kinds.map((k) => {
-            const list = components.filter((c) => c.kind === k);
-            return (
-              <div class="kind">
-                <h3 class="kind__head">{k}<span class="kind__count">{list.length}</span></h3>
-                <ul class="kind__list">
-                  {list.map((c) => (
-                    <li><a href={href(c.id)}><span class="kind__name">{c.label}</span><Fragment set:html={icon('arrowRight', 13, 'kind__arrow')} /><small class="kind__line">{c.line}</small></a></li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
-        </div>
+        <Wall />
       </div>
     </section>
   </main>

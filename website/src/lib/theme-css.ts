@@ -34,8 +34,10 @@ export { densities };
 const COLORS = [
   'background', 'foreground', 'card', 'card-foreground', 'popover', 'popover-foreground', 'primary',
   'primary-foreground', 'secondary', 'secondary-foreground', 'muted', 'muted-foreground', 'accent',
-  'accent-foreground', 'border', 'input', 'ring',
+  'accent-foreground', 'border', 'input', 'ring', 'destructive', 'success', 'card-border', 'input-background', 'input-border',
 ];
+/** The corners the drawings of the components have (`drawings.ts`), each a preset's own. */
+const CORNERS = ['card-radius', 'button-radius', 'input-radius', 'badge-radius', 'checkbox-radius', 'switch-radius'];
 /** Its seeds (lengths), which the posters derive their sizes from as the library does. */
 const SEEDS = ['radius', 'spacing', 'text-control', 'control-height'];
 
@@ -58,12 +60,16 @@ function libraryVars(scheme: 'light' | 'dark', file: ThemeFile | null): Vars {
   const out: Vars = {};
   for (const name of COLORS) {
     const v = file?.cssVars[scheme]?.[name] ?? base.cssVars[scheme]?.[name];
-    if (v) out[`--ui-${name}`] = v;
+    if (v) out[`--ui-${name}`] = v.replace(/var\(--/g, 'var(--ui-');
   }
+  out['--ui-font'] = fontOf(file) ?? 'var(--sans)';
   return out;
 }
 
 type Scheme = 'light' | 'dark';
+
+/** `file`'s font, by the name the page has Figtree under. */
+const fontOf = (file: ThemeFile | null) => file?.cssVars.theme?.['font-sans']?.replace(/^Figtree,/, '"Figtree Variable",');
 
 /** `file`'s value of token `name` (or the library's), the tokens it refers to written out. */
 const resolve = (file: ThemeFile | null, scheme: Scheme, name: string): string =>
@@ -89,7 +95,11 @@ function heroVars(file: ThemeFile | null): Vars {
 /** The look's corners. Its other seeds are left out: the demos wear every preset at one size (`evenMeasures`), and so do their posters. */
 function cornerVars(file: ThemeFile | null): Vars {
   const radius = file?.cssVars.theme?.radius;
-  return radius ? { '--ui-radius': radius } : {};
+  const corner = (name: string): string =>
+    (file?.cssVars.theme?.[name] ?? base.cssVars.theme?.[name] ?? '0px').replace(/var\(--([a-z0-9-]+)\)/g, (_, ref: string) =>
+      ref === 'radius' ? 'var(--ui-radius)' : corner(ref),
+    );
+  return { ...(radius ? { '--ui-radius': radius } : {}), ...Object.fromEntries(CORNERS.map((name) => [`--ui-${name}`, corner(name)])) };
 }
 
 /** What the visitor's theme is made of (`gallery/sync.ts`). */
@@ -130,8 +140,10 @@ export function themeCss(): string {
   for (const p of presets) {
     const sel = p.id === 'neutral' ? ':root' : `html[data-preset="${p.id}"]`;
     const darkSel = p.id === 'neutral' ? 'html.dark' : `html.dark[data-preset="${p.id}"]`;
-    rules.push(block(sel, { ...libraryVars('light', p.file), ...cornerVars(p.file), ...heroVars(p.file) }));
-    rules.push(block(darkSel, libraryVars('dark', p.file)));
+    // `data-look`: a part of the page in this preset's colors, whatever the page's is (the deck of cards).
+    rules.push(block(`${sel},[data-look="${p.id}"]`, libraryVars('light', p.file)));
+    rules.push(block(sel, { ...cornerVars(p.file), ...heroVars(p.file) }));
+    rules.push(block(`${darkSel},html.dark [data-look="${p.id}"]`, libraryVars('dark', p.file)));
   }
   for (const d of densities) {
     if (!d.file) continue;
@@ -165,8 +177,8 @@ function tileVars(file: ThemeFile | null): Vars {
     vars[`--t-${k}`] = resolve(file, 'light', name);
     vars[`--t-${k}-dark`] = resolve(file, 'dark', name);
   }
-  const font = file?.cssVars.theme?.['font-sans'];
-  if (font) vars['--t-font'] = font.replace(/^Figtree,/, '"Figtree Variable",');
+  const font = fontOf(file);
+  if (font) vars['--t-font'] = font;
   return vars;
 }
 

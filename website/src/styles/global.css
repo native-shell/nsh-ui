@@ -274,6 +274,27 @@ html.dark .tile__card i { background: var(--t-fill-dark); }
   .knobs { width: auto; border-right: 0; border-bottom: 1px solid var(--s-line); }
 }
 
+/* The deck (`Deck.astro`): every preset's card, fanned out behind the live one.
+   `--o` is a card's place, 0 in front; `--open` 0 until the section is in view,
+   when the deck opens. */
+.preview--tokens { overflow: hidden; background: radial-gradient(90% 80% at 50% 0%, color-mix(in oklab, var(--ui-primary) 16%, transparent), transparent 75%), var(--ui-muted); }
+.deck { --open: 1; --step: 124px; --tilt: 5deg; position: relative; width: 100%; padding: 36px 0; display: grid; place-items: center; }
+.can-reveal .reveal:not(.is-in) .deck { --open: 0; }
+.deck > .demo { width: min(100%, 428px); z-index: 4; }
+.deck__card { --d: max(var(--o), -1 * var(--o)); position: absolute; left: 50%; top: 50%; width: min(400px, 100% - 28px); margin: 0; text-align: left; cursor: pointer; z-index: calc(3 - var(--d)); opacity: clamp(0, 3 - var(--d), 1);
+  transform: translate(-50%, -50%) translate(calc(var(--open) * var(--o) * var(--step)), calc(var(--open) * var(--d) * 10px)) rotate(calc(var(--open) * var(--o) * var(--tilt))) scale(calc(1 - var(--d) * .06));
+  transition: transform .6s cubic-bezier(0.22, 1, 0.36, 1), opacity .3s var(--ease); }
+.deck__card:focus-visible { outline-offset: 4px; border-radius: calc(var(--ui-radius) + 4px); }
+.deck__face { display: block; transition: transform .25s var(--ease); }
+.deck__card:hover .deck__face { transform: translateY(-8px); }
+.deck__card .ui-card { box-shadow: 0 1px 2px var(--black-5), 0 12px 28px -10px var(--black-22); border-color: var(--ui-card-border); }
+.deck__card .ui-input { background: var(--ui-input-background); border-color: var(--ui-input-border); }
+.deck__name { position: absolute; bottom: calc(100% + 6px); left: 14px; right: 14px; font: 600 12.5px / 18px var(--display); color: var(--s-muted); opacity: var(--open); transition: opacity .3s var(--ease) .3s; }
+.deck__card[style*="--o: 1"] .deck__name, .deck__card[style*="--o:1"] .deck__name, .deck__card[style*="--o: 2"] .deck__name, .deck__card[style*="--o:2"] .deck__name { text-align: right; }
+@media (max-width: 1131px) { .deck { --step: 72px; } }
+@media (max-width: 631px) { .deck { --step: 12px; --tilt: 4deg; padding: 28px 0; } .deck__name { display: none; } }
+@media (prefers-reduced-motion: reduce) { .deck__card, .deck__face, .deck__name { transition: none; } }
+
 .code { margin: 0; font: 12px / 20px var(--mono); color: var(--s-code-fg); background: var(--s-code-bg); white-space: pre; overflow-x: auto; }
 .code--file { padding: 16px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--s-line); }
 .code code { display: block; font: inherit; counter-reset: line; }
@@ -299,33 +320,6 @@ html.dark .tile__card i { background: var(--t-fill-dark); }
   .pane__head { padding: 0 16px; }
 }
 @media (max-width: 631px) { .pane--source .code { font-size: 11px; } }
-
-/* The components as an index: each kind a row, its name and count on the
-   left, its components down three balanced columns on the right. */
-.kinds { border-top: 1px solid var(--s-line); }
-.kind { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 32px; padding: 28px 0; }
-.kind + .kind { border-top: 1px solid var(--s-line); }
-.kind__head { display: flex; align-items: baseline; gap: 8px; margin: 0; padding-top: 4px; font: 600 16px / 24px var(--display); letter-spacing: -0.01em; color: var(--s-ink); }
-.kind__count { font: 500 13px / 1 var(--sans); color: var(--s-faint); font-variant-numeric: tabular-nums; }
-.kind__list { list-style: none; margin: 0; padding: 0; columns: 3; column-gap: 32px; }
-.kind__list li { break-inside: avoid; }
-.kind a { height: 32px; display: flex; align-items: center; gap: 8px; font-size: 14.5px; color: var(--s-ink); }
-.kind__name { flex: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .22s var(--ease); }
-.kind a:hover .kind__name, .kind a:focus-visible .kind__name { background-size: 100% 1px; }
-.kind a:active .kind__name { color: var(--s-muted); }
-.kind__arrow { flex: none; opacity: 0; transform: translateX(-4px); color: var(--s-citrus); transition: opacity .18s var(--ease), transform .18s var(--ease); }
-.kind a:hover .kind__arrow, .kind a:focus-visible .kind__arrow { opacity: 1; transform: none; }
-/* On hover, the component's line beside its name, in one line. */
-.kind__line { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--s-muted); opacity: 0; transform: translateX(-6px); transition: opacity .2s var(--ease), transform .2s var(--ease); }
-.kind a:hover .kind__line, .kind a:focus-visible .kind__line { opacity: 1; transform: none; transition-delay: .06s; }
-@media (hover: none) { .kind__line { display: none; } }
-@media (prefers-reduced-motion: reduce) { .kind__arrow, .kind__line, .kind__name { transition: none; transform: none; } }
-@media (max-width: 1131px) { .kind { grid-template-columns: 176px minmax(0, 1fr); } }
-@media (max-width: 891px) {
-  .kind { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 24px 0; }
-  .kind__head { padding-top: 0; }
-  .kind__list { columns: 2; column-gap: 16px; }
-}
 
 /* ---------------------------------------------------------------- footer */
 
@@ -391,7 +385,7 @@ html.dark .tile__card i { background: var(--t-fill-dark); }
    do the same (the margins keep that height), so their glyphs land on the same
    pixels and the hero's poster can swap for its demo without a jump. */
 .ui { --r: var(--ui-radius); --h: var(--ui-control-height); --f: var(--ui-text-control); --sp: var(--ui-spacing);
-  font-family: var(--sans); font-size: var(--f); line-height: 1.43; color: var(--ui-card-foreground); text-align: left; }
+  font-family: var(--ui-font); font-size: var(--f); line-height: 1.43; color: var(--ui-card-foreground); text-align: left; }
 .ui-card { box-sizing: border-box; display: flex; flex-direction: column; gap: calc(var(--sp) * 6); padding: calc(var(--sp) * 6) 0; border: 1px solid var(--ui-border); border-radius: calc(var(--r) + 4px); background: var(--ui-card); box-shadow: var(--shadow-ui-card); }
 .ui-card--lifted { box-shadow: 0 10px 15px -3px var(--black-10), 0 4px 6px -4px var(--black-10); }
 .ui-card__header, .ui-card__content, .ui-card__footer { padding: 0 calc(var(--sp) * 6); }

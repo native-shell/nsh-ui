@@ -3,11 +3,12 @@
 // keeps the row through a shuffle. The rows are the site's, not the theme's,
 // so the panel holds still while everything it shows changes.
 
-import { Clipboard, signal, Text, View, type JSX } from "nsh";
+import { Clipboard, reduceMotion, signal, Text, View, type JSX } from "nsh";
 import { Select as BaseSelect } from "nsh/base";
 import { Check, ChevronsUpDown, Link, Lock, LockOpen, Search, Shuffle } from "nsh-icon-lucide";
 import { type Axis, axes, axisNames, shuffle, styles, swatch } from "../create";
-import { choices, cssColor, lookCode, numberOf, raw, scheme, setChoice, setChoices } from "../theme";
+import { choices, cssColor, lookCode, numberOf, raw, scheme, setChoice, setChoices, turn } from "../theme";
+import { TURN } from "../morph";
 import { lookUrl } from "../router";
 import { Glyph, SiteGlyph } from "./icons";
 import { SYSTEM, site } from "./site";
@@ -16,6 +17,9 @@ import { focusRing, ink, SiteButton } from "./site-ui";
 const locked = signal<Axis[]>([]);
 const toggleLock = (axis: Axis) =>
   locked.set(locked().includes(axis) ? locked().filter((a) => a !== axis) : [...locked(), axis]);
+
+/** The colors drawn here turn with the theme (`turn`). */
+const turning = () => ({ transitionProperty: "background-color", transitionDuration: reduceMotion() ? 0 : TURN, transitionTimingFunction: "ease-out" as const });
 
 /** A round of `color`, or, with none, of the theme's primary. */
 function Dot(props: { color: string | null }) {
@@ -27,6 +31,7 @@ function Dot(props: { color: string | null }) {
         height: 16,
         backgroundColor: props.color ?? cssColor("primary"),
         boxShadow: `inset 0 0 0 1px ${scheme() === "dark" ? "#ffffff26" : "#0000001f"}`,
+        ...turning(),
       }}
     />
   );
@@ -41,7 +46,7 @@ function drawing(axis: Axis): JSX.Element {
     return (
       <View class="flex-row items-end" style={{ gap: 2, height: 14 }}>
         {[1, 2, 3, 4].map((n) => (
-          <View style={{ width: 3, height: 4 + n * 2.5, borderRadius: 1, backgroundColor: cssColor(`chart-${n + 1}`) }} />
+          <View style={{ width: 3, height: 4 + n * 2.5, borderRadius: 1, backgroundColor: cssColor(`chart-${n + 1}`), ...turning() }} />
         ))}
       </View>
     );
@@ -74,7 +79,7 @@ function Row(props: { axis: Axis }) {
         <BaseSelect
           items={options.map((o) => ({ value: o.id, title: o.label }))}
           value={value()}
-          onChange={(e) => e.value && setChoice(axis, e.value)}
+          onChange={(e) => e.value && turn(() => setChoice(axis, e.value!))}
           accessibilityLabel={label}
           cover={false}
           offset={4}
@@ -160,7 +165,7 @@ export function LookActions(): JSX.Element {
         variant="secondary"
         icon={Shuffle}
         label="Shuffle"
-        onPress={() => locked().length < axisNames.length && setChoices(shuffle(choices(), locked()))}
+        onPress={() => locked().length < axisNames.length && turn(() => setChoices(shuffle(choices(), locked())))}
       />
       <SiteButton size="md" variant="secondary" icon={linked() ? Check : Link} label={linked() ? "Link copied" : "Copy link"} onPress={copyLink} />
     </View>

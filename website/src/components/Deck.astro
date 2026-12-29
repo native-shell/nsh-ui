@@ -1,0 +1,18 @@
+---
+// The token demo's card as every preset draws it, fanned out behind the live
+// one (the slot), which wears the page's theme. Picking one makes it the
+// page's: the deck turns until it is in front (`deck.ts`). All of them read the
+// sliders' tokens, so one move restyles the whole deck.
+import Workspace from './Workspace.astro';
+import { presets } from '../lib/theme-css';
+---
+
+<div class="deck" data-deck>
+  {presets.map((p, i) => (
+    <button type="button" class="deck__card" data-deck-card={p.id} data-look={p.id} style={`--o:${i > presets.length / 2 ? i - presets.length : i}`} aria-label={`Show the page in ${p.label}`}>
+      <span class="deck__name" aria-hidden="true">{p.label}</span>
+      <span class="deck__face" aria-hidden="true"><Workspace /></span>
+    </button>
+  ))}
+  <slot />
+</div>

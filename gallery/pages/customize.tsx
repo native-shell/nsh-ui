@@ -30,6 +30,7 @@ import {
   setSeed,
   setToken,
   textTiers,
+  turnHere,
   themeJson,
 } from "../theme";
 import { ColorEdit } from "../ui/color-edit";
@@ -534,6 +535,7 @@ function Intro() {
 function Wall() {
   const columns = () => (mainWidth() >= 1020 ? 3 : mainWidth() >= 680 ? 2 : 1);
   const pad = () => (phone() ? 12 : 24);
+  turnHere();
   return (
     <View
       class="overflow-hidden bg-background"
