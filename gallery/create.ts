@@ -11,11 +11,14 @@
 // server, as the module that script builds from it (`mcp/look.mjs`).
 
 import compact from "../registry/compact.json";
+import consoleStyle from "../registry/console.json";
 import crisp from "../registry/crisp.json";
 import editorial from "../registry/editorial.json";
 import market from "../registry/market.json";
 import nsh from "../registry/nsh.json";
+import shadcn from "../registry/shadcn.json";
 import sharp from "../registry/sharp.json";
+import showcase from "../registry/showcase.json";
 import soft from "../registry/soft.json";
 
 export type Vars = Record<string, string>;
@@ -45,11 +48,14 @@ export interface Style extends Option {
 export const styles: Style[] = [
   { id: "classic", label: "Classic", line: "The library's own proportions", file: null },
   { id: "nsh", label: "NSH", line: "Large gray panels, capsules", file: nsh as ThemeFile },
-  { id: "market", label: "Market", line: "Thin edges, solid ink selections", file: market as ThemeFile },
+  { id: "market", label: "Market", line: "Thin edges, framed ranges, ink chips", file: market as ThemeFile },
   { id: "soft", label: "Soft", line: "Filled fields, capsules, large corners", file: soft as ThemeFile },
   { id: "crisp", label: "Crisp", line: "Floating cards, tinted controls", file: crisp as ThemeFile },
   { id: "sharp", label: "Sharp", line: "Square corners and hairlines", file: sharp as ThemeFile },
-  { id: "editorial", label: "Editorial", line: "Generous margins, large titles", file: editorial as ThemeFile },
+  { id: "editorial", label: "Editorial", line: "Generous margins, warm hairlines", file: editorial as ThemeFile },
+  { id: "shadcn", label: "shadcn", line: "shadcn/ui's Nova: tight, hairlines", file: shadcn as ThemeFile },
+  { id: "console", label: "Console", line: "White panels, color for what matters", file: consoleStyle as ThemeFile },
+  { id: "showcase", label: "Showcase", line: "Round tiles, capsules, soft shadows", file: showcase as ThemeFile },
 ];
 
 // ---------------------------------------------------------------- bases
@@ -64,13 +70,25 @@ interface Base extends Option {
   dark: [number, number];
   /** The hue and the chroma in dark, where they are others: a warm gray dimmed as it is turns olive. */
   night?: [number, number];
-  /** Light values given as they are, in place of the ones worked out. */
-  exact?: Vars;
+  /** Values given as they are, in place of the ones worked out. */
+  exact?: { light: Vars; dark: Vars };
 }
 
 const bases: Base[] = [
   { id: "neutral", label: "Neutral", hue: 0, chroma: 0, page: 1, dark: [0.145, 0.205] },
-  { id: "zinc", label: "Zinc", hue: 286, chroma: 0.008, page: 1, dark: [0.141, 0.21] },
+  {
+    id: "zinc",
+    label: "Zinc",
+    hue: 286,
+    chroma: 0.008,
+    page: 1,
+    dark: [0.141, 0.21],
+    // Tailwind's own steps, as shadcn/ui's Zinc takes them.
+    exact: {
+      light: { foreground: "#18181b", primary: "#18181b", "primary-foreground": "#fafafa", secondary: "#f4f4f5", muted: "#f4f4f5", accent: "#f4f4f5", "muted-foreground": "#71717a", border: "#e4e4e7", input: "#e4e4e7", ring: "#a1a1aa", sidebar: "#fafafa", "sidebar-accent": "#ececee" },
+      dark: { background: "#09090b", foreground: "#fafafa", card: "#18181b", popover: "#18181b", primary: "#e4e4e7", "primary-foreground": "#18181b", secondary: "#27272a", muted: "#27272a", accent: "#27272a", "muted-foreground": "#a1a1aa", border: "#2e2e32", input: "#3f3f46", ring: "#71717a", sidebar: "#18181b", "sidebar-accent": "#27272a" },
+    },
+  },
   { id: "slate", label: "Slate", hue: 257, chroma: 0.02, page: 0.984, dark: [0.17, 0.218] },
   {
     id: "ink",
@@ -81,16 +99,60 @@ const bases: Base[] = [
     dark: [0.145, 0.195],
     night: [268, 0.024],
     // longbridge.com's own grays.
-    exact: { foreground: "#070a13", muted: "#f0f2f4", "muted-foreground": "#696e77", border: "#dbdde1", background: "#f9fafb" },
+    exact: {
+      light: { background: "#f9fafb", foreground: "#070a13", secondary: "#f0f2f4", muted: "#f0f2f4", accent: "#e9ecef", "muted-foreground": "#696e77", border: "#dbdde1", input: "#dbdde1", sidebar: "#ffffff", "sidebar-accent": "#f3f5f6" },
+      dark: { background: "#070a13", foreground: "#ffffff", card: "#232834", popover: "#232834", secondary: "#31353f", muted: "#31353f", accent: "#393e46", "muted-foreground": "#9fa0a3", border: "#393e46", input: "#393e46", sidebar: "#0a0e1a", "sidebar-accent": "#1a1e28" },
+    },
   },
   { id: "mist", label: "Mist", hue: 165, chroma: 0.01, page: 1, dark: [0.15, 0.19] },
   { id: "mauve", label: "Mauve", hue: 303, chroma: 0.02, page: 0.974, dark: [0.172, 0.218] },
   { id: "stone", label: "Stone", hue: 60, chroma: 0.008, page: 1, dark: [0.147, 0.21] },
   { id: "sand", label: "Sand", hue: 85, chroma: 0.022, page: 0.968, dark: [0.175, 0.215], night: [52, 0.012] },
+  {
+    id: "silver",
+    label: "Silver",
+    hue: 286,
+    chroma: 0.004,
+    page: 0.97,
+    dark: [0, 0.232],
+    // apple.com's grays: tiles on a pale gray page, and on black.
+    exact: {
+      light: { background: "#f5f5f7", foreground: "#1d1d1f", primary: "#1d1d1f", secondary: "#e8e8ed", muted: "#ededf2", accent: "#e8e8ed", "muted-foreground": "#6e6e73", border: "#d2d2d7", input: "#d2d2d7", ring: "#86868b", sidebar: "#fafafc", "sidebar-accent": "#e8e8ed" },
+      dark: { background: "#000000", foreground: "#f5f5f7", card: "#1d1d1f", popover: "#272729", primary: "#f5f5f7", "primary-foreground": "#1d1d1f", secondary: "#333336", muted: "#2f2f32", accent: "#37373a", "muted-foreground": "#a1a1a6", border: "#424245", input: "#56565a", ring: "#86868b", sidebar: "#161617", "sidebar-accent": "#272729" },
+    },
+  },
+  {
+    id: "parchment",
+    label: "Parchment",
+    hue: 95,
+    chroma: 0.01,
+    page: 0.965,
+    dark: [0.19, 0.235],
+    // Every gray leans to yellow-brown, and none is white.
+    exact: {
+      light: { background: "#f5f4ed", foreground: "#141413", card: "#faf9f5", popover: "#fdfcf9", primary: "#3d3d3a", "primary-foreground": "#faf9f5", secondary: "#e8e6dc", muted: "#f0eee6", accent: "#eceadf", "muted-foreground": "#5e5c55", border: "#e0ddd1", input: "#d3d0c2", ring: "#8f8c7f", sidebar: "#f0eee6", "sidebar-accent": "#e8e6dc" },
+      dark: { background: "#141413", foreground: "#f0eee6", card: "#1f1f1d", popover: "#282826", primary: "#e8e6dc", "primary-foreground": "#141413", secondary: "#30302e", muted: "#2a2a28", accent: "#363633", "muted-foreground": "#a8a598", border: "#343431", input: "#4a4944", ring: "#7d7a6e", sidebar: "#1a1a18", "sidebar-accent": "#2a2a28" },
+    },
+  },
 ];
 
 const oklch = (l: number, c: number, h: number, alpha?: number) =>
   `oklch(${+l.toFixed(3)} ${+c.toFixed(4)} ${c === 0 ? 0 : h}${alpha === undefined ? "" : ` / ${alpha}%`})`;
+
+/** `exact` over the values worked out, and over those of the parts that take them. */
+function withExact(vars: Vars, exact: Vars | undefined): Vars {
+  if (!exact) return vars;
+  const out = { ...vars, ...exact };
+  const same: [string, string[]][] = [
+    ["foreground", ["card-foreground", "popover-foreground", "secondary-foreground", "accent-foreground", "sidebar-foreground", "sidebar-accent-foreground"]],
+    ["primary", ["sidebar-primary"]],
+    ["primary-foreground", ["sidebar-primary-foreground"]],
+    ["border", ["sidebar-border"]],
+    ["ring", ["sidebar-ring"]],
+  ];
+  for (const [from, to] of same) if (exact[from]) for (const name of to) out[name] = exact[from];
+  return out;
+}
 
 /** Both appearances' grays, surfaces and lines, with the ink as the primary. */
 function baseVars(b: Base): { light: Vars; dark: Vars } {
@@ -127,10 +189,6 @@ function baseVars(b: Base): { light: Vars; dark: Vars } {
     "sidebar-border": g(0.908, 0.8),
     "sidebar-ring": g(0.68, 1.6),
   };
-  if (b.exact) {
-    const { foreground, border } = b.exact;
-    Object.assign(light, b.exact, { "card-foreground": foreground, "popover-foreground": foreground, "sidebar-foreground": foreground, "sidebar-border": border });
-  }
   const dark: Vars = {
     background: n(page),
     foreground: n(0.97, 0.3),
@@ -158,7 +216,7 @@ function baseVars(b: Base): { light: Vars; dark: Vars } {
     "sidebar-border": n(card + 0.06),
     "sidebar-ring": n(0.56, 1.3),
   };
-  return { light, dark };
+  return { light: withExact(light, b.exact?.light), dark: withExact(dark, b.exact?.dark) };
 }
 
 // ---------------------------------------------------------------- accents
@@ -171,9 +229,12 @@ interface Accent extends Option {
   chroma: number;
   /** Too light on a light page to read as text: what is written in the primary takes the ink instead. */
   pale?: boolean;
-  /** Chart colors of its own, in place of the ramp; a link's text per appearance, for a pale accent. */
+  /** Chart colors of its own, in place of the ramp. */
   charts?: string[];
+  /** Text in the accent per appearance, where the fill does not read as text. */
   link?: [string, string];
+  /** The focus ring per appearance, where it is no paler step of the hue. */
+  ring?: [string, string];
 }
 
 const WHITE = "#ffffff";
@@ -197,12 +258,46 @@ const accents: Accent[] = [
   accent("emerald", "Emerald", 160, [0.51, 0.125], [0.77, 0.15]),
   accent("teal", "Teal", 188, [0.5, 0.09], [0.78, 0.125]),
   // The brand's own two colors, as they are: teal in light, mint in dark.
-  { id: "longbridge", label: "Longbridge", hue: 190, chroma: 0.12, pale: true, light: ["#00b8b8", WHITE], dark: ["#00dbb6", "#070a13"], charts: ["#00b8b8", "#00dbb6", "#ff3874", "#ffb300", "#464f56"], link: ["#007a80", "#00dbb6"] },
+  {
+    id: "longbridge",
+    label: "Longbridge",
+    hue: 190,
+    chroma: 0.12,
+    pale: true,
+    light: ["#00b8b8", WHITE],
+    dark: ["#00f0b4", "#070a13"],
+    charts: ["#00b8b8", "#0ab6ff", "#5c74ff", "#ffa51f", "#ec55b7"],
+    link: ["#007a80", "#00f0b4"],
+    ring: ["#00b8b8", "#00f0b4"],
+  },
   accent("sky", "Sky", 235, [0.53, 0.13], [0.77, 0.13]),
-  accent("blue", "Blue", 262, [0.53, 0.22], [0.69, 0.16]),
-  accent("violet", "Violet", 291, [0.53, 0.225], [0.74, 0.145]),
+  // One fill in both appearances; what is written in the accent is deeper on white and brighter on black.
+  { id: "blue", label: "Blue", hue: 256, chroma: 0.195, light: ["#0071e3", WHITE], dark: ["#0071e3", WHITE], link: ["#0066cc", "#2997ff"], ring: ["#0071e3", "#2997ff"] },
+  {
+    id: "violet",
+    label: "Violet",
+    hue: 286,
+    chroma: 0.24,
+    light: ["#7245f2", WHITE],
+    dark: ["#7245f2", WHITE],
+    charts: ["#7e6cfa", "#ef5a9c", "#fccc1b", "#37c2a0", "#ffa449"],
+    link: ["#6d5ad4", "#adadff"],
+    ring: ["#4136c8", "#918eff"],
+  },
   accent("fuchsia", "Fuchsia", 322, [0.56, 0.235], [0.76, 0.17]),
   accent("rose", "Rose", 8, [0.56, 0.21], [0.74, 0.16]),
+  // A pen's blue-black, for one mark on a page: its charts leave it for the paper's own grays.
+  {
+    id: "inkblue",
+    label: "Ink blue",
+    hue: 256,
+    chroma: 0.075,
+    light: ["#1b365d", "#faf9f5"],
+    dark: ["#84aad6", "#141413"],
+    charts: ["#5b7fa8", "#b8ac8f", "#8fa9c6", "#7d7a6e", "#3f6594"],
+    link: ["#1b365d", "#9dbde2"],
+    ring: ["#5b7fa8", "#5b7fa8"],
+  },
 ];
 
 function accentVars(a: Accent): { light: Vars; dark: Vars } {
@@ -219,11 +314,13 @@ function accentVars(a: Accent): { light: Vars; dark: Vars } {
           "tabs-metric-selected-foreground": "var(--foreground)",
           "tabs-outline-selected-foreground": "var(--foreground)",
         }
-      : {}),
+      : link
+        ? { "button-link-foreground": link, "tabs-metric-selected-foreground": link, "tabs-outline-selected-foreground": link }
+        : {}),
   });
   return {
-    light: side(a.light, oklch(0.7, a.chroma * 0.7, a.hue), a.link?.[0]),
-    dark: side(a.dark, oklch(0.56, a.chroma * 0.65, a.hue), a.link?.[1]),
+    light: side(a.light, a.ring?.[0] ?? oklch(0.7, a.chroma * 0.7, a.hue), a.link?.[0]),
+    dark: side(a.dark, a.ring?.[1] ?? oklch(0.56, a.chroma * 0.65, a.hue), a.link?.[1]),
   };
 }
 
@@ -231,8 +328,7 @@ function accentVars(a: Accent): { light: Vars; dark: Vars } {
 function chartVars(a: Accent): { light: Vars; dark: Vars } {
   if (a.charts) {
     const own = Object.fromEntries(a.charts.map((c, i) => [`chart-${i + 1}`, c]));
-    // The last is the ink's gray, which the dark page needs lighter.
-    return { light: own, dark: { ...own, "chart-1": a.dark[0], "chart-5": "#a8aaad" } };
+    return { light: own, dark: own };
   }
   const ramp = (steps: [number, number][]): Vars =>
     Object.fromEntries(steps.map(([l, k], i) => [`chart-${i + 1}`, oklch(l, a.chroma * k, a.hue)]));
@@ -282,10 +378,12 @@ interface Font extends Option {
 const fonts: Font[] = [
   { id: "system", label: "System", family: '-apple-system, system-ui, "Segoe UI", sans-serif' },
   { id: "humanist", label: "Humanist", family: '"Avenir Next", Avenir, "Segoe UI", "Noto Sans", sans-serif' },
-  { id: "serif", label: "Serif", family: '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif' },
+  { id: "serif", label: "Serif", family: 'Charter, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif' },
   { id: "mono", label: "Mono", family: 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace' },
-  // nsh.dev's face. An app ships its file; without it, the next of the list shows.
+  // The faces of nsh.dev, shadcn/ui and the Violet preset. An app ships their files; without one, the next of the list shows.
   { id: "figtree", label: "Figtree", family: 'Figtree, "Avenir Next", system-ui, sans-serif' },
+  { id: "geist", label: "Geist", family: 'Geist, "Helvetica Neue", system-ui, sans-serif' },
+  { id: "inter", label: "Inter", family: 'Inter, -apple-system, system-ui, sans-serif' },
 ];
 const fontVars = (name: string, id: string): CssVars => {
   const family = find(fonts, id)?.family;
@@ -401,7 +499,7 @@ export type Axis = keyof typeof axes;
 export type Choices = Record<Axis, string>;
 export const axisNames = Object.keys(axes) as Axis[];
 
-const plain: Choices = {
+export const plain: Choices = {
   style: "classic",
   base: "default",
   accent: "default",
@@ -422,12 +520,12 @@ export interface Look extends Option {
 const look = (id: string, label: string, choices: Partial<Choices>): Look => ({ id, label, choices: { ...plain, ...choices } });
 
 export const looks: Look[] = [
-  look("neutral", "Neutral", {}),
+  look("neutral", "Neutral", { style: "shadcn", font: "geist" }),
   look("nsh", "NSH", { style: "nsh", font: "figtree" }),
   look("longbridge", "Longbridge", { style: "market", base: "ink", accent: "longbridge" }),
-  look("violet", "Violet", { style: "soft", base: "mauve", accent: "violet" }),
-  look("blue", "Blue", { style: "crisp", base: "slate", accent: "blue", menuAccent: "bold" }),
-  look("paper", "Paper", { style: "editorial", base: "sand", accent: "clay", font: "serif" }),
+  look("violet", "Violet", { style: "console", base: "zinc", accent: "violet", font: "inter" }),
+  look("blue", "Blue", { style: "showcase", base: "silver", accent: "blue" }),
+  look("paper", "Paper", { style: "editorial", base: "parchment", accent: "inkblue", font: "serif" }),
   look("mono", "Mono", { style: "sharp", base: "zinc", font: "mono" }),
 ];
 
@@ -449,6 +547,15 @@ export function palette(base: string, accentId: string, chart = "default"): CssV
   const a = find(accents, accentId);
   const c = find(accents, chart === "default" ? accentId : chart);
   return merge([b && baseVars(b), a && accentVars(a), c && chartVars(c)]);
+}
+
+/** The token a chart of one series is drawn in. A ramp's first steps are too pale to stand alone, so it is one of its
+ * strong steps; charts that follow the accent take the accent itself. */
+export function seriesToken(chart: string): "primary" | "chart-1" | "chart-3" | "chart-4" {
+  const c = find(accents, chart);
+  if (!c) return "primary";
+  if (c.charts) return "chart-1";
+  return c.pale ? "chart-3" : "chart-4";
 }
 
 /** The theme `c` describes. */

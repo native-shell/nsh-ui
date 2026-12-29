@@ -4,6 +4,12 @@
   "homepage": "https://ui.nsh.dev/",
   "items": [
     {
+      "name": "shadcn",
+      "type": "registry:style",
+      "title": "shadcn",
+      "description": "The look of shadcn/ui as it ships today (its Nova style): 32-point controls with 10-point corners, tight padding, a hairline ring for an edge and destructive in a tint."
+    },
+    {
       "name": "nsh",
       "type": "registry:style",
       "title": "NSH",
@@ -13,7 +19,19 @@
       "name": "market",
       "type": "registry:style",
       "title": "Market",
-      "description": "A quote page's calm: white panels with a thin edge and no shadow, capsule buttons, and what is selected in solid ink."
+      "description": "A quote page's calm: white panels with a thin edge and no shadow, capsule buttons, a framed row of ranges, a heavy line under the current tab and chips that turn to solid ink."
+    },
+    {
+      "name": "console",
+      "type": "registry:style",
+      "title": "Console",
+      "description": "A back office's paper: white panels in a hairline, 32-point controls, quiet gray for nearly everything, and the primary color kept for the main action, the current tab and an applied filter."
+    },
+    {
+      "name": "showcase",
+      "type": "registry:style",
+      "title": "Showcase",
+      "description": "A product page's tiles: large round panels on a pale gray, capsule buttons in regular weight, outlines in the link's color and one soft shadow."
     },
     {
       "name": "soft",
@@ -37,7 +55,7 @@
       "name": "editorial",
       "type": "registry:style",
       "title": "Editorial",
-      "description": "Set like a printed page: wide margins, large titles, outlines in ink and no shadows."
+      "description": "Set like a printed page: wide margins, medium-weight titles, warm hairlines, quiet second buttons and no shadows."
     },
     {
       "name": "compact",
@@ -49,25 +67,25 @@
       "name": "longbridge",
       "type": "registry:theme",
       "title": "Longbridge",
-      "description": "The colors of longbridge.com: teal, brighter in dark, on cool white and ink, with pink and amber in the charts."
+      "description": "The colors of longbridge.com: teal, mint in dark, on cool white and slate over ink, with blue, violet, amber and pink in the charts."
     },
     {
       "name": "violet",
       "type": "registry:theme",
       "title": "Violet",
-      "description": "A violet primary color on lilac-tinted surfaces, with charts to match."
+      "description": "A deep violet on white and zinc grays, with charts of many colors that start from it."
     },
     {
       "name": "blue",
       "type": "registry:theme",
       "title": "Blue",
-      "description": "A blue primary color on cool slate surfaces, with charts to match."
+      "description": "The blue and the silver grays of apple.com: white tiles on a pale gray page, graphite ones on black."
     },
     {
       "name": "paper",
       "type": "registry:theme",
       "title": "Paper",
-      "description": "Clay on warm paper and brown-black ink, with charts to match."
+      "description": "Ink blue on parchment, with warm grays throughout and one accent only."
     }
   ]
 }

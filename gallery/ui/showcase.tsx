@@ -53,8 +53,10 @@ import {
   Tooltip,
 } from "nsh-ui";
 import { FileText, Lock, Settings, Star, User } from "nsh-icon-lucide";
-import { cssColor, numberOf } from "../theme";
+import { seriesToken } from "../create";
+import { choices, cssColor, numberOf } from "../theme";
 import { Glyph } from "./icons";
+import { seriesClass } from "./stage";
 
 const notifications = [
   { id: "mentions", title: "Mentions", description: "When someone mentions you in a comment." },
@@ -426,7 +428,7 @@ export function MenuCard(props: { class?: string } = {}) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <View class="overflow-hidden rounded-lg p-5" style={{ backgroundImage: `linear-gradient(135deg, ${cssColor("chart-1")}, ${cssColor("chart-3")} 55%, ${cssColor("primary")})` }}>
+        <View class="overflow-hidden rounded-lg p-5" style={{ backgroundImage: `linear-gradient(135deg, ${cssColor("muted")}, ${cssColor(seriesToken(choices().chart))})` }}>
           <Command
             items={actions}
             searchable={false}
@@ -499,10 +501,11 @@ export function RevenueCard(props: { class?: string } = {}) {
       </CardHeader>
       <CardContent>
         <View class="h-24 flex-row items-end gap-1.5" accessibilityLabel="Revenue by month, rising">
+          {/* One series is one color, this month's in full: the chart colors after the first tell series apart. */}
           {revenue.map((v, i) => (
             <View
-              class={`flex-1 rounded-sm ${i === revenue.length - 1 ? "bg-primary" : "bg-chart-2"}`}
-              style={{ height: `${(v / max) * 100}%`, opacity: i === revenue.length - 1 ? 1 : 0.35 + (i / revenue.length) * 0.5 }}
+              class={`flex-1 rounded-sm ${seriesClass()}`}
+              style={{ height: `${(v / max) * 100}%`, opacity: i === revenue.length - 1 ? 1 : 0.2 + (i / revenue.length) * 0.4 }}
             />
           ))}
         </View>
@@ -692,7 +695,7 @@ export function InvoicesCard(props: { class?: string } = {}) {
         <Table size="sm" accessibilityLabel="Invoices">
           <TableHeader>
             <TableRow>
-              <TableHead class="w-20 flex-none">
+              <TableHead class="w-24 flex-none">
                 <Text>Invoice</Text>
               </TableHead>
               <TableHead>
@@ -706,7 +709,7 @@ export function InvoicesCard(props: { class?: string } = {}) {
           <TableBody>
             {invoices[page() - 1].map((i) => (
               <TableRow>
-                <TableCell class="w-20 flex-none">
+                <TableCell class="w-24 flex-none">
                   <Text>{i.id}</Text>
                 </TableCell>
                 <TableCell>

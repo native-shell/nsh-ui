@@ -593,7 +593,7 @@ An item is of one of two types, and a color theme goes over a style, so any styl
 
 | `type` | Sets | Items |
 |---|---|---|
-| `registry:style` | Shape and size: lengths and numbers, in `cssVars.theme`. A style may also say how its parts take the colors, or bring colors of its own, in `cssVars.light` and `cssVars.dark` | `nsh`, `market`, `soft`, `crisp`, `sharp`, `editorial`, `compact` |
+| `registry:style` | Shape and size: lengths and numbers, in `cssVars.theme`. A style may also say how its parts take the colors, or bring colors of its own, in `cssVars.light` and `cssVars.dark` | `shadcn`, `nsh`, `market`, `console`, `showcase`, `soft`, `crisp`, `sharp`, `editorial`, `compact` |
 | `registry:theme` | Colors, in `cssVars.light` and `cssVars.dark`, the same tokens in both | `longbridge`, `violet`, `blue`, `paper` |
 
 With neither, an app has the library's defaults: the default sizes and the `neutral` palette (black on white). `nsh` is
@@ -602,12 +602,16 @@ With a color theme over it, it keeps its shapes, in that theme's colors. A color
 theme sets every surface, text and line in grays of its own hue, the primary color with the text on it, the focus ring,
 the sidebar's counterparts and the charts; an app tunes the rest with its own tokens.
 
-The styles, each a character of its own: `nsh` (nsh.dev's: large gray panels without an edge, capsules, green kept for
-what matters), `market` (white panels with a thin edge and no shadow, what is selected in solid ink), `soft` (filled
+The styles, each a character of its own: `shadcn` (shadcn/ui's as it ships today, its Nova: hairline edges, tight
+padding, 10-point corners), `nsh` (nsh.dev's: large gray panels without an edge, capsules, green kept for what matters),
+`market` (white panels with a thin edge and no shadow, a framed row of ranges, a heavy line under the current tab, chips in
+solid ink), `console` (a back office's: white panels, quiet gray, the primary color for the main action, the current tab and an
+applied filter), `showcase` (a product page's round tiles on a pale gray, capsules in regular weight), `soft` (filled
 fields, capsule buttons, large corners), `crisp` (floating cards, secondary controls washed in the primary color),
-`sharp` (no round corner, no shadow), `editorial` (wide margins, large titles, outlines in ink). Theme Studio's
-presets pair them: NSH is `nsh` alone, Longbridge `market` with `longbridge`, the look of longbridge.com, Violet `soft`
-with `violet`, Blue `crisp` with `blue`, Paper `editorial` with `paper` and a serif, Mono `sharp` in a monospaced font.
+`sharp` (no round corner, no shadow), `editorial` (wide margins, medium-weight titles, warm hairlines). Theme Studio's
+presets pair them: Neutral is `shadcn` in Geist with the default palette, which is shadcn/ui's neutral, NSH `nsh` alone,
+Longbridge `market` with `longbridge`, the look of longbridge.com, Violet `console` with `violet` in Inter, Blue `showcase`
+with `blue`, the look of apple.com, Paper `editorial` with `paper` and a serif, Mono `sharp` in a monospaced font.
 A style uses the tokens every look has: what they cannot draw is left out, and no token is added for one style.
 
 - **Making one.** [Theme Studio](https://ui.nsh.dev/customize) puts a look together from independent choices (style,

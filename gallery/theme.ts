@@ -8,6 +8,8 @@
 import { batch, cleanup, colorScheme, computed, effect, reduceMotion, setColorScheme, setTheme, signal, untracked } from "nsh";
 import defaults from "../themes/default.json";
 import Figtree from "./fonts/Figtree-Variable.woff2";
+import Geist from "./fonts/Geist-Variable.woff2";
+import Inter from "./fonts/Inter-Variable.woff2";
 import { type Axis, axes, type Choices, compose, decode, densities, encode, looks, merge as mergeVars, type ThemeFile, type Vars } from "./create";
 import { colorIn, evaluate, themeBetween, TURN } from "./morph";
 import { type Lab, parseColor, toHex } from "./ui/color";
@@ -25,7 +27,7 @@ export interface Preset {
 export const colorPresets: Preset[] = looks.map((l) => ({
   id: l.id,
   label: l.label,
-  file: l.id === "neutral" ? null : { cssVars: compose(l.choices) },
+  file: { cssVars: compose(l.choices) },
 }));
 
 export const densityPresets: Preset[] = densities;
@@ -132,11 +134,15 @@ export const currentTheme = computed(() =>
 /** The theme shown as a file an app's `nsh.json` can name. */
 export const themeJson = computed(() => JSON.stringify({ name: "my-theme", ...currentTheme() }, null, 2));
 
-/** `theme` with Figtree by the name NSH gives the gallery's own file of it; an exported theme says `Figtree`. */
+/** The faces the gallery ships, by the name a theme says them with: NSH names the gallery's own files otherwise. */
+const shipped: Record<string, string> = { Figtree, Geist, Inter };
+
+/** `theme` with a face the gallery ships by its file's name; an exported theme says `Figtree`. */
 function withFonts(theme: ThemeFile): ThemeFile {
   const vars = { ...theme.cssVars.theme };
   for (const name of ["font-sans", "font-heading"]) {
-    if (vars[name]?.startsWith("Figtree,")) vars[name] = vars[name].replace("Figtree", Figtree);
+    const face = vars[name]?.split(",")[0] ?? "";
+    if (shipped[face]) vars[name] = vars[name].replace(face, shipped[face]);
   }
   return { ...theme, cssVars: { ...theme.cssVars, theme: vars } };
 }

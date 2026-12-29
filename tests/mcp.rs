@@ -1137,19 +1137,19 @@ fn create_theme_makes_checked_theme_files() {
 
 #[test]
 fn create_theme_takes_a_look_of_the_theme_studio() {
-    // `b1AfvgU` is the Paper preset, in the compact density.
+    // `b1AfwqE` is the Paper preset, in the compact density.
     let Some(answers) = session(&[
-        call(1, "create_theme", json!({"look": "b1AfvgU"})),
+        call(1, "create_theme", json!({"look": "b1AfwqE"})),
         call(
             2,
             "create_theme",
-            json!({"look": "https://ui.nsh.dev/customize?look=b1AfvgU", "tokens": {"radius": 9}}),
+            json!({"look": "https://ui.nsh.dev/customize?look=b1AfwqE", "tokens": {"radius": 9}}),
         ),
         call(3, "create_theme", json!({"look": "nope"})),
         call(
             4,
             "create_theme",
-            json!({"look": "b1AfvgU", "preset": "violet"}),
+            json!({"look": "b1AfwqE", "preset": "violet"}),
         ),
     ]) else {
         return;

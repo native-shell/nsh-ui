@@ -569,6 +569,12 @@ function Code(props: { text: string; maxHeight?: number }) {
   );
 }
 
+/** The look's font when it is one an app has to ship, by its name. */
+const ownFaces = () => {
+  const faces: Record<string, string> = { figtree: "Figtree", geist: "Geist", inter: "Inter" };
+  return [...new Set([choices().font, choices().heading])].flatMap((id) => faces[id] ?? []).join(" and ");
+};
+
 const nshJson = `{
   "name": "My App",
   "theme": "my-theme.json"
@@ -621,7 +627,7 @@ function Export() {
         <View class="gap-6" style={wide() ? { width: 320 } : undefined}>
           <Step n="01">
             <Text class="text-sm leading-6" style={{ color: site().ink }}>
-              {`Save the file beside your app's nsh.json.${[choices().font, choices().heading].includes("figtree") ? " Figtree is not in it: ship the font with your app, or the system's shows." : ""}`}
+              {`Save the file beside your app's nsh.json.${ownFaces() ? ` ${ownFaces()} ${ownFaces().includes(" and ") ? "are not in it: ship the fonts" : "is not in it: ship the font"} with your app, or the system's shows.` : ""}`}
             </Text>
           </Step>
           <Step n="02">

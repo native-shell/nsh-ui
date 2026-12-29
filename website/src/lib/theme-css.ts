@@ -25,7 +25,7 @@ import { nebulaColors } from './nebula-colors';
 export const presets: { id: string; label: string; file: ThemeFile | null }[] = looks.map((l) => ({
   id: l.id,
   label: l.label,
-  file: l.id === 'neutral' ? null : { cssVars: compose(l.choices) },
+  file: { cssVars: compose(l.choices) },
 }));
 
 export { densities };
@@ -74,8 +74,8 @@ function libraryVars(scheme: 'light' | 'dark', file: ThemeFile | null, names = C
 
 type Scheme = 'light' | 'dark';
 
-/** `file`'s font, by the name the page has Figtree under. */
-const fontOf = (file: ThemeFile | null) => file?.cssVars.theme?.['font-sans']?.replace(/^Figtree,/, '"Figtree Variable",');
+/** `file`'s font, by the name the page has it under when it ships it. */
+const fontOf = (file: ThemeFile | null) => file?.cssVars.theme?.['font-sans']?.replace(/^(Figtree|Geist|Inter),/, '"$1 Variable",');
 
 /** `file`'s value of token `name` (or the library's), the tokens it refers to written out. */
 const resolve = (file: ThemeFile | null, scheme: Scheme, name: string): string =>

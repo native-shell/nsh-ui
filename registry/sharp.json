@@ -33,12 +33,20 @@
       "toast-shadow": "0",
       "tabs-list-padding": "0px",
       "scale-active": "1",
-      "duration": "90"
+      "duration": "90",
+      "card-description-font-size": "13px",
+      "dialog-description-font-size": "13px",
+      "alert-title-font-size": "13px",
+      "alert-description-font-size": "13px",
+      "field-description-font-size": "12px",
+      "field-error-font-size": "12px",
+      "sheet-description-font-size": "13px",
+      "dialog-title-font-size": "15px"
     },
     "light": {
-      "card-border": "var(--input)",
+      "card-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
       "tabs-list": "transparent",
-      "tabs-list-border": "var(--input)",
+      "tabs-list-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
       "tabs-trigger-selected": "var(--foreground)",
       "tabs-trigger-selected-foreground": "var(--background)",
       "toggle-pressed": "var(--foreground)",
@@ -46,12 +54,23 @@
       "menu-item-focus": "var(--foreground)",
       "menu-item-focus-foreground": "var(--background)",
       "menu-item-description-focus-foreground": "var(--background)",
-      "input-background": "transparent"
+      "input-background": "transparent",
+      "input-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
+      "button-outline-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
+      "toggle-outline-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
+      "filter-chip-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
+      "checkbox-border": "color-mix(in oklab, var(--foreground) 45%, transparent)",
+      "radio-group-item-border": "color-mix(in oklab, var(--foreground) 45%, transparent)",
+      "popover-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
+      "dialog-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
+      "alert-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
+      "switch": "color-mix(in oklab, var(--foreground) 35%, transparent)",
+      "menu-shortcut-focus-foreground": "var(--background)"
     },
     "dark": {
-      "card-border": "var(--input)",
+      "card-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
       "tabs-list": "transparent",
-      "tabs-list-border": "var(--input)",
+      "tabs-list-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
       "tabs-trigger-selected": "var(--foreground)",
       "tabs-trigger-selected-foreground": "var(--background)",
       "toggle-pressed": "var(--foreground)",
@@ -59,7 +78,18 @@
       "menu-item-focus": "var(--foreground)",
       "menu-item-focus-foreground": "var(--background)",
       "menu-item-description-focus-foreground": "var(--background)",
-      "input-background": "transparent"
+      "input-background": "transparent",
+      "input-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
+      "button-outline-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
+      "toggle-outline-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
+      "filter-chip-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
+      "checkbox-border": "color-mix(in oklab, var(--foreground) 45%, transparent)",
+      "radio-group-item-border": "color-mix(in oklab, var(--foreground) 45%, transparent)",
+      "popover-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
+      "dialog-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
+      "alert-border": "color-mix(in oklab, var(--foreground) 22%, transparent)",
+      "switch": "color-mix(in oklab, var(--foreground) 35%, transparent)",
+      "menu-shortcut-focus-foreground": "var(--background)"
     }
   }
 }

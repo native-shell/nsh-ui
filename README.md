@@ -154,7 +154,8 @@ Tokens reach past colors and sizes too (these are newer than `0.2.0`):
   `menu-backdrop-blur`, translucent.
 
 The default look is neutral. The library's other styles are items of a registry in shadcn's format: styles (`nsh`, the
-look of nsh.dev, `market`, `soft`, `crisp`, `sharp`, `editorial` and `compact`) and color themes (`longbridge`, `violet`,
+look of nsh.dev, `shadcn`, `market`, `console`, `showcase`, `soft`, `crisp`,
+`sharp`, `editorial` and `compact`) and color themes (`longbridge`, `violet`,
 `blue`, `paper`), which go together in any pairing. [Theme Studio](https://ui.nsh.dev/customize) puts one together
 choice by choice (style, colors, fonts, icon library, radius, menus), shows it on real screens, and gives you the file
 and a link that opens the same look. An item is a theme file too, so an app takes one by saving it:

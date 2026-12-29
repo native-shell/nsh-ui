@@ -196,7 +196,7 @@ const TOOLS = [
           description: 'Token → value: { "primary": { "light": "#2563eb", "dark": "#60a5fa" }, "radius": 6, "control-height": 28 }',
           additionalProperties: true,
         },
-        style: { type: "string", description: "A style of the registry to start from: shapes and sizes (market, soft, crisp, sharp, editorial, compact), or a whole look (nsh)" },
+        style: { type: "string", description: "A style of the registry to start from: shapes and sizes (shadcn, market, console, showcase, soft, crisp, sharp, editorial, compact), or a whole look (nsh)" },
         preset: { type: "string", description: "A color theme of the registry to start from (violet), over the style" },
         look: { type: "string", description: "A look made in Theme Studio (https://ui.nsh.dev/customize), as its code (a3Hv) or its link, to start from in place of style and preset; alone, it makes the whole file" },
         name: { type: "string", description: "The theme's name" },

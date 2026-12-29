@@ -24,7 +24,8 @@ import {
   TabsTrigger,
 } from "nsh-ui";
 import { ChartColumn, Check, FileText, LayoutDashboard, Package, Users } from "nsh-icon-lucide";
-import { scheme } from "../theme";
+import { seriesToken } from "../create";
+import { choices, scheme } from "../theme";
 import { presetLabel, PresetSwatches } from "./theme-picker";
 import { Glyph } from "./icons";
 import { siteWidth, stageColors } from "./site";
@@ -102,6 +103,12 @@ function Sidebar() {
   );
 }
 
+// Whole class names, as the styles are read from the source.
+const seriesClasses = { primary: "bg-primary", "chart-1": "bg-chart-1", "chart-3": "bg-chart-3", "chart-4": "bg-chart-4" };
+
+/** The background of a one-series chart's bars, by the look's choice of charts. */
+export const seriesClass = () => seriesClasses[seriesToken(choices().chart)];
+
 /** A figure. `bare`: without its frame, for a card that already has one. */
 export function Stat(props: { bare?: boolean; label: string; value: string; note: string; chart?: boolean; badge?: string }) {
   const max = Math.max(...paid);
@@ -123,7 +130,7 @@ export function Stat(props: { bare?: boolean; label: string; value: string; note
         <View class="h-12 w-20 flex-none flex-row items-end gap-[3px]" accessibilityLabel="Paid by week, rising">
           {paid.map((v, i) => (
             <View
-              class={`flex-1 rounded-[2px] ${i === paid.length - 1 ? "bg-primary" : "bg-chart-2"}`}
+              class={`flex-1 rounded-[2px] ${seriesClass()}`}
               style={{ height: `${(v / max) * 100}%`, opacity: i === paid.length - 1 ? 1 : 0.3 + (i / paid.length) * 0.45 }}
             />
           ))}

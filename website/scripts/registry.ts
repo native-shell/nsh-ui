@@ -10,21 +10,21 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as source from '../../gallery/create';
 
-const { axes, axisNames, compose, encode, looks, palette, shuffle, themeOf } = source;
+const { axes, axisNames, compose, encode, looks, palette, plain, shuffle, themeOf } = source;
 
 const dir = join(import.meta.dir, '../../registry');
 const check = process.argv.includes('--check');
 const themes: Record<string, { title: string; description: string }> = {
-  longbridge: { title: 'Longbridge', description: 'The colors of longbridge.com: teal, brighter in dark, on cool white and ink, with pink and amber in the charts.' },
-  violet: { title: 'Violet', description: 'A violet primary color on lilac-tinted surfaces, with charts to match.' },
-  blue: { title: 'Blue', description: 'A blue primary color on cool slate surfaces, with charts to match.' },
-  paper: { title: 'Paper', description: 'Clay on warm paper and brown-black ink, with charts to match.' },
+  longbridge: { title: 'Longbridge', description: 'The colors of longbridge.com: teal, mint in dark, on cool white and slate over ink, with blue, violet, amber and pink in the charts.' },
+  violet: { title: 'Violet', description: 'A deep violet on white and zinc grays, with charts of many colors that start from it.' },
+  blue: { title: 'Blue', description: 'The blue and the silver grays of apple.com: white tiles on a pale gray page, graphite ones on black.' },
+  paper: { title: 'Paper', description: 'Ink blue on parchment, with warm grays throughout and one accent only.' },
 };
 
 // NSH refuses a theme file whose length names a token the file does not have, so every option writes plain numbers.
 for (const axis of axisNames) {
   for (const { id } of axes[axis].options) {
-    for (const [name, value] of Object.entries(compose({ ...looks[0].choices, [axis]: id }).theme ?? {})) {
+    for (const [name, value] of Object.entries(compose({ ...plain, [axis]: id }).theme ?? {})) {
       if (value.includes('var(')) throw new Error(`${axis} "${id}": ${name} is ${value}, not a number`);
     }
   }
@@ -57,7 +57,7 @@ for (const [name, words] of Object.entries(themes)) {
   });
 }
 
-const items = ['nsh', 'market', 'soft', 'crisp', 'sharp', 'editorial', 'compact', ...Object.keys(themes)].map((name) => {
+const items = ['shadcn', 'nsh', 'market', 'console', 'showcase', 'soft', 'crisp', 'sharp', 'editorial', 'compact', ...Object.keys(themes)].map((name) => {
   const { type, title, description } = JSON.parse(readFileSync(join(dir, `${name}.json`), 'utf8'));
   return { name, type, title, description };
 });
@@ -66,10 +66,10 @@ write('registry.json', { ...index, items });
 // Compared by what it answers, not by its text, which another release of Bun may write otherwise.
 const module = join(import.meta.dir, '../../mcp/look.mjs');
 const codes = looks.flatMap(({ choices }) => source.densities.map((d) => encode(choices, d.id)));
-for (const axis of axisNames) for (const { id } of axes[axis].options) codes.push(encode({ ...looks[0].choices, [axis]: id }));
+for (const axis of axisNames) for (const { id } of axes[axis].options) codes.push(encode({ ...plain, [axis]: id }));
 let seed = 7;
 const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-for (let i = 0; i < 300; i++) codes.push(encode(shuffle(looks[0].choices, [], random)));
+for (let i = 0; i < 300; i++) codes.push(encode(shuffle(plain, [], random)));
 const answers = (themes: (code: string) => unknown) => JSON.stringify(codes.map(themes));
 const built = existsSync(module) ? ((await import(module)) as { themeOf: typeof themeOf }) : null;
 if (!built || answers(built.themeOf) !== answers(themeOf)) {
