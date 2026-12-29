@@ -75,9 +75,15 @@ const sweepFile = `gallery-sweep.${createHash('sha256').update(sweep).digest('he
 writeFileSync(join(out, sweepFile), sweep);
 const sweepTag = `<script defer src="${sweepFile}"></script>`;
 
-/** The entry with `<base href>`, its title replaced, and `tags` and `end` (a style, a script) added to its head. */
+/**
+ * The entry with `<base href>`, its title replaced, and `tags` and `end` (a style, a script) added to its head. Its
+ * preloads name their file from the site's root: Cloudflare Pages repeats them in a `Link` header, which a browser
+ * reads against the page's own address and not the `<base>`, so a page one level down (`embed/`) would ask for a file
+ * that is not there.
+ */
 function page(title: string, tags: string[] = [], end = '') {
   return entry
+    .replace(/(<link rel="modulepreload" href=")\.\//g, (_, link: string) => `${link}${esc(base)}`)
     .replace('<head>', () => `<head><base href="${esc(base)}">`)
     .replace(/<title>[^<]*<\/title>/, () => [`<title>${esc(title)}</title>`, ...tags].join('\n'))
     .replace('</head>', () => `${end}</head>`);

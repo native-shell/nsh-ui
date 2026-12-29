@@ -261,10 +261,10 @@ html.dark .tile__card i { background: var(--t-fill-dark); }
 .knob__head { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; font-weight: 500; color: var(--s-ink); }
 .knob__head code { font: 12px var(--mono); color: var(--s-muted); font-variant-numeric: tabular-nums; }
 .knob input { --at: 50%; appearance: none; width: 100%; height: 16px; margin: 0; background: transparent; }
-.knob input::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--ui-primary) var(--at), var(--ui-muted) var(--at)); }
-.knob input::-moz-range-track { height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--ui-primary) var(--at), var(--ui-muted) var(--at)); }
-.knob input::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; margin-top: -5px; border-radius: 50%; background: var(--ui-background); border: 1px solid var(--ui-primary); box-shadow: 0 1px 3px var(--black-18); transition: box-shadow .15s; }
-.knob input::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--ui-background); border: 1px solid var(--ui-primary); }
+.knob input::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--glow) var(--at), var(--ui-muted) var(--at)); }
+.knob input::-moz-range-track { height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--glow) var(--at), var(--ui-muted) var(--at)); }
+.knob input::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; margin-top: -5px; border-radius: 50%; background: var(--ui-background); border: 1px solid var(--glow); box-shadow: 0 1px 3px var(--black-18); transition: box-shadow .15s; }
+.knob input::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--ui-background); border: 1px solid var(--glow); }
 .knob input:hover::-webkit-slider-thumb { box-shadow: 0 0 0 4px color-mix(in oklab, var(--ui-ring) 50%, transparent); }
 .preview { flex: 1; min-width: 0; background: var(--ui-muted); }
 .preview--tokens { display: flex; align-items: center; justify-content: center; }
@@ -275,25 +275,48 @@ html.dark .tile__card i { background: var(--t-fill-dark); }
 }
 
 /* The deck (`Deck.astro`): every preset's card, fanned out behind the live one.
-   `--o` is a card's place, 0 in front; `--open` 0 until the section is in view,
-   when the deck opens. */
-.preview--tokens { overflow: hidden; background: radial-gradient(90% 80% at 50% 0%, color-mix(in oklab, var(--ui-primary) 16%, transparent), transparent 75%), var(--ui-muted); }
-.deck { --open: 1; --step: 124px; --tilt: 5deg; position: relative; width: 100%; padding: 36px 0; display: grid; place-items: center; }
+   `--o` is a card's place, 0 in front, and between two places while the deck
+   turns (`deck.ts`), `--out` how far it steps aside there (-1 to 1) for the
+   card it changes places with; `--open` 0 until the section is in view, when
+   the deck opens. */
+@property --open { syntax: '<number>'; inherits: true; initial-value: 1; }
+/* The theme's color and ground around the deck, which fade as it turns. */
+@property --glow { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --ground { syntax: '<color>'; inherits: true; initial-value: transparent; }
+.panel--tokens { --glow: var(--ui-primary); --ground: var(--ui-muted); transition: --glow .5s var(--ease), --ground .5s var(--ease); }
+.preview--tokens { overflow: hidden; background: radial-gradient(90% 80% at 50% 0%, color-mix(in oklab, var(--glow) 16%, transparent), transparent 75%), var(--ground); }
+.deck { --open: 1; --step: 124px; --tilt: 5deg; position: relative; width: 100%; padding: 36px 0; display: grid; place-items: center; container-type: inline-size; transition: --open .7s cubic-bezier(0.22, 1, 0.36, 1); }
 .can-reveal .reveal:not(.is-in) .deck { --open: 0; }
-.deck > .demo { width: min(100%, 428px); z-index: 4; }
-.deck__card { --d: max(var(--o), -1 * var(--o)); position: absolute; left: 50%; top: 50%; width: min(400px, 100% - 28px); margin: 0; text-align: left; cursor: pointer; z-index: calc(3 - var(--d)); opacity: clamp(0, 3 - var(--d), 1);
-  transform: translate(-50%, -50%) translate(calc(var(--open) * var(--o) * var(--step)), calc(var(--open) * var(--d) * 10px)) rotate(calc(var(--open) * var(--o) * var(--tilt))) scale(calc(1 - var(--d) * .06));
-  transition: transform .6s cubic-bezier(0.22, 1, 0.36, 1), opacity .3s var(--ease); }
+.deck__card, .deck > .demo { --o: 0; --out: 0; --d: max(var(--o), -1 * var(--o));
+  /* Side by side at half a place: half a card's width, and what its tilt adds, from the middle. */
+  --aside: calc(min(200px, 50cqi - 14px) + 3px - var(--step) / 2);
+  --fan: translate(calc(var(--open) * (var(--o) * var(--step) + var(--out) * var(--aside))), calc(var(--open) * var(--d) * 10px)) rotate(calc(var(--open) * var(--o) * var(--tilt))) scale(calc(1 - var(--d) * .06)); }
+.deck > .demo { width: min(100%, 428px); z-index: 4; transform: var(--fan); transition: opacity .2s var(--ease); }
+.deck[data-turning] > .demo { pointer-events: none; transition: none; }
+.deck__card { position: absolute; left: 50%; top: 50%; width: min(400px, 100% - 28px); margin: 0; text-align: left; cursor: pointer; z-index: calc(3 - var(--d)); opacity: clamp(0, 3 - var(--d), 1);
+  transform: translate(-50%, -50%) var(--fan); }
 .deck__card:focus-visible { outline-offset: 4px; border-radius: calc(var(--ui-radius) + 4px); }
-.deck__face { display: block; transition: transform .25s var(--ease); }
+/* The demos' text is as heavy as the browser draws it, the page's lighter. */
+.deck__face { display: block; -webkit-font-smoothing: auto; transition: transform .25s var(--ease); }
 .deck__card:hover .deck__face { transform: translateY(-8px); }
-.deck__card .ui-card { box-shadow: 0 1px 2px var(--black-5), 0 12px 28px -10px var(--black-22); border-color: var(--ui-card-border); }
-.deck__card .ui-input { background: var(--ui-input-background); border-color: var(--ui-input-border); }
-.deck__name { position: absolute; bottom: calc(100% + 6px); left: 14px; right: 14px; font: 600 12.5px / 18px var(--display); color: var(--s-muted); opacity: var(--open); transition: opacity .3s var(--ease) .3s; }
-.deck__card[style*="--o: 1"] .deck__name, .deck__card[style*="--o:1"] .deck__name, .deck__card[style*="--o: 2"] .deck__name, .deck__card[style*="--o:2"] .deck__name { text-align: right; }
+/* In its own theme down to the parts (`LOOK_COLORS`, `theme-css.ts`), as the live card is; `.deck` puts them over the
+   dark appearance's own rules. */
+.deck .deck__card .ui-card { box-shadow: 0 1px 2px var(--black-5), 0 12px 28px -10px var(--black-22); border-color: var(--ui-card-border); border-radius: var(--ui-card-radius); }
+.deck .deck__card .ui-input { background: var(--ui-input-background); border-color: var(--ui-input-border); border-radius: var(--ui-input-radius); }
+.deck .deck__card .ui-button { border-radius: var(--ui-button-radius); }
+.deck .deck__card .ui-button--outline { background: var(--ui-button-outline); border-color: var(--ui-button-outline-border); }
+.deck .deck__card .ui-tabs { padding: 2px; border: 1px solid var(--ui-tabs-list-border); border-radius: var(--ui-tabs-list-radius); background: var(--ui-tabs-list); color: var(--ui-tabs-trigger-foreground); }
+.deck .deck__card .ui-tabs span { padding: 0 8px; border: 1px solid transparent; border-radius: var(--ui-tabs-trigger-radius); }
+.deck .deck__card .ui-tabs span.is-on { background: var(--ui-tabs-trigger-selected); color: var(--ui-tabs-trigger-selected-foreground); border-color: var(--ui-tabs-trigger-selected-border); }
+.deck .deck__card .ui-badge { border-radius: var(--ui-badge-radius); background: var(--ui-badge-secondary); color: var(--ui-badge-secondary-foreground); }
+.deck .deck__card .ui-switch, .deck .deck__card .ui-switch i { border-radius: var(--ui-switch-radius); }
+.deck .deck__card .ui-switch.is-on i { background: var(--ui-switch-checked-thumb); }
+/* Over the card's outer corner, over the middle of the one in front. */
+.deck__name { --side: clamp(0, (var(--o) + 1) / 2, 1); position: absolute; bottom: calc(100% + 6px); left: calc(14px + var(--side) * (100% - 28px)); width: max-content; font: 600 12.5px / 18px var(--display);
+  color: color-mix(in oklab, var(--s-ink) calc(max(0, 1 - var(--d)) * 100%), var(--s-muted)); opacity: var(--open); transform: translateX(calc(var(--side) * -100%)); }
 @media (max-width: 1131px) { .deck { --step: 72px; } }
 @media (max-width: 631px) { .deck { --step: 12px; --tilt: 4deg; padding: 28px 0; } .deck__name { display: none; } }
-@media (prefers-reduced-motion: reduce) { .deck__card, .deck__face, .deck__name { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .panel--tokens, .deck, .deck > .demo, .deck__face { transition: none; } }
 
 .code { margin: 0; font: 12px / 20px var(--mono); color: var(--s-code-fg); background: var(--s-code-bg); white-space: pre; overflow-x: auto; }
 .code--file { padding: 16px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--s-line); }

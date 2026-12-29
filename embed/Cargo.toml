@@ -31,26 +31,26 @@ nsh-icon-lucide = "0.2.5"
 # from another commit. They come from nsh's repository, not crates.io: the
 # xtask packs this crate with the Swift and Java sources of its own checkout,
 # and refuses NSH crates from anywhere but that checkout's commit.
-nsh-core = { git = "https://github.com/longbridge/nsh", rev = "02c8f4fbae450c705340178e1ce34e49a44961c8" }
-nsh-base = { git = "https://github.com/longbridge/nsh", rev = "02c8f4fbae450c705340178e1ce34e49a44961c8" }
+nsh-core = { git = "https://github.com/longbridge/nsh", rev = "9b9260cd8ce04e797729e424c6188f79715bce85" }
+nsh-base = { git = "https://github.com/longbridge/nsh", rev = "9b9260cd8ce04e797729e424c6188f79715bce85" }
 
 # The platform crates with their default features, so the runtime has the
 # parts NSH's own SDK has. The xtask adds the features of the build it makes
 # (`embed` and `app-ui-sets` on iOS, `dev` for the development runtimes).
 [target.'cfg(target_os = "ios")'.dependencies]
-nsh-platform-ios = { git = "https://github.com/longbridge/nsh", rev = "02c8f4fbae450c705340178e1ce34e49a44961c8" }
+nsh-platform-ios = { git = "https://github.com/longbridge/nsh", rev = "9b9260cd8ce04e797729e424c6188f79715bce85" }
 
 [target.'cfg(target_os = "android")'.dependencies]
-nsh-platform-android = { git = "https://github.com/longbridge/nsh", rev = "02c8f4fbae450c705340178e1ce34e49a44961c8" }
+nsh-platform-android = { git = "https://github.com/longbridge/nsh", rev = "9b9260cd8ce04e797729e424c6188f79715bce85" }
 
 # The library and the icon modules require nsh's crates from crates.io; these
 # point them at the commit above, so the runtime links one `nsh-core`.
 [patch.crates-io]
-nsh-base = { git = "https://github.com/longbridge/nsh", rev = "02c8f4fbae450c705340178e1ce34e49a44961c8" }
-nsh-core = { git = "https://github.com/longbridge/nsh", rev = "02c8f4fbae450c705340178e1ce34e49a44961c8" }
-nsh-i18n = { git = "https://github.com/longbridge/nsh", rev = "02c8f4fbae450c705340178e1ce34e49a44961c8" }
-nsh-js = { git = "https://github.com/longbridge/nsh", rev = "02c8f4fbae450c705340178e1ce34e49a44961c8" }
-nsh-macros = { git = "https://github.com/longbridge/nsh", rev = "02c8f4fbae450c705340178e1ce34e49a44961c8" }
+nsh-base = { git = "https://github.com/longbridge/nsh", rev = "9b9260cd8ce04e797729e424c6188f79715bce85" }
+nsh-core = { git = "https://github.com/longbridge/nsh", rev = "9b9260cd8ce04e797729e424c6188f79715bce85" }
+nsh-i18n = { git = "https://github.com/longbridge/nsh", rev = "9b9260cd8ce04e797729e424c6188f79715bce85" }
+nsh-js = { git = "https://github.com/longbridge/nsh", rev = "9b9260cd8ce04e797729e424c6188f79715bce85" }
+nsh-macros = { git = "https://github.com/longbridge/nsh", rev = "9b9260cd8ce04e797729e424c6188f79715bce85" }
 
 [lints.rust]
 missing_docs = "warn"

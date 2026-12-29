@@ -38,6 +38,12 @@ const COLORS = [
 ];
 /** The corners the drawings of the components have (`drawings.ts`), each a preset's own. */
 const CORNERS = ['card-radius', 'button-radius', 'input-radius', 'badge-radius', 'checkbox-radius', 'switch-radius'];
+/** What the deck's cards (`data-look`) draw besides, so that each is the live card's twin in its theme: the two change places. */
+const LOOK_COLORS = [
+  'tabs-list', 'tabs-list-border', 'tabs-trigger-foreground', 'tabs-trigger-selected', 'tabs-trigger-selected-foreground',
+  'tabs-trigger-selected-border', 'badge-secondary', 'badge-secondary-foreground', 'button-outline', 'button-outline-border', 'switch-checked-thumb',
+];
+const LOOK_CORNERS = ['tabs-list-radius', 'tabs-trigger-radius'];
 /** Its seeds (lengths), which the posters derive their sizes from as the library does. */
 const SEEDS = ['radius', 'spacing', 'text-control', 'control-height'];
 
@@ -56,9 +62,9 @@ function siteVars(s: (typeof sites)['light']): Vars {
   return out;
 }
 
-function libraryVars(scheme: 'light' | 'dark', file: ThemeFile | null): Vars {
+function libraryVars(scheme: 'light' | 'dark', file: ThemeFile | null, names = COLORS): Vars {
   const out: Vars = {};
-  for (const name of COLORS) {
+  for (const name of names) {
     const v = file?.cssVars[scheme]?.[name] ?? base.cssVars[scheme]?.[name];
     if (v) out[`--ui-${name}`] = v.replace(/var\(--/g, 'var(--ui-');
   }
@@ -93,13 +99,13 @@ function heroVars(file: ThemeFile | null): Vars {
 }
 
 /** The look's corners. Its other seeds are left out: the demos wear every preset at one size (`evenMeasures`), and so do their posters. */
-function cornerVars(file: ThemeFile | null): Vars {
+function cornerVars(file: ThemeFile | null, names = CORNERS): Vars {
   const radius = file?.cssVars.theme?.radius;
   const corner = (name: string): string =>
     (file?.cssVars.theme?.[name] ?? base.cssVars.theme?.[name] ?? '0px').replace(/var\(--([a-z0-9-]+)\)/g, (_, ref: string) =>
       ref === 'radius' ? 'var(--ui-radius)' : corner(ref),
     );
-  return { ...(radius ? { '--ui-radius': radius } : {}), ...Object.fromEntries(CORNERS.map((name) => [`--ui-${name}`, corner(name)])) };
+  return { ...(radius ? { '--ui-radius': radius } : {}), ...Object.fromEntries(names.map((name) => [`--ui-${name}`, corner(name)])) };
 }
 
 /** What the visitor's theme is made of (`gallery/sync.ts`). */
@@ -143,7 +149,11 @@ export function themeCss(): string {
     // `data-look`: a part of the page in this preset's colors, whatever the page's is (the deck of cards).
     rules.push(block(`${sel},[data-look="${p.id}"]`, libraryVars('light', p.file)));
     rules.push(block(sel, { ...cornerVars(p.file), ...heroVars(p.file) }));
+    // Its corners from the radius around it, the page's slider's, as the live card takes them.
+    const { '--ui-radius': _, ...corners } = cornerVars(p.file, [...CORNERS, ...LOOK_CORNERS]);
+    rules.push(block(`[data-look="${p.id}"]`, { ...corners, ...libraryVars('light', p.file, LOOK_COLORS) }));
     rules.push(block(`${darkSel},html.dark [data-look="${p.id}"]`, libraryVars('dark', p.file)));
+    rules.push(block(`html.dark [data-look="${p.id}"]`, libraryVars('dark', p.file, LOOK_COLORS)));
   }
   for (const d of densities) {
     if (!d.file) continue;

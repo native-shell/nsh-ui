@@ -401,6 +401,6 @@ export function start() {
   watchKnobs();
   watchCopy();
   watchReveal();
-  startDeck((preset) => choose({ preset, choices: {} }));
+  startDeck(theme.preset, (preset) => choose({ preset, choices: {} }));
   startWall(reduced);
 }
