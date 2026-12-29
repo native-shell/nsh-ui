@@ -208,11 +208,11 @@ test(
     await app.waitFor("role:button[Pause the demo]");
     const chosen = (label: string) => String(app.accessibility(`role:radio[${label}] >> nth=0`)?.checked);
     // A run ends with the next preset.
-    await app.clock!.runFor(11_500);
+    await app.clock!.runFor(13_000);
     expect(chosen("NSH")).toBe("true");
     expect(app.count("text:Large gray panels, capsules")).toBe(1);
-    // The next one's corners are on their way, not yet the preset: another choice starts from there and stays.
-    await app.clock!.runFor(8000);
+    // The next one's spacing and corners are on their way, not yet the preset: another choice starts from there and stays.
+    await app.clock!.runFor(9500);
     await app.press("role:radio[Blue] >> nth=0");
     await app.clock!.runFor(12_000);
     expect(chosen("Blue")).toBe("true");

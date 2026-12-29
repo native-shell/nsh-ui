@@ -19,6 +19,8 @@ import defaults from '../../../themes/default.json';
 import { type Choices, compose, densities, looks, merge, type ThemeFile, type Vars } from '../../../gallery/create';
 import { parseColor } from '../../../gallery/ui/color';
 import { sites } from '../../../gallery/ui/site-colors';
+import { evaluate } from '../../../gallery/morph';
+import { SPACING, spacingHeight } from '../../../gallery/ui/hero-data';
 import { nebulaColors } from './nebula-colors';
 
 /** The presets, in the order the pickers show them (`gallery/create.ts`). */
@@ -98,7 +100,17 @@ function heroVars(file: ThemeFile | null): Vars {
   };
 }
 
-/** The look's corners. Its other seeds are left out: the demos wear every preset at one size (`evenMeasures`), and so do their posters. */
+/** The spacing of the hero's sheet in `file`'s look, and half of what it is lower by than in the roomiest preset (`spare` in `hero-demo.tsx`). */
+function sheetVars(file: ThemeFile | null, among: (ThemeFile | null)[] = presets.map((p) => p.file)): Vars {
+  const lengthOf = (f: ThemeFile | null) => (name: string) => evaluate(resolve(f, 'light', name));
+  const height = (f: ThemeFile | null) => spacingHeight(lengthOf(f));
+  return {
+    ...Object.fromEntries(SPACING.map((name) => [`--sheet-${name}`, `${lengthOf(file)(name)}px`])),
+    '--sheet-spare': `${Math.max(0, Math.max(...among.map(height)) - height(file)) / 2}px`,
+  };
+}
+
+/** The look's corners. Its other seeds are left out: the demos wear every preset at one size (`evenMeasures`) but for the hero's spacing (`sheetVars`), and so do their posters. */
 function cornerVars(file: ThemeFile | null, names = CORNERS): Vars {
   const radius = file?.cssVars.theme?.radius;
   const corner = (name: string): string =>
@@ -126,7 +138,13 @@ export function madeFile({ preset, density, choices, edits }: Made): ThemeFile {
 export function lookVars(made: Made, scheme: Scheme): { page: Vars; tile: Vars } {
   const file = madeFile(made);
   return {
-    page: { ...libraryVars(scheme, file), ...cornerVars(file), ...heroVars(file) },
+    page: {
+      ...libraryVars(scheme, file),
+      ...cornerVars(file),
+      ...heroVars(file),
+      // The presets with the visitor's edits, as the demo goes through them.
+      ...sheetVars(file, looks.map((l) => madeFile({ ...made, preset: l.id, choices: {} }))),
+    },
     tile: tileVars(file),
   };
 }
@@ -148,7 +166,7 @@ export function themeCss(): string {
     const darkSel = p.id === 'neutral' ? 'html.dark' : `html.dark[data-preset="${p.id}"]`;
     // `data-look`: a part of the page in this preset's colors, whatever the page's is (the deck of cards).
     rules.push(block(`${sel},[data-look="${p.id}"]`, libraryVars('light', p.file)));
-    rules.push(block(sel, { ...cornerVars(p.file), ...heroVars(p.file) }));
+    rules.push(block(sel, { ...cornerVars(p.file), ...heroVars(p.file), ...sheetVars(p.file) }));
     // Its corners from the radius around it, the page's slider's, as the live card takes them.
     const { '--ui-radius': _, ...corners } = cornerVars(p.file, [...CORNERS, ...LOOK_CORNERS]);
     rules.push(block(`[data-look="${p.id}"]`, { ...corners, ...libraryVars('light', p.file, LOOK_COLORS) }));

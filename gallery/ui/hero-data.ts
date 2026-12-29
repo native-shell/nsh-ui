@@ -49,5 +49,12 @@ export function heroLayout(width: number) {
   return { phone, sheet, side, cards };
 }
 
+/** The measures the hero's sheet takes from each preset; the others are the same in all of them. */
+export const SPACING = ["card-padding", "card-gap", "card-header-gap"];
+
+/** What `SPACING` takes of the sheet's height: its foot and head, the gaps between its three parts, and the header's. */
+export const spacingHeight = (length: (name: string) => number) =>
+  2 * length("card-padding") + 2 * length("card-gap") + length("card-header-gap");
+
 /** How far the cards reach over the sheet's edges. */
 export const OVERLAP = 16;

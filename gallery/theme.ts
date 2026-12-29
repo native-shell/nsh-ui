@@ -195,15 +195,18 @@ export function turn(change: () => void, pace = PRESSED) {
 /** The theme with preset `id` in place of the look shown. */
 export const themeWith = (id: string): ThemeFile => merge([find(colorPresets, id), find(densityPresets, densityPreset()), { cssVars: edits() }]);
 
-/** Turns only the corners on screen into preset `id`'s, ahead of the preset itself: choose it then, or `settle`. */
-export function turnCorners(id: string, pace: Pace) {
-  const corners = (theme: ThemeFile, own: boolean) =>
-    Object.fromEntries(Object.entries(theme.cssVars.theme ?? {}).filter(([name]) => name.endsWith("radius") === own));
+/** Whether a token is a corner's. */
+export const isCorner = (name: string) => name.endsWith("radius");
+
+/** Turns only the measures that `ahead` picks into preset `id`'s, ahead of the preset itself: choose it then, or `settle`. */
+export function turnAhead(id: string, ahead: (name: string) => boolean, pace: Pace) {
+  const part = (theme: ThemeFile, picked: boolean) =>
+    Object.fromEntries(Object.entries(theme.cssVars.theme ?? {}).filter(([name]) => ahead(name) === picked));
   const now = currentTheme();
-  morph({ cssVars: { ...now.cssVars, theme: { ...corners(now, false), ...corners(themeWith(id), true) } } }, pace);
+  morph({ cssVars: { ...now.cssVars, theme: { ...part(now, false), ...part(themeWith(id), true) } } }, pace);
 }
 
-/** Puts the look chosen back on screen, where corners were turned ahead of it. */
+/** Puts the look chosen back on screen, where a part of the next was turned ahead of it. */
 export function settle() {
   const theme = currentTheme();
   if (onScreen() === theme) return;
@@ -486,10 +489,12 @@ export const evenMeasures = computed<Vars>(() => {
   return Object.fromEntries(measures.map((name) => [name, `${Number(evaluate(sub(vars[name] ?? "0")).toFixed(3))}px`]));
 });
 
-/** The even measures and what follows them (the corners stay the preset's), then `seeds` and what follows those: a demo's `ThemeScope`. */
-export const evenTokens = (seeds: Vars = {}): Vars => ({
-  ...Object.fromEntries(Object.entries(followers(evenMeasures())).filter(([name]) => !name.endsWith("radius"))),
-  ...evenMeasures(),
+/**
+ * The even measures and what follows them (the corners stay the preset's), then `seeds` and what follows those: a
+ * demo's `ThemeScope`. `own`: the measures that stay the preset's too.
+ */
+export const evenTokens = (seeds: Vars = {}, own: string[] = []): Vars => ({
+  ...Object.fromEntries(Object.entries({ ...followers(evenMeasures()), ...evenMeasures() }).filter(([name]) => !isCorner(name) && !own.includes(name))),
   ...followers(seeds),
   ...seeds,
 });

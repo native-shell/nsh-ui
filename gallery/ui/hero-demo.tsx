@@ -2,9 +2,8 @@
 // itself in, on a loop. It starts as a draft for one customer, ready to
 // send; then it clears the customer, types another's name and picks the
 // match, picks a due date, slides the amount up, sends, and a note confirms; then
-// the theme moves on (the next preset), marked as it goes: its corners, then
-// its colors (`turn-guides.tsx`). It starts
-// over in it, so a visitor sees the same components restyled without doing a
+// the theme moves on (the next preset), marked as it goes: its spacing, its
+// corners, then its colors (`turn-guides.tsx`). It starts over in it, so a visitor sees the same components restyled without doing a
 // thing. Every step is the components' real state, set from timers: a
 // press, a drag or a pick by the visitor, or any control under the sheet,
 // stops the loop and leaves everything live. It does not play while the
@@ -15,7 +14,7 @@
 // controls set; the color is the gallery's preset, as everywhere, though the
 // loop's is only shown, not saved, until the visitor takes over (`sync.ts`).
 
-import { batch, effect, type JSX, reduceMotion, signal, Text, untracked, View } from "nsh";
+import { batch, computed, effect, type JSX, reduceMotion, signal, Text, untracked, View } from "nsh";
 import {
   Button,
   Card,
@@ -26,6 +25,7 @@ import {
   CardTitle,
   Combobox,
   DatePicker,
+  type DatePickerRef,
   Label,
   type SelectItem,
   Slider,
@@ -36,17 +36,17 @@ import { CircleCheck, Moon, Pause, Play, Sun } from "nsh-icon-lucide";
 import { adoptTheme, showPreset } from "../sync";
 import { styles } from "../create";
 import { lengthIn } from "../morph";
-import { choices, colorPreset, colorPresets, cssColor, evenMeasures, evenTokens, onScreen, scheme, screenColor, settle, themeWith, turn, turnCorners, turnHere, turning, WATCHED } from "../theme";
+import { choices, colorPreset, colorPresets, cssColor, evenMeasures, evenTokens, isCorner, onScreen, scheme, screenColor, settle, themeWith, turn, turnAhead, turnHere, turning, WATCHED } from "../theme";
 import { toHex } from "./color";
 import { Glyph } from "./icons";
 import { AmountsCard, CollectedCard, Floating, type Pointer, PresenceCard } from "./hero-cards";
-import { COLLECTED, DUE, heroLayout, money, OVERLAP } from "./hero-data";
+import { COLLECTED, DUE, heroLayout, money, OVERLAP, SPACING, spacingHeight } from "./hero-data";
 import { floatShadow, stageFill, windowShadow } from "./stage";
 import { keyboardUsed } from "./screen";
 import { RollingNumber } from "./rolling-number";
 import { presetLabel, PresetSwatches } from "./theme-picker";
 import { focusRing } from "./site-ui";
-import { ColorMark, CornerMarks, MARK, ThemeName } from "./turn-guides";
+import { ColorMark, CornerMark, CornerMarks, GapGuide, type GuideStep, MARK, PaddingGuides, ThemeName } from "./turn-guides";
 
 const customers: SelectItem[] = [
   { value: "harbor", title: "Harbor & Pine" },
@@ -74,6 +74,9 @@ const END_AMOUNT = 3400;
 
 /** When a run moves the theme on, in milliseconds from its start: the note and the cards are gone. */
 const MOVE_ON = 8200;
+const isSpacing = (name: string) => SPACING.includes(name);
+/** How long the guides' lines take to cross the sheet, in milliseconds. */
+const DRAW = 420;
 /** How long what has turned can be read, in milliseconds. */
 const READ = 300;
 
@@ -107,7 +110,10 @@ export function HeroDemo(props: { width: number; inView: boolean; bare?: boolean
 
   // What is marked while the theme moves on, and what it was before.
   const marked = signal<"corners" | "color" | null>(null);
-  const before = signal({ card: 0, button: 0, cardTurns: false, buttonTurns: false, color: "#000000" });
+  const before = signal({ card: 0, button: 0, field: 0, cardTurns: false, buttonTurns: false, fieldTurns: false, color: "#000000" });
+  // The guides over the spacing that changes, and what it was.
+  const guides = signal<GuideStep>("none");
+  const spacingBefore = signal({ padding: 0, gap: 0, paddingTurns: false, gapTurns: false });
   const buttonHeight = signal(32);
   turnHere();
 
@@ -125,6 +131,7 @@ export function HeroDemo(props: { width: number; inView: boolean; bare?: boolean
   const playing = signal(!untracked(reduceMotion) && !untracked(keyboardUsed));
   let ownPreset = untracked(colorPreset);
   let noteTimer: number | undefined;
+  let dueField: DatePickerRef | undefined;
 
   /** The visitor took over: the loop stops where it is, and closes what it opened. */
   const takeOver = () => {
@@ -200,6 +207,8 @@ export function HeroDemo(props: { width: number; inView: boolean; bare?: boolean
       at(2300, () => dueOpen.set(true));
       at(3200, () => due.set("2026-12-12"));
       at(3500, () => batch(() => (dueOpen.set(false), makeWay.set(false))));
+      // Closing, the calendar gives its field the focus: nobody is there, and its ring would stay through the run.
+      at(3550, () => dueField?.node.blur());
       for (let i = 1; i <= 8; i++) at(3900 + i * 70, () => amount.set(START_AMOUNT + ((END_AMOUNT - START_AMOUNT) * i) / 8));
       at(5000, () => sending.set(true));
       at(5200, () => batch(() => (sending.set(false), showNote(2600))));
@@ -207,7 +216,7 @@ export function HeroDemo(props: { width: number; inView: boolean; bare?: boolean
       [0, 1, 2].forEach((i) => at(7550 + i * 110, () => shown.set(shown().map((v, j) => (j === i ? false : v)))));
       at(MOVE_ON, moveOn);
     };
-    // The next preset: its corners first, ahead of it, then the preset with its colors.
+    // The next preset: its spacing first, then its corners, both ahead of it, then the preset with its colors.
     const moveOn = () => {
       const i = colorPresets.findIndex((p) => p.id === colorPreset());
       const next = colorPresets[(i + 1) % colorPresets.length].id;
@@ -222,12 +231,27 @@ export function HeroDemo(props: { width: number; inView: boolean; bare?: boolean
         return;
       }
       const [from, to] = [cornersIn(onScreen()), cornersIn(themeWith(next))];
-      before.set({ ...from, cardTurns: from.card !== to.card, buttonTurns: from.button !== to.button, color: primary() });
+      before.set({
+        ...from,
+        cardTurns: from.card !== to.card,
+        buttonTurns: from.button !== to.button,
+        fieldTurns: from.field !== to.field,
+        color: primary(),
+      });
+      const [was, comes] = [spacingIn(onScreen()), spacingIn(themeWith(next))];
+      spacingBefore.set({ ...was, paddingTurns: was.padding !== comes.padding, gapTurns: was.gap !== comes.gap });
       let ms = 0;
+      if (spacingBefore().paddingTurns || spacingBefore().gapTurns) {
+        guides.set("lines");
+        at((ms += DRAW), () => guides.set("bands"));
+        at((ms += MARK + READ), () => batch(() => (guides.set("turning"), turnAhead(next, isSpacing, WATCHED))));
+        at((ms += WATCHED.ms + READ), () => guides.set("gone"));
+        at((ms += MARK), () => guides.set("none"));
+      }
       // Corners chosen under the sheet stay through every preset.
       if (radius() === 1 && (before().cardTurns || before().buttonTurns)) {
-        marked.set("corners");
-        at((ms += MARK), () => turnCorners(next, WATCHED));
+        at(ms, () => marked.set("corners"));
+        at((ms += MARK), () => turnAhead(next, (name) => isSpacing(name) || isCorner(name), WATCHED));
         at((ms += WATCHED.ms + READ), () => marked.set(null));
       }
       // Under the button, where its corners' label was.
@@ -240,17 +264,26 @@ export function HeroDemo(props: { width: number; inView: boolean; bare?: boolean
     return () => {
       for (const t of timers) clearTimeout(t);
       untracked(() => {
-        batch(() => (open.set(false), dueOpen.set(false), makeWay.set(false), marked.set(null)));
+        batch(() => (open.set(false), dueOpen.set(false), makeWay.set(false), marked.set(null), guides.set("none")));
         settle();
       });
     };
   });
 
-  /** The sheet's corners and its button's in `theme`, in points: a capsule's are half its height. */
+  /** The corners of the sheet, its buttons and its fields in `theme`, in points: a capsule's are half its height. */
   const cornersIn = (theme: ReturnType<typeof onScreen>) => ({
     card: lengthIn(theme, "card-radius"),
     button: Math.min(lengthIn(theme, "button-radius"), buttonHeight() / 2),
+    field: Math.min(lengthIn(theme, "input-radius"), buttonHeight() / 2),
   });
+  /** The sheet's spacing in `theme`, in points. */
+  const spacingIn = (theme: ReturnType<typeof onScreen>) => ({ padding: lengthIn(theme, "card-padding"), gap: lengthIn(theme, "card-gap") });
+  /** Half of what the sheet is lower by than in the roomiest preset: left over and under it, so that the page around the stage stands still. */
+  const spare = () => {
+    const heightIn = (theme: ReturnType<typeof onScreen>) => spacingHeight((name) => lengthIn(theme, name));
+    return Math.max(0, tallest() - heightIn(onScreen())) / 2;
+  };
+  const tallest = computed(() => Math.max(...colorPresets.map((p) => spacingHeight((name) => lengthIn(themeWith(p.id), name)))));
   /** The primary color on screen. */
   const primary = () => {
     const color = screenColor("primary", look() ?? scheme());
@@ -264,6 +297,8 @@ export function HeroDemo(props: { width: number; inView: boolean; bare?: boolean
     const { value } = radii[radius()];
     return value ? { radius: value } : {};
   };
+  const gapStep = (): GuideStep => (spacingBefore().gapTurns ? guides() : "none");
+  const fieldMarked = () => marked() === "corners" && before().fieldTurns;
   const sheetWidth = () => layout().sheet;
   const cards = () => layout().cards;
   // The calendar opens beside the sheet, on its left: the cards there make way.
@@ -290,7 +325,7 @@ export function HeroDemo(props: { width: number; inView: boolean; bare?: boolean
       {/* A new scope for new measures (the density, an edit): one given new ones in place does not pass them on. */}
       <Each of={[JSON.stringify(evenMeasures())]}>
         {() => (
-      <ThemeScope tokens={{ ...evenTokens(), ...corners() }} appearance={look()} class="relative mb-5">
+      <ThemeScope tokens={{ ...evenTokens({}, SPACING), ...corners() }} appearance={look()} class="relative" style={{ marginTop: spare(), marginBottom: 20 + spare() }}>
         <Card style={{ width: sheetWidth(), boxShadow: windowShadow(), transitionProperty: "all", transitionDuration: turning() ? 0 : 250 }}>
           <CardHeader>
             <CardTitle>
@@ -301,43 +336,51 @@ export function HeroDemo(props: { width: number; inView: boolean; bare?: boolean
             </CardDescription>
           </CardHeader>
           <CardContent class="gap-5">
+            <GapGuide step={gapStep()} side={layout().side} from={spacingBefore().gap} now={spacingIn(onScreen()).gap} />
             <View class="gap-2">
               <Label>
                 <Text>Customer</Text>
               </Label>
-              <Each of={[run()]}>
-                {() => (
-                  <Combobox
-                    items={matches()}
-                    value={customer()}
-                    onChange={(e) => (takeOver(), customer.set(e.value))}
-                    query={query()}
-                    onQueryChange={(e) => (takeOver(), query.set(e.query))}
-                    open={open()}
-                    onOpenChange={(e) => (takeOver(), open.set(e.open))}
-                    placeholder={typing() ? query() : "Search customers"}
-                    inputStyle={typing() ? { placeholderColor: cssColor("foreground") } : undefined}
-                    accessibilityLabel="Customer"
-                  />
-                )}
-              </Each>
+              <View>
+                <Each of={[run()]}>
+                  {() => (
+                    <Combobox
+                      items={matches()}
+                      value={customer()}
+                      onChange={(e) => (takeOver(), customer.set(e.value))}
+                      query={query()}
+                      onQueryChange={(e) => (takeOver(), query.set(e.query))}
+                      open={open()}
+                      onOpenChange={(e) => (takeOver(), open.set(e.open))}
+                      placeholder={typing() ? query() : "Search customers"}
+                      inputStyle={typing() ? { placeholderColor: cssColor("foreground") } : undefined}
+                      accessibilityLabel="Customer"
+                    />
+                  )}
+                </Each>
+                <CornerMark shown={fieldMarked()} radius={cornersIn(onScreen()).field} />
+              </View>
             </View>
             <View class={phone() ? "gap-5" : "flex-row gap-4"}>
               <View class="flex-1 gap-2">
                 <Label>
                   <Text>Due date</Text>
                 </Label>
-                <DatePicker
-                  class="w-full"
-                  value={due()}
-                  onChange={(e) => (takeOver(), due.set(e.value as string | null))}
-                  open={dueOpen()}
-                  onOpenChange={(e) => (takeOver(), dueOpen.set(e.open))}
-                  placement={room() ? "left" : "bottom"}
-                  align={room() ? "center" : "start"}
-                  placeholder="Pick a date"
-                  accessibilityLabel="Due date"
-                />
+                <View>
+                  <DatePicker
+                    ref={(r: DatePickerRef) => (dueField = r)}
+                    class="w-full"
+                    value={due()}
+                    onChange={(e) => (takeOver(), due.set(e.value as string | null))}
+                    open={dueOpen()}
+                    onOpenChange={(e) => (takeOver(), dueOpen.set(e.open))}
+                    placement={room() ? "left" : "bottom"}
+                    align={room() ? "center" : "start"}
+                    placeholder="Pick a date"
+                    accessibilityLabel="Due date"
+                  />
+                  <CornerMark shown={fieldMarked()} radius={cornersIn(onScreen()).field} />
+                </View>
               </View>
               <View class="flex-1 gap-2">
                 <View class="flex-row items-center justify-between">
@@ -369,9 +412,13 @@ export function HeroDemo(props: { width: number; inView: boolean; bare?: boolean
             </View>
           </CardContent>
           <CardFooter class="justify-end gap-2">
-            <Button variant="outline" onPress={() => (takeOver(), reset())}>
-              <Text>Cancel</Text>
-            </Button>
+            <GapGuide step={gapStep()} side={layout().side} from={spacingBefore().gap} now={spacingIn(onScreen()).gap} />
+            <View>
+              <Button variant="outline" onPress={() => (takeOver(), reset())}>
+                <Text>Cancel</Text>
+              </Button>
+              <CornerMark shown={marked() === "corners" && before().buttonTurns} radius={cornersIn(onScreen()).button} />
+            </View>
             <View onLayout={(e) => buttonHeight.set(e.bounds.size.height)}>
               <Button
                 loading={sending()}
@@ -386,20 +433,26 @@ export function HeroDemo(props: { width: number; inView: boolean; bare?: boolean
           </CardFooter>
         </Card>
         <CornerMarks shown={marked() === "corners" && before().cardTurns} from={before().card} radius={cornersIn(onScreen()).card} label="over" />
+        <PaddingGuides
+          step={spacingBefore().paddingTurns ? guides() : "none"}
+          side={layout().side}
+          from={spacingBefore().padding}
+          now={spacingIn(onScreen()).padding}
+        />
 
         {/* Under the amounts, where the note comes when there is room for it: the name makes way. */}
         <If when={cards() >= 2}>
-          <View class="absolute" style={{ left: sheetWidth() + 28, bottom: 36, width: layout().side - 52, pointerEvents: "none" }}>
+          <View class="absolute" style={{ left: sheetWidth() + 28, bottom: 36 - spare(), width: layout().side - 52, pointerEvents: "none" }}>
             <ThemeName name={named().name} line={named().line} shown={nameShown() && !(sent() && cards() === 3)} size={cards() === 3 ? 48 : 34} />
           </View>
         </If>
 
-        {/* Around the sheet, over its edges: who has it open, the amount among the quarter's, the month's collections. */}
+        {/* Around the sheet, over its edges, each at one place on the stage however high the sheet is: who has it open, the amount among the quarter's, the month's collections. */}
         <If when={cards() >= 2}>
-          <Floating place={{ right: sheetWidth() - OVERLAP, top: 24 }} shown={leftShown(0)} from={[-14, 0]} depth={6} pointer={props.pointer ?? null}>
+          <Floating place={{ right: sheetWidth() - OVERLAP, top: 28 - spare() }} shown={leftShown(0)} from={[-14, 0]} depth={6} pointer={props.pointer ?? null}>
             <PresenceCard count={viewing()} />
           </Floating>
-          <Floating place={{ left: sheetWidth() - OVERLAP, top: 52 }} shown={shown()[1]} from={[14, 0]} depth={9} pointer={props.pointer ?? null}>
+          <Floating place={{ left: sheetWidth() - OVERLAP, top: 52 - spare() }} shown={shown()[1]} from={[14, 0]} depth={9} pointer={props.pointer ?? null}>
             <AmountsCard
               width={cards() === 3 ? 280 : Math.min(260, layout().side - 8)}
               amount={amount()}
@@ -408,7 +461,7 @@ export function HeroDemo(props: { width: number; inView: boolean; bare?: boolean
           </Floating>
         </If>
         <If when={cards() === 3}>
-          <Floating place={{ right: sheetWidth() - OVERLAP, bottom: 36 }} shown={leftShown(2)} from={[-14, 0]} depth={7} pointer={props.pointer ?? null}>
+          <Floating place={{ right: sheetWidth() - OVERLAP, bottom: 36 - spare() }} shown={leftShown(2)} from={[-14, 0]} depth={7} pointer={props.pointer ?? null}>
             <CollectedCard width={256} collected={collected()} />
           </Floating>
         </If>
@@ -416,7 +469,7 @@ export function HeroDemo(props: { width: number; inView: boolean; bare?: boolean
         {/* The note the send leaves: over the sheet's foot at its end, or over the sheet. */}
         <View
           class="absolute"
-          style={cards() === 3 ? { left: sheetWidth() - 16, bottom: 14 } : { left: 0, right: 0, bottom: 72, alignItems: "center" }}
+          style={cards() === 3 ? { left: sheetWidth() - 16, bottom: 18 - spare() } : { left: 0, right: 0, bottom: 72, alignItems: "center" }}
           accessibilityElementsHidden={!sent()}
         >
           <Card

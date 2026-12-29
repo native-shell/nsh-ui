@@ -453,7 +453,7 @@ html.dark .ui-tabs span.is-on { background: color-mix(in oklab, var(--ui-input) 
 
 /* The hero's poster: `HeroDemo` as it starts (the sheet, then its controls). */
 .p-hero { display: flex; flex-direction: column; align-items: center; padding: 40px 12px 28px; }
-.p-hero__sheet { width: min(440px, calc(100cqw - 64px)); margin-bottom: 20px; box-shadow: 0 0 0 1px var(--black-6), var(--shadow-sheet); }
+.p-hero__sheet { width: min(440px, calc(100cqw - 64px)); gap: var(--sheet-card-gap); padding-block: var(--sheet-card-padding); box-shadow: 0 0 0 1px var(--black-6), var(--shadow-sheet); }
 html.dark .p-hero__sheet { box-shadow: 0 0 0 1px var(--white-10), var(--shadow-sheet); }
 .p-hero__row { display: flex; gap: 16px; }
 .p-hero__row > * { flex: 1; }
@@ -478,12 +478,13 @@ html.dark .p-swatch i { background-color: var(--sw-dark); }
 .p-divider { width: 1px; height: 18px; background: var(--white-15); }
 /* The cards around the sheet (`hero-cards.tsx`): over its edges by 16, all three
    from a stage of 1100, the presence and the amounts from 900, none below. */
-.p-hero__scope { position: relative; margin-bottom: 20px; }
-.p-hero__scope > .p-hero__sheet { margin-bottom: 0; }
+.p-hero__scope { position: relative; margin-block: var(--sheet-spare) calc(20px + var(--sheet-spare)); }
+.p-hero__sheet > * { padding-inline: var(--sheet-card-padding); }
+.p-hero__sheet > .ui-card__header { gap: var(--sheet-card-header-gap); }
 .p-float { position: absolute; display: none; }
-.p-float--presence { right: calc(100% - 16px); top: 24px; }
-.p-float--amounts { left: calc(100% - 16px); top: 52px; }
-.p-float--collected { right: calc(100% - 16px); bottom: 36px; }
+.p-float--presence { right: calc(100% - 16px); top: calc(28px - var(--sheet-spare)); }
+.p-float--amounts { left: calc(100% - 16px); top: calc(52px - var(--sheet-spare)); }
+.p-float--collected { right: calc(100% - 16px); bottom: calc(36px - var(--sheet-spare)); }
 @container stage (min-width: 900px) { .p-float--presence, .p-float--amounts { display: block; } }
 @container stage (min-width: 1100px) { .p-float--collected { display: block; } }
 .p-card { padding: 16px; gap: 0; box-shadow: 0 1px 2px var(--black-5), 0 4px 8px -2px var(--black-8), 0 16px 32px -8px var(--black-16), 0 32px 64px -16px var(--black-20); }
@@ -495,7 +496,7 @@ html.dark .p-swatch i { background-color: var(--sw-dark); }
 .p-avatars { display: flex; }
 .p-avatars img { flex: none; max-width: none; width: 24px; height: 24px; border-radius: 50%; box-shadow: 0 0 0 2px var(--ui-background); }
 .p-avatars img + img { margin-left: -4px; }
-.p-amounts { width: min(260px, calc((100cqw - 440px) / 2 - 8px)); gap: 16px; }
+.p-amounts { width: min(260px, calc((100cqw - 440px) / 2 - 8px)); gap: 28px; }
 @container stage (min-width: 1100px) { .p-amounts { width: 280px; } }
 .p-histogram { position: relative; }
 /* The bars on device pixels, as the demo lays them out: bar `--k` of 30 in its
@@ -505,7 +506,7 @@ html.dark .p-swatch i { background-color: var(--sw-dark); }
 .p-bars i { position: absolute; bottom: 0; left: calc(round(var(--k) * 100% / 30, var(--dpx)) + 1px); width: calc(round((var(--k) + 1) * 100% / 30, var(--dpx)) - round(var(--k) * 100% / 30, var(--dpx)) - 2px); height: max(2px, 40px - round(40px - var(--bar) * 1px, var(--dpx))); border-radius: 2px 2px 0 0; background: color-mix(in oklab, var(--ui-muted-foreground) 30%, transparent); }
 .p-bars i.is-in { background: var(--ui-primary); }
 .p-histogram__track { height: 16px; }
-.p-bubble { position: absolute; bottom: 24px; transform: translateX(-50%); padding: 4.5px 8px; border-radius: 6px; background: var(--ui-foreground); color: var(--ui-background); font-size: 12px; line-height: 15px; font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.p-bubble { position: absolute; bottom: calc(100% + 2px); transform: translateX(-50%); padding: 4.5px 8px; border-radius: 6px; background: var(--ui-foreground); color: var(--ui-background); font-size: 12px; line-height: 15px; font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .p-collected { width: 256px; gap: 12px; }
 .p-progress { display: block; height: 8px; border-radius: 99px; background: color-mix(in oklab, var(--ui-primary) 20%, transparent); overflow: hidden; }
 .p-progress i { display: block; height: 100%; background: var(--ui-primary); }

@@ -9,7 +9,7 @@
 import { type JSX, Text, View } from "nsh";
 import { Avatar, AvatarGroup, Card, CardDescription, CardTitle, Progress, Slider } from "nsh-ui";
 import { AMOUNT_MAX, AMOUNT_STEP, amounts, DUE, money, percent, presence, viewers } from "./hero-data";
-import { evenMeasures, numberOf } from "../theme";
+import { numberOf } from "../theme";
 import { RollingNumber } from "./rolling-number";
 import { floatShadow } from "./stage";
 
@@ -72,7 +72,7 @@ export function PresenceCard(props: { count: number }) {
 /** The amount among the quarter's invoices: a slider over their histogram, kept with the sheet's. */
 export function AmountsCard(props: { width: number; amount: number; onAmount: (v: number) => void }) {
   return (
-    <Card class="gap-4 p-4" style={{ width: props.width, boxShadow: floatShadow }}>
+    <Card class="gap-7 p-4" style={{ width: props.width, boxShadow: floatShadow }}>
       <View class="gap-0.5">
         <CardTitle class="text-sm">
           <Text>Against this quarter</Text>
@@ -91,10 +91,10 @@ export function AmountsCard(props: { width: number; amount: number; onAmount: (v
           onChange={(e) => props.onAmount(e.value as number)}
           accessibilityLabel="Amount against this quarter"
         />
-        {/* The slider's value bubble, drawn here so that its digits roll: the library's (`bubble`) holds text. */}
+        {/* The slider's value bubble, over the bars, and drawn here so that its digits roll: the library's (`bubble`) holds text. */}
         <View
           class="absolute w-0 items-center"
-          style={{ left: `${(props.amount / AMOUNT_MAX) * 100}%`, bottom: parseFloat(evenMeasures()["control-height"]) / 2 + 8, pointerEvents: "none" }}
+          style={{ left: `${(props.amount / AMOUNT_MAX) * 100}%`, bottom: "100%", translate: [0, -2], pointerEvents: "none" }}
           accessibilityElementsHidden
         >
           <View class="shrink-0 bg-foreground px-2 py-1" style={{ borderRadius: Math.max(0, numberOf("slider-bubble-radius")) }}>

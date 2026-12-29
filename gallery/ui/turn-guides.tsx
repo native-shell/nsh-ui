@@ -1,5 +1,6 @@
 // What the hero's loop marks as it moves the theme on (`hero-demo.tsx`), as a
-// designer marks a drawing: arcs just outside the corners that change, with
+// designer marks a drawing: guides across the sheet with a band over the
+// spacing that changes and its amount, arcs just outside the corners that change, with
 // their radius, then the primary color, what it was beside what it is. All of
 // it follows the theme on screen, so it moves in the same frame as what it
 // marks. Each goes after what it marks, in a view that has its box. Beside them,
@@ -9,6 +10,8 @@ import { type JSX, Text, View } from "nsh";
 import { DISPLAY, SYSTEM } from "./site";
 
 const RED = "#e5174f";
+/** The guides while what they measure moves: out of its way. */
+const GRAY = "#71717a";
 const INK = "#18181b";
 /** How far an arc is from its corner, how much of the sides it takes with it, and its line, in points. */
 const OFF = 4;
@@ -66,6 +69,118 @@ function Arc(props: { x: "left" | "right"; y: "top" | "bottom"; radius: number }
         style={{ [props.x]: 0, [props.y]: 0, width: size() * 2, height: size() * 2, borderWidth: LINE, borderColor: RED, borderRadius: props.radius + OFF }}
       />
     </View>
+  );
+}
+
+/**
+ * How far a guide has come: its lines cross the sheet, the band between them fills and its amount shows, then both go
+ * gray and move with what they measure, and fade as they are (`gone`).
+ */
+export type GuideStep = "none" | "lines" | "bands" | "turning" | "gone";
+
+/** How far guides stand out of the sheet: over it, at its start (where the stage has room), under it and at its end. */
+const OUT = { top: 12, left: 40, bottom: 12, right: 18 };
+
+/**
+ * Two lines and the band between them. `box`: where the band is, from what holds it; `along`: the way its lines run,
+ * from the amount at their start.
+ */
+function Guide(props: { step: GuideStep; along: "x" | "y"; box: Record<string, number>; from: number; now: number; delay: number }) {
+  const shown = () => props.step !== "none" && props.step !== "gone";
+  const turned = () => props.step === "turning" || props.step === "gone";
+  const color = () => (turned() ? GRAY : RED);
+  const filled = () => props.step === "bands" || turned();
+  const x = () => props.along === "x";
+  const line = (edge: Record<string, number>) => (
+    <View
+      class="absolute"
+      style={{
+        ...(x() ? { left: 0, right: 0, height: 1 } : { top: 0, bottom: 0, width: 1 }),
+        ...edge,
+        backgroundColor: color(),
+        transformOrigin: x() ? "0% 50%" : "50% 0%",
+        scale: x() ? [shown() ? 1 : 0, 1] : [1, shown() ? 1 : 0],
+        transitionProperty: "scale, background-color",
+        // Gone behind the fade, not drawn back.
+        transitionDuration: shown() ? 320 : 0,
+        transitionDelay: props.step === "lines" ? props.delay : shown() ? 0 : MARK,
+        transitionTimingFunction: "ease-out",
+      }}
+    />
+  );
+  return (
+    <View
+      class="absolute"
+      style={{ ...props.box, pointerEvents: "none", opacity: shown() ? 1 : 0, transitionProperty: "opacity", transitionDuration: shown() ? 0 : MARK }}
+      accessibilityElementsHidden
+    >
+      <View
+        class="absolute inset-0"
+        style={{ backgroundColor: color(), opacity: filled() ? 0.2 : 0, transitionProperty: "opacity, background-color", transitionDuration: MARK }}
+      />
+      {line(x() ? { top: 0 } : { left: 0 })}
+      {line(x() ? { bottom: 0 } : { right: 0 })}
+      {/* At the lines' start, as wide or as high as nothing, so that it is centered on the band. */}
+      <View
+        class={`absolute items-center justify-center ${x() ? "h-0" : "w-0"}`}
+        style={{
+          ...(x() ? { left: 0, top: "50%", translate: ["-100%", 0] } : { top: -9, left: "50%" }),
+          opacity: filled() ? 1 : 0,
+          transitionProperty: "opacity",
+          transitionDuration: MARK,
+        }}
+      >
+        <View class="shrink-0">
+          <Pill color={color()}>
+            {/* What it was only while it differs: at first the amount alone. */}
+            <If when={turned()}>
+              <PillText quiet>{`${Math.round(props.from)} →`}</PillText>
+            </If>
+            <PillText>{`${Math.round(props.now)}`}</PillText>
+          </Pill>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+const outLeft = (side: number) => Math.min(OUT.left, side - 60);
+
+/** The sheet's padding, on its four sides: after the sheet, in a view that has its box. */
+export function PaddingGuides(props: { step: GuideStep; side: number; from: number; now: number }) {
+  const amounts = () => ({ step: props.step, from: props.from, now: props.now });
+  const across = () => ({ left: -outLeft(props.side), right: -OUT.right, height: props.now });
+  const down = () => ({ top: -OUT.top, bottom: -OUT.bottom, width: props.now });
+  return (
+    <>
+      <Guide {...amounts()} along="y" box={{ ...down(), left: 1 }} delay={0} />
+      <Guide {...amounts()} along="y" box={{ ...down(), right: 1 }} delay={50} />
+      <Guide {...amounts()} along="x" box={{ ...across(), top: 1 }} delay={0} />
+      <Guide {...amounts()} along="x" box={{ ...across(), bottom: 1 }} delay={100} />
+    </>
+  );
+}
+
+/** The gap over a part of the sheet: the part's first child, so that it is where the gap is on every frame. */
+export function GapGuide(props: { step: GuideStep; side: number; from: number; now: number }) {
+  return (
+    <Guide
+      step={props.step}
+      from={props.from}
+      now={props.now}
+      along="x"
+      box={{ left: -outLeft(props.side) - 1, right: -OUT.right - 1, top: -props.now, height: props.now }}
+      delay={50}
+    />
+  );
+}
+
+/** The first corner of a control among several that turn alike: the arc alone. */
+export function CornerMark(props: { shown: boolean; radius: number }) {
+  return (
+    <Marks shown={props.shown}>
+      <Arc x="left" y="top" radius={props.radius} />
+    </Marks>
   );
 }
 
