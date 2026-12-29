@@ -62,11 +62,24 @@ pub(crate) fn label_or_as_is(child: Child, label: impl FnOnce() -> Text) -> AnyE
 /// the app's own element here, unlike in [`label_or_as_is`]: in a text, its
 /// layout classes (`flex-1`, `text-right`) would not apply.
 pub(crate) fn string_in_text(child: Child) -> AnyElement {
+    string_in(child, || text(""))
+}
+
+/// [`string_in_text`], in the text `words` makes: a [`wrapping_text`] where
+/// the words can be long.
+pub(crate) fn string_in(child: Child, words: impl FnOnce() -> Text) -> AnyElement {
     if child.__is_string() {
-        text("").child(child).into_element()
+        words().child(child).into_element()
     } else {
         child.into_element()
     }
+}
+
+/// A text that wraps in a row narrower than its words, inside a word longer
+/// than the row too. NSH's layout shrinks nothing by itself: a plain text in
+/// a row stays on one line and runs out of it.
+pub(crate) fn wrapping_text() -> Text {
+    text("").flex_shrink(1.0).min_w(px(0.0))
 }
 
 /// The medium weight (`font-weight-medium`, 500): controls' labels. Read

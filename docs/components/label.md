@@ -39,7 +39,7 @@ double click selects no text:
 
 | TSX | Rust | Type | Default | Notes |
 |---|---|---|---|---|
-| `children` | `.child(..)` / `.children(..)` | string, elements | — | The label: string children are its words, elements (an icon, a Badge) sit beside them, spaced by `gap` |
+| `children` | `.child(..)` / `.children(..)` | string, elements | — | The label: string children are its words, elements (an icon, a Badge) sit beside them, spaced by `gap`. Long words wrap ([Long labels](#long-labels)) |
 | `htmlFor` | `html_for` | TSX: `InputRef \| TextareaRef \| SelectRef \| ComboboxRef \| CheckboxRef \| SwitchRef \| DatePickerRef \| NumberInputRef`; Rust: `FieldRef`, from a `ComponentRef` of one of those | — | What a press focuses or presses. Named as React's `htmlFor`. A Label before its control gets the ref through a signal (below). Inside a [Field](field.md), `FieldLabel` names the field's control without it |
 | `disabled` | `disabled` | `boolean` | `false` | Dimmed (`opacity-disabled`), presses do nothing. The Label is also dimmed while the control `htmlFor` names is disabled (by its own `disabled`, its `Field`'s or its `FieldSet`'s), as CSS's `peer-disabled` would do; NSH has no `peer-*`, so the control tells it (G3). Pass `disabled` for a label that names no control |
 | `class` | `class` | `string` | — | The root's classes, merged last |
@@ -77,6 +77,20 @@ there is no `textClass`.
 No variants. **No `size`**: one size, `text-sm`, over fields of every size; a small label beside a
 small field uses `class="text-xs"`.
 
+### Long labels
+
+A label is as wide as its words, up to its parent's width, where a string wraps between its words and inside one
+longer than the line; an icon or a Badge beside it keeps its size.
+
+- Beside the control of a horizontal [Field](field.md) it shrinks to share the row, no narrower than its longest word,
+  as a `FieldLabel` does.
+- In a row of the app's it keeps its width, up to the row's: a control there does not shrink either, and would leave a
+  short label no room. `class="shrink"` lets it wrap beside what follows it.
+- A `Text` child, and any text from Rust, is the app's own element and lays itself out: `<Text class="shrink">` wraps,
+  `<Text class="shrink truncate">` is cut to one line; `text(..).flex_shrink(1.0)` in Rust.
+- Wrapped lines are as far apart as the text is tall (`leading-none`, [States](#states)), which is tight for more than
+  one line: a label expected to wrap takes a taller line (`class="leading-5"`), as `FieldLabel` has.
+
 ## States
 
 | State | Look | Classes |
@@ -91,11 +105,11 @@ small field uses `class="text-xs"`.
 `peer-disabled:cursor-not-allowed` is not copied: on desktops a disabled control's label keeps the arrow cursor (as a
 disabled Input).
 
-A line height of 1 needs checking with CJK text: under `leading-none`, CJK glyphs and Latin descenders (g, y) may be
-clipped on some platforms. The gallery shows a Chinese label and a `gy` label, screenshotted in light and dark; if they
-clip, the Label takes the line height of foundation's text size → line height function, and this spec records the
-change. (A line height equal to the text size is a deliberate `leading-none`, so the Label does not
-use that function: the one exception to "components set no line heights of their own".)
+A line height equal to the text size is a deliberate `leading-none`, an exception to "components set no line heights
+of their own". The font is taller than that line, so descenders (g, j, y) and the marks above capitals (Å) pass the
+Label's box, and show there, as in a browser. On macOS and iOS NSH cuts them at the box ([NSH gaps](#nsh-gaps), G4).
+The Label does not take foundation's line height (20) for that: it would move every field below a label by 6. The
+gallery shows a label with descenders and labels in Chinese, Japanese and Korean, their boxes shaded.
 
 ## Pointer and touch
 
@@ -208,6 +222,14 @@ fn display_name(locked: Signal<bool>) -> impl IntoElement {
   a value a binding can follow, and a Label dims while the control `htmlFor` names is disabled, a control mounted
   after the Label included; inside a [Field](field.md), `FieldLabel` takes the field's `disabled`, which the control
   takes too, so the app writes it once.
+- **G4 On macOS and iOS a text is cut at its box when its line is shorter than its font** (seen on macOS with NSH
+  0.11.0 and 0.11.1). A browser, and NSH on Windows, Linux (since 0.11.1) and Android, draw the glyphs past the box;
+  on macOS a text's layer is as tall as its box, with room below for underlines only, so `leading-none` text loses the
+  bottom of g, j and y, and the top of Å. Any `Text` with a `lineHeight` equal to its `fontSize` shows it.
+  longbridge/nsh#8706 (open) draws the descenders whole, not yet what passes the top. No workaround in the library: a
+  taller line would move the layout on every platform. An app that wants them whole before then gives the Label
+  `class="leading-5"`, 6 points taller. `CardTitle` and `DialogTitle` have the same line height and the same gap;
+  `FieldLabel` and `FieldTitle` (20) have room for the glyphs.
 
 ## Decisions
 

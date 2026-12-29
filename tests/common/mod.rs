@@ -82,6 +82,25 @@ pub fn start_tsx(entry: &str, desktop: bool) -> Headless {
     app
 }
 
+/// The TSX app at `entry` as [`start_tsx`] makes it on a desktop, in a
+/// right-to-left layout.
+pub fn start_tsx_rtl(entry: &str) -> Headless {
+    let sets = vec![nsh_base::registry(), nsh_ui::registry()];
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(entry);
+    let bundle = nsh_testing::compile_tsx(&path, &sets).unwrap();
+    let mut config = EngineConfig {
+        viewport: Viewport::new(px(800.0), px(600.0)),
+        clock: nsh_engine::Clock::manual(std::time::SystemTime::now()),
+        ui_sets: sets,
+        ..EngineConfig::new(bundle)
+    };
+    config.environment.os = Os::MacOs;
+    config.environment.rtl = true;
+    let mut app = Headless::start(config).unwrap();
+    app.first_render().unwrap();
+    app
+}
+
 /// Where `selector` is.
 pub fn bounds(app: &Headless, selector: &str) -> nsh_core::geometry::Bounds<Points> {
     app.screen()
@@ -302,6 +321,17 @@ pub fn assert_beside_words(app: &Headless, selector: &str, words: &str) {
     assert!(
         node(element.parent).text.is_none(),
         "{selector} is not in a text"
+    );
+}
+
+/// `inner` runs out of neither side of `outer`.
+pub fn assert_within(app: &Headless, inner: &str, outer: &str) {
+    let (a, b) = (bounds(app, inner), bounds(app, outer));
+    let slack = px(0.5);
+    assert!(
+        a.origin.x >= b.origin.x - slack
+            && a.origin.x + a.size.width <= b.origin.x + b.size.width + slack,
+        "{inner} {a:?} runs out of {outer} {b:?}"
     );
 }
 

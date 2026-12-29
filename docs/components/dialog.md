@@ -676,6 +676,8 @@ dialog()
    other way round from the screen. shadcn/ui's `DialogFooter` makes the same trade with its `flex-col-reverse`, and
    the footer's buttons are few, so the library keeps it; an app that wants both orders to agree writes its buttons
    in the order its host draws them and leaves the token at 0.
+10. **On macOS and iOS `DialogTitle`'s descenders (g, j, y) are cut at its box**, its line being as tall as the text:
+   [Label's NSH gaps](label.md#nsh-gaps), G4.
 
 The bottom-sheet presentation (Decisions 17) adds no gap of its own: its slide, swipe and scroll hand-over are
 `Sheet`'s, on the same core APIs.

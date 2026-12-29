@@ -282,3 +282,61 @@ fn from_tsx_a_string_child_is_its_words() {
     app.wait_for("text:New label").unwrap();
     assert!(!app.shows("Old label"));
 }
+
+/// A string longer than its box wraps in it: alone, in a column that does
+/// not stretch it, beside an element, inside a word, beside a control.
+#[test]
+fn from_tsx_a_long_string_wraps() {
+    for app in [
+        common::start_tsx("tests/tsx/long_words.tsx", true),
+        common::start_tsx_rtl("tests/tsx/long_words.tsx"),
+    ] {
+        for words in [
+            "Who may open the shared reports of this project",
+            "Who may change the shared reports of this project",
+            "Who may delete the shared reports of this project",
+            "Donaudampfschifffahrtsgesellschaft",
+            "Share the reports of this project with everyone",
+        ] {
+            let selector = format!("text:{words}");
+            let label = common::parent_of(&app, &selector);
+            let label = format!("view:{label}");
+            common::assert_within(&app, &selector, &label);
+            assert!(common::size(&app, &label).0 <= 200.0, "{words}");
+            // Whole lines of the label's own height.
+            let height = common::size(&app, &selector).1;
+            assert!(height >= 28.0 && height % 14.0 == 0.0, "{words}: {height}");
+        }
+        // An element beside the words, or a control beside the label, keeps
+        // its size and its place in the row.
+        assert_eq!(common::size(&app, "id:mark"), (12.0, 12.0));
+        let label = |words: &str| common::bounds(&app, &format!("text:{words}"));
+        let delete = label("Who may delete the shared reports of this project");
+        assert_eq!(delete.size.width, px(200.0 - 12.0 - 8.0));
+        let share = label("Share the reports of this project with everyone");
+        let switch = common::bounds(&app, "id:switch");
+        assert!(share.size.width + switch.size.width < px(200.0));
+        assert!(
+            share.origin.x + share.size.width <= switch.origin.x
+                || switch.origin.x + switch.size.width <= share.origin.x,
+            "{share:?} {switch:?}"
+        );
+    }
+}
+
+/// A short label is as wide as its words and on one line, also where the
+/// control beside it leaves it no room.
+#[test]
+fn from_tsx_a_short_label_keeps_its_line() {
+    let app = common::start_tsx("tests/tsx/long_words.tsx", true);
+    for (id, words) in [
+        ("id:short", "Short name"),
+        ("id:plan", "Plan"),
+        ("id:project", "Project name"),
+    ] {
+        let (width, height) = common::size(&app, &format!("text:{words}"));
+        assert_eq!(height, 14.0, "{words}");
+        assert!(width > 20.0 && width < 120.0, "{words}: {width}");
+        assert_eq!(common::size(&app, id).0, width, "{words}");
+    }
+}

@@ -94,6 +94,8 @@ app's (a narrow layout shows fewer items), not the component's.
   children that come and go (a TSX condition) switch between the two.
 - A string child of a link, the page or a separator is set in a text, in the root's text style; any other child (a
   `Text`, an icon) is placed as it is.
+- `BreadcrumbItem` is no wider than the list, and a link or the page in it shrinks to that, with its string: an item
+  longer than the trail wraps in it (Decisions 11).
 - `BreadcrumbEllipsis` is a square as tall as a line of the trail, holding the `ellipsis` icon (16), hidden from
   accessibility.
 
@@ -104,7 +106,7 @@ app's (a narrow layout shows fewer items), not the component's.
 | Component | TSX | Rust | Description |
 |---|---|---|---|
 | `Breadcrumb` | `<Breadcrumb>` | `breadcrumb()` | The navigation landmark around the trail |
-| `BreadcrumbList` | `<BreadcrumbList>` | `breadcrumb_list()` | The row of items and separators; wraps when too long |
+| `BreadcrumbList` | `<BreadcrumbList>` | `breadcrumb_list()` | The row of items and separators; wraps between them when too long |
 | `BreadcrumbItem` | `<BreadcrumbItem>` | `breadcrumb_item()` | One level: a link, the page, an ellipsis, or one of them with a menu |
 | `BreadcrumbLink` | `<BreadcrumbLink>` | `breadcrumb_link()` | A link to an ancestor level |
 | `BreadcrumbPage` | `<BreadcrumbPage>` | `breadcrumb_page()` | The current page: not a press target, announced as the current page |
@@ -191,7 +193,7 @@ No variants and no `size`: a trail is secondary text above a page. A larger trai
 | Part | In classes | This library |
 |---|---|---|
 | List | `flex flex-wrap items-center gap-1.5 break-words text-sm text-muted-foreground sm:gap-2.5` | A wrapping row, items centered; text `breadcrumb-font-size` (14) on its line height (20) in `breadcrumb-foreground`; `breadcrumb-gap` between items and separators (10 with a pointer, 6 on touch screens); between wrapped rows `breadcrumb-gap` with a pointer, and on touch screens at least what puts the lines a `touch-target` apart (24) |
-| Item | `inline-flex items-center gap-1.5` | A row, centered, `breadcrumb-item-gap` (6) |
+| Item | `inline-flex items-center gap-1.5` | A row, centered, `breadcrumb-item-gap` (6), at most as wide as the list: words longer than that wrap |
 | Link | `transition-colors hover:text-foreground` | A row (an icon and its words `breadcrumb-item-gap` apart); the list's color; `breadcrumb-link-hover-foreground` under the pointer, over `duration` |
 | Page | `font-normal text-foreground` | `breadcrumb-page-foreground`, regular weight |
 | Separator | `[&>svg]:size-3.5`, `ChevronRight` | `chevron-right` at `icon-size-sm` (14), the list's color |
@@ -226,7 +228,7 @@ Colors transition over `duration`, none with reduced motion.
 - Links have the `link` role and their words as their names; a link that is an icon takes `accessibilityLabel`
   (`Home`).
 - A link without `href` that is an overlay's `trigger` goes nowhere: it is a `button` that opens a popup, expanded
-  while it is open (Decisions 11).
+  while it is open (Decisions 12).
 - `BreadcrumbPage` has the `link` role, is announced as the current page (`current="page"`) and as dimmed, and is
   not a focus stop (as `aria-disabled`).
 - Separators and the ellipsis are hidden; the chevron would be read as an image between every two links. A `Button`
@@ -376,7 +378,14 @@ breadcrumb().child(
    to line (a 24 row gap for a 20 line), where the slops just meet. A pointer has no slop and keeps the 10 gap.
 10. **A touch screen's focus edge is its own token**, `breadcrumb-link-border-focus` (`ring`), as other controls'
    `<component>-border-focus`: `breadcrumb-link-ring` carries `ring-opacity`, too faint for a 1-point edge.
-11. **A trigger without `href` is a button, one with `href` still a link.** A level that opens a menu goes nowhere, and
+11. **A trail wraps between its items, and an item longer than the trail wraps inside it**; nothing is cut. This is what
+   the look's classes do on the web (`flex-wrap` on the list, `break-words` for a long word, a flex item that shrinks
+   to its line), and the last level is the page's own name, which a reader must be able to read in full. An app that
+   wants one line cuts the words itself: a width on the link and a text that shrinks,
+   `<BreadcrumbLink class="max-w-40"><Text class="shrink truncate">…</Text></BreadcrumbLink>`. A `Text` child, and any
+   text from Rust, is the app's own element: it wraps with `class="shrink"` (`.flex_shrink(1.0)`). A separator is a
+   mark, not words, and keeps its size.
+12. **A trigger without `href` is a button, one with `href` still a link.** A level that opens a menu goes nowhere, and
    the menu button pattern of WAI-ARIA is a button; a `link` that opens a popup would promise a page. With `href` the
    press does both, as the trigger adds to what a control does and takes nothing away ([Toggle](toggle.md), Decisions
    4): dropping the navigation would make a link that worked stop going to its place because of where it was put.

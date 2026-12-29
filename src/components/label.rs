@@ -2,13 +2,14 @@
 //! the focus into the field `htmlFor` names (or presses a checkbox-like
 //! control). API: `docs/components/label.md`.
 
-use nsh_core::prelude::*;
+use nsh_core::{geometry::auto, prelude::*};
 
 use crate::{
     foundation::{
+        field,
         field_ref::{self, FieldRef},
         icon::provide_text_color,
-        typography::{string_in_text, weight},
+        typography::{string_in, weight, wrapping_text},
     },
     theme::{
         seeds::SPACING,
@@ -61,6 +62,11 @@ pub fn Label(props: LabelProps, _cx: Scope<NoEvent>) -> impl IntoElement {
         controls.get();
         props.disabled.get() || props.html_for.with(FieldRef::disabled)
     };
+    // Beside the control of a horizontal field, a label shrinks to its longest
+    // word, as a `FieldLabel`. In a row of the app's it keeps its width: a
+    // control there does not shrink, and would leave a short label no room.
+    let field = field::current();
+    let in_row = move || field.is_some_and(|f| f.in_row());
     view()
         .disabled(disabled)
         .focusable(false)
@@ -83,5 +89,16 @@ pub fn Label(props: LabelProps, _cx: Scope<NoEvent>) -> impl IntoElement {
         .select_none()
         .cursor(Cursor::Default)
         .disabled_style(move |s| s.opacity(move || t.number(OPACITY_DISABLED)))
-        .children_each(props.children, |child, _| string_in_text(child))
+        .app_class(move || {
+            Some(SharedString::from(if in_row() {
+                "max-w-full shrink min-w-auto"
+            } else {
+                "max-w-full"
+            }))
+        })
+        .children_each(props.children, move |child, _| {
+            string_in(child, || {
+                wrapping_text().style_when(in_row, |s| s.min_w(auto()))
+            })
+        })
 }

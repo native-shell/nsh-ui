@@ -38,6 +38,9 @@ short:
   only words (a tooltip, a key cap, a table cell) wraps every child, as its spec says. One without a `label` part,
   whose words take the root's text style (a `Label`, an `InputGroupAddon`), sets a string alone in a text and places
   a `Text` as any element, so that its layout classes apply (`foundation::typography::string_in_text`).
+- **Words that can be long wrap in their row.** NSH's layout shrinks nothing unless told to, so a string in a row runs
+  out of it: where the words can be long (a label, a title, a trail's level), its text is a
+  `foundation::typography::wrapping_text`, in a root no wider than its parent (`max-w-full`).
 - **Composition over switches**, content as slots and children; a state is a boolean, a mode a string union.
 - **Within a release line (`0.2.x`) the API only grows**; api-design.md "Versions" lists what is breaking.
 - **A new component, or a new or changed public API, is reviewed**: its spec is written before its code, and the

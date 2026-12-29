@@ -21,7 +21,7 @@ use crate::{
         field::{self, FieldState},
         field_ref::FieldRef,
         icon::provide_text_color,
-        typography::{label_or_as_is, line_height, medium, weight},
+        typography::{label_or_as_is, line_height, medium, weight, wrapping_text},
     },
     theme::{
         Theme,
@@ -638,10 +638,9 @@ pub fn FieldTitle(props: FieldTitleProps, _cx: Scope<NoEvent>) -> impl IntoEleme
         })
         // As wide as its words, up to its parent's width.
         .app_class(Some(SharedString::from("w-fit max-w-full")))
+        // A long title wraps rather than running under the card's control.
         .children_each(props.children, |child, _| {
-            // NSH's layout does not shrink a text in a row by itself: a long
-            // title would run under the card's control rather than wrap.
-            label_or_as_is(child, || text("").flex_shrink(1.0).min_w(px(0.0)))
+            label_or_as_is(child, wrapping_text)
         })
 }
 

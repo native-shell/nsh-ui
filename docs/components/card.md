@@ -175,6 +175,8 @@ card().w(px(360.0))
   "Look").
 - **Text color inheritance**: the root's `card-foreground` reaches the app's own `text`s inside through NSH's text
   style inheritance. Verified by a headless test; not a gap.
+- **On macOS and iOS `CardTitle`'s descenders (g, j, y) are cut at its box**, its line being as tall as the text:
+  [Label's NSH gaps](label.md#nsh-gaps), G4.
 
 ## Decisions
 

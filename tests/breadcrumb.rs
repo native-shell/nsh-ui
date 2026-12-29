@@ -658,3 +658,47 @@ fn a_link_opens_the_overlay_it_is_the_trigger_of() {
         assert!(app.shows("log true false"), "{link}: once each");
     }
 }
+
+/// The words of one that is a button wrap in it, as a link's do.
+#[test]
+fn from_tsx_a_long_trigger_wraps_its_words() {
+    let app = common::start_tsx("tests/tsx/long_words.tsx", true);
+    assert!(app.screen().matches("role:button").unwrap());
+    let words = "text:Choose one of the quarterly reports";
+    common::assert_within(&app, words, "id:trigger");
+    assert!(size(&app, words).1 > size(&app, "text:Home").1);
+}
+
+/// The trail wraps between its items; an item longer than the trail wraps
+/// in it: a link, a link with an icon and a menu beside it, a long word,
+/// the page.
+#[test]
+fn from_tsx_a_long_level_wraps_in_the_trail() {
+    for app in [
+        common::start_tsx("tests/tsx/long_words.tsx", true),
+        common::start_tsx_rtl("tests/tsx/long_words.tsx"),
+    ] {
+        for words in [
+            "Quarterly reports of every project in here",
+            "Everyone who works on the quarterly reports",
+            "Rindfleischetikettierungsgesetz",
+            "Who may open the quarterly reports of a project",
+        ] {
+            let selector = format!("text:{words}");
+            common::assert_within(&app, &selector, "id:trail");
+            // The link's box, its press target, holds its words.
+            let link = common::parent_of(&app, &selector);
+            common::assert_within(&app, &selector, &format!("view:{link}"));
+            let height = size(&app, &selector).1;
+            assert!(height >= 40.0 && height % 20.0 == 0.0, "{words}: {height}");
+        }
+        for mark in ["id:icon", "id:menu"] {
+            assert_eq!(size(&app, mark), (12.0, 12.0));
+            common::assert_within(&app, mark, "id:trail");
+        }
+        // Short levels share the first line, each on one line.
+        let (home, docs) = (bounds(&app, "text:Home"), bounds(&app, "text:Docs"));
+        assert_eq!(home.origin.y, docs.origin.y);
+        assert_eq!((home.size.height, docs.size.height), (px(20.0), px(20.0)));
+    }
+}

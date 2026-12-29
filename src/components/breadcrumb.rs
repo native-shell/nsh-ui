@@ -20,7 +20,7 @@ use crate::{
         press::{PressEvent, Reports},
         size::{Size, hit_slop, pointer},
         trigger,
-        typography::{line_height, string_in_text},
+        typography::{line_height, string_in, string_in_text, wrapping_text},
     },
     theme::{
         Theme,
@@ -147,7 +147,7 @@ pub fn BreadcrumbItem(props: BreadcrumbItemProps, _cx: Scope<NoEvent>) -> impl I
         .app_class(move || {
             Some(
                 Classes::new()
-                    .push("flex-row items-center")
+                    .push("flex-row items-center max-w-full")
                     .length("", "gap", t.length(BREADCRUMB_ITEM_GAP))
                     .build(),
             )
@@ -218,7 +218,7 @@ pub fn BreadcrumbLink(
             .expanded(move || Some(open.get()))
             .hit_slop(slop)
             .app_class(class)
-            .children_each(props.children, |child, _| string_in_text(child));
+            .children_each(props.children, |child, _| string_in(child, wrapping_text));
         return Reports::press(move |e| press(e))
             .listen(root, || false)
             .into_element();
@@ -240,7 +240,7 @@ pub fn BreadcrumbLink(
         })
         .hit_slop(slop)
         .app_class(class)
-        .children_each(props.children, |child, _| string_in_text(child));
+        .children_each(props.children, |child, _| string_in(child, wrapping_text));
     Reports::press(move |e| {
         if let Some(e) = heard.heard(e) {
             press(e)
@@ -292,7 +292,7 @@ impl PressPair {
 fn link_class(t: Theme, lit: bool, button: bool) -> SharedString {
     let hover = t.color(BREADCRUMB_LINK_HOVER_FOREGROUND);
     let c = Classes::new()
-        .push("flex-row items-center")
+        .push("flex-row items-center shrink min-w-0")
         .length("", "gap", t.length(BREADCRUMB_ITEM_GAP))
         .length("", "rounded", t.length(RADIUS_SM))
         .color("hover", "text", hover)
@@ -337,12 +337,12 @@ pub fn BreadcrumbPage(props: BreadcrumbPageProps, _cx: Scope<NoEvent>) -> impl I
         .app_class(move || {
             Some(
                 Classes::new()
-                    .push("flex-row items-center")
+                    .push("flex-row items-center shrink min-w-0")
                     .color("", "text", t.color(BREADCRUMB_PAGE_FOREGROUND))
                     .build(),
             )
         })
-        .children_each(props.children, |child, _| string_in_text(child))
+        .children_each(props.children, |child, _| string_in(child, wrapping_text))
 }
 
 /// The props of [`BreadcrumbSeparator`].
