@@ -12,7 +12,7 @@ import { canPreview, framed, markSection, previewing } from "../preview";
 import { headerHeight, narrow, pageScroll, SWITCH_RISE } from "./screen";
 import { LargeTitle } from "./phone-app";
 import { ViewportSwitch } from "./phone";
-import { ExampleCode } from "./example-code";
+import { ExampleCode, type Source } from "./example-code";
 import { DISPLAY, site } from "./site";
 import { Kicker } from "./site-ui";
 import { Ground } from "./ground";
@@ -174,9 +174,10 @@ export function Demo(props: {
   row?: boolean;
   /**
    * The scene's source, `samples.<name>` of the page's file in `samples/`, which `website/scripts/samples.ts` writes
-   * from this very element: a new or changed example is followed by running it.
+   * from this very element, and its Rust from `tests/samples/`: a new or changed example is followed by writing its
+   * Rust there and running it.
    */
-  code?: string;
+  code?: Source;
   /**
    * What stands in for the scene's frame on the phone, where a frame around a card around a field would leave the
    * field no room. `"flush"`: the content is one panel (a Card, a list with an edge: `edge`) and becomes the group.
@@ -264,7 +265,7 @@ export function Demo(props: {
         {props.children}
       </View>
       <If when={code !== undefined}>
-        <ExampleCode text={code!} radius={inner} />
+        <ExampleCode source={code!} radius={inner} />
       </If>
       <If when={code === undefined && props.label}>
         <View

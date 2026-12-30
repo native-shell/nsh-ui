@@ -34,8 +34,15 @@ bun run site    # the whole Pages site into site/: the gallery's web build and t
 - the style registry (`registry/`) as `r/<name>.json`, listed in `r/registry.json`;
 - this page as `index.html`.
 
-The code under a component page's examples (`gallery/samples/`) is generated from the pages: run
-`bun scripts/samples.ts` after changing a `Demo` that has `code`. `bun run site` fails while it is out of date.
+The code under a component page's examples (`gallery/samples/`) is generated, in TSX and Rust. The TSX is taken from the
+pages. The Rust is written by hand in `tests/samples/<page>.rs`, a module per example, and `cargo test --test samples`
+fails unless it draws what the TSX does, at first and once hovered and pressed. After changing a `Demo` that has `code`:
+
+1. change its Rust in `tests/samples/` (typed styles and `theme()`, as a Rust app writes them);
+2. run `bun scripts/samples.ts`, which fails for an example without Rust;
+3. run `cargo test --test samples <page>`.
+
+`bun run site` and that test fail while the generated files are out of date.
 
 `SITE_BASE` sets the base (default `/`). `PUBLIC_SITE_URL` sets the origin used in the share links (default `https://ui.nsh.dev`).
 

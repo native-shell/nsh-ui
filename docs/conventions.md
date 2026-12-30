@@ -177,6 +177,8 @@ Every overlay follows these rules; [dialog.md](components/dialog.md) has the ful
    Rust), NSH gaps, Decisions.
 2. `src/components/<name>.rs`: the component and its `tokens!`.
 3. A gallery page: variants × sizes × states, in light and dark, with the component's tokens editable on the page.
+   Each example (`Demo` with `code`) has its Rust in `tests/samples/<name>.rs`, which must draw what its TSX does
+   ([website/README.md](../website/README.md)).
 4. Tests, in `tests/<component>.rs`: headless tests of behavior (press, disabled, controlled values, keys, accessibility roles and states, pointer and touch sizes, a scoped token
    reaching the look); the
    token table and `themes/default.json` agree with the code.

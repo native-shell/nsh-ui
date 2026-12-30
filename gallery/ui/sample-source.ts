@@ -1,9 +1,11 @@
 // The home page's sample as text (no NSH): `InviteCard` (`sample.tsx`) as the
-// site shows its source, imports left out. The two must stay the same code.
+// site shows its source, imports left out. The two must stay the same code,
+// as must the Rust and `tests/samples/home.rs`, which a test holds it to.
 
-export const INVITE_FILE = "invite-card.tsx";
+export const INVITE_FILE = { tsx: "invite-card.tsx", rust: "invite_card.rs" };
 
-export const INVITE_SOURCE = `
+export const INVITE_SOURCE = {
+  tsx: `
 export function InviteCard() {
   const email = signal("");
   return (
@@ -24,4 +26,37 @@ export function InviteCard() {
     </Card>
   );
 }
-`;
+`,
+  rust: `
+#[component]
+pub fn InviteCard() -> impl IntoElement {
+    let email = signal(String::new());
+    card()
+        .child(
+            card_header()
+                .child(card_title().child("Invite a teammate"))
+                .child(card_description().child("They join every project.")),
+        )
+        .child(
+            card_content().gap_2().child(label().child("Email")).child(
+                input()
+                    .placeholder("ada@northwind.dev")
+                    .accessibility_label("Email")
+                    .value(move || Some(email.get().into()))
+                    .on_change(move |value: &String| email.set(value.clone())),
+            ),
+        )
+        .child(
+            card_footer()
+                .justify_end()
+                .gap_2()
+                .child(button().variant(ButtonVariant::Outline).child("Cancel"))
+                .child(
+                    button()
+                        .disabled(move || !email.get().contains('@'))
+                        .child("Send invite"),
+                ),
+        )
+}
+`,
+};

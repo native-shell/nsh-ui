@@ -12,7 +12,7 @@ use std::{
 };
 
 use nsh_core::{
-    MountItem, NodeId, Size as Viewport,
+    MountItem, NodeId, Size as Viewport, ViewKind,
     element::{Component, NoEvent, Root, Scope},
     platform::Os,
     prelude::*,
@@ -27,7 +27,9 @@ pub(crate) struct Sample {
     pub(crate) root: fn() -> Root,
 }
 
-/// `C` where a sample stands: in a view across the window, with room.
+/// `C` where a sample stands: in the middle of a view across the window, as in
+/// the gallery's scenes (a stretched trigger places its popup by its content
+/// in Rust and by itself in TSX, whose slots have a view of their own).
 pub(crate) struct Stage<C>(PhantomData<C>);
 
 impl<C: Component<Props = ()>> Component for Stage<C> {
@@ -35,12 +37,17 @@ impl<C: Component<Props = ()>> Component for Stage<C> {
     type Event = NoEvent;
 
     fn view((): (), _: Scope<NoEvent>) -> impl IntoElement {
-        view().w_full().p_10().child(C::element(()))
+        view().w_full().items_center().p_10().child(C::element(()))
     }
 }
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+}
+
+/// A file of the repository.
+pub(crate) fn read(path: &str) -> String {
+    fs::read_to_string(root().join(path)).unwrap_or_else(|e| panic!("{path}: {e}"))
 }
 
 /// The pages with samples, as Rust modules are named.
@@ -54,34 +61,57 @@ pub(crate) fn pages() -> Vec<String> {
     out
 }
 
-/// The TSX samples of a page, by name, out of the module
-/// `website/scripts/samples.ts` writes: `  <name>: {`, then `    tsx: `
-/// and a template literal.
-fn tsx_samples(page: &str) -> Vec<(String, String)> {
-    let path =
-        root().join(format!("gallery/samples/{}.ts", page.replace('_', "-")));
-    let file = fs::read_to_string(&path).unwrap();
+/// An example as `website/scripts/samples.ts` writes it for the gallery.
+struct Shown {
+    name: String,
+    tsx: String,
+    rust: String,
+}
+
+/// The template literal after `label`, unescaped, and what follows it.
+fn literal<'a>(file: &'a str, label: &str) -> Option<(String, &'a str)> {
+    let rest = &file[file.find(label)? + label.len()..];
+    let mut code = String::new();
+    let mut chars = rest.char_indices();
+    while let Some((i, c)) = chars.next() {
+        match c {
+            '\\' => code.push(chars.next()?.1),
+            '`' => return Some((code, &rest[i + 1..])),
+            c => code.push(c),
+        }
+    }
+    None
+}
+
+/// The examples of a page: `  <name>: {`, then `tsx` and `rust`, each a
+/// template literal.
+fn shown(page: &str) -> Vec<Shown> {
+    let path = format!("gallery/samples/{}.ts", page.replace('_', "-"));
+    let file = read(&path);
     let mut out = Vec::new();
     let mut rest = file.as_str();
     while let Some(at) = rest.find(": {\n    tsx: `") {
         let name = rest[..at].rsplit(char::is_whitespace).next().unwrap();
-        rest = &rest[at + ": {\n    tsx: `".len()..];
-        let mut code = String::new();
-        let mut chars = rest.char_indices();
-        while let Some((i, c)) = chars.next() {
-            match c {
-                '\\' => code.push(chars.next().unwrap().1),
-                '`' => {
-                    rest = &rest[i + 1..];
-                    break;
-                }
-                c => code.push(c),
-            }
-        }
-        out.push((name.to_owned(), code));
+        let (tsx, after) = literal(&rest[at..], "    tsx: `").unwrap();
+        let (rust, after) = literal(after, "    rust: `").unwrap();
+        out.push(Shown {
+            name: name.to_owned(),
+            tsx,
+            rust,
+        });
+        rest = after;
     }
-    assert!(!out.is_empty(), "no samples in {}", path.display());
+    assert!(!out.is_empty(), "no samples in {path}");
     out
+}
+
+/// The module `name` of a page's Rust, as a file of its own.
+fn module(page: &str, name: &str) -> Option<String> {
+    let file = read(&format!("tests/samples/{page}.rs"));
+    let (_, rest) = file.split_once(&format!("\nmod {name} {{\n"))?;
+    let (body, _) = rest.split_once("\n}")?;
+    let lines = body.lines().map(|l| l.strip_prefix("    ").unwrap_or(l));
+    Some(lines.collect::<Vec<_>>().join("\n"))
 }
 
 /// A running sample and what its views were last given.
@@ -151,6 +181,14 @@ impl Running {
         let mut out = Vec::new();
         for node in self.app.screen().layout_nodes() {
             let depth = depths.get(&node.parent).copied().unwrap_or(0);
+            // TSX wraps what a slot prop is given in a bare view, which Rust has
+            // no need of: it draws nothing, and what it holds is compared.
+            let bare = node.kind == ViewKind::View
+                && given.get(&node.id).is_none_or(HashMap::is_empty);
+            if bare {
+                depths.insert(node.id, depth);
+                continue;
+            }
             depths.insert(node.id, depth + 1);
             let b = node.bounds;
             let mut line = format!(
@@ -163,7 +201,8 @@ impl Running {
                 b.size.height.0,
                 if node.hidden { " hidden" } else { "" },
             );
-            if let Some(given) = given.get(&node.id) {
+            // What is hidden draws nothing, whatever it was given.
+            if let Some(given) = given.get(&node.id).filter(|_| !node.hidden) {
                 for what in ["text", "drawing", "image", "style"] {
                     if let Some(value) = given.get(what) {
                         write!(line, " | {what}: {value}").unwrap();
@@ -214,12 +253,12 @@ const PRESSED: &[&str] = &[
 const EACH: usize = 4;
 
 /// The sample in both languages, or what differs.
-fn compare(
+pub(crate) fn compare(
     page: &str,
     sample: &Sample,
     tsx: &str,
-    now: SystemTime,
 ) -> Result<(), String> {
+    let now = SystemTime::now();
     let sets = vec![
         nsh_base::registry(),
         nsh_ui::registry(),
@@ -235,13 +274,18 @@ fn compare(
         .and_then(|s| s.split('(').next())
         .unwrap();
     let entry = dir.join(format!("{}.tsx", sample.name));
-    let code = tsx.replace("\"nsh-icon-lucide\"", "\"./lucide\"");
+    // Rust's `.truncate()` is these two; the class also clips and never wraps,
+    // which one line cut with an ellipsis shows nothing of.
+    let code = tsx
+        .replace("\"nsh-icon-lucide\"", "\"./lucide\"")
+        .replace("\"truncate", "\"line-clamp-1 text-ellipsis")
+        .replace(" truncate", " line-clamp-1 text-ellipsis");
     fs::write(dir.join("lucide.ts"), lucide()).unwrap();
     fs::write(
         &entry,
         format!(
             "import {{ mount as mountStage, View as Stage }} from \"nsh\";\n{code}\n\
-             mountStage(() => <Stage class=\"w-full p-10\"><{component} /></Stage>);\n"
+             mountStage(() => <Stage class=\"w-full items-center p-10\"><{component} /></Stage>);\n"
         ),
     )
     .unwrap();
@@ -253,7 +297,9 @@ fn compare(
         },
         now,
     );
-    let mut b = Running::start(EngineConfig::new((sample.root)()), now);
+    // In the default theme, as an app is built with it.
+    let rust = (sample.root)().tokens(nsh_base::tokens_of(None).unwrap());
+    let mut b = Running::start(EngineConfig::new(rust), now);
     let same = |a: &Running, b: &Running, when: &str| match difference(
         &a.picture(),
         &b.picture(),
@@ -325,23 +371,27 @@ fn lucide() -> String {
     .collect()
 }
 
-/// Fails with every sample of `page` that is missing or differs.
+/// Fails with every example of `page` that has no Rust, whose Rust draws
+/// something else than its TSX, or whose Rust the gallery shows out of date.
 pub(crate) fn check(page: &str, samples: &[Sample]) {
-    let shown = tsx_samples(page);
-    let now = SystemTime::now();
+    let shown = shown(page);
     let mut failed = Vec::new();
-    for (name, tsx) in &shown {
-        match samples.iter().find(|s| s.name == name) {
-            None => failed.push(format!("{name}: no Rust")),
-            Some(sample) => {
-                if let Err(e) = compare(page, sample, tsx, now) {
-                    failed.push(format!("{name}: {e}"));
-                }
-            }
+    for Shown { name, tsx, rust } in &shown {
+        let Some(sample) = samples.iter().find(|s| s.name == name) else {
+            failed.push(format!("{name}: no Rust"));
+            continue;
+        };
+        if let Err(e) = compare(page, sample, tsx) {
+            failed.push(format!("{name}: {e}"));
+        }
+        if module(page, name).as_ref() != Some(rust) {
+            failed.push(format!(
+                "{name}: gallery/samples/ is out of date: run `bun scripts/samples.ts` in website/"
+            ));
         }
     }
     for s in samples {
-        if !shown.iter().any(|(name, _)| name == s.name) {
+        if !shown.iter().any(|shown| shown.name == s.name) {
             failed.push(format!("{}: no such example", s.name));
         }
     }

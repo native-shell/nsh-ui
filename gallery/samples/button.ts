@@ -35,7 +35,9 @@ use nsh_ui::{ButtonVariant, ScopeTokens, button, theme_scope};
 pub fn ButtonSelected() -> impl IntoElement {
     let chosen = signal("Day");
     theme_scope()
-        .class("flex-row flex-wrap gap-2")
+        .flex_row()
+        .flex_wrap()
+        .gap_2()
         .tokens(
             ScopeTokens::new()
                 .set("button-secondary-selected", "var(--card)")
@@ -89,9 +91,13 @@ const VARIANTS: [(ButtonVariant, &str); 6] = [
 #[component]
 pub fn ButtonVariants() -> impl IntoElement {
     view()
-        .class("flex-row flex-wrap items-center gap-3")
+        .flex_row()
+        .flex_wrap()
+        .items_center()
+        .gap_3()
         .children(
-            VARIANTS.map(|(variant, label)| button().variant(variant).child(label)),
+            VARIANTS
+                .map(|(variant, label)| button().variant(variant).child(label)),
         )
 }`,
   },
@@ -131,10 +137,14 @@ use nsh_ui::{ButtonVariant, IconName, Size, button};
 
 #[component]
 pub fn ButtonSizes() -> impl IntoElement {
-    view().class("gap-4").children(
-        [Size::Xs, Size::Sm, Size::Md, Size::Lg].map(|size| {
+    view()
+        .gap_4()
+        .children([Size::Xs, Size::Sm, Size::Md, Size::Lg].map(|size| {
             view()
-                .class("flex-row flex-wrap items-center gap-3")
+                .flex_row()
+                .flex_wrap()
+                .items_center()
+                .gap_3()
                 .child(button().size(size).child("Continue"))
                 .child(
                     button()
@@ -158,8 +168,7 @@ pub fn ButtonSizes() -> impl IntoElement {
                         .icon(IconName::Plus)
                         .accessibility_label("Add"),
                 )
-        }),
-    )
+        }))
 }`,
   },
 
@@ -196,7 +205,8 @@ export function ButtonToolbar() {
     </View>
   );
 }`,
-    rust: `use nsh_core::prelude::*;
+    rust: `use nsh_base::theme;
+use nsh_core::{geometry::Axis, prelude::*};
 use nsh_ui::{ButtonVariant, IconName, Size, button, separator, tooltip};
 
 const TOOLS: [(IconName, &str); 2] =
@@ -205,7 +215,13 @@ const TOOLS: [(IconName, &str); 2] =
 #[component]
 pub fn ButtonToolbar() -> impl IntoElement {
     view()
-        .class("flex-row items-center gap-1 rounded-lg border border-border p-0.5")
+        .flex_row()
+        .items_center()
+        .gap_1()
+        .rounded_lg()
+        .border_1()
+        .border_color(move || theme().border)
+        .p_0p5()
         .children(TOOLS.map(|(icon, label)| {
             button()
                 .variant(ButtonVariant::Ghost)
@@ -217,8 +233,10 @@ pub fn ButtonToolbar() -> impl IntoElement {
         }))
         .child(
             separator()
-                .orientation(Orientation::Vertical)
-                .class("mx-1 h-5 self-center"),
+                .orientation(Axis::Vertical)
+                .mx_1()
+                .h_5()
+                .self_center(),
         )
         .child(
             button()
@@ -260,7 +278,10 @@ use nsh_ui::{ButtonVariant, Size, button};
 #[component]
 pub fn ButtonCustomIcons() -> impl IntoElement {
     view()
-        .class("flex-row flex-wrap items-center gap-3")
+        .flex_row()
+        .flex_wrap()
+        .items_center()
+        .gap_3()
         .children(
             [
                 (Lucide::Bold, "Bold"),
@@ -300,7 +321,10 @@ use nsh_ui::{ButtonVariant, IconName, button};
 #[component]
 pub fn ButtonIcons() -> impl IntoElement {
     view()
-        .class("flex-row flex-wrap items-center gap-3")
+        .flex_row()
+        .flex_wrap()
+        .items_center()
+        .gap_3()
         .child(
             button()
                 .variant(ButtonVariant::Outline)
@@ -329,7 +353,10 @@ use nsh_ui::{ButtonVariant, button};
 #[component]
 pub fn ButtonDisabled() -> impl IntoElement {
     view()
-        .class("flex-row flex-wrap items-center gap-3")
+        .flex_row()
+        .flex_wrap()
+        .items_center()
+        .gap_3()
         .child(button().variant(ButtonVariant::Outline).child("Discard"))
         .child(button().disabled(true).child("Save changes"))
 }`,
@@ -379,7 +406,11 @@ const VARIANTS: [(ButtonVariant, &str); 6] = [
 #[component]
 pub fn ButtonDisabledColors() -> impl IntoElement {
     theme_scope()
-        .class("w-full flex-row flex-wrap justify-center gap-2")
+        .w_full()
+        .flex_row()
+        .flex_wrap()
+        .justify_center()
+        .gap_2()
         .tokens(
             ScopeTokens::new()
                 .set("button-presentation-disabled", "1")
@@ -411,7 +442,9 @@ use nsh_ui::{ButtonShape, ButtonVariant, ScopeTokens, button, theme_scope};
 #[component]
 pub fn ButtonRound() -> impl IntoElement {
     theme_scope()
-        .class("flex-row flex-wrap gap-2")
+        .flex_row()
+        .flex_wrap()
+        .gap_2()
         .tokens(ScopeTokens::new().set("button-round-radius", "9999px"))
         .child(button().variant(ButtonVariant::Outline).child("Cancel"))
         .child(button().shape(ButtonShape::Round).child("Continue"))
@@ -432,20 +465,28 @@ export function ButtonInvalid() {
     </View>
   );
 }`,
-    rust: `use nsh_core::prelude::*;
+    rust: `use nsh_base::theme;
+use nsh_core::prelude::*;
 use nsh_ui::{ButtonVariant, button};
 
 #[component]
 pub fn ButtonInvalid() -> impl IntoElement {
     view()
-        .class("flex-row flex-wrap items-center gap-3")
+        .flex_row()
+        .flex_wrap()
+        .items_center()
+        .gap_3()
         .child(
             button()
                 .variant(ButtonVariant::Outline)
                 .invalid(true)
                 .child("Choose a file"),
         )
-        .child(text("A file is required.").class("text-sm text-destructive"))
+        .child(
+            text("A file is required.")
+                .text_sm()
+                .text_color(move || theme().destructive),
+        )
 }`,
   },
 
@@ -491,7 +532,8 @@ export function ButtonCard() {
     </Card>
   );
 }`,
-    rust: `use nsh_core::prelude::*;
+    rust: `use nsh_base::theme;
+use nsh_core::prelude::*;
 use nsh_ui::{
     ButtonVariant, IconName, button, card, card_content, card_description,
     card_footer, card_header, card_title,
@@ -500,7 +542,8 @@ use nsh_ui::{
 #[component]
 pub fn ButtonCard() -> impl IntoElement {
     card()
-        .class("w-full sm:max-w-[420px]")
+        .w_full()
+        .max_w(px(420.0))
         .child(
             card_header()
                 .child(card_title().child("Delete project"))
@@ -511,15 +554,22 @@ pub fn ButtonCard() -> impl IntoElement {
         )
         .child(
             card_content().child(
-                view().class("rounded-md bg-muted px-3 py-2").child(
-                    text("acme-web · 14 deployments · 2 domains")
-                        .class("text-sm text-muted-foreground"),
-                ),
+                view()
+                    .rounded_md()
+                    .bg(move || theme().muted)
+                    .px_3()
+                    .py_2()
+                    .child(
+                        text("acme-web · 14 deployments · 2 domains")
+                            .text_sm()
+                            .text_color(move || theme().muted_foreground),
+                    ),
             ),
         )
         .child(
             card_footer()
-                .class("justify-end gap-2")
+                .justify_end()
+                .gap_2()
                 .child(button().variant(ButtonVariant::Outline).child("Cancel"))
                 .child(
                     button()
@@ -570,12 +620,17 @@ pub fn ButtonLoading() -> impl IntoElement {
         set_timeout(Duration::from_secs(2), move || saving.set(false));
     };
     view()
-        .class("flex-row flex-wrap items-center gap-3")
+        .flex_row()
+        .flex_wrap()
+        .items_center()
+        .gap_3()
         .child(
             button()
                 .loading(move || saving.get())
                 .on_press(save)
-                .child(text(move || if saving.get() { "Saving…" } else { "Save" })),
+                .child(text(
+                    move || if saving.get() { "Saving…" } else { "Save" },
+                )),
         )
         .child(
             button()

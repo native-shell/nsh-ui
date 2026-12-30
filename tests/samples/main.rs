@@ -63,6 +63,7 @@ mod empty;
 mod field;
 mod file_upload;
 mod filter_chip;
+mod home;
 mod hover_card;
 mod icons;
 mod input;
@@ -164,5 +165,38 @@ fn every_page_is_here() {
     assert!(
         shown.is_empty(),
         "no `tests/samples/<page>.rs` for {shown:?}"
+    );
+}
+
+/// The home page's sample: its Rust draws what its TSX does, and is what the
+/// page shows (`gallery/ui/sample-source.ts`), which leaves the imports out.
+#[test]
+fn the_home_pages_sample() {
+    let sample = parity::Sample {
+        name: "inviteCard",
+        root: nsh_testing::windowed_root::<
+            parity::Stage<home::inviteCard::InviteCard>,
+        >,
+    };
+    let tsx = parity::read("gallery/ui/sample.tsx");
+    // What it passes on to the page, not the sample's.
+    let tsx = tsx.replace(
+        "export { INVITE_FILE, INVITE_SOURCE } from \"./sample-source\";",
+        "",
+    );
+    if let Err(e) = parity::compare("home", &sample, &tsx) {
+        panic!("{e}");
+    }
+
+    let source = parity::read("tests/samples/home.rs");
+    let body = &source
+        [source.find("    #[component]").unwrap()..source.rfind("\n}").unwrap()];
+    let body: Vec<&str> = body
+        .lines()
+        .map(|l| l.strip_prefix("    ").unwrap_or(l))
+        .collect();
+    assert!(
+        parity::read("gallery/ui/sample-source.ts").contains(&body.join("\n")),
+        "`INVITE_SOURCE.rust` is not `tests/samples/home.rs`"
     );
 }

@@ -2,7 +2,7 @@
 // button and the install command over a stage where a "New invoice" sheet
 // fills itself in and the theme moves on (ui/hero-demo.tsx), which a visitor
 // can take over at any point. Then three short sections, each one live demo:
-// a few tokens restyling a screen, a component's TSX beside it running, and
+// a few tokens restyling a screen, a component's source beside it running, and
 // the components as a compact list. The site's chrome keeps its own colors
 // (a page of the NSH family); everything shown running follows the theme.
 
@@ -14,6 +14,8 @@ import { Code } from "../ui/code";
 import { HeroDemo } from "../ui/hero-demo";
 import { Check, Copy, SiteGlyph } from "../ui/icons";
 import { INVITE_FILE, INVITE_SOURCE, InviteCard } from "../ui/sample";
+import { language } from "../ui/language";
+import { LanguageSwitch } from "../ui/language-switch";
 import { pageScroll } from "../ui/screen";
 import { DISPLAY, gutter, NSH_SITE, REPOSITORY, site, siteWidth } from "../ui/site";
 import { cardStyle, focusRing, ink, SiteButton } from "../ui/site-ui";
@@ -202,25 +204,28 @@ function CodeAndResult() {
       <PaneLabel>Source</PaneLabel>
       {split() ? (
         <View class="flex-1 px-5 py-5" style={{ backgroundColor: site().code.bg }}>
-          <Code text={INVITE_SOURCE} size={12} />
+          <Code text={INVITE_SOURCE[language()]} language={language()} size={12} />
         </View>
       ) : (
         <Scroll horizontal style={{ backgroundColor: site().code.bg }} contentClass="px-4 py-4">
-          <Code text={INVITE_SOURCE} size={phone() ? 11 : 12} />
+          <Code text={INVITE_SOURCE[language()]} language={language()} size={phone() ? 11 : 12} />
         </Scroll>
       )}
     </View>
   );
   return (
     <View>
-      <Heading title="Write it once." line="A component is a function in TSX. The card beside the file is that file, running: type an email and Send invite wakes up." />
+      <Heading title="Write it once." line="A component is a function, in TSX or Rust. The card beside the file is that component, running: type an email and Send invite wakes up." />
       <View class="overflow-hidden" style={cardStyle()}>
         {/* 44 inside its bottom edge (45 with it), so the lights and the name center on whole points. */}
         <View class="h-[45px] flex-row items-center px-4" style={{ backgroundColor: site().raised, borderBottomWidth: 1, borderColor: site().line }}>
           <Lights />
           <Text class="flex-1 text-center font-mono" style={{ color: site().muted, fontSize: 12, marginRight: 52 }}>
-            {INVITE_FILE}
+            {INVITE_FILE[language()]}
           </Text>
+          <View class="absolute right-2">
+            <LanguageSwitch />
+          </View>
         </View>
         <View class={split() ? "flex-row" : ""}>
           {code()}

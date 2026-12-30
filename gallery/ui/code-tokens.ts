@@ -1,6 +1,15 @@
-// The site's small TSX tokenizer (no NSH), so the gallery's `Code` and the
-// website color snippets alike: keywords, strings, tags, attributes, calls,
-// numbers, comments.
+// The site's small tokenizers of TSX and Rust (no NSH), so the gallery's `Code`
+// and the website color snippets alike: keywords, strings, tags, attributes,
+// calls, numbers, comments.
+
+/** What an example is written in. */
+export type Language = "tsx" | "rust";
+export const LANGUAGES: { id: Language; label: string }[] = [
+  { id: "tsx", label: "TSX" },
+  { id: "rust", label: "Rust" },
+];
+/** Where the site keeps the chosen one (`localStorage`), for the gallery and the home page. */
+export const LANGUAGE_KEY = "nsh-ui:language";
 
 export type Kind = "keyword" | "string" | "comment" | "fn" | "type" | "number" | "property" | "punct" | "plain";
 
@@ -13,14 +22,18 @@ const KEYWORDS = new Set([
 export interface State {
   /** `code` in braces or at the top, a tag's attributes (`open`, `close`), an element's `text`. */
   stack: ("code" | "open" | "close" | "text")[];
-  within?: "comment" | "template";
+  within?: "comment" | "template" | "string";
 }
 
 /** The state a snippet starts in. */
 export const start = (): State => ({ stack: ["code"] });
 
 /** The tokens of one line; `state` moves on to the next one's start. */
-export function tokenize(line: string, state: State): [Kind, string][] {
+export function tokenize(line: string, state: State, language: Language = "tsx"): [Kind, string][] {
+  return language === "rust" ? tokenizeRust(line, state) : tokenizeTsx(line, state);
+}
+
+function tokenizeTsx(line: string, state: State): [Kind, string][] {
   const out: [Kind, string][] = [];
   const { stack } = state;
   let i = 0;
@@ -97,6 +110,69 @@ export function tokenize(line: string, state: State): [Kind, string][] {
     } else {
       push("plain", rest[0]);
     }
+  }
+  return out;
+}
+
+const RUST_KEYWORDS = new Set([
+  "as", "async", "await", "break", "const", "continue", "crate", "else", "enum", "false", "fn", "for", "if", "impl", "in",
+  "let", "loop", "match", "mod", "move", "mut", "pub", "ref", "return", "self", "static", "struct", "super", "true", "type",
+  "use", "where", "while",
+]);
+
+/** What starts a line in Rust, tried in order: a kind and what it takes. A string left open goes on in the next line. */
+const RUST: [Kind | ((word: string, after: string) => Kind), RegExp][] = [
+  ["comment", /^\/\/.*/],
+  ["string", /^b?"(?:[^"\\]|\\.)*(?:"|\\?$)/],
+  // A character, not a lifetime.
+  ["string", /^b?'(?:[^'\\]|\\.[^']*)'/],
+  ["property", /^#!?\[[^\]]*\]/],
+  ["type", /^'[a-z_]\w*/],
+  ["number", /^\d[\d_]*(?:\.\d[\d_]*)?(?:[iuf](?:8|16|32|64|size))?/],
+  [
+    (word, after) =>
+      RUST_KEYWORDS.has(word) ? "keyword" : /^[A-Z]/.test(word) ? "type" : /^(?:!|::<|\()/.test(after) ? "fn" : "plain",
+    /^[A-Za-z_]\w*/,
+  ],
+  ["punct", /^[^\w\s"']/],
+];
+
+function tokenizeRust(line: string, state: State): [Kind, string][] {
+  const out: [Kind, string][] = [];
+  let i = 0;
+  let space = "";
+  const push = (kind: Kind, text: string) => {
+    const last = out[out.length - 1];
+    if (last && last[0] === kind) last[1] += space + text;
+    else out.push([kind, space + text]);
+    space = "";
+    i += text.length;
+  };
+  while (i < line.length) {
+    const rest = line.slice(i);
+    const gap = /^\s+/.exec(rest);
+    if (gap) {
+      space += gap[0];
+      i += gap[0].length;
+      continue;
+    }
+    if (state.within === "string") {
+      const end = /^(?:[^"\\]|\\.)*"/.exec(rest);
+      if (end) state.within = undefined;
+      push("string", end ? end[0] : rest);
+      continue;
+    }
+    let taken = false;
+    for (const [kind, pattern] of RUST) {
+      const m = pattern.exec(rest);
+      if (!m) continue;
+      const is = typeof kind === "string" ? kind : kind(m[0], rest.slice(m[0].length));
+      if (is === "string" && !/^b?(["']).*\1$/.test(m[0])) state.within = "string";
+      push(is, m[0]);
+      taken = true;
+      break;
+    }
+    if (!taken) push("plain", rest[0]);
   }
   return out;
 }

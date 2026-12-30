@@ -9,7 +9,7 @@ and leave the detail to the documents it points to.
 - `src/components/<name>.rs`: one component and its `tokens!`; `src/foundation/`: what the components share (press,
   focus, popups, menus, field, typography, motion); `src/theme/`: tokens, their tiers, theme files and `ThemeScope`.
 - `tests/`: headless tests, one binary per file: `<component>.rs` for a component, others for what the components
-  share (`theme_scope.rs`, `no_color_literals.rs`), and `api.rs`, `tokens.rs` and `skill.rs` for the whole library.
+  share (`theme_scope.rs`, `no_color_literals.rs`), `samples/` the Rust of the gallery's examples, and `api.rs`, `tokens.rs` and `skill.rs` for the whole library.
 - `themes/default.json`: every token at its default (generated); `registry/`: the styles and color themes an app can
   start from ([docs/tokens.md](docs/tokens.md) "Style registry").
 - `gallery/`: an NSH app showing every component (`pages/<name>.tsx`), with its browser tests in `gallery/tests/`.
@@ -108,6 +108,8 @@ unrelated cleanup.
   that `check_usage` misreads fails it.
 - A change to a component's look or behavior: the gallery's tests, `nsh test --target web` in `gallery/` (CI runs
   them on pull requests; on macOS, with `AR_wasm32_unknown_unknown=llvm-ar` and LLVM's `bin` on `PATH`).
+- A change to a gallery example (a `Demo` with `code`): its Rust in `tests/samples/<page>.rs`, then `bun scripts/samples.ts`
+  in `website/` and `cargo test --test samples <page>`, which fails unless both languages draw the same.
 - Screenshots: `gallery/tools/serve.mjs` serves the gallery's web build and `gallery/tools/shot.mjs` takes them; their
   first lines list the options.
 - `embed/` is not built by the commands above or by CI, which formats it (`cargo fmt --check --manifest-path

@@ -26,7 +26,24 @@ describe("an example's code", () => {
     await app.press("label:Copy the code");
     await app.waitFor("label:Copied");
     // The page's first example.
-    expect(app.clipboard()).toBe(samples.variants);
+    expect(app.clipboard()).toBe(samples.variants.tsx);
+  }, TIMEOUT);
+
+  test("shows in the chosen language, every example's at once", async () => {
+    await app.press("role:button[View Code] >> nth=0");
+    await app.waitFor("role:button[Rust]");
+    const shows = (words: string) => app.texts().some((t) => t.includes(words));
+    expect(shows("export function ButtonVariants")).toBe(true);
+    await app.press("role:button[Rust]");
+    await app.waitUntil(() => shows("pub fn ButtonVariants"));
+    expect(shows("export function ButtonVariants")).toBe(false);
+    await app.press("label:Copy the code");
+    await app.waitFor("label:Copied");
+    expect(app.clipboard()).toBe(samples.variants.rust);
+    // The examples still closed start in it too.
+    expect(shows("use nsh_ui::{ButtonVariant, IconName, Size, button};")).toBe(true);
+    await app.press("role:button[TSX]");
+    await app.waitUntil(() => shows("export function ButtonVariants"));
   }, TIMEOUT);
 });
 
@@ -60,6 +77,23 @@ describe("the tokenizer", () => {
     expect(out).toContain("fn:count");
     expect(out).toContain("plain:Delete it");
     expect(out.filter((t) => t === "type:Text").length).toBe(2);
+  });
+
+  const rust = (text: string) => {
+    const state = start();
+    return text.split("\n").flatMap((line) => tokenize(line, state, "rust").map(([kind, t]) => `${kind}:${t.trim()}`));
+  };
+
+  test("reads Rust: a macro and a call, a lifetime and a character, a string over two lines", () => {
+    const out = rust('fn a<\'a>(x: &\'a str) {\n    format!("{x}")\n        .find(\'"\'); // it\'s\n    text("one \\\n        two").gap_2()\n}');
+    expect(out).toContain("keyword:fn");
+    expect(out).toContain("type:'a");
+    expect(out).toContain("fn:format");
+    expect(out).toContain("string:'\"'");
+    expect(out).toContain("comment:// it's");
+    expect(out).toContain('string:"one \\');
+    expect(out).toContain('string:two"');
+    expect(out).toContain("fn:gap_2");
   });
 
   test("reads an attribute without a value as one, and code after a tag as code", () => {

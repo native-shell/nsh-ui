@@ -8,6 +8,7 @@ import '@fontsource-variable/geist-mono/wght.css';
 import '../styles/global.css';
 import '../styles/wall.css';
 import { presets, themeCss } from '../lib/theme-css';
+import { LANGUAGE_KEY } from '../../../gallery/ui/code-tokens';
 import { BASE, SITE_DESCRIPTION, SITE_TITLE } from '../lib/site';
 
 export interface Props {
@@ -45,7 +46,7 @@ const ogImage = new URL(`${BASE}og-image.png`, Astro.site).href;
     <meta name="twitter:image" content={ogImage} />
     <!-- Before first paint: the theme chosen on the site (shared with the
          gallery's pages and demos, `gallery/sync.ts`), on <html>. -->
-    <script is:inline define:vars={{ presetIds: presets.map((p) => p.id) }}>
+    <script is:inline define:vars={{ presetIds: presets.map((p) => p.id), languageKey: LANGUAGE_KEY }}>
       (function () {
         var root = document.documentElement, s = {};
         try { s = JSON.parse(localStorage.getItem('nsh-ui:theme') || '{}') || {}; } catch (e) {}
@@ -64,6 +65,8 @@ const ogImage = new URL(`${BASE}og-image.png`, Astro.site).href;
         apply();
         media.addEventListener('change', apply);
         window.__applyAppearance = apply;
+        // The language the code shows in, which the gallery keeps too (`gallery/ui/language.ts`).
+        try { if (localStorage.getItem(languageKey) === 'rust') root.dataset.language = 'rust'; } catch (e) {}
       })();
     </script>
     <style is:inline set:html={themeCss()}></style>

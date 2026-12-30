@@ -2,10 +2,11 @@
 // with the gallery's pages and demos on a `BroadcastChannel`, both ways, as
 // `gallery/sync.ts` does), the header's menus, the demos (their iframes,
 // posters, sizes, visibility and the keyboard rule), the token sliders, the
-// install command's copy button and the sections' reveal; the header's glass
+// install command's copy button, the source's language and the sections' reveal; the header's glass
 // over the hero; and the hero's light (`light.ts` through `backdrop.ts`), which
 // hands the pointer on to the hero's demo.
 
+import { LANGUAGE_KEY } from '../../../gallery/ui/code-tokens';
 import { startBackdrop } from './backdrop';
 import { placeDeck, startDeck } from './deck';
 import { makeLight } from './light';
@@ -323,6 +324,24 @@ function watchKnobs() {
 
 // ---------------------------------------------------------------- small things
 
+/** The switch over the source: its language, kept for the gallery's examples as well (`gallery/ui/language.ts`). */
+function watchLanguage() {
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-language-choice]');
+  const show = (language: string) => {
+    root.dataset.language = language;
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.languageChoice === language)));
+  };
+  show(root.dataset.language || 'tsx');
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      show(b.dataset.languageChoice!);
+      try {
+        localStorage.setItem(LANGUAGE_KEY, b.dataset.languageChoice!);
+      } catch {}
+    }),
+  );
+}
+
 function watchCopy() {
   document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => {
     const label = b.getAttribute('aria-label')!;
@@ -400,6 +419,7 @@ export function start() {
   watchDemos();
   watchKnobs();
   watchCopy();
+  watchLanguage();
   watchReveal();
   startDeck(theme.preset, (preset) => choose({ preset, choices: {} }));
   startWall(reduced);
