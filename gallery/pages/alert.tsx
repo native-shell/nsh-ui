@@ -107,14 +107,14 @@ export function AlertPage() {
               </AlertDescription>
             </Alert>
           </Demo>
-          <Demo code={samples.title} phone="backed" label="A title alone, too long for one line" class="items-stretch">
+          <Demo code={samples.titleAlone} phone="backed" label="A title alone, too long for one line" class="items-stretch">
             <Alert icon="info" role="none">
               <AlertTitle>
                 <Text>This project is read-only because its owner archived it</Text>
               </AlertTitle>
             </Alert>
           </Demo>
-          <Demo code={samples.description} phone="backed" label="A description alone" class="items-stretch">
+          <Demo code={samples.descriptionAlone} phone="backed" label="A description alone" class="items-stretch">
             <Alert icon="info" role="none">
               <AlertDescription>
                 <Text>Only members with the Admin role can change these settings.</Text>

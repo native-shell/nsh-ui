@@ -329,6 +329,8 @@ function samplesOf(page: string): Map<string, string> {
     };
     if (samples.has(name)) fail('two examples have this name');
     const title = pascal(page) + name[0].toUpperCase() + name.slice(1);
+    // Its own function would stand in for the component inside it.
+    if (imports.has(title)) fail(`its function would be \`${title}\`, which the page imports: name it otherwise`);
     let around: ts.Node = demo;
     while (around.parent !== file) around = around.parent;
     const owner = around as ts.FunctionDeclaration;

@@ -8,8 +8,8 @@ samples! {
     warning: AlertWarning,
     info: AlertInfo,
     noIcon: AlertNoIcon,
-    title: AlertTitle,
-    description: AlertDescription,
+    titleAlone: AlertTitleAlone,
+    descriptionAlone: AlertDescriptionAlone,
     paragraphs: AlertParagraphs,
     button: AlertButton,
     close: AlertClose,
@@ -165,33 +165,33 @@ mod noIcon {
     }
 }
 
-mod title {
+mod titleAlone {
     use nsh_core::prelude::*;
-    use nsh_ui::{IconName, alert};
+    use nsh_ui::{IconName, alert, alert_title};
 
     #[component]
-    pub fn AlertTitle() -> impl IntoElement {
+    pub fn AlertTitleAlone() -> impl IntoElement {
         alert()
             .icon(IconName::Info)
             .role(AccessibilityRole::None)
             .child(
-                nsh_ui::alert_title().child(
+                alert_title().child(
                     "This project is read-only because its owner archived it",
                 ),
             )
     }
 }
 
-mod description {
+mod descriptionAlone {
     use nsh_core::prelude::*;
-    use nsh_ui::{IconName, alert};
+    use nsh_ui::{IconName, alert, alert_description};
 
     #[component]
-    pub fn AlertDescription() -> impl IntoElement {
+    pub fn AlertDescriptionAlone() -> impl IntoElement {
         alert()
             .icon(IconName::Info)
             .role(AccessibilityRole::None)
-            .child(nsh_ui::alert_description().child(
+            .child(alert_description().child(
                 "Only members with the Admin role can change these settings.",
             ))
     }
