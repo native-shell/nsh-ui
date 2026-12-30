@@ -313,7 +313,11 @@ fn row_content(
         // the tree's background, and in a theme whose selected fill is a
         // solid color a line of it would cut the row. One fixed class for
         // all the row's lanes: a class per lane costs a deep tree's scroll.
-        let lanes = view().flex_row().flex_shrink_0();
+        let lanes = view()
+            .flex_row()
+            .flex_shrink_0()
+            .accessible(false)
+            .accessibility_elements_hidden(true);
         let lanes = if entry.depth > 0 {
             lanes.app_class(Some(LANES_CLASS.into()))
         } else {
@@ -368,31 +372,30 @@ fn row_content(
     }
 }
 
-/// One level's lane: as wide as a chevron and the gap after it, its guide
-/// (while `guides` holds) down the middle of the chevron's width, the
-/// row's whole height. Hidden from screen readers.
+/// One level's guide (while `guides` holds): a line the row's whole height,
+/// down the middle of a chevron's width, its margins making up the rest of
+/// the lane (a chevron and the gap after it). One view, not a box around a
+/// line: a deep tree's row has one for each level.
 fn lane(
     t: Theme,
     icon: impl Fn() -> Points + Copy + 'static,
     gap: impl Fn() -> Points + Copy + 'static,
     guides: Prop<bool>,
 ) -> View {
+    let line = move || t.length(BORDER_WIDTH);
+    let side = move || (icon() - line()) * 0.5;
     view()
-        .w(move || icon() + gap())
+        .w(line)
         .flex_shrink_0()
-        .flex_row()
-        .items_stretch()
-        .accessible(false)
-        .accessibility_elements_hidden(true)
-        .child(view().w(icon).flex_row().justify_center().child(
-            view().w(move || t.length(BORDER_WIDTH)).bg(move || {
-                if guides.get() {
-                    t.color(TREE_GUIDE)
-                } else {
-                    AdaptiveColor::TRANSPARENT
-                }
-            }),
-        ))
+        .ms(side)
+        .me(move || side() + gap())
+        .bg(move || {
+            if guides.get() {
+                t.color(TREE_GUIDE)
+            } else {
+                AdaptiveColor::TRANSPARENT
+            }
+        })
 }
 
 /// A folder's chevron: toward the label (`chevron-left` in a right-to-left
