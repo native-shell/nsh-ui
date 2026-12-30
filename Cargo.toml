@@ -1,7 +1,7 @@
 [package]
 name = "nsh-ui"
 description = "NSH's official UI library: styled components on nsh/base's behavior, restyled through design tokens, for TSX and Rust apps."
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 rust-version = "1.97"
 license = "Apache-2.0"

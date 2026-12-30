@@ -2508,7 +2508,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-ui"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "chrono",
  "log",
@@ -2519,7 +2519,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-ui-embed"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "nsh-base",
  "nsh-core",

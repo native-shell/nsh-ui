@@ -31,9 +31,9 @@ import { Button } from "nsh-ui";
 ```
 
 `nsh add` takes the newest release from [crates.io](https://crates.io/crates/nsh-ui), lists it in `nsh.json`
-`"dependencies"` with that version as its requirement (`"nsh-ui": "^0.2.0"`) and pins it, with its checksum,
+`"dependencies"` with that version as its requirement (`"nsh-ui": "^0.2.1"`) and pins it, with its checksum,
 in `nsh.lock`; `nsh update` moves it to the newest release the requirement accepts. In a Rust app (`nsh.json`
-`"rust"`), it also adds the crate to the app's `Cargo.toml` (`nsh-ui = "0.2.0"`); a Rust crate on its own
+`"rust"`), it also adds the crate to the app's `Cargo.toml` (`nsh-ui = "0.2.1"`); a Rust crate on its own
 depends on it as any crate (`nsh-ui = "0.2"`), and either `use nsh_ui::*`. An app's own crate requires
 nsh's crates by release (`nsh-core = "0.11"`), not by Git revision: the workspace `nsh` generates for the app takes the
 library's from crates.io, and a Git `nsh-core` beside them links two copies. A TSX app whose own Rust does not use the
@@ -51,15 +51,15 @@ cannot run such an app on the web.
 ## NSH versions
 
 Each NSH release line has a minor line of this library's releases of its own: NSH 0.11 has `0.2.x`, NSH 0.10
-`0.1.x`, and the next NSH line starts `0.3.0`. Each release is on crates.io and tagged `v<version>` (`v0.2.0`) in this
+`0.1.x`, and the next NSH line starts `0.3.0`. Each release is on crates.io and tagged `v<version>` (`v0.2.1`) in this
 repository. To take another than the newest:
 
 - the newest of a release line: a requirement, `nsh add nsh-ui@0.2` (`nsh.json` keeps `"0.2"`); a given
-  release: `nsh add nsh-ui@0.2.0`;
+  release: `nsh add nsh-ui@0.2.1`;
 - from this repository instead of crates.io: `nsh add github:native-shell/nsh-ui`, which takes the newest release
   tag (NSH counts a tag whose name is a version, with or without the `v`), lists it with its tag and requirement
-  (`{ "github": "native-shell/nsh-ui", "tag": "v0.2.0", "version": "^0.2.0" }`) and pins the tag's commit in
-  `nsh.lock`; `--tag v0.2.0` takes a given release;
+  (`{ "github": "native-shell/nsh-ui", "tag": "v0.2.1", "version": "^0.2.1" }`) and pins the tag's commit in
+  `nsh.lock`; `--tag v0.2.1` takes a given release;
 - the default branch, ahead of the newest release: `nsh add github:native-shell/nsh-ui --rev main`, which
   `nsh.json` keeps as the rev; `nsh.lock` pins the commit it resolved to;
 - a commit: `--rev <commit>`.
@@ -102,12 +102,12 @@ has the rest: where each file goes and what the skill covers.
 
 An MCP server serves the same references on demand, and does what a skill cannot: it checks code against the specs,
 adds the library to an app and makes theme files. Add it to the app's `.mcp.json` (Node 18 or later; no clone), pinned
-to the release the app uses (`#v0.2.0`), or the commit:
+to the release the app uses (`#v0.2.1`), or the commit:
 
 ```json
 {
   "mcpServers": {
-    "nsh-ui": { "command": "npx", "args": ["-y", "github:native-shell/nsh-ui#v0.2.0"] }
+    "nsh-ui": { "command": "npx", "args": ["-y", "github:native-shell/nsh-ui#v0.2.1"] }
   }
 }
 ```
@@ -145,7 +145,7 @@ every component in proportion, semantic tokens (`primary`, `border`) restyle a r
 view, for Rust components that wrap these); `class` and `style` reach a single instance. A token left unset derives from
 the tier below, so hover, press and focus states follow a changed color.
 
-Tokens reach past colors and sizes too (these are newer than `0.2.0`):
+Tokens reach past colors and sizes too (these came with `0.2.1`):
 
 - `icon-library` is the set the library's own icons come from: Lucide (the default), Tabler Icons, Phosphor or Remix
   Icon. The app's own icons come from the set it imports;
