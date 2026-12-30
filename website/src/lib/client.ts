@@ -329,7 +329,7 @@ function watchLanguage() {
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-language-choice]');
   const show = (language: string) => {
     root.dataset.language = language;
-    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.languageChoice === language)));
+    buttons.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.languageChoice === language)));
   };
   show(root.dataset.language || 'tsx');
   buttons.forEach((b) =>

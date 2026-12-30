@@ -31,10 +31,10 @@ describe("an example's code", () => {
 
   test("shows in the chosen language, every example's at once", async () => {
     await app.press("role:button[View Code] >> nth=0");
-    await app.waitFor("role:button[Rust]");
+    await app.waitFor("role:radio[Rust]");
     const shows = (words: string) => app.texts().some((t) => t.includes(words));
     expect(shows("export function ButtonVariants")).toBe(true);
-    await app.press("role:button[Rust]");
+    await app.press("role:radio[Rust]");
     await app.waitUntil(() => shows("pub fn ButtonVariants"));
     expect(shows("export function ButtonVariants")).toBe(false);
     await app.press("label:Copy the code");
@@ -42,7 +42,7 @@ describe("an example's code", () => {
     expect(app.clipboard()).toBe(samples.variants.rust);
     // The examples still closed start in it too.
     expect(shows("use nsh_ui::{ButtonVariant, IconName, Size, button};")).toBe(true);
-    await app.press("role:button[TSX]");
+    await app.press("role:radio[TSX]");
     await app.waitUntil(() => shows("export function ButtonVariants"));
   }, TIMEOUT);
 });

@@ -339,10 +339,7 @@ html.dark .tile__card i { background: var(--t-fill-dark); }
 /* The source in the chosen language (`data-language` on <html>, set before the first paint). */
 [data-in="rust"], :root[data-language="rust"] [data-in="tsx"] { display: none; }
 :root[data-language="rust"] [data-in="rust"] { display: block; }
-.languages { display: flex; gap: 2px; margin-left: auto; margin-right: -8px; }
-.languages button { height: 28px; padding: 0 10px; border: 0; border-radius: 7px; background: none; font: 500 12.5px var(--sans, inherit); color: var(--s-muted); cursor: pointer; }
-.languages button:hover { color: var(--s-ink); }
-.languages button[aria-pressed="true"] { background: var(--s-line); color: var(--s-ink); }
+.languages { margin-left: auto; margin-right: -10px; }
 .preview--grid { flex: 1; display: flex; align-items: center; }
 @media (max-width: 1011px) {
   .panel__split { flex-direction: column; }

@@ -1,25 +1,19 @@
 // The switch over a piece of code: the language it and every other shows in
 // (`language.ts`).
 
-import { ToggleGroup, ToggleGroupItem } from "nsh-ui";
 import { type Language, LANGUAGES } from "./code-tokens";
 import { chooseLanguage, language } from "./language";
+import { Segmented } from "./site-ui";
+
+const segments = LANGUAGES.map((l) => ({ value: l.id, label: l.label }));
 
 export function LanguageSwitch() {
   return (
-    <ToggleGroup
-      size="sm"
-      spacing={0.5}
-      value={[language()]}
-      onChange={(e) => e.value[0] && chooseLanguage(e.value[0] as Language)}
+    <Segmented
       accessibilityLabel="Language"
-    >
-      {LANGUAGES.map((l) => (
-        // The code's ground is close to the pressed fill: the words tell which it is as well.
-        <ToggleGroupItem value={l.id} labelClass={language() === l.id ? "" : "text-muted-foreground"}>
-          {l.label}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
+      segments={segments}
+      value={language()}
+      onChange={(v) => chooseLanguage(v as Language)}
+    />
   );
 }

@@ -97,8 +97,8 @@ const start = Object.fromEntries(knobs.map((k) => [k.name, k.start]));
             <div class="pane pane--source">
               <div class="pane__head">
                 {LANGUAGES.map(({ id }) => <span class="pane__file" data-in={id}>{INVITE_FILE[id]}</span>)}
-                <div class="languages" role="group" aria-label="Language">
-                  {LANGUAGES.map(({ id, label }) => <button type="button" data-language-choice={id} aria-pressed={String(id === 'tsx')}>{label}</button>)}
+                <div class="segmented segmented--text languages" role="radiogroup" aria-label="Language">
+                  {LANGUAGES.map(({ id, label }) => <button type="button" role="radio" data-language-choice={id} aria-checked={String(id === 'tsx')}>{label}</button>)}
                 </div>
               </div>
               {LANGUAGES.map(({ id }) => <pre class="code code--numbered" data-in={id}><code set:html={codeHtml(INVITE_SOURCE[id], id)}></code></pre>)}
