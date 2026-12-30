@@ -288,7 +288,7 @@ Sources cited below: NSH's [`docs/dev/api-naming.md`](https://github.com/longbri
 
 ## Versions
 
-- **V1. Within a release line (`0.2.x`) the public API only grows** (README). Breaking, and so not made within one:
+- **V1. Within a release line (`0.3.x`) the public API only grows** (README). Breaking, and so not made within one:
   - removing or renaming an export, a prop, an event, a method, a part (`<part>Class` / `<part>Style`), a slot, a
     `PropEnum` value or a token;
   - changing a type in a way that rejects what was accepted: narrowing a TSX type, any change of a Rust field's or

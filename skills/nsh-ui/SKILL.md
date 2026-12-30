@@ -22,13 +22,13 @@ below).
   with Rust nshm crates in `ext/`), Rust (`"rust"` and `"root"`). The library is one Rust crate that TSX imports as an
   nshm; components and props are the same in every mode.
 - **Install** (only when the user asked for the library): `nsh add nsh-ui`, which takes its newest release
-  from crates.io (`0.2.1`), lists it in `nsh.json` `"dependencies"` (`"nsh-ui": "^0.2.1"`) and pins it in
-  `nsh.lock`; in a Rust app (`"rust"`) it also adds `nsh-ui = "0.2.1"` to the crate's `Cargo.toml`, and a crate
-  on its own depends on `nsh-ui = "0.2"`. `nsh add nsh-ui@0.2.1` takes a given release; from GitHub,
+  from crates.io (`0.3.0`), lists it in `nsh.json` `"dependencies"` (`"nsh-ui": "^0.3.0"`) and pins it in
+  `nsh.lock`; in a Rust app (`"rust"`) it also adds `nsh-ui = "0.3.0"` to the crate's `Cargo.toml`, and a crate
+  on its own depends on `nsh-ui = "0.3"`. `nsh add nsh-ui@0.3.0` takes a given release; from GitHub,
   `nsh add github:native-shell/nsh-ui` takes the newest release tag, `--rev main` the default branch. Rust
-  code then `use nsh_ui::*`. It requires NSH 0.11.0 or a later 0.11.x (`nsh --version`); for an older NSH, add
+  code then `use nsh_ui::*`. It requires NSH 0.12.0 or a later 0.12.x (`nsh --version`); for an older NSH, add
   what its row in the README's [NSH versions](https://github.com/native-shell/nsh-ui#nsh-versions) names: the
-  release line (0.10: `nsh add nsh-ui@0.1`), or the commit with `--rev`
+  release line (0.11: `nsh add nsh-ui@0.2`, 0.10: `nsh add nsh-ui@0.1`), or the commit with `--rev`
   (0.9.0: `311180756a0d971617620b5c64c86b2e53e7554e`). Its components are Rust: the app's web build compiles them into
   its `nsh.wasm`, which needs Rust's `wasm32-unknown-unknown` target and LLVM's `clang` and `llvm-ar`, and a host
   whose web side loads only an app's JavaScript cannot run it on the web.
