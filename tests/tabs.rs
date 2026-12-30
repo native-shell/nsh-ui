@@ -9,8 +9,8 @@
 //! the focused tab closes, a refused value not kept, a held "×" and a held
 //! tab, the middle button closing, the indicator placed at once where it
 //! first shows, a tab the arrows reach scrolled into view, a picked tab
-//! going to the middle of a scrolling row, and a panel as a stop of Tab
-//! with its ring.
+//! going to the middle of a scrolling row, a panel as a stop of Tab with its
+//! ring, and the color of a panel's words.
 
 mod common;
 
@@ -20,6 +20,7 @@ use common::{bounds, css, fill, length, light, radius, size, start, start_rtl, s
 use nsh_core::{
     Checked, EventKind, EventPayload, MountItem, MouseButton, MouseEvent, NodeId,
     geometry::{Axis, Bounds, point},
+    platform::ColorScheme,
     prelude::*,
     tailwind::state,
 };
@@ -36,7 +37,9 @@ use nsh_ui::{
         TABS_OUTLINE_SELECTED_BORDER, TABS_OUTLINE_SELECTED_FOREGROUND, TABS_TRIGGER_FOREGROUND,
         TABS_TRIGGER_HOVER_FOREGROUND, TABS_TRIGGER_SELECTED,
     },
-    icon, tabs, tabs_close, tabs_content, tabs_list, tabs_trigger, theme_scope,
+    icon, tabs, tabs_close, tabs_content, tabs_list, tabs_trigger,
+    theme::semantic::FOREGROUND,
+    theme_scope,
 };
 
 /// Controlled tabs (the last one disabled) with a change counter, and
@@ -2615,5 +2618,48 @@ fn tabs_list_fill_leaves_other_variants_and_lists_alone() {
     for id in ["enclosed", "outline", "menu", "vertical"] {
         let width = size(&app, &format!("id:{id}")).0;
         assert!(width < 300.0, "{id} is {width} wide");
+    }
+}
+
+/// A panel's words are `foreground` in both appearances (not NSH's black),
+/// a scope's own included; the app's color goes over it, and inside a part
+/// that colors its text they keep that color. An icon and an `Item` in a
+/// panel take the nearest scope's `foreground`, not the panel's.
+#[test]
+fn a_panels_words_are_foreground_unless_colored() {
+    let (mut app, strokes) = common::start_tsx_dark("tests/tsx/tabs_content_colors.tsx");
+    let color = |app: &Headless, words: &str| {
+        let words = format!("text:{words}");
+        Some(app.screen().span_style(&words).unwrap().color.0)
+    };
+    for (scheme, foreground) in [
+        (ColorScheme::Dark, Some(common::dark(FOREGROUND).0)),
+        (ColorScheme::Light, light(FOREGROUND)),
+    ] {
+        app.set_environment("appearance", |e| e.color_scheme = scheme)
+            .unwrap();
+        for (words, expected) in [
+            ("On the page", foreground),
+            ("In a panel's panel", foreground),
+            ("In a colored View", foreground),
+            ("Around a colored View", css("#e11d48")),
+            ("By class", css("#e11d48")),
+            ("By style", css("#e11d48")),
+            ("By its Text", css("#e11d48")),
+            ("In a card", css("#2563eb")),
+            ("In a dialog", css("#0891b2")),
+            ("In a scope", css("#16a34a")),
+            ("In the inner scope", css("#7c3aed")),
+            ("An item in a scope in a panel", css("#16a34a")),
+        ] {
+            assert_eq!(color(&app, words), expected, "{words}, {scheme:?}");
+        }
+        for (id, expected) in [
+            ("id:panel-icon", foreground),
+            ("id:scope-icon", css("#16a34a")),
+        ] {
+            let icon = common::stroke(&app, &strokes, id);
+            assert_eq!(Some(icon.0), expected, "{id}, {scheme:?}");
+        }
     }
 }

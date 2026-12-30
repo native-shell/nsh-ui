@@ -55,6 +55,12 @@ Decisions 2.
   renders unselected and logs a warning in development builds.
 - **`TabsContent`** is a view of this library's, made only while its value is the selected one (a hidden panel
   holds nothing), with the `tabpanel` role.
+- **The panel's text color**: inside a library part that colors its text (a `Card`, a `Dialog`) the content keeps that
+  color; elsewhere the panel sets `foreground` (NSH's own text color, where nothing sets one, is black in both
+  appearances), as a class before the app's, so a color in the panel's `class` or `style`, or a child's own, goes over
+  it. Unlike a `Card`, the panel does not provide its color to the library's parts in it (no `provide_text_color()`):
+  icons, spinners and an `Item`'s words take `foreground` themselves, so in a `ThemeScope` inside the panel they are
+  the scope's. Nor do they follow a color in the panel's `class`: each takes a class of its own.
 
 ## API
 
@@ -154,7 +160,7 @@ warns). No events of its own: closing is the trigger's (`onClose`), where the ta
 | `value` | `value` | `string` | The tab it belongs to |
 | `accessibilityLabel` | `accessibility_label` | `string` | What screen readers call the panel, when its first heading does not name it (Accessibility) |
 | `children` | `.child(..)` | elements | Made while selected, released otherwise |
-| `class` / `style` | `class` / `style` | | The panel (`flex: 1`) |
+| `class` / `style` | `class` / `style` | | The panel (`flex: 1`), its text `foreground`, or the color of the library part around it (`class="text-muted-foreground"` sets another) |
 
 A panel is a stop of Tab after its list (not beside a `role="radiogroup"` list, where it is no tab panel): see
 Accessibility.
@@ -217,7 +223,8 @@ In classes (the list's `h-9` is `lg`):
   an underline (`after:`) `bg-foreground h-0.5` at `bottom-[-3px]`, on the list's bottom edge, fading in; vertical: no
   underline, the selected trigger filled `bg-accent` with a selected tab's text (`tabs-trigger-selected-foreground`, so a
   hovered tab, `foreground`, is never darker than the selected one) (Decisions 6). `gap-1` at `xs` and `sm`.
-- Content: `flex-1 outline-none`.
+- Content: `flex-1 outline-none`, its text `foreground` outside a library part that colors its text (shadcn's page sets
+  it on the body).
 
 ### Variants
 

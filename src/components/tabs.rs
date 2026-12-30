@@ -33,7 +33,10 @@ use crate::{
     foundation::{
         class::Classes,
         focus::focus_ring,
-        icon::{IconName, icon_size_token, icon_view, provide_icon_size, provide_text_color},
+        icon::{
+            IconName, icon_size_token, icon_view, provide_icon_size, provide_text_color,
+            text_color_here,
+        },
         labels::{self, Label},
         motion,
         press::{PressEvent, Reports, press_by},
@@ -1783,13 +1786,27 @@ pub fn TabsContent(props: TabsContentProps, _cx: Scope<NoEvent>) -> impl IntoEle
     // Beside a radio group it is no tab's panel.
     let radio = move || tabs.is_some_and(|c| c.radio.get());
     let t = theme();
+    // Inside a part that colors its text (a card, a dialog), the content
+    // keeps its color; elsewhere NSH's own text color is black in both
+    // appearances. No `provide_text_color()`: the content is a page of the
+    // app's, where a `ThemeScope` may stand between the panel and an icon
+    // or an `Item`, which take the nearest scope's `foreground` themselves.
+    let colored = text_color_here();
     view()
         // A stop of Tab after the list, as WAI-ARIA's tabs pattern has it: a
         // panel with nothing focusable in it (text, a chart) is still
         // reached, and read, from the keyboard. Its ring is the `ring` view
         // below.
         .focusable(move || !radio())
-        .app_class(Some(SharedString::from(PANEL_GROUP)))
+        .app_class(move || {
+            let c = Classes::new().push(PANEL_GROUP);
+            let c = if colored {
+                c
+            } else {
+                c.color("", "text", t.color(FOREGROUND))
+            };
+            Some(c.build())
+        })
         .role(move || {
             if radio() {
                 AccessibilityRole::None

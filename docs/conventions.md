@@ -98,7 +98,9 @@ Building them:
   a plain view black text in both appearances).
 - A component that shows the app's words and has no text color of its own (`Item`, `Empty`, `Progress`,
   `Pagination`) keeps the color of the library's part around it (`text_color_here()`), and elsewhere sets `foreground`
-  on its root, so the words show in the dark; the app's color goes over it.
+  on its root, so the words show in the dark; the app's color goes over it. `TabsContent` does the same but does not
+  provide its color: it holds a page of the app's, and an icon or an `Item` in a `ThemeScope` there keeps the scope's
+  `foreground`.
 - "As wide as its content" is `w-fit` (an internal `app_class`), never `align-self`, which would override the row's
   alignment around it.
 - In a horizontal field a control reads `Joined::in_row()` from its `field::join`: one that fills its parent's width
