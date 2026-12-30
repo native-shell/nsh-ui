@@ -19,7 +19,7 @@ function App() {
       <DatePicker
         value="2026-05-12"
         accessibilityLabel="View"
-        trigger={<View style={{ width: 40, height: 20 }} />}
+        trigger={<View testID="view" style={{ width: 40, height: 20 }} />}
       />
     </View>
   );

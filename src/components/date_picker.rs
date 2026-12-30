@@ -593,13 +593,16 @@ pub fn DatePicker(props: DatePickerProps, cx: Scope<DatePickerEvent>) -> impl In
     }
 
     root = if has_custom_trigger {
-        // The app's trigger: what a label's press focuses and the field's
-        // description describes.
-        root.trigger(props.trigger.place(move |trigger| {
-            trigger
+        // The app's trigger, in a view: what a label's press focuses and
+        // the field's description describes. Not on the slot itself: NSH
+        // 0.12.0 loses what two components give a slot passed on when a
+        // component (a `Button`) fills it (longbridge/nsh#9259).
+        root.trigger(
+            view()
                 .element_ref(&trigger_ref)
                 .accessibility_described_by_target(move || joined.described_by())
-        }))
+                .child(props.trigger.place(|trigger| trigger)),
+        )
     } else {
         root.trigger(field_trigger(
             props.clone(),
