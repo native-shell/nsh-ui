@@ -15,11 +15,11 @@ export interface Props {
 const { name } = Astro.props;
 const radii = [2, 4.5, 7];
 // The hero as the loop starts it: the draft's customer (`START_CUSTOMER`, so the
-// sheet is ready to send), two viewers, the first amount, the month before the send.
+// sheet is ready to send), one viewer, the first amount, the month before the send.
 const START_AMOUNT = 1200;
 const most = Math.max(...amounts);
 const at = START_AMOUNT / AMOUNT_MAX;
-const who = presence(2);
+const who = presence(1);
 ---
 
 {name === 'hero' && (
@@ -57,7 +57,7 @@ const who = presence(2);
     </div>
     <div class="p-float p-float--presence">
       <div class="ui ui-card p-card p-presence">
-        <span class="p-avatars">{viewers.slice(0, 2).map((v) => <img src={v.photo} alt="" />)}</span>
+        <span class="p-avatars">{viewers.slice(0, 1).map((v) => <img src={v.photo} alt="" />)}</span>
         <span class="p-lines"><b>{who.title}</b><small>{who.line}</small></span>
       </div>
     </div>

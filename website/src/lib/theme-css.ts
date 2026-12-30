@@ -39,7 +39,19 @@ const COLORS = [
   'accent-foreground', 'border', 'input', 'ring', 'destructive', 'success', 'card-border', 'input-background', 'input-border',
 ];
 /** The corners the drawings of the components have (`drawings.ts`), each a preset's own. */
-const CORNERS = ['card-radius', 'button-radius', 'input-radius', 'badge-radius', 'checkbox-radius', 'switch-radius'];
+const CORNERS = [
+  'card-radius', 'button-radius', 'input-radius', 'badge-radius', 'checkbox-radius', 'switch-radius', 'kbd-radius', 'toggle-radius',
+  'filter-chip-radius', 'file-upload-radius', 'tree-item-radius',
+];
+/** The components' own colors in those drawings, where a preset may give one that is not the seed's. */
+const PART_COLORS = [
+  'kbd', 'kbd-foreground', 'toggle-pressed', 'toggle-pressed-foreground', 'filter-chip-applied', 'filter-chip-applied-border',
+  'filter-chip-foreground', 'filter-chip-value-foreground', 'filter-chip-icon-foreground', 'radio-group-item', 'radio-group-item-border',
+  'radio-group-item-dot', 'stepper-indicator', 'stepper-indicator-border', 'stepper-indicator-foreground', 'stepper-current-indicator',
+  'stepper-current-indicator-foreground', 'stepper-connector', 'tree-item-selected', 'tree-item-selected-foreground', 'tree-guide',
+  'file-upload', 'file-upload-border', 'file-upload-icon-foreground', 'empty-media', 'empty-media-foreground', 'calendar-range',
+  'calendar-range-foreground', 'resizable-handle-thumb', 'resizable-handle-thumb-foreground', 'input-group-addon-foreground', 'toast-timer',
+];
 /** What the deck's cards (`data-look`) draw besides, so that each is the live card's twin in its theme: the two change places. */
 const LOOK_COLORS = [
   'tabs-list', 'tabs-list-border', 'tabs-trigger-foreground', 'tabs-trigger-selected', 'tabs-trigger-selected-foreground',
@@ -143,6 +155,9 @@ function posterVars(look: ThemeFile | null, scheme: Scheme): Vars {
   };
 }
 
+const partVars = (file: ThemeFile | null, scheme: Scheme): Vars =>
+  Object.fromEntries(PART_COLORS.map((name) => [`--ui-${name}`, resolve(file, scheme, name)]));
+
 /** The look's corners. Its other seeds are left out: the demos wear every preset at one size (`evenMeasures`) but for the hero's spacing (`sheetVars`), and so do their posters. */
 function cornerVars(file: ThemeFile | null, names = CORNERS): Vars {
   const radius = file?.cssVars.theme?.radius;
@@ -176,6 +191,7 @@ export function lookVars(made: Made, scheme: Scheme): { page: Vars; tile: Vars }
       ...cornerVars(file),
       ...heroVars(file),
       ...posterVars(file, scheme),
+      ...partVars(file, scheme),
       // The presets with the visitor's edits, as the demo goes through them.
       ...sheetVars(file, looks.map((l) => madeFile({ ...made, preset: l.id, choices: {} }))),
     },
@@ -200,8 +216,8 @@ export function themeCss(): string {
     const darkSel = p.id === 'neutral' ? 'html.dark' : `html.dark[data-preset="${p.id}"]`;
     // `data-look`: a part of the page in this preset's colors, whatever the page's is (the deck of cards).
     rules.push(block(`${sel},[data-look="${p.id}"]`, libraryVars('light', p.file)));
-    rules.push(block(sel, { ...cornerVars(p.file), ...heroVars(p.file), ...sheetVars(p.file), ...posterVars(p.file, 'light') }));
-    rules.push(block(darkSel, posterVars(p.file, 'dark')));
+    rules.push(block(sel, { ...cornerVars(p.file), ...heroVars(p.file), ...sheetVars(p.file), ...posterVars(p.file, 'light'), ...partVars(p.file, 'light') }));
+    rules.push(block(darkSel, { ...posterVars(p.file, 'dark'), ...partVars(p.file, 'dark') }));
     // Its corners from the radius around it, the page's slider's, as the live card takes them.
     const { '--ui-radius': _, ...corners } = cornerVars(p.file, [...CORNERS, ...LOOK_CORNERS]);
     rules.push(block(`[data-look="${p.id}"]`, { ...corners, ...libraryVars('light', p.file, LOOK_COLORS) }));
