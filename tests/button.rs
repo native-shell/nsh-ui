@@ -880,7 +880,10 @@ fn a_button_wrapped_in_a_trigger_slot_announces_its_popup() {
             .accessibility(Some(&format!("id:wrap-{name}")))
             .unwrap()
             .unwrap();
-        assert_eq!(wrapper.role, None, "{name}'s wrapper has no role");
+        // Since NSH 0.12 the slot's role is on the app's element: the date
+        // picker's trigger is a combobox.
+        let role = (name == "Date").then_some(AccessibilityRole::Combobox);
+        assert_eq!(wrapper.role, role, "{name}'s wrapper");
         app.press(&format!("role:button[{name}]")).unwrap();
         app.run_for(std::time::Duration::from_millis(300)).unwrap();
         assert_eq!(state(&app).expanded, Some(true), "{name} opened");

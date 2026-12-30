@@ -2,14 +2,14 @@
 //!
 //! An overlay (`Popover`, `Dialog`, `DropdownMenu`, ...) places the app's
 //! `trigger` in a slot. Since NSH 0.12 the slot's press listener is on the
-//! app's element itself, a pressable too, and hears a press before it. A
-//! library `Button` that the app wraps in a view takes the press itself:
-//! the slot's element never gets it. So the overlay provides its toggle and
-//! its open state to the slot's content ([`provide`]); a `Button` there
-//! runs the toggle after its own press and is lit while the overlay is open. The `Button` also announces the
-//! trigger's state (has a popup, expanded while open), as the slot's view
-//! does on its element: the same node when the `Button` is that element,
-//! and still the `Button` when the app wraps it in a view. The library's
+//! app's element itself, a pressable too. A library `Button` that the app
+//! wraps in a view takes the press itself: the slot's element never gets
+//! it. So the overlay provides its toggle and its open state to the slot's
+//! content ([`provide`]); a `Button` there runs the toggle after its own
+//! press and is lit while the overlay is open. The `Button` also announces
+//! the trigger's state (has a popup, expanded while open), as the slot does
+//! on its element: the same node when the `Button` is that element, and
+//! still the `Button` when the app wraps it in a view. The library's
 //! other pressables made to be a trigger do the same (`InputGroupButton`,
 //! `FilterChip`, `Toggle`, `BreadcrumbLink`); an item of a set (a
 //! `ToggleGroupItem`, a `TabsTrigger`), whose press is the set's, does not.
@@ -30,7 +30,7 @@ use nsh_core::{prelude::*, time::Instant};
 const ONE_PRESS: Duration = Duration::from_millis(50);
 
 /// Lets through the first of the presses that are one ([`ONE_PRESS`]):
-/// the slot's view's and the `Button`'s.
+/// the slot's and the `Button`'s.
 #[derive(Clone, Copy)]
 pub(crate) struct OnePress(Signal<Option<Instant>>);
 

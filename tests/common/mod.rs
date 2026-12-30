@@ -101,8 +101,27 @@ pub fn start_tsx_rtl(entry: &str) -> Headless {
     app
 }
 
-/// Where `selector` is.
+/// The node `selector` names. A `view:<id>` is taken as it is: since NSH
+/// 0.12 a selector does not find a view its transform takes out of sight.
+fn node_of(app: &Headless, selector: &str) -> NodeId {
+    match selector.strip_prefix("view:").map(str::parse) {
+        Some(Ok(id)) => id,
+        _ => app.screen().id(selector).unwrap(),
+    }
+}
+
+/// Where `selector` is laid out.
 pub fn bounds(app: &Headless, selector: &str) -> nsh_core::geometry::Bounds<Points> {
+    if selector.starts_with("view:") {
+        let id = node_of(app, selector);
+        return app
+            .screen()
+            .layout_nodes()
+            .iter()
+            .find(|n| n.id == id)
+            .unwrap_or_else(|| panic!("no {selector}"))
+            .bounds;
+    }
     app.screen()
         .layout(selector)
         .unwrap()
@@ -176,7 +195,7 @@ pub fn start_styled<C: Component<Props = ()>>(desktop: bool) -> (Headless, Style
 
 /// The style the host last got for `selector`.
 pub fn style(app: &Headless, styles: &Styles, selector: &str) -> ViewStyle {
-    let id = app.screen().id(selector).unwrap();
+    let id = node_of(app, selector);
     styles
         .lock()
         .unwrap()
@@ -399,7 +418,7 @@ pub fn ringed_button(app: &Headless, styles: &Styles) -> Option<String> {
 
 /// The parent of the node `selector` names.
 pub fn parent_of(app: &Headless, selector: &str) -> NodeId {
-    let id = app.screen().id(selector).unwrap();
+    let id = node_of(app, selector);
     app.screen()
         .layout_nodes()
         .iter()

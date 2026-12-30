@@ -571,7 +571,7 @@ fn from_tsx_a_link_opens_the_overlay_it_is_the_trigger_of() {
     app.hover("id:focus").unwrap();
     settle(&mut app);
     assert!(app.shows("Themes"));
-    assert!(app.shows("log true:triggerPress press"), "once");
+    assert!(app.shows("log press true:triggerPress"), "once");
     assert_eq!(state(&app, "id:menu"), (true, Some(true)));
     assert_eq!(
         color(&app, "text:Components"),
@@ -600,6 +600,9 @@ fn from_tsx_a_link_with_a_place_goes_there_and_opens_its_overlay() {
     let mut app = common::start_tsx("tests/tsx/breadcrumb_trigger.tsx", true);
     let settle = |app: &mut Headless| app.run_for(Duration::from_millis(400)).unwrap();
     assert!(app.screen().matches("role:link[Docs]").unwrap());
+    // The slot's state is on the link itself.
+    let state = app.screen().accessibility_state("id:goes").unwrap();
+    assert_eq!((state.has_popup, state.expanded), (true, Some(false)));
     app.press("id:goes").unwrap();
     settle(&mut app);
     assert!(app.shows("About the docs"));

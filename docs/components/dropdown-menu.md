@@ -715,8 +715,8 @@ dropdown_menu()
    `currentColor` take; one after the label, in the row's text color. An icon after the label is not muted, as a
    `[&_svg]` rule would make it: it reads as part of the end (a badge's, a mark's) more often than as decoration.
 7. **String children** (Button's G0, fixed in NSH 0.7.2).
-8. **A pressable in the trigger slot takes the press** (Popover's NSH gap 7): the library keeps the open state
-   (`nsh/base`'s menu is controlled) and a library `Button` as the trigger (or another of the library's that gap
+8. **A pressable in the trigger slot took the press** (resolved by NSH 0.12, Popover's NSH gap 7). The library still
+   keeps the open state (`nsh/base`'s menu is controlled) and a library `Button` as the trigger (or another of the library's that gap
    lists) opens it through `foundation::trigger`; the items are drawn under a component of their own that ends the
    context. A TSX test guards it.
 9. **A submenu keeps no margin from the window's edges**: `nsh/base`'s `Submenu` takes no `margin` (its popup is placed

@@ -403,8 +403,21 @@ fn an_open_popovers_button_trigger_is_lit() {
     assert_ne!(open, rest);
 }
 
-/// From TSX, a library `Button` as the trigger (it takes the press before
-/// the trigger slot's view) opens and closes it, lit while open; a button
+/// From TSX, a pressable of the app's own as the trigger: a press runs its
+/// `onPress` and opens the popover, once each; the next closes it.
+#[test]
+fn from_tsx_the_apps_own_pressable_opens_and_closes_it() {
+    let mut app = common::start_tsx("tests/tsx/popover.tsx", true);
+    for (press, open) in [(1, true), (2, false)] {
+        app.press("id:own").unwrap();
+        app.run_for(Duration::from_millis(400)).unwrap();
+        assert_eq!(app.shows("From the app's own"), open, "press {press}");
+        assert!(app.shows(&format!("Pressed {press}")));
+    }
+}
+
+/// From TSX, a library `Button` as the trigger (which takes presses of its
+/// own) opens and closes it, lit while open; a button
 /// in it is not its trigger; a plain view as the trigger still works.
 #[test]
 fn from_tsx_a_button_trigger_opens_and_closes_it() {

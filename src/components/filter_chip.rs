@@ -155,9 +155,9 @@ pub fn FilterChip(props: FilterChipProps, cx: Scope<FilterChipEvent>) -> impl In
     let font_size = move || t.length(font_size_token(size()));
     let icon_side = move || t.length(icon_size_token(size()));
 
-    // An overlay's trigger: the chip's press stops at its button, not at
-    // the slot's view, so it opens the overlay from here
-    // (`foundation::trigger`), and is lit while it is open.
+    // An overlay's trigger: the chip's press stops at its button, so it
+    // opens the overlay from here (`foundation::trigger`), and is lit
+    // while it is open.
     let trigger = trigger::current();
     let in_slot = trigger.is_some();
     let popup = trigger.clone();

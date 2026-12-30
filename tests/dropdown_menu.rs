@@ -1140,8 +1140,8 @@ fn a_triggers_tooltip_stays_out_of_its_open_menu() {
     assert!(!app.shows("Profile"), "the first Escape closes the menu");
 }
 
-/// From TSX, a library `Button` as the trigger (it takes the press before
-/// the trigger slot's view) opens and closes it; an item closes it.
+/// From TSX, a library `Button` as the trigger (which takes presses of its
+/// own) opens and closes it; an item closes it.
 #[test]
 fn from_tsx_a_button_trigger_opens_and_closes_it() {
     let mut app = common::start_tsx("tests/tsx/dropdown_menu.tsx", true);

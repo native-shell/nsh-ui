@@ -548,9 +548,8 @@ date_picker()
    ★ Verified: a headless test changes a token while the popup is open and the popup, a day and a segment follow
    it (`tests/date_picker.rs`); no fallback needed.
 3. **No `onPosition`**: no slide toward the field and a centered zoom origin, as `Select` (Tooltip's gap 3).
-4. **The app's pressable as `trigger`** takes the press (Popover's NSH gaps 7): handled for this library's `Button`
-   and the others that gap lists by `foundation::trigger` with the open state the library holds; an app's own
-   pressable is not covered.
+4. **The app's pressable as `trigger`** took the press (resolved by NSH 0.12, Popover's NSH gaps 7). This library's
+   `Button` and the others that gap lists open it through `foundation::trigger` too, wrapped in a view or not.
 5. **The time field's focus is inside it**: `nsh/base`'s time field keeps a native text field behind the segments,
    which takes the focus; the field look's focus states are drawn on `focus-within:` of the time field's view, not
    `focus-visible:`. ★ Verified: a headless test focuses the time field and its view takes the focus edge and the

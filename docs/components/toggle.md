@@ -84,8 +84,8 @@ library draws the press feedback).
 | `onPress(e)` | `ToggleEvent::Press(PressEvent)`; `.on_press(move \|e: &PressEvent\| ..)` | Pressed, after each `onChange`, with [Button](button.md)'s `PressEvent` (`clickCount`, `pointerType`: `null` from the keyboard, ...). For what a press does besides the value (a toolbar's toggle pressed again) |
 | `onFocus` / `onBlur` | `ToggleEvent::Focus` / `Blur`; `.on_focus(..)` / `.on_blur(..)` | It took the keyboard focus (Tab, or an arrow in its group or toolbar) / lost it |
 
-As the `trigger` of an overlay (`Popover`, `DropdownMenu`, `Dialog`, ...) a press does both: it opens or closes the
-overlay (`onOpenChange`) and asks for the next value (`onChange`, then `onPress`), as a toggle composed with a popover's trigger does
+As the `trigger` of an overlay (`Popover`, `DropdownMenu`, `Dialog`, ...) a press does both: it asks for the next
+value (`onChange`, then `onPress`) and opens or closes the overlay, as a toggle composed with a popover's trigger does
 elsewhere. The value stays the app's: closing the overlay by Escape or a press outside does not change it. For a
 toggle that shows whether its overlay is open, pass the overlay's open state as `pressed`; `onChange` is not needed,
 as the press already asks the overlay to open:
@@ -271,8 +271,8 @@ toggle()
    bindings on `pressed`.
 2. **Font weight and cursor are read once** (Button's G2).
 3. **String children** (Button's G0).
-4. **`nsh/base`'s `Toggle` takes no `hasPopup` or `expanded`**, and an overlay's own state does not reach a toggle in
-   its `trigger` slot ([Popover](popover.md)'s NSH gaps 7). As a trigger the root is therefore `nsh/base`'s `Button`,
+4. **`nsh/base`'s `Toggle` takes no `hasPopup` or `expanded`.** Since NSH 0.12 an overlay's own state reaches its
+   `trigger` slot's element ([Popover](popover.md)'s NSH gaps 7), but not a toggle the app wraps in a view. As a trigger the root is therefore `nsh/base`'s `Button`,
    whose `accessibilityState` carries the three states (`pressed`, `hasPopup`, `expanded`): the same `button` role,
    presses, keys and disabled state. One thing differs: in a `Toolbar` or a `ToggleGroup`, a pressed toggle that is a
    trigger is not the item Tab enters the bar at. The two props on `nsh/base`'s `Toggle` would keep it the root.

@@ -11,6 +11,7 @@ mod common;
 use std::{
     collections::HashSet,
     sync::{Arc, Mutex},
+    time::Duration,
 };
 
 use common::{css, dark, light, start, start_dark, start_rtl, start_tsx};
@@ -151,6 +152,13 @@ fn assert_over(app: &Headless, words: &str, rtl: bool) {
     assert_eq!(c.origin.x.0, start, "{words}");
 }
 
+/// Half a sweep on (`shimmer-duration` is 2000 ms): each band is over the
+/// middle of its words. Before its sweep it is off them, where no selector
+/// finds the copy in it.
+fn mid_sweep(app: &mut Headless) {
+    app.run_for(Duration::from_millis(1000)).unwrap();
+}
+
 /// Whether the highlight's copy of `words` shows.
 fn copy_shows(app: &Headless, words: &str) -> bool {
     text_bounds(app, words, 1).is_some()
@@ -158,7 +166,8 @@ fn copy_shows(app: &Headless, words: &str) -> bool {
 
 #[test]
 fn the_highlights_copy_lies_over_the_words() {
-    let app = start::<Words>(true);
+    let mut app = start::<Words>(true);
+    mid_sweep(&mut app);
     assert_eq!(app.screen().count(&format!("text:{WORDS}")), Ok(2));
     assert_over(&app, WORDS, false);
     // Wrapped the same way in a narrow column: as many lines, as tall.
@@ -170,7 +179,8 @@ fn the_highlights_copy_lies_over_the_words() {
 /// column a fraction of a point from the edge, they wrap alike.
 #[test]
 fn the_roots_type_reaches_both() {
-    let app = start::<Words>(true);
+    let mut app = start::<Words>(true);
+    mid_sweep(&mut app);
     let style = |n: usize| {
         app.screen()
             .span_style(&format!("text:{TYPED} >> nth={n}"))
@@ -205,7 +215,8 @@ fn no_words_or_no_band_run_no_loop() {
 /// `shimmer-highlight-foreground`; a scope's colors reach both.
 #[test]
 fn its_colors_are_its_tokens_and_a_scope_reaches_them() {
-    let (app, _) = start_dark::<Words>();
+    let (mut app, _) = start_dark::<Words>();
+    mid_sweep(&mut app);
     let color = |selector: &str| app.screen().span_style(selector).unwrap().color;
     assert_eq!(
         color(&format!("text:{WORDS} >> nth=0")),
@@ -240,7 +251,8 @@ fn the_words_follow_the_appearance() {
 /// copy keeps its own.
 #[test]
 fn a_class_color_goes_over_the_words_only() {
-    let (app, _) = start_dark::<Words>();
+    let (mut app, _) = start_dark::<Words>();
+    mid_sweep(&mut app);
     let color = |n: usize| {
         app.screen()
             .span_style(&format!("text:Red >> nth={n}"))
@@ -276,6 +288,7 @@ fn screen_readers_hear_the_words_once() {
         }
     });
     app.first_render().unwrap();
+    mid_sweep(&mut app);
     let id = |n: usize| {
         app.screen()
             .id(&format!("text:{WORDS} >> nth={n}"))
@@ -421,6 +434,7 @@ fn it_is_still_with_its_token_at_0() {
 fn it_is_still_with_reduced_motion_and_follows_the_setting() {
     let (mut app, runs) = start_on::<Words>(Os::MacOs, false);
     let before = runs.lock().unwrap().stops;
+    mid_sweep(&mut app);
     assert!(copy_shows(&app, WORDS));
     app.set_environment("reduce motion", |e| e.reduce_motion = true)
         .unwrap();
@@ -430,6 +444,7 @@ fn it_is_still_with_reduced_motion_and_follows_the_setting() {
     app.set_environment("motion again", |e| e.reduce_motion = false)
         .unwrap();
     assert_eq!(started(&runs).len(), 2 * COUNT);
+    mid_sweep(&mut app);
     assert!(copy_shows(&app, WORDS));
 }
 
@@ -438,6 +453,8 @@ fn it_is_still_with_reduced_motion_and_follows_the_setting() {
 #[test]
 fn it_stops_while_the_app_is_out_of_sight() {
     let (mut app, runs) = start_on::<Words>(Os::MacOs, false);
+    mid_sweep(&mut app);
+    assert!(copy_shows(&app, WORDS));
     let before = runs.lock().unwrap().stops;
     app.set_environment("behind", |e| e.lifecycle = Lifecycle::Inactive)
         .unwrap();
@@ -458,12 +475,15 @@ fn it_stops_while_the_app_is_out_of_sight() {
 #[test]
 fn the_app_pauses_the_loops_and_lets_them_go_on() {
     let (mut app, runs) = start_on::<Words>(Os::MacOs, false);
+    mid_sweep(&mut app);
+    assert!(copy_shows(&app, WORDS));
     let before = runs.lock().unwrap().stops;
     app.press("id:hide").unwrap();
     assert_eq!(runs.lock().unwrap().stops - before, COUNT);
     assert!(!copy_shows(&app, WORDS), "the words alone");
     app.press("id:hide").unwrap();
     assert_eq!(started(&runs).len(), 2 * COUNT);
+    mid_sweep(&mut app);
     assert!(copy_shows(&app, WORDS));
 }
 
@@ -473,6 +493,7 @@ fn the_app_pauses_the_loops_and_lets_them_go_on() {
 fn new_words_shimmer_too() {
     let (mut app, runs) = start_on::<Changing>(Os::MacOs, false);
     app.press("id:next").unwrap();
+    mid_sweep(&mut app);
     let words = "Searching twelve sources…";
     assert_over(&app, words, false);
     let width = words_bounds(&app, words).size.width.0;
@@ -482,7 +503,8 @@ fn new_words_shimmer_too() {
 /// In a right-to-left layout the copy lies over the words too.
 #[test]
 fn it_lies_over_its_words_right_to_left() {
-    let app = start_rtl::<Words>();
+    let mut app = start_rtl::<Words>();
+    mid_sweep(&mut app);
     assert_over(&app, WORDS, true);
     assert_over(&app, LONG, true);
 }
@@ -492,11 +514,13 @@ fn it_lies_over_its_words_right_to_left() {
 #[test]
 fn a_tsx_string_child_is_its_words() {
     let mut app = start_tsx("tests/tsx/shimmer.tsx", true);
+    mid_sweep(&mut app);
     for words in ["Generating…", "Thinking…"] {
         assert_eq!(app.screen().count(&format!("text:{words}")), Ok(2));
         assert_over(&app, words, false);
     }
     app.press("id:next").unwrap();
     assert_eq!(app.screen().count("text:Thinking…"), Ok(0));
+    mid_sweep(&mut app);
     assert_over(&app, "Searching 4 sources…", false);
 }

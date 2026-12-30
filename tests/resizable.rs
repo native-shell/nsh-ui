@@ -308,12 +308,7 @@ fn Plain() -> impl IntoElement {
 /// The opacity and the length along the line (its `scale-y` of the laid
 /// out pill) node `id` shows now.
 fn engaged(app: &Headless, styles: &common::Styles, id: NodeId) -> (f32, f32) {
-    let opacity = app
-        .screen()
-        .view_style(&format!("view:{id}"))
-        .unwrap()
-        .unwrap()
-        .opacity;
+    let opacity = style(app, styles, &format!("view:{id}")).opacity;
     let scale = moves(styles, id)
         .into_iter()
         .find(|(kind, _)| *kind == TransformKind::ScaleY)
@@ -346,10 +341,10 @@ fn the_indicator_grows_as_the_pointer_engages_the_handle() {
     );
     assert_eq!((p.size.width.0, p.size.height.0), (across, along));
     assert_eq!((across, along), (3.0, 44.0));
-    assert_eq!(
-        common::fill(&app, &selector),
-        light(RESIZABLE_HANDLE_INDICATOR)
-    );
+    // Its style, not `common::fill`: scaled to nothing at rest, no selector
+    // finds it.
+    let fill = style(&app, &styles, &selector).background_color;
+    assert_eq!(Some(fill.0), light(RESIZABLE_HANDLE_INDICATOR));
     // Centered on the line as `nsh/base` centers a thumb: its anchor half
     // way along the line, the pill moved back by half its size.
     let l = bounds(&app, &format!("view:{line}"));
@@ -494,10 +489,8 @@ fn a_stacked_groups_line_and_grip_follow_the_apps_classes() {
     let pill = grip.expect("the indicator without handleThumb");
     let p = bounds(&app, &format!("view:{pill}"));
     assert_eq!((p.size.width.0, p.size.height.0), (3.0, 44.0), "upright");
-    assert_eq!(
-        common::fill(&app, &format!("view:{pill}")),
-        light(RESIZABLE_HANDLE_INDICATOR)
-    );
+    let fill = style(&app, &styles, &format!("view:{pill}")).background_color;
+    assert_eq!(Some(fill.0), light(RESIZABLE_HANDLE_INDICATOR));
     let l = bounds(&app, &format!("view:{line}"));
     assert_eq!((l.size.width.0, l.size.height.0), (400.0, 3.0));
     assert_eq!(common::fill(&app, &format!("view:{line}")), css("#16a34a"));

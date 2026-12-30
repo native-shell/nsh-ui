@@ -86,7 +86,8 @@ app's (a narrow layout shows fewer items), not the component's.
   on the root (`foundation::press::Reports`), and `nsh/base`'s `Press`, after its `onOpen`. Whichever comes second
   reports `onPress` with that press's data, so the order the two are heard in does not matter, and nothing of one
   press is left for the next.
-- As an overlay's `trigger` (`foundation::trigger`) a link runs the overlay's toggle with its press (`onOpenChange` comes first). Without
+- As an overlay's `trigger` (`foundation::trigger`) a link runs the overlay's toggle after its own press. With `href`
+  the overlay hears the press first: `onOpenChange` comes before `onOpen` and `onPress`. Without
   `href` its root is then `nsh_base::button()`, in the same look but for the cursor.
 - `BreadcrumbPage` is `nsh_base::link()` with `current` and `disabled`, its text `breadcrumb-page-foreground`.
 - `BreadcrumbSeparator` is a view hidden from accessibility, holding its children or a `chevron-right` icon
@@ -346,10 +347,9 @@ breadcrumb().child(
    `expanded` / `hasPopup` to whatever the app puts there. A bare `BreadcrumbEllipsis` there would be pressable but
    nameless and roleless, and drawn without focus or hover, so the ellipsis goes inside a library `Button` there,
    which has all of them (as an avatar that opens a menu does).
-3. **`nsh/base`'s `Link` takes no `hasPopup` or `expanded`**, and an overlay's own state does not reach a link in its
-   `trigger` slot ([Popover](popover.md)'s NSH gaps 7), so a link with `href` that is a trigger is not announced as
-   opening a popup. The two props on `nsh/base`'s `Link` would close it. Without `href` the root is `nsh/base`'s
-   `Button`, which has them.
+3. **`nsh/base`'s `Link` takes no `hasPopup` or `expanded`.** Since NSH 0.12 an overlay's own state reaches a link that
+   is its `trigger` slot's element ([Popover](popover.md)'s NSH gaps 7), so one with `href` is announced as opening a
+   popup; one the app wraps in a view is not. Without `href` the root is `nsh/base`'s `Button`, which has the props.
 
 ## Decisions
 

@@ -393,8 +393,8 @@ fn an_icon_with_its_own_size_keeps_it_in_the_media() {
     assert_eq!(icon.size.width.0, 14.0);
 }
 
-/// From TSX, a library `Button` as the trigger (it takes the press before
-/// the trigger slot's view) opens it; Cancel and the action close it.
+/// From TSX, a library `Button` as the trigger (which takes presses of its
+/// own) opens it; Cancel and the action close it.
 #[test]
 fn from_tsx_a_button_trigger_opens_it() {
     let mut app = common::start_tsx("tests/tsx/alert_dialog.tsx", true);

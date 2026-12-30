@@ -197,8 +197,8 @@ pub fn BreadcrumbLink(
     cx: Scope<BreadcrumbLinkEvent>,
 ) -> impl IntoElement {
     let t = theme();
-    // An overlay's trigger: the press stops here, not at the slot's view,
-    // so it opens the overlay from here (`foundation::trigger`).
+    // An overlay's trigger: wrapped in a view of the app's, the press stops
+    // here, so it opens the overlay from here (`foundation::trigger`).
     let trigger = trigger::current();
     let popup = trigger.clone();
     let open = computed(move || popup.as_ref().is_some_and(|t| t.open()));

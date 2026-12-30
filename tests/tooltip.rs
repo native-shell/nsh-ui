@@ -130,8 +130,8 @@ fn shows_as_the_hint_layer(mut app: Headless) {
         (gap - 4.0).abs() < 0.5,
         "above the element, `tooltip-offset` (4) away: {bubble:?} over {trigger:?}"
     );
-    // One line: 16 + 6 × 2.
-    assert_eq!(bubble.size.height.0, 28.0);
+    // One line with a `Kbd` (20 high): 20 + 6 × 2.
+    assert_eq!(bubble.size.height.0, 32.0);
     assert_eq!(
         fill(&app, "id:bubble"),
         Some(light(nsh_ui::components::tooltip::TOOLTIP))

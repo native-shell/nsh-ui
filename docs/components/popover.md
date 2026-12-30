@@ -367,14 +367,13 @@ popover()
 7. **A pressable in the trigger slot took the press (resolved by NSH).** Before longbridge/nsh#8968 (NSH 0.12) a slot
    passed on to another component's, as `Popover` does to `nsh/base`'s, kept its press listener, role and state on a
    view around the app's element: a pressable given as `trigger` from TSX took the press and the popover did not open.
-   Now they go to the app's element itself, so an app's own pressable opens it too. The component hears the press
-   first: `onOpenChange` comes before the trigger's own `onPress`. The library still gives the slot's content its toggle
-   and open state through context (`foundation::trigger`): a library `Button` there is lit while open, and opens it
-   also when the app wraps it in a view; so do `InputGroupButton`, `FilterChip`, [`Toggle`](toggle.md) and
+   Now they go to the app's element itself, so an app's own pressable opens it too. The library still gives the
+   slot's content its toggle and open state through context (`foundation::trigger`): a library `Button` there is lit
+   while open, and opens it also when the app wraps it in a view; so do `InputGroupButton`, `FilterChip`, [`Toggle`](toggle.md) and
    [`BreadcrumbLink`](breadcrumb.md). When both are heard the library lets one through (presses closer than 50 ms are
    one). The content is drawn by a panel component of its own, which ends the context, so a button in the popover is
    not its trigger. Shared with `Dialog`, `AlertDialog` and `DropdownMenu`; TSX tests guard each. An app that opens a
-   controlled popover in its trigger's own `onPress` now also gets `onOpenChange` for that press.
+   controlled popover in the `onPress` of a pressable of its own there now also gets `onOpenChange` for that press.
 8. **A popup outlives its trigger scrolling away** (found on the web gallery on NSH 0.7.0). An open popup whose
    trigger scrolls out of the window stays at the window's edge, clamped there, instead of closing or leaving with
    it; `nsh/base` hides a submenu in that case, not a top-level popup. Not worked around in the library: an app that

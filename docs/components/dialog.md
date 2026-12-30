@@ -660,8 +660,8 @@ dialog()
 6. **Inherited text styles.** The modal's content inherits the text styles where the `Dialog` is placed (as the
    tooltip's hint layer does, Tooltip's gap 7); the panel resets them (see "Text styles" above). Italics and
    alignment have no reset setter and still pass through.
-7. **A pressable in the trigger slot takes the press** (Popover's NSH gap 7): a library `Button` as the trigger, from
-   TSX, opens the dialog through `foundation::trigger`; the modal's content ends that context, so `DialogClose` and
+7. **A pressable in the trigger slot took the press** (resolved by NSH 0.12, Popover's NSH gap 7). A library `Button`
+   as the trigger still opens the dialog through `foundation::trigger`, also when the app wraps it in a view; the modal's content ends that context, so `DialogClose` and
    the alert's buttons are not the trigger. A TSX test guards it.
 8. **Escape in a text field leaves the field first** (NSH's order, which the library departs from). NSH's platform
    docs give Escape this order on macOS, Windows, Linux and the web: leave the focused text field, else clear a text

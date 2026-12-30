@@ -426,18 +426,17 @@ pub(crate) fn draw_with(
     let link = move || variant() == ButtonVariant::Link;
     let link_underline = move || link() && t.number(LINK_HOVER_UNDERLINE) != 0.0;
     let link_hand = move || link() && t.number(LINK_CURSOR) != 0.0;
-    // An overlay's trigger: the press stops here, not at the slot's view,
-    // so it opens the overlay from here (`foundation::trigger`).
+    // An overlay's trigger: wrapped in a view of the app's, the press stops
+    // here, so it opens the overlay from here (`foundation::trigger`).
     let trigger = trigger::current();
     let expanded = trigger.clone();
     // Its overlay is open: lit as under the pointer, until it closes.
     // So is one the app says is expanded or selected.
     // In a trigger slot it announces the overlay's state itself (opens a
     // popup, expanded while it is open), whatever the app's props say. The
-    // slot's view gives the same state to its target: this button when it
-    // is the slot's element (one node, one state), else the view the app
-    // wrapped it in (a badge over it), which has no role and is not read
-    // on its own, so the button is announced either way.
+    // slot gives the same state to its element: this button (one node, one
+    // state), or the view the app wrapped it in (a badge over it). The
+    // button is announced either way.
     let in_slot = trigger.is_some();
     let popup_state = expanded.clone();
     // It shows content in place: `expanded` is announced, not drawn.

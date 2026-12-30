@@ -16,8 +16,8 @@ export const HOST_PROPS = [
   "accessibilityDescription", "role", "accessibilityState", "accessibilityValue", "accessibilityElementsHidden",
   "importantForAccessibility", "accessibilityLiveRegion", "accessibilityActions", "accessibilityLevel",
   "accessibilityActiveDescendant", "accessibilityControls", "accessibilityDescribedBy", "tooltip", "focusable",
-  "onLayout", "onFileDragEnter", "onFileDragLeave", "onFileDrop", "onMouseEnter", "onMouseMove", "onMouseLeave",
-  "onMouseUp", "onContextMenu", "onFocusIn", "onFocusOut", "onTextInput", "onCompositionChange",
+  "onLayout", "onFileDragEnter", "onFileDragOver", "onFileDragLeave", "onFileDrop", "onMouseEnter", "onMouseMove",
+  "onMouseLeave", "onMouseUp", "onContextMenu", "onFocusIn", "onFocusOut", "onTextInput", "onCompositionChange",
   "onAccessibilityAction", "ios", "android", "macos",
   "windows", "desktop", "web",
 ];
