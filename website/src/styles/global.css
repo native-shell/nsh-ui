@@ -519,7 +519,7 @@ html.dark .p-swatch i { background-color: var(--sw-dark); }
 :is(.p-card .p-lines, .p-collected) > small { font-size: 12px; line-height: 15px; margin-block: 2.5px; color: var(--ui-muted-foreground); }
 .p-presence { flex-direction: row; align-items: center; gap: 12px; padding: 10px 16px 10px 10px; white-space: nowrap; }
 .p-avatars { display: flex; }
-.p-avatars img { flex: none; max-width: none; width: 24px; height: 24px; border-radius: var(--sheet-avatar-radius); box-shadow: 0 0 0 2px var(--ui-background); }
+.p-avatars img { flex: none; max-width: none; width: 24px; height: 24px; border-radius: var(--sheet-avatar-radius); box-shadow: 0 0 0 2px var(--ui-background); outline: 1px solid var(--ui-border); outline-offset: -1px; }
 .p-avatars img + img { margin-left: -4px; }
 .p-amounts { width: min(260px, calc((100cqw - 440px) / 2 - 8px)); gap: 28px; }
 @container stage (min-width: 1100px) { .p-amounts { width: 280px; } }

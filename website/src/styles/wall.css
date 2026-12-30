@@ -214,7 +214,7 @@ html.dark .d-steps__next { --next: color-mix(in oklab, var(--ui-foreground) 14%,
 .d-hover .d-pop, .d-popover .d-pop { transform: translateY(calc((1 - var(--on)) * 5px)) scale(calc(.96 + var(--on) * .04)); transition: transform var(--move); }
 .d-person { display: flex; align-items: center; gap: 9px; padding: 8px 14px 8px 9px; }
 .d-person > span { display: grid; }
-.d-person img, .d-item img, .d-faces img { border-radius: 50%; max-width: none; }
+.d-person img, .d-item img, .d-faces img { border-radius: 50%; max-width: none; outline: 1px solid var(--ui-border); outline-offset: -1px; }
 .d-popover .d-pop { display: grid; gap: 9px; padding: 7px 12px 12px; }
 .d-window { position: relative; width: 132px; height: 82px; border-radius: 10px; overflow: hidden; background: var(--ui-background); box-shadow: 0 0 0 1px var(--ui-border), 0 6px 16px -8px var(--black-22); }
 .d-window > span { position: absolute; display: grid; align-content: start; gap: 8px; padding: 14px 12px; }

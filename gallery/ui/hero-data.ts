@@ -8,13 +8,13 @@ import { huacnlee, madcodelife, sunli829 } from "./hero-photos";
 /** Who has the invoice open: the first two from the start, the third joins as the loop picks the customer. */
 export const viewers = [
   { name: "Jason Lee", login: "huacnlee", photo: huacnlee },
-  { name: "Sunli", login: "sunli829", photo: sunli829 },
   { name: "Floyd Wang", login: "madcodelife", photo: madcodelife },
+  { name: "Sunli", login: "sunli829", photo: sunli829 },
 ];
 
 /** The presence card's lines for the first `n` viewers. */
 export const presence = (n: number) => ({
-  title: n >= 3 ? "Floyd joined" : "Jason and Sunli",
+  title: n >= 3 ? "Sunli joined" : "Jason and Floyd",
   line: n >= 3 ? "3 people on this invoice" : "Viewing this invoice",
 });
 

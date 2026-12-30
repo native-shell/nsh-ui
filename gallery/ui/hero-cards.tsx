@@ -54,7 +54,7 @@ export function PresenceCard(props: { count: number }) {
     <Card class="flex-row items-center gap-3 py-2.5 pl-2.5 pr-4" style={{ boxShadow: floatShadow }}>
       <AvatarGroup size="sm" accessibilityLabel="Viewing this invoice">
         {viewers.slice(0, props.count).map((v) => (
-          <Avatar name={v.name} src={v.photo} />
+          <Avatar name={v.name} src={v.photo} class="border border-border" />
         ))}
       </AvatarGroup>
       <View class="gap-0.5">
