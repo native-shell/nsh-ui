@@ -86,7 +86,7 @@ app's (a narrow layout shows fewer items), not the component's.
   on the root (`foundation::press::Reports`), and `nsh/base`'s `Press`, after its `onOpen`. Whichever comes second
   reports `onPress` with that press's data, so the order the two are heard in does not matter, and nothing of one
   press is left for the next.
-- As an overlay's `trigger` (`foundation::trigger`) a link runs the overlay's toggle after its own press. Without
+- As an overlay's `trigger` (`foundation::trigger`) a link runs the overlay's toggle with its press (`onOpenChange` comes first). Without
   `href` its root is then `nsh_base::button()`, in the same look but for the cursor.
 - `BreadcrumbPage` is `nsh_base::link()` with `current` and `disabled`, its text `breadcrumb-page-foreground`.
 - `BreadcrumbSeparator` is a view hidden from accessibility, holding its children or a `chevron-right` icon

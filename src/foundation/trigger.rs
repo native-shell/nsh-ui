@@ -1,13 +1,12 @@
 //! A trigger slot's press, reaching a library pressable placed in it.
 //!
 //! An overlay (`Popover`, `Dialog`, `DropdownMenu`, ...) places the app's
-//! `trigger` in a slot whose view takes the presses. A plain view given as
-//! the trigger has no press of its own, so a press on it reaches the slot's
-//! view. A library `Button` given as the trigger is a pressable itself: the
-//! press stops at it, and the slot's view never gets it. So the overlay
-//! provides its toggle and its open state to the slot's content
-//! ([`provide`]); a `Button` there runs the toggle after its own press and
-//! is lit while the overlay is open. The `Button` also announces the
+//! `trigger` in a slot. Since NSH 0.12 the slot's press listener is on the
+//! app's element itself, a pressable too, and hears a press before it. A
+//! library `Button` that the app wraps in a view takes the press itself:
+//! the slot's element never gets it. So the overlay provides its toggle and
+//! its open state to the slot's content ([`provide`]); a `Button` there
+//! runs the toggle after its own press and is lit while the overlay is open. The `Button` also announces the
 //! trigger's state (has a popup, expanded while open), as the slot's view
 //! does on its element: the same node when the `Button` is that element,
 //! and still the `Button` when the app wraps it in a view. The library's
@@ -15,9 +14,8 @@
 //! `FilterChip`, `Toggle`, `BreadcrumbLink`); an item of a set (a
 //! `ToggleGroupItem`, a `TabsTrigger`), whose press is the set's, does not.
 //!
-//! The slot's view can hear the same press as the `Button` in it (seen
-//! once an alert dialog has closed), so the overlay lets one of them
-//! through ([`OnePress`]).
+//! The slot hears the same press as a `Button` that is its element, so the
+//! overlay lets one of them through ([`OnePress`]).
 //!
 //! A container that looks different while an overlay inside it is open (a
 //! `TableRow` holding an open menu; NSH has no `:has()`) counts them

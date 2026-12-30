@@ -42,7 +42,7 @@ screenshots, index row.
 1. **Spec first.** Change the component's spec (its API tables, and for a new component its comparison with
    `nsh/base`'s counterpart) before the code, in the same pull request or one before it.
 2. **Follow `docs/api-design.md`.** Take `nsh/base`'s name for the same thing; otherwise NSH's naming rules as that
-   document restates them. Within a release line (`0.2.x`) the API only grows: its "Versions" section lists what
+   document restates them. Within a release line (`0.3.x`) the API only grows: its "Versions" section lists what
    counts as breaking. Never rename or remove a released name to satisfy a rule; a breaking change is a maintainer's
    decision, recorded with its migration in that document's "Exceptions".
 3. **Run `cargo test --test api`.** It checks names, payloads, controlled pairs, parts, shared types, Rust exports,

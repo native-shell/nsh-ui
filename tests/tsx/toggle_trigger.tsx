@@ -37,7 +37,7 @@ function App() {
       <Popover
         open={open()}
         onOpenChange={(e) => open.set(e.open)}
-        trigger={<Toggle testID="shows" pressed={open()}>Details</Toggle>}
+        trigger={<Toggle testID="shows" pressed={open()} onChange={(e) => note(`shows:${e.pressed}`)}>Details</Toggle>}
       >
         <Text>The details</Text>
       </Popover>

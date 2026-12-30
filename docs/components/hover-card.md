@@ -231,10 +231,8 @@ hover_card()
 
 ## NSH gaps
 
-1. **A pressable in the trigger slot takes the press** (Popover's NSH gaps 7; from TSX). It matters on touch screens
-   only, where a press opens the card: the library gives a library `Button` there, or another that gap lists, the
-   toggle (see "Implementation"). An app's own pressable as the trigger is not covered. On the desktops the card
-   follows the pointer, which the slot's element hears through a `Button` in it.
+1. **A pressable in the trigger slot took the press (resolved by NSH 0.12)**: Popover's NSH gaps 7. It mattered on touch
+   screens only, where a press opens the card.
 2. **No role on the card's content** (Popover's NSH gaps 2): a plain overlay for screen readers.
 3. **A popup outlives its trigger scrolling away** (Popover's NSH gaps 8). An open card whose trigger scrolls out of
    the window stays at the window's edge while the pointer is on it; it closes as the pointer leaves.

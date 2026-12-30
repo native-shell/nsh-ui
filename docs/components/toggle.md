@@ -84,8 +84,8 @@ library draws the press feedback).
 | `onPress(e)` | `ToggleEvent::Press(PressEvent)`; `.on_press(move \|e: &PressEvent\| ..)` | Pressed, after each `onChange`, with [Button](button.md)'s `PressEvent` (`clickCount`, `pointerType`: `null` from the keyboard, ...). For what a press does besides the value (a toolbar's toggle pressed again) |
 | `onFocus` / `onBlur` | `ToggleEvent::Focus` / `Blur`; `.on_focus(..)` / `.on_blur(..)` | It took the keyboard focus (Tab, or an arrow in its group or toolbar) / lost it |
 
-As the `trigger` of an overlay (`Popover`, `DropdownMenu`, `Dialog`, ...) a press does both: it asks for the next
-value (`onChange`, then `onPress`) and opens or closes the overlay, as a toggle composed with a popover's trigger does
+As the `trigger` of an overlay (`Popover`, `DropdownMenu`, `Dialog`, ...) a press does both: it opens or closes the
+overlay (`onOpenChange`) and asks for the next value (`onChange`, then `onPress`), as a toggle composed with a popover's trigger does
 elsewhere. The value stays the app's: closing the overlay by Escape or a press outside does not change it. For a
 toggle that shows whether its overlay is open, pass the overlay's open state as `pressed`; `onChange` is not needed,
 as the press already asks the overlay to open:

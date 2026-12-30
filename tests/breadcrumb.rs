@@ -571,7 +571,7 @@ fn from_tsx_a_link_opens_the_overlay_it_is_the_trigger_of() {
     app.hover("id:focus").unwrap();
     settle(&mut app);
     assert!(app.shows("Themes"));
-    assert!(app.shows("log press true:triggerPress"), "once");
+    assert!(app.shows("log true:triggerPress press"), "once");
     assert_eq!(state(&app, "id:menu"), (true, Some(true)));
     assert_eq!(
         color(&app, "text:Components"),
@@ -603,7 +603,7 @@ fn from_tsx_a_link_with_a_place_goes_there_and_opens_its_overlay() {
     app.press("id:goes").unwrap();
     settle(&mut app);
     assert!(app.shows("About the docs"));
-    assert!(app.shows("log open:/docs press true:triggerPress"));
+    assert!(app.shows("log true:triggerPress open:/docs press"));
     app.press("id:inside").unwrap();
     settle(&mut app);
     assert!(app.shows("About the docs"), "one in it is not its trigger");

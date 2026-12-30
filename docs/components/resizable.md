@@ -35,7 +35,7 @@ have no look; this library adds it. What `nsh/base` already does, not rewritten:
 | Drags | Followed in the core frame by frame, no round trip to JS: the panel before the handle takes its size at the press plus the drag's offset, growing from the panels after it (nearest first) as far as their `minSize` lets it, shrinking below its own minimum from the panels before it; reported once, when the drag ends |
 | Events | The group's `onResize({ sizes })` and each changed panel's `onResize({ size })`, when a drag (or a screen reader's step) ends |
 | Order | The panels as they are laid out (left to right, top to bottom; right to left in a right-to-left layout), whatever order the app made them in |
-| Accessibility | Each handle `adjustable`, its value the size of the panel before it in that panel's range, `increment` / `decrement` actions moving it 10 points; its label (`handleAccessibilityLabel`) |
+| Accessibility | Each handle a `splitter`, its value the size of the panel before it in that panel's range, `increment` / `decrement` actions moving it 10 points; its label (`handleAccessibilityLabel`) |
 | Terminal | Each handle is a `│` / `─` line a Cell wide, focusable, moved by the arrows; this library's look does not apply there |
 
 This library adds the look: the line on each boundary, the indicator that rides on it while the pointer engages the
@@ -201,7 +201,7 @@ No focus ring: `nsh/base`'s handles take no keyboard focus outside a terminal (N
 
 ## Accessibility
 
-`nsh/base`'s: each handle is `adjustable`, named by `handleAccessibilityLabel`, its value the size of the panel before
+`nsh/base`'s: each handle is a `splitter`, named by `handleAccessibilityLabel`, its value the size of the panel before
 it within that panel's range; VoiceOver's swipe up and down and TalkBack's volume keys move it 10 points as a drag
 would (reported with `onResize`; nothing while `disabled`). The line, the indicator and the grip are drawn only. Name the handles
 (`handleAccessibilityLabel="Sidebar width"`): `nsh/base` gives them no name of their own.

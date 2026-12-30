@@ -718,7 +718,7 @@ fn from_tsx_a_button_opens_the_overlay_it_is_the_trigger_of() {
     app.press("id:options").unwrap();
     settle(&mut app);
     assert!(app.shows("Search options"));
-    assert!(app.shows("log press true:triggerPress"), "once");
+    assert!(app.shows("log true:triggerPress press"), "once");
     assert_eq!(state(&app, "id:options"), (true, Some(true)));
     assert_eq!(bounds(&app, "id:options"), at, "it stays in its place");
     app.hover("id:focus").unwrap();
@@ -733,7 +733,7 @@ fn from_tsx_a_button_opens_the_overlay_it_is_the_trigger_of() {
     app.press("id:options").unwrap();
     settle(&mut app);
     assert!(!app.shows("Search options"));
-    assert!(app.shows("log press true:triggerPress press false:triggerPress"));
+    assert!(app.shows("log true:triggerPress press false:triggerPress press"));
 
     // From the keyboard, through its ref: the focus comes back to it, so a
     // second key opens it again.

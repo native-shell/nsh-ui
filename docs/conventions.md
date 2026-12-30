@@ -48,7 +48,7 @@ short:
   buttons) does not. Each string is a text of its own: `{n} items` in TSX is two, one under the other in a column, so
   the app writes one string (`` {`${n} items`} ``) or a `Text`.
 - **Composition over switches**, content as slots and children; a state is a boolean, a mode a string union.
-- **Within a release line (`0.2.x`) the API only grows**; api-design.md "Versions" lists what is breaking.
+- **Within a release line (`0.3.x`) the API only grows**; api-design.md "Versions" lists what is breaking.
 - **A new component, or a new or changed public API, is reviewed**: its spec is written before its code, and the
   pull request lists the API changes against api-design.md.
 

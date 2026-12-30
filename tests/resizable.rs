@@ -116,7 +116,7 @@ fn the_panels_take_their_sizes_and_a_drag_is_reported_by_both() {
     assert!(app.shows("Reported none"));
 
     app.drag(
-        "role:adjustable[Sidebar width]",
+        "role:splitter[Sidebar width]",
         point(px(30.0), px(5.0)),
         DragOptions::default(),
     )
@@ -127,7 +127,7 @@ fn the_panels_take_their_sizes_and_a_drag_is_reported_by_both() {
 
     // Past its maximum, it stops there.
     app.drag(
-        "role:adjustable[Sidebar width]",
+        "role:splitter[Sidebar width]",
         point(px(80.0), px(0.0)),
         DragOptions::default(),
     )
@@ -135,7 +135,7 @@ fn the_panels_take_their_sizes_and_a_drag_is_reported_by_both() {
     app.wait_for("Widths 200 199").unwrap();
     // Below its minimum, too.
     app.drag(
-        "role:adjustable[Sidebar width]",
+        "role:splitter[Sidebar width]",
         point(px(-200.0), px(0.0)),
         DragOptions::default(),
     )
@@ -144,15 +144,15 @@ fn the_panels_take_their_sizes_and_a_drag_is_reported_by_both() {
     app.wait_for("Sidebar 100").unwrap();
 }
 
-/// One `adjustable` per boundary, named by `handleAccessibilityLabel`;
+/// One `splitter` per boundary, named by `handleAccessibilityLabel`;
 /// the line and the grip are not in the accessibility tree.
 #[test]
 fn each_boundary_has_one_named_handle() {
     let app = start::<Columns>(true);
     let screen = app.screen();
-    assert_eq!(screen.count("role:adjustable").unwrap(), 1);
+    assert_eq!(screen.count("role:splitter").unwrap(), 1);
     let handle = screen
-        .accessibility(Some("role:adjustable[Sidebar width]"))
+        .accessibility(Some("role:splitter[Sidebar width]"))
         .unwrap()
         .unwrap();
     assert!(handle.children.is_empty(), "{handle:?}");
@@ -163,7 +163,7 @@ fn each_boundary_has_one_named_handle() {
 #[test]
 fn the_line_spans_the_boundary() {
     let app = start::<Columns>(true);
-    let (line, _) = line_and_grip(&app, "role:adjustable[Sidebar width]");
+    let (line, _) = line_and_grip(&app, "role:splitter[Sidebar width]");
     let b = bounds(&app, &format!("view:{line}"));
     assert_eq!((b.size.width.0, b.size.height.0), (1.0, 100.0));
     assert_eq!(
@@ -204,7 +204,7 @@ fn frame(app: &Headless, id: NodeId) -> Bounds<Points> {
 #[test]
 fn the_grip_sits_on_the_middle_of_the_line() {
     let (app, styles) = start_styled::<Columns>(true);
-    let (line, grip) = line_and_grip(&app, "role:adjustable[Sidebar width]");
+    let (line, grip) = line_and_grip(&app, "role:splitter[Sidebar width]");
     let grip = grip.expect("a grip");
     let selector = format!("view:{grip}");
     let g = bounds(&app, &selector);
@@ -247,16 +247,16 @@ fn dots(styles: &common::Styles, id: NodeId) -> usize {
 #[test]
 fn the_grip_stays_as_the_handle_is_dragged() {
     let mut app = start::<Columns>(true);
-    let (_, before) = line_and_grip(&app, "role:adjustable[Sidebar width]");
+    let (_, before) = line_and_grip(&app, "role:splitter[Sidebar width]");
     app.drag_and_hold(
-        "role:adjustable[Sidebar width]",
+        "role:splitter[Sidebar width]",
         point(px(20.0), px(0.0)),
         DragOptions::default(),
     )
     .unwrap();
-    let (_, held) = line_and_grip(&app, "role:adjustable[Sidebar width]");
+    let (_, held) = line_and_grip(&app, "role:splitter[Sidebar width]");
     app.drop_held().unwrap();
-    let (_, after) = line_and_grip(&app, "role:adjustable[Sidebar width]");
+    let (_, after) = line_and_grip(&app, "role:splitter[Sidebar width]");
     assert!(before.is_some());
     assert_eq!((held, after), (before, before));
 }
@@ -268,10 +268,10 @@ fn the_grip_stays_as_the_handle_is_dragged() {
 #[test]
 fn the_line_keeps_its_color_while_held_unless_a_theme_marks_it() {
     let mut app = start::<Columns>(true);
-    let (line, _) = line_and_grip(&app, "role:adjustable[Sidebar width]");
+    let (line, _) = line_and_grip(&app, "role:splitter[Sidebar width]");
     let selector = format!("view:{line}");
     app.drag_and_hold(
-        "role:adjustable[Sidebar width]",
+        "role:splitter[Sidebar width]",
         point(px(20.0), px(0.0)),
         DragOptions::default(),
     )
@@ -280,11 +280,11 @@ fn the_line_keeps_its_color_while_held_unless_a_theme_marks_it() {
     app.drop_held().unwrap();
 
     let mut app = start::<Looks>(true);
-    let (line, _) = line_and_grip(&app, "role:adjustable[Marked]");
+    let (line, _) = line_and_grip(&app, "role:splitter[Marked]");
     let selector = format!("view:{line}");
     assert_eq!(common::fill(&app, &selector), light(RESIZABLE_HANDLE));
     app.drag_and_hold(
-        "role:adjustable[Marked]",
+        "role:splitter[Marked]",
         point(px(20.0), px(0.0)),
         DragOptions::default(),
     )
@@ -335,7 +335,7 @@ fn round(n: f32) -> f32 {
 #[test]
 fn the_indicator_grows_as_the_pointer_engages_the_handle() {
     let (mut app, styles) = start_styled::<Plain>(true);
-    let handle = "role:adjustable[Plain]";
+    let handle = "role:splitter[Plain]";
     let (line, pill) = line_and_grip(&app, handle);
     let pill = pill.expect("the indicator");
     let selector = format!("view:{pill}");
@@ -490,7 +490,7 @@ fn Looks() -> impl IntoElement {
 #[test]
 fn a_stacked_groups_line_and_grip_follow_the_apps_classes() {
     let (mut app, styles) = start_styled::<Looks>(true);
-    let (line, grip) = line_and_grip(&app, "role:adjustable[Stacked]");
+    let (line, grip) = line_and_grip(&app, "role:splitter[Stacked]");
     let pill = grip.expect("the indicator without handleThumb");
     let p = bounds(&app, &format!("view:{pill}"));
     assert_eq!((p.size.width.0, p.size.height.0), (3.0, 44.0), "upright");
@@ -503,7 +503,7 @@ fn a_stacked_groups_line_and_grip_follow_the_apps_classes() {
     assert_eq!(common::fill(&app, &format!("view:{line}")), css("#16a34a"));
 
     app.press("id:grips").unwrap();
-    let (line, grip) = line_and_grip(&app, "role:adjustable[Stacked]");
+    let (line, grip) = line_and_grip(&app, "role:splitter[Stacked]");
     let grip = grip.expect("a grip with handleThumb");
     let selector = format!("view:{grip}");
     assert_eq!(common::fill(&app, &selector), css("#2563eb"));
@@ -536,21 +536,21 @@ fn a_stacked_groups_line_and_grip_follow_the_apps_classes() {
 #[test]
 fn the_apps_thumb_class_alone_shows_a_thumb() {
     let (mut app, styles) = start_styled::<Looks>(true);
-    let (_, grip) = line_and_grip(&app, "role:adjustable[Own thumb]");
+    let (_, grip) = line_and_grip(&app, "role:splitter[Own thumb]");
     let grip = grip.expect("the app's thumb");
     let g = bounds(&app, &format!("view:{grip}"));
     assert_eq!((g.size.width.0, g.size.height.0), (3.0, 20.0));
     assert_eq!(common::fill(&app, &format!("view:{grip}")), css("#2563eb"));
     assert_eq!(dots(&styles, grip), 0, "no library dots");
     assert_eq!(engaged(&app, &styles, grip), (1.0, 20.0), "seen at rest");
-    app.hover("role:adjustable[Own thumb]").unwrap();
+    app.hover("role:splitter[Own thumb]").unwrap();
     assert_eq!(
         engaged(&app, &styles, grip),
         (1.0, 20.0),
         "no indicator look"
     );
 
-    let (_, own) = line_and_grip(&app, "role:adjustable[Own style]");
+    let (_, own) = line_and_grip(&app, "role:splitter[Own style]");
     let own = own.expect("the app's styled thumb");
     let o = frame(&app, own);
     assert_eq!(
@@ -565,7 +565,7 @@ fn the_apps_thumb_class_alone_shows_a_thumb() {
 #[test]
 fn a_scope_reaches_the_line() {
     let app = start::<Looks>(true);
-    let (line, _) = line_and_grip(&app, "role:adjustable[Scoped]");
+    let (line, _) = line_and_grip(&app, "role:splitter[Scoped]");
     assert_eq!(common::fill(&app, &format!("view:{line}")), css("#dc2626"));
 }
 
@@ -573,7 +573,7 @@ fn a_scope_reaches_the_line() {
 #[test]
 fn a_disabled_group_has_no_indicator() {
     let mut app = start::<Looks>(true);
-    let handle = "role:adjustable[Locked plain]";
+    let handle = "role:splitter[Locked plain]";
     assert_eq!(line_and_grip(&app, handle).1, None);
     app.hover(handle).unwrap();
     app.drag_and_hold(handle, point(px(20.0), px(0.0)), DragOptions::default())
@@ -586,15 +586,15 @@ fn a_disabled_group_has_no_indicator() {
 #[test]
 fn a_disabled_group_keeps_its_sizes_and_dims_the_grip() {
     let (mut app, styles) = start_styled::<Looks>(true);
-    let before = bounds(&app, "role:adjustable[Locked]");
+    let before = bounds(&app, "role:splitter[Locked]");
     app.drag(
-        "role:adjustable[Locked]",
+        "role:splitter[Locked]",
         point(px(40.0), px(0.0)),
         DragOptions::default(),
     )
     .unwrap();
-    assert_eq!(bounds(&app, "role:adjustable[Locked]"), before);
-    let (_, grip) = line_and_grip(&app, "role:adjustable[Locked]");
+    assert_eq!(bounds(&app, "role:splitter[Locked]"), before);
+    let (_, grip) = line_and_grip(&app, "role:splitter[Locked]");
     let grip = style(&app, &styles, &format!("view:{}", grip.unwrap()));
     assert_eq!(grip.opacity, 0.5);
 }
@@ -607,14 +607,14 @@ fn nested_groups_from_tsx() {
     let mut app = start_tsx("tests/tsx/resizable.tsx", true);
     app.wait_for("text:Sidebar 150").unwrap();
     let screen = app.screen();
-    assert!(screen.matches("role:adjustable[Width]").unwrap());
-    assert!(screen.matches("role:adjustable[Height]").unwrap());
+    assert!(screen.matches("role:splitter[Width]").unwrap());
+    assert!(screen.matches("role:splitter[Height]").unwrap());
     let output = bounds(&app, "text:Output");
     // The output panel starts 80 above the group's bottom (200).
     assert_eq!(output.origin.y.0.round(), 120.0);
 
     app.drag(
-        "role:adjustable[Width]",
+        "role:splitter[Width]",
         point(px(20.0), px(0.0)),
         DragOptions::default(),
     )
