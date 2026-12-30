@@ -154,7 +154,7 @@ No variants.
 | `Avatar` | `relative flex size-8 shrink-0 overflow-hidden rounded-full select-none` | Side `avatar-size-<size>`, `flex-shrink: 0`, text not selectable; not clipped (the badge goes over its edge) |
 | image | `aspect-square size-full` | Covers the circle (`object-fit: cover`), corners `avatar-radius`, clipped |
 | fallback | `flex size-full items-center justify-center rounded-full bg-muted text-sm text-muted-foreground group-data-[size=sm]/avatar:text-xs` | Fill `avatar-fallback`, text `avatar-fallback-foreground` at `avatar-fallback-font-size-<size>`, centered; corners `avatar-radius` |
-| `AvatarBadge` | `absolute right-0 bottom-0 z-10 inline-flex items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-background`; `size-2` / `size-2.5` / `size-3`, its icon `size-2`, none at `sm` | At the bottom end over the avatar, a circle `avatar-badge-size-<size>`, fill `avatar-badge`, its content `avatar-badge-foreground`, a ring of `avatar-ring-width` in `avatar-ring`; an icon `avatar-badge-size-<size> − 2`, hidden at `xs` and `sm` |
+| `AvatarBadge` | `absolute right-0 bottom-0 z-10 inline-flex items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-background`; `size-2` / `size-2.5` / `size-3`, its icon `size-2`, none at `sm` | At the bottom end over the avatar, a circle `avatar-badge-size-<size>`, a quarter of the side (2 larger with an icon in it), fill `avatar-badge`, its content `avatar-badge-foreground`, a ring of `avatar-ring-width` in `avatar-ring`; an icon `avatar-badge-size-<size>`, hidden at `xs` and `sm` |
 | `AvatarGroup` | `flex -space-x-2 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background` | A row; each avatar after the first `avatar-group-overlap-{size}` (4 / 4 / 8 / 8) over the one before; each with a ring of `avatar-ring-width` (2) in `avatar-ring` |
 | `AvatarGroupCount` | `relative flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm text-muted-foreground ring-2 ring-background`, icon `size-4` (`size-3` at `sm`, `size-5` at `lg`) | The fallback's look at the group's size, with the ring, on the group's `overflow` box; an icon half the side |
 
@@ -162,10 +162,10 @@ No variants.
 
 | `size` | Side | Initials | Badge | Count's icon | In classes |
 |---|---|---|---|---|---|
-| `xs` | 20 | 8 | 6, no icon | 10 | — |
-| `sm` | 24 | 10 | 8, no icon | 12 | `size-6`, `text-xs`, badge `size-2` |
-| `md` | 32 | 14 | 10 | 16 | `size-8`, `text-sm`, badge `size-2.5` |
-| `lg` | 40 | 16 | 12 | 20 | `size-10`, badge `size-3` |
+| `xs` | 20 | 8 | 5, no icon | 10 | — |
+| `sm` | 24 | 10 | 6, no icon | 12 | `size-6`, `text-xs`, badge `size-2` |
+| `md` | 32 | 14 | 8, with an icon 10 | 16 | `size-8`, `text-sm`, badge `size-2.5` |
+| `lg` | 40 | 16 | 10, with an icon 12 | 20 | `size-10`, badge `size-3` |
 
 - The usual avatar sides, not stepped down: an avatar is no control, so it does not follow the control heights; `md` (32)
   is as tall as a `md` control, `lg` (40) as a touch one. `xs` (20) is added for dense rows (a `Table` of `xs` / `sm`).
@@ -215,10 +215,10 @@ Values are those of `nsh/base`'s default theme.
 | `avatar-fallback-font-size-lg` | length | `16` | 16 |
 | `avatar-badge` | color | `primary` |  |
 | `avatar-badge-foreground` | color | `primary-foreground` |  |
-| `avatar-badge-size-xs` | length | `spacing × 1.5` | 6 |
-| `avatar-badge-size-sm` | length | `spacing × 2` | 8 |
-| `avatar-badge-size-md` | length | `spacing × 2.5` | 10 |
-| `avatar-badge-size-lg` | length | `spacing × 3` | 12 |
+| `avatar-badge-size-xs` | length | `spacing × 1.25` | 5 |
+| `avatar-badge-size-sm` | length | `spacing × 1.5` | 6 |
+| `avatar-badge-size-md` | length | `spacing × 2` | 8 |
+| `avatar-badge-size-lg` | length | `spacing × 2.5` | 10 |
 | `avatar-ring` | color | `background` |  |
 | `avatar-ring-width` | length | `2` | 2 |
 | `avatar-group-overlap-xs` | length | `spacing` | 4 |

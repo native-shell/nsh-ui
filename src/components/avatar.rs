@@ -62,14 +62,14 @@ tokens! {
     AVATAR_BADGE: Color = "avatar-badge" => |t| t.color(PRIMARY),
     /// A badge's icon.
     AVATAR_BADGE_FOREGROUND: Color = "avatar-badge-foreground" => |t| t.color(PRIMARY_FOREGROUND),
-    /// The badge of an extra small avatar.
-    AVATAR_BADGE_SIZE_XS: Length = "avatar-badge-size-xs" => |t| t.length(SPACING) * 1.5,
+    /// The badge of an extra small avatar, a dot: a quarter of the side.
+    AVATAR_BADGE_SIZE_XS: Length = "avatar-badge-size-xs" => |t| t.length(SPACING) * 1.25,
     /// The badge of a small avatar.
-    AVATAR_BADGE_SIZE_SM: Length = "avatar-badge-size-sm" => |t| t.length(SPACING) * 2.0,
-    /// The badge of a medium avatar.
-    AVATAR_BADGE_SIZE_MD: Length = "avatar-badge-size-md" => |t| t.length(SPACING) * 2.5,
-    /// The badge of a large avatar.
-    AVATAR_BADGE_SIZE_LG: Length = "avatar-badge-size-lg" => |t| t.length(SPACING) * 3.0,
+    AVATAR_BADGE_SIZE_SM: Length = "avatar-badge-size-sm" => |t| t.length(SPACING) * 1.5,
+    /// The badge of a medium avatar; one with an icon is 2 larger.
+    AVATAR_BADGE_SIZE_MD: Length = "avatar-badge-size-md" => |t| t.length(SPACING) * 2.0,
+    /// The badge of a large avatar; one with an icon is 2 larger.
+    AVATAR_BADGE_SIZE_LG: Length = "avatar-badge-size-lg" => |t| t.length(SPACING) * 2.5,
     /// The ring around an avatar in a group, a badge and a count: the
     /// page's color, so they read as cut out.
     AVATAR_RING: Color = "avatar-ring" => |t| t.color(BACKGROUND),
@@ -276,9 +276,14 @@ pub fn AvatarBadge(props: AvatarBadgeProps, _cx: Scope<NoEvent>) -> impl IntoEle
     provide_text_color();
     let t = theme();
     let size = use_context::<AvatarSize>().map_or_else(|| computed(|| Size::Md), |s| s.0);
-    let side = move || t.length(badge_size_token(size.get()));
-    provide_icon_side(move || side() - px(2.0));
     let small = move || matches!(size.get(), Size::Xs | Size::Sm);
+    let children = props.children;
+    let filled = move || !small() && !children.with(|c| c.is_empty());
+    let dot = move || t.length(badge_size_token(size.get()));
+    // An icon the size of the dot, and a point of the fill around it: in the
+    // dot itself it would be too small to read.
+    provide_icon_side(dot);
+    let side = move || if filled() { dot() + px(2.0) } else { dot() };
     view()
         .accessibility_elements_hidden(true)
         .app_class(move || {

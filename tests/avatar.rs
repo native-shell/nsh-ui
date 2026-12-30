@@ -93,7 +93,7 @@ fn sizes_are_the_same_on_touch_screens() {
     }
 }
 
-/// A badge sits at the avatar's bottom end, 10 at `md`.
+/// A badge without an icon is a dot at the avatar's bottom end, 8 at `md`.
 #[test]
 fn a_badge_sits_at_the_bottom_end() {
     for rtl in [false, true] {
@@ -108,24 +108,72 @@ fn a_badge_sits_at_the_bottom_end() {
             .layout_nodes()
             .into_iter()
             .filter(|n| {
-                n.bounds.size.width.0 == 10.0
+                n.bounds.size.width.0 == 8.0
                     && n.bounds.origin.y.0 >= avatar.origin.y.0
                     && n.bounds.origin.y.0 < avatar.origin.y.0 + 32.0
             })
             .map(|n| n.bounds)
             .next()
-            .expect("a 10-point badge");
+            .expect("an 8-point badge");
         let end = if rtl {
             avatar.origin.x.0
         } else {
-            avatar.origin.x.0 + avatar.size.width.0 - 10.0
+            avatar.origin.x.0 + avatar.size.width.0 - 8.0
         };
         assert_eq!(badge.origin.x.0, end, "rtl {rtl}");
         assert_eq!(
-            badge.origin.y.0 + 10.0,
+            badge.origin.y.0 + 8.0,
             avatar.origin.y.0 + avatar.size.height.0
         );
     }
+}
+
+fn badged(size: Size, name: &'static str, badge: impl IntoElement) -> impl IntoElement {
+    avatar()
+        .name("Ada Lovelace")
+        .size(size)
+        .accessibility_label(name)
+        .child(badge)
+}
+
+/// A dot and a badge with content, at each size they differ in.
+#[component]
+fn Badges() -> impl IntoElement {
+    let mark = || avatar_badge().child(view().size_1());
+    view()
+        .items_start()
+        .child(badged(Size::Xs, "xs dot", avatar_badge()))
+        .child(badged(Size::Sm, "sm dot", avatar_badge()))
+        .child(badged(Size::Md, "md dot", avatar_badge()))
+        .child(badged(Size::Lg, "lg dot", avatar_badge()))
+        .child(badged(Size::Sm, "sm icon", mark()))
+        .child(badged(Size::Md, "md icon", mark()))
+        .child(badged(Size::Lg, "lg icon", mark()))
+}
+
+/// A dot is a quarter of the avatar's side; a badge with an icon is 2
+/// larger where the icon shows, and a dot where it is hidden.
+#[test]
+fn a_badge_with_an_icon_is_larger_than_a_dot() {
+    let app = start::<Badges>(true);
+    let screen = app.screen();
+    let badge = |name: &str| {
+        let id = screen.id(&format!("role:image[{name}]")).unwrap();
+        // The last child, over the picture and the fallback.
+        let badge = screen
+            .layout_nodes()
+            .into_iter()
+            .rfind(|n| n.parent == id)
+            .unwrap();
+        (badge.bounds.size.width.0, badge.bounds.size.height.0)
+    };
+    assert_eq!(badge("xs dot"), (5.0, 5.0));
+    assert_eq!(badge("sm dot"), (6.0, 6.0));
+    assert_eq!(badge("md dot"), (8.0, 8.0));
+    assert_eq!(badge("lg dot"), (10.0, 10.0));
+    assert_eq!(badge("sm icon"), (6.0, 6.0));
+    assert_eq!(badge("md icon"), (10.0, 10.0));
+    assert_eq!(badge("lg icon"), (12.0, 12.0));
 }
 
 /// A small group of five, three shown, the count after them; one avatar
