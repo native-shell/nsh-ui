@@ -13,6 +13,7 @@ use crate::{
         icon::provide_text_color,
         popup::{self, POPOVER_MARGIN, POPOVER_OFFSET},
         trigger,
+        typography::string_in_text,
     },
     theme::{seeds::SPACING, theme},
     tokens,
@@ -208,5 +209,5 @@ fn HoverCardPanel(props: HoverCardPanelProps, _cx: Scope<NoEvent>) -> impl IntoE
         .p(move || t.length(POPOVER_PADDING))
         .app_class(look.class)
         .inline_style(move || look.style.get())
-        .child(props.children)
+        .children_each(props.children, |child, _| string_in_text(child))
 }

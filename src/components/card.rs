@@ -8,7 +8,7 @@ use crate::{
     foundation::{
         icon::provide_text_color,
         shadow,
-        typography::{heading, line_height, semibold},
+        typography::{heading, line_height, semibold, string_in, string_in_text, wrapping_text},
     },
     theme::{
         seeds::SPACING,
@@ -81,7 +81,7 @@ pub fn Card(props: CardProps, _cx: Scope<NoEvent>) -> impl IntoElement {
         .bg(move || t.color(CARD))
         .text_color(move || t.color(CARD_FOREGROUND))
         .inline_style(move || shadow::shadow(t, shadow::level(t.number(CARD_SHADOW))))
-        .child(props.children)
+        .children_each(props.children, |child, _| string_in_text(child))
 }
 
 /// The props of [`CardHeader`].
@@ -108,7 +108,7 @@ pub fn CardHeader(props: CardHeaderProps, _cx: Scope<NoEvent>) -> impl IntoEleme
         .items_start()
         .gap(move || t.length(CARD_HEADER_GAP))
         .px(move || t.length(CARD_PADDING))
-        .child(props.children)
+        .children_each(props.children, |child, _| string_in_text(child))
 }
 
 /// The props of [`CardTitle`].
@@ -186,7 +186,7 @@ pub fn CardAction(props: CardActionProps, _cx: Scope<NoEvent>) -> impl IntoEleme
         .row_start(1i16)
         .col_start(2i16)
         .self_start()
-        .child(props.children)
+        .children_each(props.children, |child, _| string_in_text(child))
 }
 
 /// The props of [`CardContent`].
@@ -202,7 +202,7 @@ pub fn CardContent(props: CardContentProps, _cx: Scope<NoEvent>) -> impl IntoEle
     let t = theme();
     view()
         .px(move || t.length(CARD_PADDING))
-        .child(props.children)
+        .children_each(props.children, |child, _| string_in_text(child))
 }
 
 /// The props of [`CardFooter`].
@@ -221,5 +221,5 @@ pub fn CardFooter(props: CardFooterProps, _cx: Scope<NoEvent>) -> impl IntoEleme
         .flex_row()
         .items_center()
         .px(move || t.length(CARD_PADDING))
-        .child(props.children)
+        .children_each(props.children, |child, _| string_in(child, wrapping_text))
 }

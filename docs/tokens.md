@@ -524,7 +524,8 @@ view().bg(move || t.color(BUTTON_DEFAULT)).rounded(move || t.length(BUTTON_RADIU
   that appearance. What this library does not draw (the app's own Tailwind classes, NSH's native controls) is not
   affected.
 - A `ThemeScope` is a plain view the app's `class` and `style` lay out. Its scope reaches what is made inside it,
-  however deep, overlays opened from inside it included.
+  however deep, overlays opened from inside it included. A string placed directly in it shows as the same words in a
+  `Text` do.
 
 ### A scope without a view (Rust)
 

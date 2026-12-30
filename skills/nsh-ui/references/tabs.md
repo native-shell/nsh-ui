@@ -118,7 +118,7 @@ warns). No events of its own: closing is the trigger's (`onClose`), where the ta
 |---|---|---|---|
 | `value` | `value` | `string` | The tab it belongs to |
 | `accessibilityLabel` | `accessibility_label` | `string` | What screen readers call the panel, when its first heading does not name it (Accessibility) |
-| `children` | `.child(..)` | elements | Made while selected, released otherwise |
+| `children` | `.child(..)` | string, elements | Made while selected, released otherwise; a string shows as the same words in a `Text` do (conventions.md, "Strings in a container") |
 | `class` / `style` | `class` / `style` | | The panel (`flex: 1`) |
 
 A panel is a stop of Tab after its list (not beside a `role="radiogroup"` list, where it is no tab panel): see

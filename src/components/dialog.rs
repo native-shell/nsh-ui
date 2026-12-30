@@ -35,7 +35,7 @@ use crate::{
         shadow,
         size::{Size, hit_slop},
         trigger,
-        typography::{heading, line_height, reset_inherited, semibold},
+        typography::{heading, line_height, reset_inherited, semibold, string_in_text},
     },
     theme::host::host_choice,
     theme::{
@@ -1575,7 +1575,7 @@ fn sheet_panel(t: Theme, parts: Parts, in_modal: bool, grabber: Memo<bool>) -> V
                     .right_0()
             },
         ))
-        .child(parts.children)
+        .children_each(parts.children, |child, _| string_in_text(child))
 }
 
 /// Whether a modal's parts take presses: not on its way out.
@@ -1666,7 +1666,7 @@ fn panel(t: Theme, parts: Parts, max_width: impl Fn() -> Points + 'static) -> Vi
         })
         .app_class(parts.class)
         .inline_style(move || parts.style.get())
-        .child(parts.children)
+        .children_each(parts.children, |child, _| string_in_text(child))
 }
 
 /// `panel` held to the room the window leaves it (`placed` centered or at
@@ -1901,7 +1901,7 @@ pub fn DialogHeader(props: DialogHeaderProps, _cx: Scope<NoEvent>) -> impl IntoE
                 s.text_center().px(room())
             }
         })
-        .child(props.children)
+        .children_each(props.children, |child, _| string_in_text(child))
 }
 
 /// The props of [`DialogTitle`].

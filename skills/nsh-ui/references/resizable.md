@@ -56,7 +56,7 @@
 | `maxSize` | `max_size` | `number \| null` | — (no limit) | The largest it gets |
 | `fixed` | `fixed` | `boolean` | `false` | It keeps its size when the group grows or shrinks (a sidebar, an inspector); its own handle still resizes it. It takes a `preferredSize`, and one panel of the group should not be fixed |
 | `class` / `style` | `class` / `style` | | — | The panel: its fill, padding (its size along the axis is the group's) |
-| `children` | `.child(..)` | elements | — | The content; a nested `ResizablePanelGroup` fills it |
+| `children` | `.child(..)` | string, elements | — | The content; a nested `ResizablePanelGroup` fills it. A string shows as the same words in a `Text` do, in the color and size around the group (conventions.md, "Strings in a container") |
 
 | Event | Rust | Payload | When |
 |---|---|---|---|

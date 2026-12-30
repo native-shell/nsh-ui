@@ -13,7 +13,7 @@ use crate::{
     foundation::{
         icon::{provide_icon_size, provide_text_color},
         size::Size,
-        typography::{line_height, medium},
+        typography::{line_height, medium, string_in_text},
     },
     theme::{
         seeds::SPACING,
@@ -133,5 +133,5 @@ pub fn KbdGroup(props: KbdGroupProps, _cx: Scope<NoEvent>) -> impl IntoElement {
         .flex_row()
         .items_center()
         .gap(move || t.length(KBD_GROUP_GAP))
-        .child(props.children)
+        .children_each(props.children, |child, _| string_in_text(child))
 }

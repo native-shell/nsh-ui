@@ -13,7 +13,10 @@ use crate::{
             provide_text_color, text_color_here,
         },
         size::Size,
-        typography::{font_size_token, label_or_as_is, line_height, medium},
+        typography::{
+            font_size_token, label_or_as_is, line_height, medium, string_in, string_in_text,
+            wrapping_text,
+        },
     },
     theme::{
         seeds::SPACING,
@@ -232,7 +235,7 @@ pub fn Item(props: ItemProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     } else {
         root.text_color(move || t.color(FOREGROUND))
     };
-    root.child(props.children)
+    root.children_each(props.children, |child, _| string_in(child, wrapping_text))
 }
 
 /// The props of [`ItemMedia`].
@@ -299,7 +302,7 @@ pub fn ItemMedia(props: ItemMediaProps, _cx: Scope<NoEvent>) -> impl IntoElement
             };
             Some(classes.build())
         })
-        .child(props.children)
+        .children_each(props.children, |child, _| string_in_text(child))
 }
 
 /// The props of [`ItemContent`].
@@ -319,7 +322,7 @@ pub fn ItemContent(props: ItemContentProps, _cx: Scope<NoEvent>) -> impl IntoEle
         .flex_1()
         .min_w(px(0.0))
         .gap(move || t.length(ITEM_CONTENT_GAP))
-        .child(props.children)
+        .children_each(props.children, |child, _| string_in_text(child))
 }
 
 /// The props of [`ItemTitle`].
@@ -401,7 +404,7 @@ pub fn ItemActions(props: ItemActionsProps, _cx: Scope<NoEvent>) -> impl IntoEle
         .flex_row()
         .items_center()
         .gap(move || t.length(ITEM_ACTIONS_GAP))
-        .child(props.children)
+        .children_each(props.children, |child, _| string_in_text(child))
 }
 
 /// The props of [`ItemHeader`].
@@ -422,7 +425,7 @@ pub fn ItemHeader(props: ItemHeaderProps, _cx: Scope<NoEvent>) -> impl IntoEleme
         .justify_between()
         .gap(move || t.length(ITEM_HEADER_GAP))
         .app_class(Some("basis-full".into()))
-        .child(props.children)
+        .children_each(props.children, |child, _| string_in(child, wrapping_text))
 }
 
 /// The props of [`ItemFooter`].
@@ -443,5 +446,5 @@ pub fn ItemFooter(props: ItemFooterProps, _cx: Scope<NoEvent>) -> impl IntoEleme
         .justify_between()
         .gap(move || t.length(ITEM_FOOTER_GAP))
         .app_class(Some("basis-full".into()))
-        .child(props.children)
+        .children_each(props.children, |child, _| string_in(child, wrapping_text))
 }

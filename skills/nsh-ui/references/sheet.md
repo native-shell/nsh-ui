@@ -65,13 +65,14 @@ No `class` / `style`: the root draws nothing; the panel's are `SheetContent`'s.
 | `class` / `style` | `class` / `style` | | | The panel, merged last (`class="sm:max-w-[540px]"`, `class="w-[480px] sm:max-w-none"`: "Variants and sizes") |
 | `overlayClass` / `overlayStyle` | `overlay_class` / `overlay_style` | | | The overlay behind the panel |
 | `closeClass` / `closeStyle` | `close_class` / `close_style` | | | The "×" button |
-| `children` | `.child(..)` | elements | — | The panel's content: header, body, footer |
+| `children` | `.child(..)` | string, elements | — | The panel's content: header, body, footer |
 
 ### Other parts' props
 
 `SheetHeader`, `SheetTitle`, `SheetDescription` and `SheetFooter` take `children`, `class` and `style` (each part is a
 component: NSH's host props). String children of `SheetTitle` and `SheetDescription` are wrapped in a text that takes
-their styles.
+their styles; one placed directly in `SheetContent` or `SheetHeader` shows as the same words in a `Text` do
+(conventions.md, "Strings in a container"). `SheetFooter`'s children are its buttons: words there go in a `Text`.
 
 `SheetClose` takes `DialogClose`'s props and events (`DialogCloseProps`, `ButtonEvent`; dialog.md "Other parts'
 props"): `Button`'s props but `selected`, `expanded`, `role` and `hitSlop`, with `variant` defaulting to `"outline"`;

@@ -43,7 +43,7 @@
 | `closeOnEscape` | `close_on_escape` | `boolean` | `true` | Escape and back close it; `onCancel` hears them either way |
 | `closeOnPressOutside` | `close_on_press_outside` | `boolean` | `true` | A press outside closes it; `onCancel` hears it either way |
 | `class` / `style` | `class` / `style` | | | The panel (the popup's box), merged after its own look (see "Implementation") |
-| `children` | `.child(..)` | elements | — | The content, made on each opening |
+| `children` | `.child(..)` | string, elements | — | The content, made on each opening. A string shows as the same words in a `Text` do (conventions.md, "Strings in a container") |
 
 `offset` and `margin` are not props: they are the `popover-offset` (4) and `popover-margin`
 (4) tokens, the same across an app (as `Tooltip`'s). `popupStartingClass` / `popupEndingClass` are not exposed: the

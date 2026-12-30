@@ -234,7 +234,7 @@ mode is not offered: a non-modal panel is a `Popover`.
 | `class` / `style` | `class` / `style` | | | The panel, merged last |
 | `overlayClass` / `overlayStyle` | `overlay_class` / `overlay_style` | | | The overlay behind the panel |
 | `closeClass` / `closeStyle` | `close_class` / `close_style` | | | The "×" button |
-| `children` | `.child(..)` | elements | — | The panel's content: header, body, footer |
+| `children` | `.child(..)` | string, elements | — | The panel's content: header, body, footer |
 
 `DialogContent` outside a `Dialog` renders its panel in place (no modal) and logs a warning in development builds,
 as `CardAction` outside a `CardHeader`.
@@ -243,7 +243,9 @@ as `CardAction` outside a `CardHeader`.
 
 `DialogHeader`, `DialogTitle`, `DialogDescription` and `DialogFooter` take `children`, `class` and `style` (each part
 is a component, so there are no `headerClass`-like props, as `Card`'s). String children of `DialogTitle` and
-`DialogDescription` are wrapped in a text that takes their styles.
+`DialogDescription` are wrapped in a text that takes their styles; one placed directly in `DialogContent` or
+`DialogHeader` shows as the same words in a `Text` do (conventions.md, "Strings in a container"). `DialogFooter`'s
+children are its buttons: words there go in a `Text`.
 
 `DialogClose` takes `Button`'s props but `selected`, `expanded`, `role` and `hitSlop` (a close button is none of
 those, and takes the automatic press area): `variant` (defaulting to `"outline"`), `size`, `iconOnly`, `icon`,

@@ -10,7 +10,7 @@ use nsh_base::{resizable_panel as base_panel, resizable_panel_group as base_grou
 use nsh_core::{StyleKey, StyleValue, element::Style, geometry::Axis, prelude::*};
 
 use crate::{
-    foundation::class::Classes,
+    foundation::{class::Classes, typography::string_in_text},
     theme::{
         Theme,
         seeds::SPACING,
@@ -348,5 +348,5 @@ pub fn ResizablePanel(
         .max_size(props.max_size)
         .fixed(props.fixed)
         .on_resize(move |size: &Points| cx.emit(ResizablePanelEvent::Resize(*size)))
-        .child(props.children)
+        .children_each(props.children, |child, _| string_in_text(child))
 }

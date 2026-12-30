@@ -25,7 +25,7 @@ use crate::{
     foundation::{
         icon::provide_text_color,
         shadow,
-        typography::{heading, line_height, reset_inherited, semibold},
+        typography::{heading, line_height, reset_inherited, semibold, string_in_text},
     },
     theme::host::host_choice,
     theme::{
@@ -790,7 +790,7 @@ fn panel(t: Theme, p: &SheetContentProps, in_modal: bool, grabber: Memo<bool>) -
         .app_class(class)
         .inline_style(move || style.get())
         .child(when(move || grabber.get(), move || grabber_bar(t)))
-        .child(p.children)
+        .children_each(p.children, |child, _| string_in_text(child))
 }
 
 /// Whether a panel at `side` floats: at the bottom, with a
@@ -982,7 +982,7 @@ pub fn SheetHeader(props: SheetHeaderProps, _cx: Scope<NoEvent>) -> impl IntoEle
         .pt(top)
         .pr(end)
         .text_left()
-        .child(props.children)
+        .children_each(props.children, |child, _| string_in_text(child))
 }
 
 /// The props of [`SheetTitle`].

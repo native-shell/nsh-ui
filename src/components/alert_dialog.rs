@@ -22,7 +22,7 @@ use crate::{
     foundation::{
         icon::{provide_icon_side, provide_text_color},
         size::Size,
-        typography::{heading, line_height, semibold},
+        typography::{heading, line_height, semibold, string_in_text},
     },
     theme::{
         Theme,
@@ -275,7 +275,7 @@ pub fn AlertDialogHeader(props: AlertDialogHeaderProps, _cx: Scope<NoEvent>) -> 
                 s.grid_template_columns("minmax(0, 1fr)")
             }
         })
-        .child(props.children)
+        .children_each(props.children, |child, _| string_in_text(child))
 }
 
 /// The props of [`AlertDialogMedia`].
@@ -327,7 +327,7 @@ pub fn AlertDialogMedia(props: AlertDialogMediaProps, _cx: Scope<NoEvent>) -> im
             }
         })
         .row_span(move || if beside.get() { 2u16 } else { 1u16 })
-        .child(props.children)
+        .children_each(props.children, |child, _| string_in_text(child))
 }
 
 /// In the column right of the media while it is beside them.

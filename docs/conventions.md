@@ -41,6 +41,12 @@ short:
 - **Words that can be long wrap in their row.** NSH's layout shrinks nothing unless told to, so a string in a row runs
   out of it: where the words can be long (a label, a title, a trail's level), its text is a
   `foundation::typography::wrapping_text`, in a root no wider than its parent (`max-w-full`).
+- **Strings in a container.** NSH shows a string only in a text, so a part that holds the app's own content (a card's
+  body, a scroll area, a panel) sets each string child in one (`children_each` with `string_in_text`, or
+  `string_in(child, wrapping_text)` in a row): it shows as the same words in a `Text` do, and every other child stays
+  as the app wrote it. A part whose children are only its own parts (a list of items, a group, a menu, a footer of
+  buttons) does not. Each string is a text of its own: `{n} items` in TSX is two, one under the other in a column, so
+  the app writes one string (`` {`${n} items`} ``) or a `Text`.
 - **Composition over switches**, content as slots and children; a state is a boolean, a mode a string union.
 - **Within a release line (`0.2.x`) the API only grows**; api-design.md "Versions" lists what is breaking.
 - **A new component, or a new or changed public API, is reviewed**: its spec is written before its code, and the

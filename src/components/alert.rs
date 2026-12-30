@@ -8,7 +8,7 @@ use crate::{
     foundation::{
         icon::{IconName, icon_size_token, icon_view, provide_text_color},
         size::Size,
-        typography::{label_or_as_is, line_height, medium},
+        typography::{label_or_as_is, line_height, medium, string_in_text},
     },
     theme::{
         Theme,
@@ -236,7 +236,7 @@ pub fn Alert(props: AlertProps, _cx: Scope<NoEvent>) -> impl IntoElement {
         .items_start()
         .gap_x(move || t.length(ALERT_GAP))
         .gap_y(move || t.length(ALERT_TITLE_GAP))
-        .child(props.children);
+        .children_each(props.children, |child, _| string_in_text(child));
     view()
         .flex_row()
         .items_start()
@@ -404,7 +404,9 @@ pub fn AlertAction(props: AlertActionProps, _cx: Scope<NoEvent>) -> impl IntoEle
         Some(cx) => register(cx.actions),
         None => outside("AlertAction"),
     }
-    let action = view().self_start().child(props.children);
+    let action = view()
+        .self_start()
+        .children_each(props.children, |child, _| string_in_text(child));
     match cx {
         // The span first: it sets the row's start too, which `row_start`
         // then replaces. Both in one binding, so a change of the span

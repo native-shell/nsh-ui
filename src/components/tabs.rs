@@ -39,7 +39,10 @@ use crate::{
         press::{PressEvent, Reports, press_by},
         shadow,
         size::{Size, pointer},
-        typography::{font_size_token, font_weight, label_or_as_is, line_height, medium, semibold},
+        typography::{
+            font_size_token, font_weight, label_or_as_is, line_height, medium, semibold,
+            string_in_text,
+        },
     },
     theme::{
         TRANSPARENT, Token,
@@ -1801,7 +1804,11 @@ pub fn TabsContent(props: TabsContentProps, _cx: Scope<NoEvent>) -> impl IntoEle
         .flex_1()
         .flex_col()
         .style_when(move || !selected.get(), |s| s.hidden())
-        .child(dynamic(move || selected.get().then_some(props.children)))
+        // Made while the tab is selected; a string in a text, as NSH shows
+        // one only there.
+        .children_each(props.children, move |child, _| {
+            when(move || selected.get(), move || string_in_text(child))
+        })
         .child(panel_ring(t))
 }
 

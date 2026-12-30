@@ -11,7 +11,7 @@ use crate::{
         icon::{
             icon_size_here, icon_size_token, provide_icon_side, provide_text_color, text_color_here,
         },
-        typography::{font_weight, heading, line_height},
+        typography::{font_weight, heading, line_height, string_in_text},
     },
     theme::{
         seeds::SPACING,
@@ -119,7 +119,7 @@ pub fn Empty(props: EmptyProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     } else {
         root.text_color(move || t.color(FOREGROUND))
     };
-    root.child(props.children)
+    root.children_each(props.children, |child, _| string_in_text(child))
 }
 
 /// The props of [`EmptyHeader`].
@@ -146,7 +146,7 @@ pub fn EmptyHeader(props: EmptyHeaderProps, _cx: Scope<NoEvent>) -> impl IntoEle
                     .build(),
             )
         })
-        .child(props.children)
+        .children_each(props.children, |child, _| string_in_text(child))
 }
 
 /// The props of [`EmptyMedia`].
@@ -200,7 +200,7 @@ pub fn EmptyMedia(props: EmptyMediaProps, _cx: Scope<NoEvent>) -> impl IntoEleme
             };
             Some(classes.build())
         })
-        .child(props.children)
+        .children_each(props.children, |child, _| string_in_text(child))
 }
 
 /// The props of [`EmptyTitle`].
@@ -270,5 +270,5 @@ pub fn EmptyContent(props: EmptyContentProps, _cx: Scope<NoEvent>) -> impl IntoE
                     .build(),
             )
         })
-        .child(props.children)
+        .children_each(props.children, |child, _| string_in_text(child))
 }

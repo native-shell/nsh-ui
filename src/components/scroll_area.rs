@@ -16,7 +16,7 @@ use nsh_core::{
 };
 
 use crate::{
-    foundation::scrollbar,
+    foundation::{scrollbar, typography::string_in_text},
     theme::{Theme, theme},
 };
 
@@ -115,12 +115,12 @@ pub fn ScrollArea(props: ScrollAreaProps, _cx: Scope<NoEvent>) -> impl IntoEleme
         ScrollAreaOrientation::Vertical => grow(scroll())
             .element_ref(&vertical)
             .scrollbar(!drawn)
-            .child(props.children)
+            .children_each(props.children, |child, _| string_in_text(child))
             .into_element(),
         ScrollAreaOrientation::Horizontal => grow(scroll().horizontal())
             .element_ref(&horizontal)
             .scrollbar(!drawn)
-            .child(props.children)
+            .children_each(props.children, |child, _| string_in_text(child))
             .into_element(),
         // A horizontal scroll view as wide as the vertical one's viewport,
         // as `nsh/base`'s `DataTable` nests them: the bars are placed by the
@@ -133,7 +133,7 @@ pub fn ScrollArea(props: ScrollAreaProps, _cx: Scope<NoEvent>) -> impl IntoEleme
                     .horizontal()
                     .element_ref(&horizontal)
                     .scrollbar(!drawn)
-                    .child(props.children),
+                    .children_each(props.children, |child, _| string_in_text(child)),
             )
             .into_element(),
     };

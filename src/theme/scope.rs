@@ -17,6 +17,7 @@ use super::{
     resolve::{Theme, parse_color},
     semantic::{BACKGROUND, FOREGROUND},
 };
+use crate::foundation::typography::string_in_text;
 
 /// The appearance a `ThemeScope` forces on the library's components in it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PropEnum)]
@@ -478,7 +479,7 @@ pub fn ThemeScope(props: ThemeScopeProps, _cx: Scope<NoEvent>) -> impl IntoEleme
             s.bg(move || t.color(BACKGROUND))
                 .text_color(move || t.color(FOREGROUND))
         })
-        .child(props.children)
+        .children_each(props.children, |child, _| string_in_text(child))
 }
 
 #[cfg(test)]
