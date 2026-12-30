@@ -18,7 +18,7 @@ use nsh_core::{
     prelude::*,
 };
 use nsh_engine::{Clock, EngineConfig};
-use nsh_testing::Headless;
+use nsh_testing::{DragOptions, Headless};
 
 /// One example: its name in `gallery/samples/<page>.ts` and its component as
 /// an app's root.
@@ -317,7 +317,14 @@ pub(crate) fn compare(
                 let act = |r: &mut Running| {
                     let done = match what {
                         "hover" => r.app.hover(&at),
-                        _ => r.app.press(&at),
+                        // Held as a finger or a mouse holds it: with no time
+                        // between down and up, what a press outside closes
+                        // and what the press itself sets race.
+                        _ => r.app.drag(
+                            &at,
+                            point(px(0.0), px(0.0)),
+                            DragOptions::default(),
+                        ),
                     };
                     r.app.run_for(Duration::from_millis(time)).unwrap();
                     done.is_ok()
@@ -375,12 +382,20 @@ fn lucide() -> String {
 /// Examples whose Rust is right and draws something else than their TSX, by a
 /// fault that is not theirs: page, name, why. One that draws the same again
 /// fails until it is taken off.
-const KNOWN: &[(&str, &str, &str)] = &[(
-    "select",
-    "status",
-    "TSX draws `renderItem` once per key, and the popup's row that measures its width has the \
-     listed row's (`src/foundation/menu.rs`): the width leaves out what the app draws",
-)];
+const KNOWN: &[(&str, &str, &str)] = &[
+    (
+        "select",
+        "status",
+        "TSX draws `renderItem` once per key, and the popup's row that measures its width has the \
+         listed row's (`src/foundation/menu.rs`): the width leaves out what the app draws",
+    ),
+    (
+        "tabs",
+        "scrolling",
+        "a controlled TSX `Tabs` does not bring the pressed tab to the middle of its row: \
+         `select` in `src/components/tabs.rs` forgets the press before `onChange` has set the value",
+    ),
+];
 
 /// Fails with every example of `page` that has no Rust, whose Rust draws
 /// something else than its TSX, or whose Rust the gallery shows out of date.
