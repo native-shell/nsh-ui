@@ -119,3 +119,25 @@ export function themeBetween(from: ThemeFile, to: ThemeFile): (k: number) => The
     return { cssVars };
   };
 }
+
+const defaultVars: Vars = (defaults as ThemeFile).cssVars.theme ?? {};
+const isRadius = (name: string) => name.endsWith("radius") || name.startsWith("radius-");
+/** Whether the library makes the corner `name` from `radius`, unless a theme gives it a value. */
+const followsRadius = (name: string): boolean =>
+  name === "radius" || [...(defaultVars[name] ?? "").matchAll(/var\(--([a-z0-9-]+)\)/g)].some(([, ref]) => isRadius(ref) && followsRadius(ref));
+
+/**
+ * The corners of `theme` made from `radius` (in points) in place of its own values, for a `ThemeScope`: a style gives
+ * its card, buttons and fields corners of their own, which win over the scope's `radius`. `bound` keeps the theme's own
+ * where they are sharper (`Math.min`) or rounder (`Math.max`) already. What never follows `radius` (a switch) stays.
+ */
+export function cornersFrom(theme: ThemeFile, radius: number, bound: (own: number, made: number) => number): Vars {
+  const own: Vars = { ...defaultVars, ...theme.cssVars.theme };
+  const names = Object.keys(defaultVars).filter((name) => isRadius(name) && followsRadius(name));
+  const made: Vars = { ...own, ...Object.fromEntries(names.map((name) => [name, defaultVars[name]])), radius: `${radius}px` };
+  const length = (vars: Vars, name: string) => {
+    const written = (value: string): string => value.replace(/var\(--([a-z0-9-]+)\)/g, (_, ref: string) => `(${written(vars[ref] ?? "0px")})`);
+    return Math.max(0, evaluate(written(vars[name])));
+  };
+  return Object.fromEntries(names.map((name) => [name, `${Number(bound(length(own, name), length(made, name)).toFixed(2))}px`]));
+}

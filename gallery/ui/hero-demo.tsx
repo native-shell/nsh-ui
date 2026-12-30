@@ -35,8 +35,8 @@ import {
 import { CircleCheck, Moon, Pause, Play, Sun } from "nsh-icon-lucide";
 import { adoptTheme, showPreset } from "../sync";
 import { styles } from "../create";
-import { lengthIn } from "../morph";
-import { choices, colorPreset, colorPresets, cssColor, evenMeasures, evenTokens, isCorner, onScreen, scheme, screenColor, settle, themeWith, turn, turnAhead, turnHere, turning, WATCHED } from "../theme";
+import { cornersFrom, lengthIn } from "../morph";
+import { choices, colorPreset, colorPresets, cssColor, currentTheme, evenMeasures, evenTokens, isCorner, onScreen, scheme, screenColor, settle, themeWith, turn, turnAhead, turnHere, turning, WATCHED } from "../theme";
 import { toHex } from "./color";
 import { Glyph } from "./icons";
 import { AmountsCard, CollectedCard, Floating, type Pointer, PresenceCard } from "./hero-cards";
@@ -57,11 +57,11 @@ const customers: SelectItem[] = [
   { value: "orbit", title: "Orbit Freight" },
 ];
 
-/** The radii the controls offer: sharp, the look's own, round. */
-const radii: { label: string; value?: string; glyph: number }[] = [
-  { label: "Sharp corners", value: "0.25rem", glyph: 2 },
+/** The corners the controls offer: sharp, the look's own, round; never rounder than its own when sharp, nor sharper when round. */
+const radii: { label: string; made?: { radius: number; bound: (own: number, made: number) => number }; glyph: number }[] = [
+  { label: "Sharp corners", made: { radius: 4, bound: Math.min }, glyph: 2 },
   { label: "Default corners", glyph: 4.5 },
-  { label: "Round corners", value: "1rem", glyph: 7 },
+  { label: "Round corners", made: { radius: 24, bound: Math.max }, glyph: 7 },
 ];
 
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -292,10 +292,10 @@ export function HeroDemo(props: { width: number; inView: boolean; bare?: boolean
 
   const layout = () => heroLayout(props.width);
   const phone = () => layout().phone;
-  /** The radius chosen under the sheet; none, and the preset's own shape shows. */
+  /** The corners chosen under the sheet; none, and the preset's own show. */
   const corners = (): Record<string, string> => {
-    const { value } = radii[radius()];
-    return value ? { radius: value } : {};
+    const { made } = radii[radius()];
+    return made ? cornersFrom(currentTheme(), made.radius, made.bound) : {};
   };
   const gapStep = (): GuideStep => (spacingBefore().gapTurns ? guides() : "none");
   const fieldMarked = () => marked() === "corners" && before().fieldTurns;

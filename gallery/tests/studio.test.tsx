@@ -4,7 +4,7 @@
 
 import { expect, open, test } from "nsh/test";
 import { axes, axisNames, compose, decode, encode, looks, plain, seriesToken, shownOption, shuffle } from "../create";
-import { themeBetween } from "../morph";
+import { cornersFrom, themeBetween } from "../morph";
 import { box, FILTER, HEIGHT, TIMEOUT, WIDTH } from "./gallery";
 
 test("a look's code gives the look and its density back", () => {
@@ -79,6 +79,21 @@ test("a chosen radius replaces every corner of the style", () => {
   expect(corners(compose({ ...look("violet"), radius: "small" }))).toEqual(["radius"]);
   expect(compose({ ...look("violet"), radius: "none" }).theme?.["card-radius"]).toBe("0px");
   expect(compose({ ...look("violet"), radius: "none" }).theme?.["switch-radius"]).toBe("0px");
+});
+
+test("corners chosen under the hero win over every preset's own", () => {
+  const px = (v: string) => parseFloat(v);
+  for (const { id, choices } of looks) {
+    const theme = { cssVars: compose(choices) };
+    const own = cornersFrom(theme, 0, (o) => o);
+    const sharp = cornersFrom(theme, 4, Math.min);
+    const round = cornersFrom(theme, 24, Math.max);
+    for (const name of ["card-radius", "button-radius", "input-radius"]) {
+      expect(`${id} ${name} ${px(sharp[name]) <= Math.min(8, px(own[name]))}`).toBe(`${id} ${name} true`);
+      expect(`${id} ${name} ${px(round[name]) >= Math.max(22, px(own[name]))}`).toBe(`${id} ${name} true`);
+    }
+    expect("switch-radius" in sharp).toBe(false);
+  }
 });
 
 test("a row says what its first option comes to", () => {
