@@ -4,7 +4,8 @@
 //! item heights on a pointer and on a touch screen, Previous's and
 //! Next's padding and gap as a Button's with an icon at each size (and as a
 //! plain one's under a theme that takes nothing off beside an icon), a
-//! focused page's edge on a touch screen, and the color of the app's words.
+//! focused page's edge on a touch screen, the color of the app's words, and long
+//! ones wrapping between the items.
 
 mod common;
 
@@ -332,6 +333,60 @@ fn from_tsx_a_string_child_is_the_page_in_words() {
     assert_eq!((style.font_size, style.line_height), (px(14.0), px(20.0)));
     app.press("role:button[Next]").unwrap();
     app.wait_for("text:4 / 12").unwrap();
+}
+
+/// A string longer than the room the items leave wraps in it: between
+/// Previous and Next, beside an element, with the pages shown. The items keep
+/// their size, and short words their line.
+#[test]
+fn from_tsx_a_long_string_wraps_between_the_items() {
+    for app in [
+        common::start_tsx("tests/tsx/pagination_long_words.tsx", true),
+        common::start_tsx_rtl("tests/tsx/pagination_long_words.tsx"),
+    ] {
+        let size = |selector: &str| common::size(&app, selector);
+        let line = size("text:3 / 12").1;
+        assert!(line < 24.0, "short words on one line: {line}");
+        for (id, words) in [
+            (
+                "alone",
+                "Page 3 of 12, sorted by the date of the last change",
+            ),
+            ("beside", "Page 3 of 12, sorted by the name of the owner"),
+            (
+                "pages",
+                "Three pages, sorted by the date of the last change",
+            ),
+        ] {
+            let (pager, words) = (format!("id:{id}"), format!("text:{words}"));
+            common::assert_within(&app, &words, &pager);
+            assert!(size(&words).1 > 1.5 * line, "{words}: {:?}", size(&words));
+            for step in ["Go to previous page", "Go to next page"] {
+                let item = format!("{pager} >> role:button[{step}]");
+                common::assert_within(&app, &item, &pager);
+                let short = format!("id:short >> role:button[{step}]");
+                assert_eq!(size(&item), size(&short), "{item}");
+            }
+        }
+        assert_eq!(size("id:mark"), (12.0, 12.0));
+        for page in 1..=3 {
+            let page = format!("id:pages >> role:button[{page}]");
+            assert_eq!(size(&page), (32.0, 32.0), "{page}");
+        }
+    }
+}
+
+/// Where the items leave no room, the words are as wide as their longest
+/// word: they are not broken into letters.
+#[test]
+fn from_tsx_words_without_room_are_not_broken_into_letters() {
+    let app = common::start_tsx("tests/tsx/pagination_long_words.tsx", true);
+    let line = common::size(&app, "text:3 / 12").1;
+    let (width, height) = common::size(&app, "text:Page 7 of 12");
+    assert!(
+        width > 20.0 && height < 3.5 * line,
+        "{width} x {height}, a line is {line}"
+    );
 }
 
 /// The app's words among the items are `foreground` in both appearances

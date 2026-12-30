@@ -8,6 +8,7 @@
 use nsh_base::{pagination as base_pagination, terminal::is_terminal};
 use nsh_core::{
     element::{Renderer, Style, StyleRefinement, TextPartStyle},
+    geometry::auto,
     prelude::*,
 };
 
@@ -30,7 +31,7 @@ use crate::{
         labels::{self, Label},
         motion,
         size::{Size, pointer},
-        typography::{font_size_token, line_height, medium, string_in_text},
+        typography::{font_size_token, line_height, medium, string_in, wrapping_text},
     },
     theme::{
         Theme, Token, kind,
@@ -153,7 +154,12 @@ pub fn Pagination(props: PaginationProps, cx: Scope<PaginationEvent>) -> impl In
             };
             Some(c.build())
         })
-        .children_each(props.children, |child, _| string_in_text(child));
+        // The items keep their width, so the words shrink to the room they
+        // leave, no narrower than the longest word: a pager too narrow for
+        // its steps would break a short "Page 3 of 12" into letters.
+        .children_each(props.children, |child, _| {
+            string_in(child, || wrapping_text().min_w(auto()))
+        });
     if is_terminal() {
         // `nsh/base`'s terminal row of words.
         root.__element().__props_mut().render_item = props.render_item;

@@ -71,6 +71,8 @@ so here:
   elsewhere the root sets `foreground` (NSH's own text color, where nothing sets one, is black in both appearances),
   as a class before the app's, so a color in the root's `class` or `style`, or a child's own, goes over it. Icons
   among them follow it (`provide_text_color()`). The items keep their own colors.
+- **Long words**: a string child is a text that shrinks (`foundation::typography::wrapping_text`), no narrower than its
+  longest word, as a `Label` beside a control; the items do not shrink ([Long words](#long-words)).
 
 ## API
 
@@ -90,7 +92,7 @@ so here:
 | `renderItem` | `render_item` | `(item: PaginationItemState) => element` / `Renderer<PaginationItemState>` | — | An item's content in place of the library's (a page in the app's words, a menu of the pages an ellipsis leaves out); the library still draws the item |
 | `itemClass` / `itemStyle` | `item_class` / `item_style` | | — | Each item, after the library's look |
 | `class` / `style` | `class` / `style` | | — | The row: a centered row as wide as its parent by default (`class="justify-end"` puts it at the end) |
-| `children` | `.child(..)` | string, elements | — | After the pages, before Next: "Page 3 of 12" while `compact`, a field to go to a page. A string is set in a text, in the root's text style: `foreground`, or the color of the library part around it (`class="text-sm text-muted-foreground"` sets another) |
+| `children` | `.child(..)` | string, elements | — | After the pages, before Next: "Page 3 of 12" while `compact`, a field to go to a page. A string is set in a text, in the root's text style: `foreground`, or the color of the library part around it (`class="text-sm text-muted-foreground"` sets another), and wraps when long ([Long words](#long-words)) |
 
 ### Events
 
@@ -127,6 +129,17 @@ No variants: the items' looks are fixed by their kind.
 
 Button's: items 24 / 28 / 32 / 36 tall with a pointer (32 / 36 / 40 / 48 on touch screens), type 12 / 14 / 14 / 16,
 icons 12 / 14 / 16 / 16. `size-9` (36) is `lg` here; `md` (32) is one density step down, as `Button`.
+
+### Long words
+
+The items keep their size, and a string child takes the room they leave: longer than that, it wraps between its words.
+
+- It is no narrower than its longest word. A row too narrow for its items and that word runs out of its parent, on
+  both sides as it is centered, rather than breaking the words into letters: a shorter text ("3 / 12") or a smaller
+  `size` fits a narrower place.
+- Lines are set from the start of the text; `class="text-center"` centers them between Previous and Next.
+- A `Text` child, and any text from Rust, is the app's own element and lays itself out: `<Text class="shrink">` wraps,
+  `<Text class="shrink truncate">` is cut to one line; `text(..).flex_shrink(1.0)` in Rust.
 
 ## States
 
