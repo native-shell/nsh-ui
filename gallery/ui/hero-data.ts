@@ -3,18 +3,19 @@
 // library's components, and the website's poster of it (`Posters.astro`)
 // draws the same in HTML.
 
-import { huacnlee, madcodelife } from "./hero-photos";
+import { huacnlee, madcodelife, sunli829 } from "./hero-photos";
 
-/** Who has the invoice open: the first from the start, the second joins as the loop picks the customer. */
+/** Who has the invoice open: the first two from the start, the third joins as the loop picks the customer. */
 export const viewers = [
   { name: "Jason Lee", login: "huacnlee", photo: huacnlee },
+  { name: "Sunli", login: "sunli829", photo: sunli829 },
   { name: "Floyd Wang", login: "madcodelife", photo: madcodelife },
 ];
 
 /** The presence card's lines for the first `n` viewers. */
 export const presence = (n: number) => ({
-  title: n >= 2 ? "Floyd joined" : "Jason Lee",
-  line: n >= 2 ? "2 people on this invoice" : "Viewing this invoice",
+  title: n >= 3 ? "Floyd joined" : "Jason and Sunli",
+  line: n >= 3 ? "3 people on this invoice" : "Viewing this invoice",
 });
 
 /** How many invoices this quarter came to each $200, from $0 to $6,000. */

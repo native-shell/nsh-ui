@@ -10,17 +10,11 @@ import { User } from "nsh-icon-lucide";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
 
-/** A portrait drawn as an SVG: a backdrop, a head and shoulders. */
-function portrait(backdrop: string, skin: string, shirt: string): string {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="${backdrop}"/><circle cx="32" cy="26" r="12" fill="${skin}"/><path d="M10 64c2-14 11-21 22-21s20 7 22 21z" fill="${shirt}"/></svg>`;
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-}
-
 const team = [
-  { name: "Sofia Davis", role: "Design lead", photo: portrait("#c7d2fe", "#f2c9a0", "#4f46e5"), online: true },
-  { name: "Jackson Lee", role: "Engineer", photo: portrait("#bbf7d0", "#d9a27a", "#15803d"), online: true },
+  { name: "Jason Lee", role: "Maintainer", photo: "https://avatars.githubusercontent.com/u/5518?s=144", online: true },
+  { name: "Sunli", role: "Maintainer", photo: "https://avatars.githubusercontent.com/u/20092316?s=144", online: true },
+  { name: "Floyd Wang", role: "Maintainer", photo: "https://avatars.githubusercontent.com/u/28998859?s=144", online: true },
   { name: "Isabella Nguyen", role: "Product manager", photo: undefined, online: false },
-  { name: "William Kim", role: "Engineer", photo: portrait("#fde68a", "#8d5a3b", "#b45309"), online: false },
   { name: "Olivia Martin", role: "Support", photo: "https://invalid.example/olivia.png", online: true },
 ];
 
@@ -48,15 +42,15 @@ export function AvatarPage() {
 
       <Section title="Badges" description="A dot at the bottom end, ringed in the page's color; an icon in it from md up.">
         <Demo code={samples.badges} row class="justify-center gap-6">
-          <Avatar name="Sofia Davis" src={team[0].photo} size="lg">
+          <Avatar name="Jason Lee" src={team[0].photo} size="lg">
             <AvatarBadge class="bg-green-600" />
           </Avatar>
-          <Avatar name="Jackson Lee" src={team[1].photo} size="lg">
+          <Avatar name="Sunli" src={team[1].photo} size="lg">
             <AvatarBadge>
               <Icon name="check" />
             </AvatarBadge>
           </Avatar>
-          <Avatar name="William Kim" src={team[3].photo} size="md">
+          <Avatar name="Floyd Wang" src={team[2].photo} size="md" class="border border-border">
             <AvatarBadge class="bg-muted-foreground" />
           </Avatar>
         </Demo>
@@ -95,9 +89,9 @@ export function AvatarPage() {
       >
         <Demo code={samples.sizes} row class="items-end justify-center gap-4">
           {sizes.map((size) => (
-            <Avatar name="Sofia Davis" src={team[0].photo} size={size} />
+            <Avatar name="Jason Lee" src={team[0].photo} size={size} />
           ))}
-          <Avatar name="Sofia Davis" src={team[0].photo} class="size-14" />
+          <Avatar name="Jason Lee" src={team[0].photo} class="size-14" />
           {sizes.map((size) => (
             <Avatar name="Isabella Nguyen" size={size} />
           ))}
@@ -132,7 +126,13 @@ function HeroDemo() {
         </View>
         {team.slice(0, 4).map((m) => (
           <View class="flex-row items-center gap-3">
-            <Avatar name={m.name} src={m.photo} size="lg" accessibilityLabel={`${m.name}, ${m.online ? "online" : "away"}`}>
+            <Avatar
+              name={m.name}
+              src={m.photo}
+              size="lg"
+              class="border border-border"
+              accessibilityLabel={`${m.name}, ${m.online ? "online" : "away"}`}
+            >
               <AvatarBadge class={m.online ? "bg-green-600" : "bg-muted-foreground"} />
             </Avatar>
             <View class="flex-1 gap-0.5">

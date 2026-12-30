@@ -244,7 +244,6 @@ html.dark .d-steps__next { --next: color-mix(in oklab, var(--ui-foreground) 14%,
 .d-alert svg { margin-top: 1px; color: var(--ui-primary); transform: rotate(calc(var(--on) * -14deg)) scale(calc(1 + var(--on) * .15)); transition: transform var(--move); }
 .d-faces { display: flex; }
 .d-faces > * { flex: none; box-shadow: 0 0 0 2.5px var(--cell); transition: margin var(--move); }
-.d-faces > span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in oklab, var(--ui-foreground) 9%, var(--ui-background)); color: var(--ui-muted-foreground); }
 .d-faces > * + * { margin-left: calc(-10px + var(--on) * 14px); }
 .d-badges { display: flex; gap: 6px; }
 .d-badges .ui-badge { transform: translateY(calc(var(--on) * -4px)); transition: transform var(--move); white-space: nowrap; }

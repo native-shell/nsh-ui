@@ -102,7 +102,7 @@ export function HeroDemo(props: { width: number; inView: boolean; bare?: boolean
   // Each run's combobox is a new one: one cleared from outside keeps the text it showed.
   const run = signal(0);
   // The cards around the sheet: who has it open, the month's collections, and whether each is shown.
-  const viewing = signal(1);
+  const viewing = signal(2);
   const collected = signal(COLLECTED);
   const shown = signal([true, true, true]);
   // The loop clears the calendar's side a moment before it opens it.
@@ -157,7 +157,7 @@ export function HeroDemo(props: { width: number; inView: boolean; bare?: boolean
       amount.set(START_AMOUNT);
       sent.set(false);
       sending.set(false);
-      viewing.set(1);
+      viewing.set(2);
       collected.set(COLLECTED);
     });
 
@@ -173,7 +173,7 @@ export function HeroDemo(props: { width: number; inView: boolean; bare?: boolean
     customer.set(["harbor"]);
     due.set("2026-12-12");
     amount.set(END_AMOUNT);
-    viewing.set(2);
+    viewing.set(3);
     collected.set(COLLECTED + END_AMOUNT);
   }
 
@@ -202,7 +202,7 @@ export function HeroDemo(props: { width: number; inView: boolean; bare?: boolean
       at(500, () => batch(() => (run.set(run() + 1), customer.set([]), open.set(true))));
       ["H", "Ha", "Har"].forEach((q, i) => at(800 + i * 170, () => query.set(q)));
       at(1700, () => batch(() => (customer.set(["harbor"]), open.set(false), query.set(""))));
-      at(2000, () => viewing.set(2));
+      at(2000, () => viewing.set(3));
       at(2050, () => makeWay.set(true));
       at(2300, () => dueOpen.set(true));
       at(3200, () => due.set("2026-12-12"));

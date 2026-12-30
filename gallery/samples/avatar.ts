@@ -61,34 +61,29 @@ pub fn AvatarInitials() -> impl IntoElement {
     tsx: `import { View } from "nsh";
 import { Avatar, AvatarBadge, Icon } from "nsh-ui";
 
-function portrait(backdrop: string, skin: string, shirt: string): string {
-  const svg = \`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="\${backdrop}"/><circle cx="32" cy="26" r="12" fill="\${skin}"/><path d="M10 64c2-14 11-21 22-21s20 7 22 21z" fill="\${shirt}"/></svg>\`;
-  return \`data:image/svg+xml;utf8,\${encodeURIComponent(svg)}\`;
-}
-
 const team = [
   {
-    name: "Sofia Davis",
-    role: "Design lead",
-    photo: portrait("#c7d2fe", "#f2c9a0", "#4f46e5"),
+    name: "Jason Lee",
+    role: "Maintainer",
+    photo: "https://avatars.githubusercontent.com/u/5518?s=144",
     online: true,
   },
   {
-    name: "Jackson Lee",
-    role: "Engineer",
-    photo: portrait("#bbf7d0", "#d9a27a", "#15803d"),
+    name: "Sunli",
+    role: "Maintainer",
+    photo: "https://avatars.githubusercontent.com/u/20092316?s=144",
+    online: true,
+  },
+  {
+    name: "Floyd Wang",
+    role: "Maintainer",
+    photo: "https://avatars.githubusercontent.com/u/28998859?s=144",
     online: true,
   },
   {
     name: "Isabella Nguyen",
     role: "Product manager",
     photo: undefined,
-    online: false,
-  },
-  {
-    name: "William Kim",
-    role: "Engineer",
-    photo: portrait("#fde68a", "#8d5a3b", "#b45309"),
     online: false,
   },
   {
@@ -102,15 +97,20 @@ const team = [
 export function AvatarBadges() {
   return (
     <View class="flex-row flex-wrap items-center justify-center gap-6">
-      <Avatar name="Sofia Davis" src={team[0].photo} size="lg">
+      <Avatar name="Jason Lee" src={team[0].photo} size="lg">
         <AvatarBadge class="bg-green-600" />
       </Avatar>
-      <Avatar name="Jackson Lee" src={team[1].photo} size="lg">
+      <Avatar name="Sunli" src={team[1].photo} size="lg">
         <AvatarBadge>
           <Icon name="check" />
         </AvatarBadge>
       </Avatar>
-      <Avatar name="William Kim" src={team[3].photo} size="md">
+      <Avatar
+        name="Floyd Wang"
+        src={team[2].photo}
+        size="md"
+        class="border border-border"
+      >
         <AvatarBadge class="bg-muted-foreground" />
       </Avatar>
     </View>
@@ -120,26 +120,14 @@ export function AvatarBadges() {
 use nsh_core::{element::palette, prelude::*};
 use nsh_ui::{IconName, Size, avatar, avatar_badge, icon};
 
-/// A portrait as an image's source: a \`data:\` URI of its SVG.
-fn portrait(backdrop: &str, skin: &str, shirt: &str) -> String {
-    let svg = format!(
-        "<svg xmlns=\\"http://www.w3.org/2000/svg\\" viewBox=\\"0 0 64 64\\">\\
-         <rect width=\\"64\\" height=\\"64\\" fill=\\"{backdrop}\\"/>\\
-         <circle cx=\\"32\\" cy=\\"26\\" r=\\"12\\" fill=\\"{skin}\\"/>\\
-         <path d=\\"M10 64c2-14 11-21 22-21s20 7 22 21z\\" \\
-         fill=\\"{shirt}\\"/></svg>"
-    );
-    let mut uri = String::from("data:image/svg+xml;utf8,");
-    for byte in svg.bytes() {
-        match byte {
-            b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'-' | b'.' => {
-                uri.push(byte.into());
-            }
-            _ => uri.push_str(&format!("%{byte:02X}")),
-        }
-    }
-    uri
-}
+/// Jason's picture on GitHub.
+const JASON: &str = "https://avatars.githubusercontent.com/u/5518?s=144";
+
+/// Sunli's picture on GitHub.
+const SUNLI: &str = "https://avatars.githubusercontent.com/u/20092316?s=144";
+
+/// Floyd's picture on GitHub.
+const FLOYD: &str = "https://avatars.githubusercontent.com/u/28998859?s=144";
 
 #[component]
 pub fn AvatarBadges() -> impl IntoElement {
@@ -151,23 +139,25 @@ pub fn AvatarBadges() -> impl IntoElement {
         .gap_6()
         .child(
             avatar()
-                .name("Sofia Davis")
-                .src(portrait("#c7d2fe", "#f2c9a0", "#4f46e5"))
+                .name("Jason Lee")
+                .src(JASON)
                 .size(Size::Lg)
                 .child(avatar_badge().bg(palette::GREEN.shade(600))),
         )
         .child(
             avatar()
-                .name("Jackson Lee")
-                .src(portrait("#bbf7d0", "#d9a27a", "#15803d"))
+                .name("Sunli")
+                .src(SUNLI)
                 .size(Size::Lg)
                 .child(avatar_badge().child(icon().name(IconName::Check))),
         )
         .child(
             avatar()
-                .name("William Kim")
-                .src(portrait("#fde68a", "#8d5a3b", "#b45309"))
+                .name("Floyd Wang")
+                .src(FLOYD)
                 .size(Size::Md)
+                .border_1()
+                .border_color(move || theme().border)
                 .child(avatar_badge().bg(move || theme().muted_foreground)),
         )
 }`,
@@ -179,34 +169,29 @@ import { Avatar, AvatarGroup, AvatarGroupCount, type Size } from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
 
-function portrait(backdrop: string, skin: string, shirt: string): string {
-  const svg = \`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="\${backdrop}"/><circle cx="32" cy="26" r="12" fill="\${skin}"/><path d="M10 64c2-14 11-21 22-21s20 7 22 21z" fill="\${shirt}"/></svg>\`;
-  return \`data:image/svg+xml;utf8,\${encodeURIComponent(svg)}\`;
-}
-
 const team = [
   {
-    name: "Sofia Davis",
-    role: "Design lead",
-    photo: portrait("#c7d2fe", "#f2c9a0", "#4f46e5"),
+    name: "Jason Lee",
+    role: "Maintainer",
+    photo: "https://avatars.githubusercontent.com/u/5518?s=144",
     online: true,
   },
   {
-    name: "Jackson Lee",
-    role: "Engineer",
-    photo: portrait("#bbf7d0", "#d9a27a", "#15803d"),
+    name: "Sunli",
+    role: "Maintainer",
+    photo: "https://avatars.githubusercontent.com/u/20092316?s=144",
+    online: true,
+  },
+  {
+    name: "Floyd Wang",
+    role: "Maintainer",
+    photo: "https://avatars.githubusercontent.com/u/28998859?s=144",
     online: true,
   },
   {
     name: "Isabella Nguyen",
     role: "Product manager",
     photo: undefined,
-    online: false,
-  },
-  {
-    name: "William Kim",
-    role: "Engineer",
-    photo: portrait("#fde68a", "#8d5a3b", "#b45309"),
     online: false,
   },
   {
@@ -245,57 +230,45 @@ export function AvatarGroups() {
     rust: `use nsh_core::prelude::*;
 use nsh_ui::{Size, avatar, avatar_group, avatar_group_count};
 
+/// Jason's picture on GitHub.
+const JASON: &str = "https://avatars.githubusercontent.com/u/5518?s=144";
+
+/// Sunli's picture on GitHub.
+const SUNLI: &str = "https://avatars.githubusercontent.com/u/20092316?s=144";
+
+/// Floyd's picture on GitHub.
+const FLOYD: &str = "https://avatars.githubusercontent.com/u/28998859?s=144";
+
 const SIZES: [Size; 4] = [Size::Xs, Size::Sm, Size::Md, Size::Lg];
 
 const SHOWN: usize = 3;
 
 struct Member {
     name: &'static str,
-    photo: Option<String>,
-}
-
-/// A portrait as an image's source: a \`data:\` URI of its SVG.
-fn portrait(backdrop: &str, skin: &str, shirt: &str) -> String {
-    let svg = format!(
-        "<svg xmlns=\\"http://www.w3.org/2000/svg\\" viewBox=\\"0 0 64 64\\">\\
-         <rect width=\\"64\\" height=\\"64\\" fill=\\"{backdrop}\\"/>\\
-         <circle cx=\\"32\\" cy=\\"26\\" r=\\"12\\" fill=\\"{skin}\\"/>\\
-         <path d=\\"M10 64c2-14 11-21 22-21s20 7 22 21z\\" \\
-         fill=\\"{shirt}\\"/></svg>"
-    );
-    let mut uri = String::from("data:image/svg+xml;utf8,");
-    for byte in svg.bytes() {
-        match byte {
-            b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'-' | b'.' => {
-                uri.push(byte.into());
-            }
-            _ => uri.push_str(&format!("%{byte:02X}")),
-        }
-    }
-    uri
+    photo: Option<&'static str>,
 }
 
 fn team() -> [Member; 5] {
     [
         Member {
-            name: "Sofia Davis",
-            photo: Some(portrait("#c7d2fe", "#f2c9a0", "#4f46e5")),
+            name: "Jason Lee",
+            photo: Some(JASON),
         },
         Member {
-            name: "Jackson Lee",
-            photo: Some(portrait("#bbf7d0", "#d9a27a", "#15803d")),
+            name: "Sunli",
+            photo: Some(SUNLI),
+        },
+        Member {
+            name: "Floyd Wang",
+            photo: Some(FLOYD),
         },
         Member {
             name: "Isabella Nguyen",
             photo: None,
         },
         Member {
-            name: "William Kim",
-            photo: Some(portrait("#fde68a", "#8d5a3b", "#b45309")),
-        },
-        Member {
             name: "Olivia Martin",
-            photo: Some("https://invalid.example/olivia.png".into()),
+            photo: Some("https://invalid.example/olivia.png"),
         },
     ]
 }
@@ -326,34 +299,29 @@ import { Avatar, type Size } from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
 
-function portrait(backdrop: string, skin: string, shirt: string): string {
-  const svg = \`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="\${backdrop}"/><circle cx="32" cy="26" r="12" fill="\${skin}"/><path d="M10 64c2-14 11-21 22-21s20 7 22 21z" fill="\${shirt}"/></svg>\`;
-  return \`data:image/svg+xml;utf8,\${encodeURIComponent(svg)}\`;
-}
-
 const team = [
   {
-    name: "Sofia Davis",
-    role: "Design lead",
-    photo: portrait("#c7d2fe", "#f2c9a0", "#4f46e5"),
+    name: "Jason Lee",
+    role: "Maintainer",
+    photo: "https://avatars.githubusercontent.com/u/5518?s=144",
     online: true,
   },
   {
-    name: "Jackson Lee",
-    role: "Engineer",
-    photo: portrait("#bbf7d0", "#d9a27a", "#15803d"),
+    name: "Sunli",
+    role: "Maintainer",
+    photo: "https://avatars.githubusercontent.com/u/20092316?s=144",
+    online: true,
+  },
+  {
+    name: "Floyd Wang",
+    role: "Maintainer",
+    photo: "https://avatars.githubusercontent.com/u/28998859?s=144",
     online: true,
   },
   {
     name: "Isabella Nguyen",
     role: "Product manager",
     photo: undefined,
-    online: false,
-  },
-  {
-    name: "William Kim",
-    role: "Engineer",
-    photo: portrait("#fde68a", "#8d5a3b", "#b45309"),
     online: false,
   },
   {
@@ -368,9 +336,9 @@ export function AvatarSizes() {
   return (
     <View class="flex-row flex-wrap items-end justify-center gap-4">
       {sizes.map((size) => (
-        <Avatar name="Sofia Davis" src={team[0].photo} size={size} />
+        <Avatar name="Jason Lee" src={team[0].photo} size={size} />
       ))}
-      <Avatar name="Sofia Davis" src={team[0].photo} class="size-14" />
+      <Avatar name="Jason Lee" src={team[0].photo} class="size-14" />
       {sizes.map((size) => (
         <Avatar name="Isabella Nguyen" size={size} />
       ))}
@@ -380,45 +348,23 @@ export function AvatarSizes() {
     rust: `use nsh_core::prelude::*;
 use nsh_ui::{Size, avatar};
 
-const SIZES: [Size; 4] = [Size::Xs, Size::Sm, Size::Md, Size::Lg];
+/// Jason's picture on GitHub.
+const JASON: &str = "https://avatars.githubusercontent.com/u/5518?s=144";
 
-/// A portrait as an image's source: a \`data:\` URI of its SVG.
-fn portrait(backdrop: &str, skin: &str, shirt: &str) -> String {
-    let svg = format!(
-        "<svg xmlns=\\"http://www.w3.org/2000/svg\\" viewBox=\\"0 0 64 64\\">\\
-         <rect width=\\"64\\" height=\\"64\\" fill=\\"{backdrop}\\"/>\\
-         <circle cx=\\"32\\" cy=\\"26\\" r=\\"12\\" fill=\\"{skin}\\"/>\\
-         <path d=\\"M10 64c2-14 11-21 22-21s20 7 22 21z\\" \\
-         fill=\\"{shirt}\\"/></svg>"
-    );
-    let mut uri = String::from("data:image/svg+xml;utf8,");
-    for byte in svg.bytes() {
-        match byte {
-            b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'-' | b'.' => {
-                uri.push(byte.into());
-            }
-            _ => uri.push_str(&format!("%{byte:02X}")),
-        }
-    }
-    uri
-}
+const SIZES: [Size; 4] = [Size::Xs, Size::Sm, Size::Md, Size::Lg];
 
 #[component]
 pub fn AvatarSizes() -> impl IntoElement {
-    let sofia = || {
-        avatar()
-            .name("Sofia Davis")
-            .src(portrait("#c7d2fe", "#f2c9a0", "#4f46e5"))
-    };
+    let jason = || avatar().name("Jason Lee").src(JASON);
     view()
         .flex_row()
         .flex_wrap()
         .items_end()
         .justify_center()
         .gap_4()
-        .children(SIZES.map(|size| sofia().size(size)))
+        .children(SIZES.map(|size| jason().size(size)))
         // A size of its own: the element's, over its \`size\`.
-        .child(sofia().w_14().h_14())
+        .child(jason().w_14().h_14())
         .children(SIZES.map(|size| avatar().name("Isabella Nguyen").size(size)))
 }`,
   },
@@ -433,34 +379,29 @@ import {
   Badge,
 } from "nsh-ui";
 
-function portrait(backdrop: string, skin: string, shirt: string): string {
-  const svg = \`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="\${backdrop}"/><circle cx="32" cy="26" r="12" fill="\${skin}"/><path d="M10 64c2-14 11-21 22-21s20 7 22 21z" fill="\${shirt}"/></svg>\`;
-  return \`data:image/svg+xml;utf8,\${encodeURIComponent(svg)}\`;
-}
-
 const team = [
   {
-    name: "Sofia Davis",
-    role: "Design lead",
-    photo: portrait("#c7d2fe", "#f2c9a0", "#4f46e5"),
+    name: "Jason Lee",
+    role: "Maintainer",
+    photo: "https://avatars.githubusercontent.com/u/5518?s=144",
     online: true,
   },
   {
-    name: "Jackson Lee",
-    role: "Engineer",
-    photo: portrait("#bbf7d0", "#d9a27a", "#15803d"),
+    name: "Sunli",
+    role: "Maintainer",
+    photo: "https://avatars.githubusercontent.com/u/20092316?s=144",
+    online: true,
+  },
+  {
+    name: "Floyd Wang",
+    role: "Maintainer",
+    photo: "https://avatars.githubusercontent.com/u/28998859?s=144",
     online: true,
   },
   {
     name: "Isabella Nguyen",
     role: "Product manager",
     photo: undefined,
-    online: false,
-  },
-  {
-    name: "William Kim",
-    role: "Engineer",
-    photo: portrait("#fde68a", "#8d5a3b", "#b45309"),
     online: false,
   },
   {
@@ -497,6 +438,7 @@ export function AvatarOverview() {
             name={m.name}
             src={m.photo}
             size="lg"
+            class="border border-border"
             accessibilityLabel={\`\${m.name}, \${m.online ? "online" : "away"}\`}
           >
             <AvatarBadge
@@ -522,48 +464,42 @@ use nsh_ui::{
     badge,
 };
 
+/// Jason's picture on GitHub.
+const JASON: &str = "https://avatars.githubusercontent.com/u/5518?s=144";
+
+/// Sunli's picture on GitHub.
+const SUNLI: &str = "https://avatars.githubusercontent.com/u/20092316?s=144";
+
+/// Floyd's picture on GitHub.
+const FLOYD: &str = "https://avatars.githubusercontent.com/u/28998859?s=144";
+
 const SHOWN: usize = 3;
 
 struct Member {
     name: &'static str,
     role: &'static str,
-    photo: Option<String>,
+    photo: Option<&'static str>,
     online: bool,
-}
-
-/// A portrait as an image's source: a \`data:\` URI of its SVG.
-fn portrait(backdrop: &str, skin: &str, shirt: &str) -> String {
-    let svg = format!(
-        "<svg xmlns=\\"http://www.w3.org/2000/svg\\" viewBox=\\"0 0 64 64\\">\\
-         <rect width=\\"64\\" height=\\"64\\" fill=\\"{backdrop}\\"/>\\
-         <circle cx=\\"32\\" cy=\\"26\\" r=\\"12\\" fill=\\"{skin}\\"/>\\
-         <path d=\\"M10 64c2-14 11-21 22-21s20 7 22 21z\\" \\
-         fill=\\"{shirt}\\"/></svg>"
-    );
-    let mut uri = String::from("data:image/svg+xml;utf8,");
-    for byte in svg.bytes() {
-        match byte {
-            b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'-' | b'.' => {
-                uri.push(byte.into());
-            }
-            _ => uri.push_str(&format!("%{byte:02X}")),
-        }
-    }
-    uri
 }
 
 fn team() -> [Member; 5] {
     [
         Member {
-            name: "Sofia Davis",
-            role: "Design lead",
-            photo: Some(portrait("#c7d2fe", "#f2c9a0", "#4f46e5")),
+            name: "Jason Lee",
+            role: "Maintainer",
+            photo: Some(JASON),
             online: true,
         },
         Member {
-            name: "Jackson Lee",
-            role: "Engineer",
-            photo: Some(portrait("#bbf7d0", "#d9a27a", "#15803d")),
+            name: "Sunli",
+            role: "Maintainer",
+            photo: Some(SUNLI),
+            online: true,
+        },
+        Member {
+            name: "Floyd Wang",
+            role: "Maintainer",
+            photo: Some(FLOYD),
             online: true,
         },
         Member {
@@ -573,15 +509,9 @@ fn team() -> [Member; 5] {
             online: false,
         },
         Member {
-            name: "William Kim",
-            role: "Engineer",
-            photo: Some(portrait("#fde68a", "#8d5a3b", "#b45309")),
-            online: false,
-        },
-        Member {
             name: "Olivia Martin",
             role: "Support",
-            photo: Some("https://invalid.example/olivia.png".into()),
+            photo: Some("https://invalid.example/olivia.png"),
             online: true,
         },
     ]
@@ -602,6 +532,8 @@ fn row(m: Member) -> impl IntoElement {
                 .name(m.name)
                 .src(m.photo.map(Into::into))
                 .size(Size::Lg)
+                .border_1()
+                .border_color(move || theme().border)
                 .accessibility_label(format!(
                     "{}, {}",
                     m.name,
@@ -662,9 +594,7 @@ pub fn AvatarOverview() -> impl IntoElement {
                             avatar_group_count().child(format!("+{more}")),
                         )
                         .children(team.iter().map(|m| {
-                            avatar()
-                                .name(m.name)
-                                .src(m.photo.clone().map(Into::into))
+                            avatar().name(m.name).src(m.photo.map(Into::into))
                         })),
                 ),
         )
