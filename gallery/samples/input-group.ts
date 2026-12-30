@@ -1,7 +1,8 @@
-// Generated from `../pages/input-group.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/input-group.tsx` and `tests/samples/input_group.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Button,
   Field,
@@ -68,8 +69,11 @@ export function InputGroupOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  hidden: `import { View } from "nsh";
+  hidden: {
+    tsx: `import { View } from "nsh";
 import {
   Input,
   InputGroup,
@@ -94,8 +98,11 @@ export function InputGroupHidden() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  shown: `import { signal, Text, View } from "nsh";
+  shown: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Input,
   InputGroup,
@@ -126,8 +133,11 @@ export function InputGroupShown() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  icon: `import { keymap, signal, Text, View } from "nsh";
+  icon: {
+    tsx: `import { keymap, signal, Text, View } from "nsh";
 import {
   Icon,
   Input,
@@ -169,8 +179,11 @@ export function InputGroupIcon() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  searchButton: `import { Text, View } from "nsh";
+  searchButton: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Icon,
   Input,
@@ -199,8 +212,11 @@ export function InputGroupSearchButton() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  url: `import { Text, View } from "nsh";
+  url: {
+    tsx: `import { Text, View } from "nsh";
 import { Input, InputGroup, InputGroupAddon } from "nsh-ui";
 
 export function InputGroupUrl() {
@@ -220,8 +236,11 @@ export function InputGroupUrl() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  email: `import { Text, View } from "nsh";
+  email: {
+    tsx: `import { Text, View } from "nsh";
 import { Input, InputGroup, InputGroupAddon } from "nsh-ui";
 
 export function InputGroupEmail() {
@@ -240,8 +259,11 @@ export function InputGroupEmail() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  amount: `import { Text, View } from "nsh";
+  amount: {
+    tsx: `import { Text, View } from "nsh";
 import { Input, InputGroup, InputGroupAddon } from "nsh-ui";
 
 export function InputGroupAmount() {
@@ -263,8 +285,11 @@ export function InputGroupAmount() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  priceRange: `import { Text, View } from "nsh";
+  priceRange: {
+    tsx: `import { Text, View } from "nsh";
 import { Input, InputGroup, InputGroupAddon } from "nsh-ui";
 
 export function InputGroupPriceRange() {
@@ -298,8 +323,11 @@ export function InputGroupPriceRange() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  copy: `import { Clipboard, signal, Text, View } from "nsh";
+  copy: {
+    tsx: `import { Clipboard, signal, Text, View } from "nsh";
 import { Input, InputGroup, InputGroupAddon, InputGroupButton } from "nsh-ui";
 
 export function InputGroupCopy() {
@@ -325,8 +353,11 @@ export function InputGroupCopy() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  checking: `import { signal, Text, View } from "nsh";
+  checking: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Icon, Input, InputGroup, InputGroupAddon, Spinner } from "nsh-ui";
 
 export function InputGroupChecking() {
@@ -375,8 +406,11 @@ export function InputGroupChecking() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  toolbar: `import { signal, Text, View } from "nsh";
+  toolbar: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   InputGroup,
   InputGroupAddon,
@@ -416,8 +450,11 @@ export function InputGroupToolbar() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  header: `import { Text, View } from "nsh";
+  header: {
+    tsx: `import { Text, View } from "nsh";
 import { Icon, InputGroup, InputGroupAddon, Textarea } from "nsh-ui";
 
 export function InputGroupHeader() {
@@ -437,8 +474,11 @@ export function InputGroupHeader() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  sizes: `import { Text, View } from "nsh";
+  sizes: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Button,
   Icon,
@@ -482,8 +522,11 @@ export function InputGroupSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  states: `import { Text, View } from "nsh";
+  states: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Icon,
   Input,
@@ -558,4 +601,6 @@ export function InputGroupStates() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

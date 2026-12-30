@@ -1,7 +1,8 @@
-// Generated from `../pages/alert-dialog.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/alert-dialog.tsx` and `tests/samples/alert_dialog.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { Text } from "nsh";
+  overview: {
+    tsx: `import { Text } from "nsh";
 import {
   AlertDialogAction,
   AlertDialogCancel,
@@ -37,8 +38,11 @@ export function AlertDialogOverview() {
     </AlertDialogContent>
   );
 }`,
+    rust: ``,
+  },
 
-  small: `import { Text, View } from "nsh";
+  small: {
+    tsx: `import { Text, View } from "nsh";
 import {
   AlertDialogAction,
   AlertDialogCancel,
@@ -84,8 +88,11 @@ export function AlertDialogSmall() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  medium: `import { Text } from "nsh";
+  medium: {
+    tsx: `import { Text } from "nsh";
 import {
   AlertDialogAction,
   AlertDialogCancel,
@@ -123,8 +130,11 @@ export function AlertDialogMedium() {
     </AlertDialogContent>
   );
 }`,
+    rust: ``,
+  },
 
-  open: `import { signal, Text, View } from "nsh";
+  open: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -275,8 +285,11 @@ export function AlertDialogOpen() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  bottomSheet: `import { Text } from "nsh";
+  bottomSheet: {
+    tsx: `import { Text } from "nsh";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -334,4 +347,6 @@ export function AlertDialogBottomSheet() {
     </ThemeScope>
   );
 }`,
+    rust: ``,
+  },
 };

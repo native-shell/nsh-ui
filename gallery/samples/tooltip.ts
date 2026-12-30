@@ -1,7 +1,8 @@
-// Generated from `../pages/tooltip.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/tooltip.tsx` and `tests/samples/tooltip.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { keymap, Text, View } from "nsh";
+  overview: {
+    tsx: `import { keymap, Text, View } from "nsh";
 import { Button, Kbd, Separator, Tooltip } from "nsh-ui";
 
 const tools = [
@@ -42,8 +43,11 @@ function Toolbar() {
 export function TooltipOverview() {
   return <Toolbar />;
 }`,
+    rust: ``,
+  },
 
-  sides: `import { Text, View } from "nsh";
+  sides: {
+    tsx: `import { Text, View } from "nsh";
 import { Button, Tooltip } from "nsh-ui";
 
 const placements = ["top", "right", "bottom", "left"] as const;
@@ -66,8 +70,11 @@ export function TooltipSides() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  save: `import { keymap, Text } from "nsh";
+  save: {
+    tsx: `import { keymap, Text } from "nsh";
 import { Button, Kbd, Tooltip } from "nsh-ui";
 
 export function TooltipSave() {
@@ -86,8 +93,11 @@ export function TooltipSave() {
     </Button>
   );
 }`,
+    rust: ``,
+  },
 
-  cutTitle: `import { Text, View } from "nsh";
+  cutTitle: {
+    tsx: `import { Text, View } from "nsh";
 import { Tooltip } from "nsh-ui";
 
 const long =
@@ -109,8 +119,11 @@ export function TooltipCutTitle() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  delay: `import { Text, View } from "nsh";
+  delay: {
+    tsx: `import { Text, View } from "nsh";
 import { Button, Tooltip } from "nsh-ui";
 
 const delays = [0, 500, 1000];
@@ -133,8 +146,11 @@ export function TooltipDelay() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  followsRest: `import { Text, View } from "nsh";
+  followsRest: {
+    tsx: `import { Text, View } from "nsh";
 import { Button, Tooltip } from "nsh-ui";
 
 export function TooltipFollowsRest() {
@@ -163,8 +179,11 @@ export function TooltipFollowsRest() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  controlled: `import { signal, Text, View } from "nsh";
+  controlled: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Button, Tooltip } from "nsh-ui";
 
 export function TooltipControlled() {
@@ -188,4 +207,6 @@ export function TooltipControlled() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

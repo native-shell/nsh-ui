@@ -1,0 +1,4 @@
+# The samples are read in the gallery's code box: lines as long as its TSX
+# ones (80), after the four columns a sample's module is indented by.
+edition = "2024"
+max_width = 84

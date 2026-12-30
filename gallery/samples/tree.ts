@@ -1,7 +1,8 @@
-// Generated from `../pages/tree.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/tree.tsx` and `tests/samples/tree.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Icon, Tree, type TreeEntry, type TreeItem } from "nsh-ui";
 
 const files: TreeItem[] = [
@@ -80,8 +81,11 @@ export function TreeOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  sizes: `import { Text, View } from "nsh";
+  sizes: {
+    tsx: `import { Text, View } from "nsh";
 import { Icon, type Size, Tree, type TreeEntry, type TreeItem } from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -150,8 +154,11 @@ export function TreeSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  disabledItems: `import { Tree, type TreeItem } from "nsh-ui";
+  disabledItems: {
+    tsx: `import { Tree, type TreeItem } from "nsh-ui";
 
 const withDisabled: TreeItem[] = [
   {
@@ -183,8 +190,11 @@ export function TreeDisabledItems() {
     />
   );
 }`,
+    rust: ``,
+  },
 
-  disabledTree: `import { Tree, type TreeItem } from "nsh-ui";
+  disabledTree: {
+    tsx: `import { Tree, type TreeItem } from "nsh-ui";
 
 const withDisabled: TreeItem[] = [
   {
@@ -217,8 +227,11 @@ export function TreeDisabledTree() {
     />
   );
 }`,
+    rust: ``,
+  },
 
-  thousands: `import { Text, View } from "nsh";
+  thousands: {
+    tsx: `import { Text, View } from "nsh";
 import { Icon, Tree, type TreeEntry, type TreeItem } from "nsh-ui";
 
 const fileRow = (entry: TreeEntry) => (
@@ -249,8 +262,11 @@ export function TreeThousands() {
     />
   );
 }`,
+    rust: ``,
+  },
 
-  settings: `import { signal, Text, View } from "nsh";
+  settings: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Tree, type TreeItem } from "nsh-ui";
 
 const settings: TreeItem[] = [
@@ -302,4 +318,6 @@ export function TreeSettings() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

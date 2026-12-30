@@ -1,7 +1,8 @@
-// Generated from `../pages/combobox.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/combobox.tsx` and `tests/samples/combobox.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Button, Combobox, Label, type SelectItem } from "nsh-ui";
 
 const frameworks: SelectItem[] = [
@@ -69,8 +70,11 @@ export function ComboboxOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  multiple: `import { signal, Text, View } from "nsh";
+  multiple: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Combobox, Label, type SelectItem } from "nsh-ui";
 
 const labels: SelectItem[] = [
@@ -100,8 +104,11 @@ export function ComboboxMultiple() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  tags: `import { signal, Text, View } from "nsh";
+  tags: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Combobox, Label, type SelectItem } from "nsh-ui";
 
 const topics: SelectItem[] = [
@@ -141,8 +148,11 @@ export function ComboboxTags() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  folder: `import { signal, Text, View } from "nsh";
+  folder: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Combobox, Label, type SelectItem } from "nsh-ui";
 
 let made = 0;
@@ -178,8 +188,11 @@ export function ComboboxFolder() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  recent: `import { signal, Text, View } from "nsh";
+  recent: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Combobox, Label, type SelectItem } from "nsh-ui";
 
 const airports: SelectItem[] = [
@@ -249,8 +262,11 @@ export function ComboboxRecent() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  sizes: `import { Text, View } from "nsh";
+  sizes: {
+    tsx: `import { Text, View } from "nsh";
 import { Button, Combobox, Input, type SelectItem, type Size } from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -292,8 +308,11 @@ export function ComboboxSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  grouped: `import { View } from "nsh";
+  grouped: {
+    tsx: `import { View } from "nsh";
 import { Combobox, type SelectItem } from "nsh-ui";
 
 const regions: SelectItem[] = [
@@ -319,8 +338,11 @@ export function ComboboxGrouped() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  long: `import { View } from "nsh";
+  long: {
+    tsx: `import { View } from "nsh";
 import { Combobox, type SelectItem } from "nsh-ui";
 
 const countries: SelectItem[] = [
@@ -384,8 +406,11 @@ export function ComboboxLong() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  inDialog: `import { Text, View } from "nsh";
+  inDialog: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Button,
   Combobox,
@@ -447,8 +472,11 @@ export function ComboboxInDialog() {
     </Dialog>
   );
 }`,
+    rust: ``,
+  },
 
-  states: `import { signal, Text, View } from "nsh";
+  states: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Combobox, Label, type SelectItem } from "nsh-ui";
 
 const frameworks: SelectItem[] = [
@@ -512,8 +540,11 @@ export function ComboboxStates() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  matching: `import { platform, signal, Text, View } from "nsh";
+  matching: {
+    tsx: `import { platform, signal, Text, View } from "nsh";
 import { Combobox, Label, type SelectItem } from "nsh-ui";
 
 const airports: SelectItem[] = [
@@ -569,4 +600,6 @@ export function ComboboxMatching() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

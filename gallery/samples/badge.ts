@@ -1,7 +1,8 @@
-// Generated from `../pages/badge.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/badge.tsx` and `tests/samples/badge.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { Text, View } from "nsh";
+  overview: {
+    tsx: `import { Text, View } from "nsh";
 import { Badge, type BadgeVariant, Icon } from "nsh-ui";
 
 const variants: { variant: BadgeVariant; label: string }[] = [
@@ -55,8 +56,11 @@ export function BadgeOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  statuses: `import { Text, View } from "nsh";
+  statuses: {
+    tsx: `import { Text, View } from "nsh";
 import { Badge, type BadgeVariant } from "nsh-ui";
 
 const releases: {
@@ -95,8 +99,11 @@ export function BadgeStatuses() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  tints: `import { Text, View } from "nsh";
+  tints: {
+    tsx: `import { Text, View } from "nsh";
 import { Badge, type BadgeVariant } from "nsh-ui";
 
 const tickets: {
@@ -156,8 +163,11 @@ export function BadgeTints() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  dot: `import { Text, View } from "nsh";
+  dot: {
+    tsx: `import { Text, View } from "nsh";
 import { Badge, type BadgeVariant } from "nsh-ui";
 
 const tickets: {
@@ -217,8 +227,11 @@ export function BadgeDot() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  icon: `import { Text, View } from "nsh";
+  icon: {
+    tsx: `import { Text, View } from "nsh";
 import { Badge, Icon } from "nsh-ui";
 
 export function BadgeIcon() {
@@ -239,8 +252,11 @@ export function BadgeIcon() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  counts: `import { Text, View } from "nsh";
+  counts: {
+    tsx: `import { Text, View } from "nsh";
 import { Badge } from "nsh-ui";
 
 const inbox = [
@@ -270,8 +286,11 @@ export function BadgeCounts() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  long: `import { Text, View } from "nsh";
+  long: {
+    tsx: `import { Text, View } from "nsh";
 import { Badge } from "nsh-ui";
 
 export function BadgeLong() {
@@ -283,8 +302,11 @@ export function BadgeLong() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  restyled: `import { Text, View } from "nsh";
+  restyled: {
+    tsx: `import { Text, View } from "nsh";
 import { Badge } from "nsh-ui";
 
 const counts = ["3", "28", "99+"];
@@ -306,4 +328,6 @@ export function BadgeRestyled() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

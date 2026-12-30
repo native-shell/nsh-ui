@@ -1,7 +1,8 @@
-// Generated from `../pages/button.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/button.tsx` and `tests/samples/button.rs` by `website/scripts/samples.ts`.
 
 export default {
-  selected: `import { signal } from "nsh";
+  selected: {
+    tsx: `import { signal } from "nsh";
 import { Button, ThemeScope } from "nsh-ui";
 
 export function ButtonSelected() {
@@ -27,8 +28,32 @@ export function ButtonSelected() {
     </ThemeScope>
   );
 }`,
+    rust: `use nsh_core::prelude::*;
+use nsh_ui::{ButtonVariant, ScopeTokens, button, theme_scope};
 
-  variants: `import { View } from "nsh";
+#[component]
+pub fn ButtonSelected() -> impl IntoElement {
+    let chosen = signal("Day");
+    theme_scope()
+        .class("flex-row flex-wrap gap-2")
+        .tokens(
+            ScopeTokens::new()
+                .set("button-secondary-selected", "var(--card)")
+                .set("button-selected-border-width", "1px")
+                .set("button-selected-font-weight", "600"),
+        )
+        .children(["Day", "Week", "Month"].map(|name| {
+            button()
+                .variant(ButtonVariant::Secondary)
+                .selected(move || chosen.get() == name)
+                .on_press(move |_: &_| chosen.set(name))
+                .child(name)
+        }))
+}`,
+  },
+
+  variants: {
+    tsx: `import { View } from "nsh";
 import { Button, type ButtonVariant } from "nsh-ui";
 
 const variants: { variant: ButtonVariant; label: string }[] = [
@@ -49,8 +74,30 @@ export function ButtonVariants() {
     </View>
   );
 }`,
+    rust: `use nsh_core::prelude::*;
+use nsh_ui::{ButtonVariant, button};
 
-  sizes: `import { View } from "nsh";
+const VARIANTS: [(ButtonVariant, &str); 6] = [
+    (ButtonVariant::Default, "Default"),
+    (ButtonVariant::Secondary, "Secondary"),
+    (ButtonVariant::Outline, "Outline"),
+    (ButtonVariant::Ghost, "Ghost"),
+    (ButtonVariant::Destructive, "Destructive"),
+    (ButtonVariant::Link, "Link"),
+];
+
+#[component]
+pub fn ButtonVariants() -> impl IntoElement {
+    view()
+        .class("flex-row flex-wrap items-center gap-3")
+        .children(
+            VARIANTS.map(|(variant, label)| button().variant(variant).child(label)),
+        )
+}`,
+  },
+
+  sizes: {
+    tsx: `import { View } from "nsh";
 import { Button, type Size } from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -79,8 +126,45 @@ export function ButtonSizes() {
     </View>
   );
 }`,
+    rust: `use nsh_core::prelude::*;
+use nsh_ui::{ButtonVariant, IconName, Size, button};
 
-  toolbar: `import { Text, View } from "nsh";
+#[component]
+pub fn ButtonSizes() -> impl IntoElement {
+    view().class("gap-4").children(
+        [Size::Xs, Size::Sm, Size::Md, Size::Lg].map(|size| {
+            view()
+                .class("flex-row flex-wrap items-center gap-3")
+                .child(button().size(size).child("Continue"))
+                .child(
+                    button()
+                        .size(size)
+                        .variant(ButtonVariant::Outline)
+                        .icon(IconName::Plus)
+                        .child("New file"),
+                )
+                .child(
+                    button()
+                        .size(size)
+                        .variant(ButtonVariant::Secondary)
+                        .icon_end(IconName::ChevronDown)
+                        .child("Options"),
+                )
+                .child(
+                    button()
+                        .size(size)
+                        .variant(ButtonVariant::Outline)
+                        .icon_only(true)
+                        .icon(IconName::Plus)
+                        .accessibility_label("Add"),
+                )
+        }),
+    )
+}`,
+  },
+
+  toolbar: {
+    tsx: `import { Text, View } from "nsh";
 import { Button, Separator, Tooltip } from "nsh-ui";
 
 const tools = [
@@ -112,8 +196,42 @@ export function ButtonToolbar() {
     </View>
   );
 }`,
+    rust: `use nsh_core::prelude::*;
+use nsh_ui::{ButtonVariant, IconName, Size, button, separator, tooltip};
 
-  customIcons: `import { View } from "nsh";
+const TOOLS: [(IconName, &str); 2] =
+    [(IconName::Plus, "Add"), (IconName::Trash2, "Delete")];
+
+#[component]
+pub fn ButtonToolbar() -> impl IntoElement {
+    view()
+        .class("flex-row items-center gap-1 rounded-lg border border-border p-0.5")
+        .children(TOOLS.map(|(icon, label)| {
+            button()
+                .variant(ButtonVariant::Ghost)
+                .size(Size::Sm)
+                .icon_only(true)
+                .icon(icon)
+                .accessibility_label(label)
+                .tooltip(tooltip().child(label))
+        }))
+        .child(
+            separator()
+                .orientation(Orientation::Vertical)
+                .class("mx-1 h-5 self-center"),
+        )
+        .child(
+            button()
+                .variant(ButtonVariant::Ghost)
+                .size(Size::Sm)
+                .icon_end(IconName::ChevronDown)
+                .child("Sort"),
+        )
+}`,
+  },
+
+  customIcons: {
+    tsx: `import { View } from "nsh";
 import { Icon } from "nsh-icon";
 import { Bold, Italic, Strikethrough, Underline } from "nsh-icon-lucide";
 import { Button } from "nsh-ui";
@@ -134,8 +252,36 @@ export function ButtonCustomIcons() {
     </View>
   );
 }`,
+    rust: `use nsh_core::prelude::*;
+use nsh_icon::icon;
+use nsh_icon_lucide::Lucide;
+use nsh_ui::{ButtonVariant, Size, button};
 
-  icons: `import { View } from "nsh";
+#[component]
+pub fn ButtonCustomIcons() -> impl IntoElement {
+    view()
+        .class("flex-row flex-wrap items-center gap-3")
+        .children(
+            [
+                (Lucide::Bold, "Bold"),
+                (Lucide::Italic, "Italic"),
+                (Lucide::Underline, "Underline"),
+                (Lucide::Strikethrough, "Strikethrough"),
+            ]
+            .map(|(glyph, label)| {
+                button()
+                    .variant(ButtonVariant::Ghost)
+                    .size(Size::Sm)
+                    .icon_only(true)
+                    .accessibility_label(label)
+                    .child(icon(glyph).size(px(14.0)))
+            }),
+        )
+}`,
+  },
+
+  icons: {
+    tsx: `import { View } from "nsh";
 import { Button } from "nsh-ui";
 
 export function ButtonIcons() {
@@ -148,8 +294,25 @@ export function ButtonIcons() {
     </View>
   );
 }`,
+    rust: `use nsh_core::prelude::*;
+use nsh_ui::{ButtonVariant, IconName, button};
 
-  disabled: `import { View } from "nsh";
+#[component]
+pub fn ButtonIcons() -> impl IntoElement {
+    view()
+        .class("flex-row flex-wrap items-center gap-3")
+        .child(
+            button()
+                .variant(ButtonVariant::Outline)
+                .icon(IconName::Plus)
+                .child("New file"),
+        )
+        .child(button().icon_end(IconName::ArrowRight).child("Continue"))
+}`,
+  },
+
+  disabled: {
+    tsx: `import { View } from "nsh";
 import { Button } from "nsh-ui";
 
 export function ButtonDisabled() {
@@ -160,8 +323,20 @@ export function ButtonDisabled() {
     </View>
   );
 }`,
+    rust: `use nsh_core::prelude::*;
+use nsh_ui::{ButtonVariant, button};
 
-  disabledColors: `import { Button, type ButtonVariant, ThemeScope } from "nsh-ui";
+#[component]
+pub fn ButtonDisabled() -> impl IntoElement {
+    view()
+        .class("flex-row flex-wrap items-center gap-3")
+        .child(button().variant(ButtonVariant::Outline).child("Discard"))
+        .child(button().disabled(true).child("Save changes"))
+}`,
+  },
+
+  disabledColors: {
+    tsx: `import { Button, type ButtonVariant, ThemeScope } from "nsh-ui";
 
 const variants: { variant: ButtonVariant; label: string }[] = [
   { variant: "default", label: "Default" },
@@ -189,8 +364,35 @@ export function ButtonDisabledColors() {
     </ThemeScope>
   );
 }`,
+    rust: `use nsh_core::prelude::*;
+use nsh_ui::{ButtonVariant, ScopeTokens, button, theme_scope};
 
-  round: `import { Button, ThemeScope } from "nsh-ui";
+const VARIANTS: [(ButtonVariant, &str); 6] = [
+    (ButtonVariant::Default, "Default"),
+    (ButtonVariant::Secondary, "Secondary"),
+    (ButtonVariant::Outline, "Outline"),
+    (ButtonVariant::Ghost, "Ghost"),
+    (ButtonVariant::Destructive, "Destructive"),
+    (ButtonVariant::Link, "Link"),
+];
+
+#[component]
+pub fn ButtonDisabledColors() -> impl IntoElement {
+    theme_scope()
+        .class("w-full flex-row flex-wrap justify-center gap-2")
+        .tokens(
+            ScopeTokens::new()
+                .set("button-presentation-disabled", "1")
+                .set("button-opacity-disabled", "1"),
+        )
+        .children(VARIANTS.map(|(variant, label)| {
+            button().variant(variant).disabled(true).child(label)
+        }))
+}`,
+  },
+
+  round: {
+    tsx: `import { Button, ThemeScope } from "nsh-ui";
 
 export function ButtonRound() {
   return (
@@ -203,8 +405,21 @@ export function ButtonRound() {
     </ThemeScope>
   );
 }`,
+    rust: `use nsh_core::prelude::*;
+use nsh_ui::{ButtonShape, ButtonVariant, ScopeTokens, button, theme_scope};
 
-  invalid: `import { Text, View } from "nsh";
+#[component]
+pub fn ButtonRound() -> impl IntoElement {
+    theme_scope()
+        .class("flex-row flex-wrap gap-2")
+        .tokens(ScopeTokens::new().set("button-round-radius", "9999px"))
+        .child(button().variant(ButtonVariant::Outline).child("Cancel"))
+        .child(button().shape(ButtonShape::Round).child("Continue"))
+}`,
+  },
+
+  invalid: {
+    tsx: `import { Text, View } from "nsh";
 import { Button } from "nsh-ui";
 
 export function ButtonInvalid() {
@@ -217,8 +432,25 @@ export function ButtonInvalid() {
     </View>
   );
 }`,
+    rust: `use nsh_core::prelude::*;
+use nsh_ui::{ButtonVariant, button};
 
-  card: `import { Text, View } from "nsh";
+#[component]
+pub fn ButtonInvalid() -> impl IntoElement {
+    view()
+        .class("flex-row flex-wrap items-center gap-3")
+        .child(
+            button()
+                .variant(ButtonVariant::Outline)
+                .invalid(true)
+                .child("Choose a file"),
+        )
+        .child(text("A file is required.").class("text-sm text-destructive"))
+}`,
+  },
+
+  card: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Button,
   Card,
@@ -259,8 +491,48 @@ export function ButtonCard() {
     </Card>
   );
 }`,
+    rust: `use nsh_core::prelude::*;
+use nsh_ui::{
+    ButtonVariant, IconName, button, card, card_content, card_description,
+    card_footer, card_header, card_title,
+};
 
-  loading: `import { signal, View } from "nsh";
+#[component]
+pub fn ButtonCard() -> impl IntoElement {
+    card()
+        .class("w-full sm:max-w-[420px]")
+        .child(
+            card_header()
+                .child(card_title().child("Delete project"))
+                .child(card_description().child(
+                    "The project, its deployments and its domains are removed. \\
+                     This cannot be undone.",
+                )),
+        )
+        .child(
+            card_content().child(
+                view().class("rounded-md bg-muted px-3 py-2").child(
+                    text("acme-web · 14 deployments · 2 domains")
+                        .class("text-sm text-muted-foreground"),
+                ),
+            ),
+        )
+        .child(
+            card_footer()
+                .class("justify-end gap-2")
+                .child(button().variant(ButtonVariant::Outline).child("Cancel"))
+                .child(
+                    button()
+                        .variant(ButtonVariant::Destructive)
+                        .icon(IconName::Trash2)
+                        .child("Delete"),
+                ),
+        )
+}`,
+  },
+
+  loading: {
+    tsx: `import { signal, View } from "nsh";
 import { Button } from "nsh-ui";
 
 export function ButtonLoading() {
@@ -285,4 +557,35 @@ export function ButtonLoading() {
     </View>
   );
 }`,
+    rust: `use std::time::Duration;
+
+use nsh_core::prelude::*;
+use nsh_ui::{ButtonVariant, IconName, button};
+
+#[component]
+pub fn ButtonLoading() -> impl IntoElement {
+    let saving = signal(false);
+    let save = move |_: &_| {
+        saving.set(true);
+        set_timeout(Duration::from_secs(2), move || saving.set(false));
+    };
+    view()
+        .class("flex-row flex-wrap items-center gap-3")
+        .child(
+            button()
+                .loading(move || saving.get())
+                .on_press(save)
+                .child(text(move || if saving.get() { "Saving…" } else { "Save" })),
+        )
+        .child(
+            button()
+                .variant(ButtonVariant::Outline)
+                .icon_only(true)
+                .icon(IconName::Plus)
+                .loading(move || saving.get())
+                .on_press(save)
+                .accessibility_label("Save"),
+        )
+}`,
+  },
 };

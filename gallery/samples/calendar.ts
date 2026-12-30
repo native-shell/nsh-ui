@@ -1,7 +1,8 @@
-// Generated from `../pages/calendar.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/calendar.tsx` and `tests/samples/calendar.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Button,
   Calendar,
@@ -88,8 +89,11 @@ export function CalendarOverview() {
     </Card>
   );
 }`,
+    rust: ``,
+  },
 
-  sizes: `import { Text, View } from "nsh";
+  sizes: {
+    tsx: `import { Text, View } from "nsh";
 import { Calendar, type Size } from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -110,8 +114,11 @@ export function CalendarSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  dayRange: `import { Calendar } from "nsh-ui";
+  dayRange: {
+    tsx: `import { Calendar } from "nsh-ui";
 
 export function CalendarDayRange() {
   return (
@@ -122,8 +129,11 @@ export function CalendarDayRange() {
     />
   );
 }`,
+    rust: ``,
+  },
 
-  inCard: `import { Text } from "nsh";
+  inCard: {
+    tsx: `import { Text } from "nsh";
 import {
   Calendar,
   Card,
@@ -150,8 +160,11 @@ export function CalendarInCard() {
     </Card>
   );
 }`,
+    rust: ``,
+  },
 
-  firstDay: `import { View } from "nsh";
+  firstDay: {
+    tsx: `import { View } from "nsh";
 import { Calendar } from "nsh-ui";
 
 export function CalendarFirstDay() {
@@ -168,8 +181,11 @@ export function CalendarFirstDay() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  single: `import { signal } from "nsh";
+  single: {
+    tsx: `import { signal } from "nsh";
 import { Calendar, type CalendarValue } from "nsh-ui";
 
 function isoDate(d: Date): string {
@@ -195,8 +211,11 @@ export function CalendarSingle() {
     />
   );
 }`,
+    rust: ``,
+  },
 
-  range: `import { signal } from "nsh";
+  range: {
+    tsx: `import { signal } from "nsh";
 import { Calendar, type CalendarValue } from "nsh-ui";
 
 export function CalendarRange() {
@@ -210,8 +229,11 @@ export function CalendarRange() {
     />
   );
 }`,
+    rust: ``,
+  },
 
-  prices: `import { signal, Text, View } from "nsh";
+  prices: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Badge, Calendar, type CalendarValue } from "nsh-ui";
 
 function fromIsoDate(s: string): Date {
@@ -252,4 +274,6 @@ export function CalendarPrices() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

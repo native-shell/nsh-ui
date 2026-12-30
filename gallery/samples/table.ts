@@ -1,7 +1,8 @@
-// Generated from `../pages/table.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/table.tsx` and `tests/samples/table.rs` by `website/scripts/samples.ts`.
 
 export default {
-  sizes: `import { Text, View } from "nsh";
+  sizes: {
+    tsx: `import { Text, View } from "nsh";
 import {
   type Size,
   Table,
@@ -76,8 +77,11 @@ export function TableSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  stickyHeader: `import { Scroll, Text, View } from "nsh";
+  stickyHeader: {
+    tsx: `import { Scroll, Text, View } from "nsh";
 import {
   Table,
   TableBody,
@@ -138,8 +142,11 @@ export function TableStickyHeader() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  overview: `import { Text, View } from "nsh";
+  overview: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Badge,
   Table,
@@ -232,8 +239,11 @@ export function TableOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  pick: `import { signal, Text, View } from "nsh";
+  pick: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Checkbox,
   Table,
@@ -322,8 +332,11 @@ export function TablePick() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  actions: `import { Text, View } from "nsh";
+  actions: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Button,
   DropdownMenu,
@@ -404,8 +417,11 @@ export function TableActions() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  wide: `import { Scroll, Text, View } from "nsh";
+  wide: {
+    tsx: `import { Scroll, Text, View } from "nsh";
 import {
   Table,
   TableBody,
@@ -503,4 +519,6 @@ export function TableWide() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

@@ -1,7 +1,8 @@
-// Generated from `../pages/avatar.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/avatar.tsx` and `tests/samples/avatar.rs` by `website/scripts/samples.ts`.
 
 export default {
-  initials: `import { View } from "nsh";
+  initials: {
+    tsx: `import { View } from "nsh";
 import { Icon } from "nsh-icon";
 import { User } from "nsh-icon-lucide";
 import { Avatar } from "nsh-ui";
@@ -25,8 +26,11 @@ export function AvatarInitials() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  badges: `import { View } from "nsh";
+  badges: {
+    tsx: `import { View } from "nsh";
 import { Avatar, AvatarBadge, Icon } from "nsh-ui";
 
 function portrait(backdrop: string, skin: string, shirt: string): string {
@@ -84,8 +88,11 @@ export function AvatarBadges() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  groups: `import { Text, View } from "nsh";
+  groups: {
+    tsx: `import { Text, View } from "nsh";
 import { Avatar, AvatarGroup, AvatarGroupCount, type Size } from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -153,8 +160,11 @@ export function AvatarGroups() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  sizes: `import { View } from "nsh";
+  sizes: {
+    tsx: `import { View } from "nsh";
 import { Avatar, type Size } from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -210,8 +220,11 @@ export function AvatarSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  overview: `import { Text, View } from "nsh";
+  overview: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Avatar,
   AvatarBadge,
@@ -302,4 +315,6 @@ export function AvatarOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

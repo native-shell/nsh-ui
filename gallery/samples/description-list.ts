@@ -1,7 +1,8 @@
-// Generated from `../pages/description-list.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/description-list.tsx` and `tests/samples/description_list.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { Text, View } from "nsh";
+  overview: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Badge,
   Button,
@@ -95,8 +96,11 @@ export function DescriptionListOverview() {
     </Card>
   );
 }`,
+    rust: ``,
+  },
 
-  above: `import { Text } from "nsh";
+  above: {
+    tsx: `import { Text } from "nsh";
 import {
   DescriptionDetails,
   DescriptionItem,
@@ -143,8 +147,11 @@ export function DescriptionListAbove() {
     </DescriptionList>
   );
 }`,
+    rust: ``,
+  },
 
-  sizes: `import { Text, View } from "nsh";
+  sizes: {
+    tsx: `import { Text, View } from "nsh";
 import {
   DescriptionDetails,
   DescriptionItem,
@@ -179,8 +186,11 @@ export function DescriptionListSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  edgesBetweenRows: `import { Text } from "nsh";
+  edgesBetweenRows: {
+    tsx: `import { Text } from "nsh";
 import {
   DescriptionDetails,
   DescriptionItem,
@@ -211,8 +221,11 @@ export function DescriptionListEdgesBetweenRows() {
     </DescriptionList>
   );
 }`,
+    rust: ``,
+  },
 
-  plain: `import { Text } from "nsh";
+  plain: {
+    tsx: `import { Text } from "nsh";
 import {
   DescriptionDetails,
   DescriptionItem,
@@ -249,8 +262,11 @@ export function DescriptionListPlain() {
     </DescriptionList>
   );
 }`,
+    rust: ``,
+  },
 
-  dense: `import { Text } from "nsh";
+  dense: {
+    tsx: `import { Text } from "nsh";
 import {
   DescriptionDetails,
   DescriptionItem,
@@ -295,4 +311,6 @@ export function DescriptionListDense() {
     </ThemeScope>
   );
 }`,
+    rust: ``,
+  },
 };

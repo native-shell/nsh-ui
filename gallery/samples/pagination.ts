@@ -1,7 +1,8 @@
-// Generated from `../pages/pagination.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/pagination.tsx` and `tests/samples/pagination.rs` by `website/scripts/samples.ts`.
 
 export default {
-  sizes: `import { signal, View } from "nsh";
+  sizes: {
+    tsx: `import { signal, View } from "nsh";
 import { Pagination, type Size } from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -31,8 +32,11 @@ export function PaginationSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  disabled: `import { Pagination } from "nsh-ui";
+  disabled: {
+    tsx: `import { Pagination } from "nsh-ui";
 
 export function PaginationDisabled() {
   return (
@@ -44,8 +48,11 @@ export function PaginationDisabled() {
     />
   );
 }`,
+    rust: ``,
+  },
 
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Pagination } from "nsh-ui";
 
 const results = Array.from({ length: 96 }, (_, i) => ({
@@ -82,8 +89,11 @@ export function PaginationOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  compact: `import { signal, Text, View } from "nsh";
+  compact: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Pagination } from "nsh-ui";
 
 export function PaginationCompact() {
@@ -102,4 +112,6 @@ export function PaginationCompact() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

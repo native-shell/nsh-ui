@@ -1,7 +1,8 @@
-// Generated from `../pages/separator.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/separator.tsx` and `tests/samples/separator.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { Text, View } from "nsh";
+  overview: {
+    tsx: `import { Text, View } from "nsh";
 import { Separator } from "nsh-ui";
 
 const links = ["Blog", "Docs", "Source"];
@@ -27,8 +28,11 @@ export function SeparatorOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  short: `import { Text, View } from "nsh";
+  short: {
+    tsx: `import { Text, View } from "nsh";
 import { Separator } from "nsh-ui";
 
 const formats = ["Bold", "Italic", "Underline"];
@@ -45,8 +49,11 @@ export function SeparatorShort() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  list: `import { Text, View } from "nsh";
+  list: {
+    tsx: `import { Text, View } from "nsh";
 import { Separator } from "nsh-ui";
 
 const settings = [
@@ -72,4 +79,6 @@ export function SeparatorList() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

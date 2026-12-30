@@ -1,7 +1,8 @@
-// Generated from `../pages/time-field.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/time-field.tsx` and `tests/samples/time_field.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Button, Field, FieldDescription, FieldLabel, TimeField } from "nsh-ui";
 
 export function TimeFieldOverview() {
@@ -32,8 +33,11 @@ export function TimeFieldOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  sizes: `import { Text, View } from "nsh";
+  sizes: {
+    tsx: `import { Text, View } from "nsh";
 import { Button, Input, type Size, TimeField } from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -64,8 +68,11 @@ export function TimeFieldSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  hourCycle23: `import { TimeField } from "nsh-ui";
+  hourCycle23: {
+    tsx: `import { TimeField } from "nsh-ui";
 
 export function TimeFieldHourCycle23() {
   return (
@@ -76,8 +83,11 @@ export function TimeFieldHourCycle23() {
     />
   );
 }`,
+    rust: ``,
+  },
 
-  hourCycle12: `import { TimeField } from "nsh-ui";
+  hourCycle12: {
+    tsx: `import { TimeField } from "nsh-ui";
 
 export function TimeFieldHourCycle12() {
   return (
@@ -88,8 +98,11 @@ export function TimeFieldHourCycle12() {
     />
   );
 }`,
+    rust: ``,
+  },
 
-  seconds: `import { TimeField } from "nsh-ui";
+  seconds: {
+    tsx: `import { TimeField } from "nsh-ui";
 
 export function TimeFieldSeconds() {
   return (
@@ -101,8 +114,11 @@ export function TimeFieldSeconds() {
     />
   );
 }`,
+    rust: ``,
+  },
 
-  states: `import { Text, View } from "nsh";
+  states: {
+    tsx: `import { Text, View } from "nsh";
 import { Label, TimeField } from "nsh-ui";
 
 const states: {
@@ -138,8 +154,11 @@ export function TimeFieldStates() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  range: `import { signal, Text, View } from "nsh";
+  range: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Field,
   FieldDescription,
@@ -174,8 +193,11 @@ export function TimeFieldRange() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  light: `import { View } from "nsh";
+  light: {
+    tsx: `import { View } from "nsh";
 import { ThemeScope, TimeField } from "nsh-ui";
 
 function Sample() {
@@ -209,8 +231,11 @@ export function TimeFieldLight() {
     </ThemeScope>
   );
 }`,
+    rust: ``,
+  },
 
-  dark: `import { View } from "nsh";
+  dark: {
+    tsx: `import { View } from "nsh";
 import { ThemeScope, TimeField } from "nsh-ui";
 
 function Sample() {
@@ -244,4 +269,6 @@ export function TimeFieldDark() {
     </ThemeScope>
   );
 }`,
+    rust: ``,
+  },
 };

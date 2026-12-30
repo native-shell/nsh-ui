@@ -1,7 +1,8 @@
-// Generated from `../pages/textarea.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/textarea.tsx` and `tests/samples/textarea.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Button, Label, Textarea, type TextareaRef } from "nsh-ui";
 
 export function TextareaOverview() {
@@ -43,8 +44,11 @@ export function TextareaOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  sizes: `import { Text, View } from "nsh";
+  sizes: {
+    tsx: `import { Text, View } from "nsh";
 import { Input, type Size, Textarea } from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -70,8 +74,11 @@ export function TextareaSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  states: `import { Text, View } from "nsh";
+  states: {
+    tsx: `import { Text, View } from "nsh";
 import { Label, Textarea } from "nsh-ui";
 
 const states: {
@@ -129,8 +136,11 @@ export function TextareaStates() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  capped: `import { View } from "nsh";
+  capped: {
+    tsx: `import { View } from "nsh";
 import { Textarea } from "nsh-ui";
 
 export function TextareaCapped() {
@@ -146,8 +156,11 @@ export function TextareaCapped() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  fixed: `import { View } from "nsh";
+  fixed: {
+    tsx: `import { View } from "nsh";
 import { Textarea } from "nsh-ui";
 
 export function TextareaFixed() {
@@ -161,8 +174,11 @@ export function TextareaFixed() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  controlled: `import { signal, Text, View } from "nsh";
+  controlled: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Textarea } from "nsh-ui";
 
 export function TextareaControlled() {
@@ -180,8 +196,11 @@ export function TextareaControlled() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  uncontrolled: `import { View } from "nsh";
+  uncontrolled: {
+    tsx: `import { View } from "nsh";
 import { Textarea } from "nsh-ui";
 
 export function TextareaUncontrolled() {
@@ -196,8 +215,11 @@ export function TextareaUncontrolled() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  composer: `import { signal, Text, View } from "nsh";
+  composer: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Button, Kbd, KbdGroup, Textarea } from "nsh-ui";
 
 export function TextareaComposer() {
@@ -256,4 +278,6 @@ export function TextareaComposer() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

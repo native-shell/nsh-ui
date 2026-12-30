@@ -1,7 +1,8 @@
-// Generated from `../pages/filter-chip.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/filter-chip.tsx` and `tests/samples/filter_chip.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Button,
   DropdownMenu,
@@ -127,8 +128,11 @@ export function FilterChipOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  notApplied: `import { View } from "nsh";
+  notApplied: {
+    tsx: `import { View } from "nsh";
 import { FilterChip } from "nsh-ui";
 
 export function FilterChipNotApplied() {
@@ -143,16 +147,22 @@ export function FilterChipNotApplied() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  cleanable: `import { FilterChip } from "nsh-ui";
+  cleanable: {
+    tsx: `import { FilterChip } from "nsh-ui";
 
 export function FilterChipCleanable() {
   return (
     <FilterChip label="Period" valueText="Last 30 days" cleanable={false} />
   );
 }`,
+    rust: ``,
+  },
 
-  sizes: `import { View } from "nsh";
+  sizes: {
+    tsx: `import { View } from "nsh";
 import { FilterChip, type Size } from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -166,4 +176,6 @@ export function FilterChipSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

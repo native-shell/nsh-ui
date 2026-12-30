@@ -1,7 +1,8 @@
-// Generated from `../pages/resizable.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/resizable.tsx` and `tests/samples/resizable.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { Text, View } from "nsh";
+  overview: {
+    tsx: `import { Text, View } from "nsh";
 import { ResizablePanel, ResizablePanelGroup } from "nsh-ui";
 
 function Pane(props: { label: string; class?: string }) {
@@ -38,8 +39,11 @@ export function ResizableOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  horizontal: `import { Text, View } from "nsh";
+  horizontal: {
+    tsx: `import { Text, View } from "nsh";
 import { ResizablePanel, ResizablePanelGroup } from "nsh-ui";
 
 function Pane(props: { label: string; class?: string }) {
@@ -66,8 +70,11 @@ export function ResizableHorizontal() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  vertical: `import { Text, View } from "nsh";
+  vertical: {
+    tsx: `import { Text, View } from "nsh";
 import { ResizablePanel, ResizablePanelGroup } from "nsh-ui";
 
 function Pane(props: { label: string; class?: string }) {
@@ -94,8 +101,11 @@ export function ResizableVertical() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  keepingSizes: `import { signal, Text, View } from "nsh";
+  keepingSizes: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { ResizablePanel, ResizablePanelGroup } from "nsh-ui";
 
 function Pane(props: { label: string; class?: string }) {
@@ -135,8 +145,11 @@ export function ResizableKeepingSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  locked: `import { Text, View } from "nsh";
+  locked: {
+    tsx: `import { Text, View } from "nsh";
 import { ResizablePanel, ResizablePanelGroup } from "nsh-ui";
 
 function Pane(props: { label: string; class?: string }) {
@@ -166,8 +179,11 @@ export function ResizableLocked() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  disabled: `import { Text, View } from "nsh";
+  disabled: {
+    tsx: `import { Text, View } from "nsh";
 import { ResizablePanel, ResizablePanelGroup } from "nsh-ui";
 
 function Pane(props: { label: string; class?: string }) {
@@ -198,4 +214,6 @@ export function ResizableDisabled() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

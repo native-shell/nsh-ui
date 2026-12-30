@@ -1,7 +1,8 @@
-// Generated from `../pages/spinner.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/spinner.tsx` and `tests/samples/spinner.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { Text, View } from "nsh";
+  overview: {
+    tsx: `import { Text, View } from "nsh";
 import { Icon as Glyph } from "nsh-icon";
 import { FileText } from "nsh-icon-lucide";
 import { Badge, Icon, Spinner } from "nsh-ui";
@@ -46,8 +47,11 @@ export function SpinnerOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  sizes: `import { View } from "nsh";
+  sizes: {
+    tsx: `import { View } from "nsh";
 import { type Size, Spinner } from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -62,8 +66,11 @@ export function SpinnerSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  colors: `import { View } from "nsh";
+  colors: {
+    tsx: `import { View } from "nsh";
 import { Spinner } from "nsh-ui";
 
 const colors = [
@@ -82,8 +89,11 @@ export function SpinnerColors() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  statusLine: `import { Text, View } from "nsh";
+  statusLine: {
+    tsx: `import { Text, View } from "nsh";
 import { Spinner } from "nsh-ui";
 
 export function SpinnerStatusLine() {
@@ -94,8 +104,11 @@ export function SpinnerStatusLine() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  inButtons: `import { Text, View } from "nsh";
+  inButtons: {
+    tsx: `import { Text, View } from "nsh";
 import { Button, Spinner } from "nsh-ui";
 
 export function SpinnerInButtons() {
@@ -111,4 +124,6 @@ export function SpinnerInButtons() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

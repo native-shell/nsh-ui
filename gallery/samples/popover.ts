@@ -1,7 +1,8 @@
-// Generated from `../pages/popover.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/popover.tsx` and `tests/samples/popover.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Button,
   Input,
@@ -66,8 +67,11 @@ function DimensionsPopover() {
 export function PopoverOverview() {
   return <DimensionsPopover />;
 }`,
+    rust: ``,
+  },
 
-  placement: `import { Text, View } from "nsh";
+  placement: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Button,
   Popover,
@@ -105,8 +109,11 @@ export function PopoverPlacement() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  align: `import { Text, View } from "nsh";
+  align: {
+    tsx: `import { Text, View } from "nsh";
 import { Button, Popover } from "nsh-ui";
 
 const aligns = ["start", "center", "end"] as const;
@@ -132,8 +139,11 @@ export function PopoverAlign() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  share: `import { Text, View } from "nsh";
+  share: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Badge,
   Button,
@@ -218,8 +228,11 @@ export function PopoverShare() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  filter: `import { signal, Text, View } from "nsh";
+  filter: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Badge, Button, Checkbox, Popover, Separator } from "nsh-ui";
 
 const statuses = ["Backlog", "In progress", "In review", "Done"];
@@ -282,8 +295,11 @@ export function PopoverFilter() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  anchor: `import { signal, Text, View, type ViewRef } from "nsh";
+  anchor: {
+    tsx: `import { signal, Text, View, type ViewRef } from "nsh";
 import {
   Checkbox,
   Icon,
@@ -336,8 +352,11 @@ export function PopoverAnchor() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  controlled: `import { signal, Text, View } from "nsh";
+  controlled: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Button,
   Popover,
@@ -379,4 +398,6 @@ export function PopoverControlled() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

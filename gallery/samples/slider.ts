@@ -1,7 +1,8 @@
-// Generated from `../pages/slider.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/slider.tsx` and `tests/samples/slider.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Icon } from "nsh-icon";
 import { Sun, Volume2 } from "nsh-icon-lucide";
 import { Slider } from "nsh-ui";
@@ -70,8 +71,11 @@ export function SliderOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  range: `import { signal, Text, View } from "nsh";
+  range: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Slider } from "nsh-ui";
 
 export function SliderRange() {
@@ -98,8 +102,11 @@ export function SliderRange() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  priceFilter: `import { signal, Text, View } from "nsh";
+  priceFilter: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Input, Label, Slider } from "nsh-ui";
 
 const nightly = [
@@ -213,8 +220,11 @@ export function SliderPriceFilter() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  marks: `import { signal, Text, View } from "nsh";
+  marks: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Slider } from "nsh-ui";
 
 export function SliderMarks() {
@@ -241,8 +251,11 @@ export function SliderMarks() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  ticks: `import { signal, Text, View } from "nsh";
+  ticks: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Slider } from "nsh-ui";
 
 export function SliderTicks() {
@@ -273,8 +286,11 @@ export function SliderTicks() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  percent: `import { Text, View } from "nsh";
+  percent: {
+    tsx: `import { Text, View } from "nsh";
 import { Slider } from "nsh-ui";
 
 export function SliderPercent() {
@@ -290,8 +306,11 @@ export function SliderPercent() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  hours: `import { signal, View } from "nsh";
+  hours: {
+    tsx: `import { signal, View } from "nsh";
 import { Slider } from "nsh-ui";
 
 export function SliderHours() {
@@ -318,8 +337,11 @@ export function SliderHours() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  steps: `import { signal, Text, View } from "nsh";
+  steps: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Slider } from "nsh-ui";
 
 const qualities = ["Draft", "Good", "Better", "Best", "Lossless"];
@@ -344,8 +366,11 @@ export function SliderSteps() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  changeEnd: `import { signal, Text, View } from "nsh";
+  changeEnd: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Slider } from "nsh-ui";
 
 export function SliderChangeEnd() {
@@ -369,8 +394,11 @@ export function SliderChangeEnd() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  vertical: `import { signal, Text, View } from "nsh";
+  vertical: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Slider } from "nsh-ui";
 
 const bands = [
@@ -410,8 +438,11 @@ export function SliderVertical() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  disabled: `import { View } from "nsh";
+  disabled: {
+    tsx: `import { View } from "nsh";
 import { Slider } from "nsh-ui";
 
 export function SliderDisabled() {
@@ -421,8 +452,11 @@ export function SliderDisabled() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  disabledMarks: `import { View } from "nsh";
+  disabledMarks: {
+    tsx: `import { View } from "nsh";
 import { Slider } from "nsh-ui";
 
 const nightly = [
@@ -451,8 +485,11 @@ export function SliderDisabledMarks() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  parts: `import { View } from "nsh";
+  parts: {
+    tsx: `import { View } from "nsh";
 import { Slider } from "nsh-ui";
 
 export function SliderParts() {
@@ -467,4 +504,6 @@ export function SliderParts() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

@@ -1,7 +1,8 @@
-// Generated from `../pages/select.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/select.tsx` and `tests/samples/select.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Button, Label, Select, type SelectItem } from "nsh-ui";
 
 const zones: SelectItem[] = [
@@ -95,8 +96,11 @@ export function SelectOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  sizes: `import { Text, View } from "nsh";
+  sizes: {
+    tsx: `import { Text, View } from "nsh";
 import { Button, Input, Select, type SelectItem, type Size } from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -136,8 +140,11 @@ export function SelectSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  states: `import { Text, View } from "nsh";
+  states: {
+    tsx: `import { Text, View } from "nsh";
 import { Label, Select, type SelectItem } from "nsh-ui";
 
 const fruits: SelectItem[] = [
@@ -201,8 +208,11 @@ export function SelectStates() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  groups: `import { View } from "nsh";
+  groups: {
+    tsx: `import { View } from "nsh";
 import { Select, type SelectItem } from "nsh-ui";
 
 const zones: SelectItem[] = [
@@ -229,8 +239,11 @@ export function SelectGroups() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  long: `import { View } from "nsh";
+  long: {
+    tsx: `import { View } from "nsh";
 import { Select, type SelectItem } from "nsh-ui";
 
 const years: SelectItem[] = Array.from({ length: 120 }, (_, i) => {
@@ -250,8 +263,11 @@ export function SelectLong() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  search: `import { signal, Text, View } from "nsh";
+  search: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Select, type SelectItem } from "nsh-ui";
 
 const regions: Record<string, string[]> = {
@@ -352,8 +368,11 @@ export function SelectSearch() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  thousands: `import { View } from "nsh";
+  thousands: {
+    tsx: `import { View } from "nsh";
 import { Select, type SelectItem } from "nsh-ui";
 
 const many: SelectItem[] = Array.from({ length: 10000 }, (_, i) => ({
@@ -375,8 +394,11 @@ export function SelectThousands() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  cover: `import { View } from "nsh";
+  cover: {
+    tsx: `import { View } from "nsh";
 import { Select, type SelectItem } from "nsh-ui";
 
 const fruits: SelectItem[] = [
@@ -407,8 +429,11 @@ export function SelectCover() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  dialog: `import { Text, View } from "nsh";
+  dialog: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Button,
   Dialog,
@@ -472,8 +497,11 @@ export function SelectDialog() {
     </Dialog>
   );
 }`,
+    rust: ``,
+  },
 
-  filters: `import { signal, Text, View } from "nsh";
+  filters: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Select, type SelectItem } from "nsh-ui";
 
 const people: SelectItem[] = [
@@ -550,8 +578,11 @@ export function SelectFilters() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  status: `import { signal, Text, View } from "nsh";
+  status: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Badge, type BadgeVariant, Select, type SelectItem } from "nsh-ui";
 
 const statuses: {
@@ -617,4 +648,6 @@ export function SelectStatus() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

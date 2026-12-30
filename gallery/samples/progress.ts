@@ -1,7 +1,8 @@
-// Generated from `../pages/progress.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/progress.tsx` and `tests/samples/progress.rs` by `website/scripts/samples.ts`.
 
 export default {
-  unknownLength: `import { Text, View } from "nsh";
+  unknownLength: {
+    tsx: `import { Text, View } from "nsh";
 import { Progress } from "nsh-ui";
 
 export function ProgressUnknownLength() {
@@ -14,8 +15,11 @@ export function ProgressUnknownLength() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  label: `import { Text, View } from "nsh";
+  label: {
+    tsx: `import { Text, View } from "nsh";
 import { Progress } from "nsh-ui";
 
 export function ProgressLabel() {
@@ -35,8 +39,11 @@ export function ProgressLabel() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  heightsColors: `import { Text, View } from "nsh";
+  heightsColors: {
+    tsx: `import { Text, View } from "nsh";
 import { Progress } from "nsh-ui";
 
 function StorageRow(props: {
@@ -69,8 +76,11 @@ export function ProgressHeightsColors() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Button,
   Card,
@@ -133,4 +143,6 @@ export function ProgressOverview() {
     </Card>
   );
 }`,
+    rust: ``,
+  },
 };

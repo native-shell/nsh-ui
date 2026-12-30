@@ -1,7 +1,8 @@
-// Generated from `../pages/button-group.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/button-group.tsx` and `tests/samples/button_group.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Button,
   ButtonGroup,
@@ -58,8 +59,11 @@ export function ButtonGroupOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  outline: `import { Text } from "nsh";
+  outline: {
+    tsx: `import { Text } from "nsh";
 import { Button, ButtonGroup } from "nsh-ui";
 
 export function ButtonGroupOutline() {
@@ -77,8 +81,11 @@ export function ButtonGroupOutline() {
     </ButtonGroup>
   );
 }`,
+    rust: ``,
+  },
 
-  counts: `import { signal } from "nsh";
+  counts: {
+    tsx: `import { signal } from "nsh";
 import { Button, ButtonGroup, ButtonGroupText } from "nsh-ui";
 
 export function ButtonGroupCounts() {
@@ -105,8 +112,11 @@ export function ButtonGroupCounts() {
     </ButtonGroup>
   );
 }`,
+    rust: ``,
+  },
 
-  split: `import { Text, View } from "nsh";
+  split: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Button,
   ButtonGroup,
@@ -157,8 +167,11 @@ export function ButtonGroupSplit() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  search: `import { Button, ButtonGroup, Input } from "nsh-ui";
+  search: {
+    tsx: `import { Button, ButtonGroup, Input } from "nsh-ui";
 
 export function ButtonGroupSearch() {
   return (
@@ -173,8 +186,11 @@ export function ButtonGroupSearch() {
     </ButtonGroup>
   );
 }`,
+    rust: ``,
+  },
 
-  amount: `import { signal } from "nsh";
+  amount: {
+    tsx: `import { signal } from "nsh";
 import { ButtonGroup, Input, Select } from "nsh-ui";
 
 const currencies = [
@@ -201,8 +217,11 @@ export function ButtonGroupAmount() {
     </ButtonGroup>
   );
 }`,
+    rust: ``,
+  },
 
-  label: `import { signal, Text } from "nsh";
+  label: {
+    tsx: `import { signal, Text } from "nsh";
 import { Button, ButtonGroup, ButtonGroupText, Select } from "nsh-ui";
 
 const orders = [
@@ -228,8 +247,11 @@ export function ButtonGroupLabel() {
     </ButtonGroup>
   );
 }`,
+    rust: ``,
+  },
 
-  sizes: `import { Text, View } from "nsh";
+  sizes: {
+    tsx: `import { Text, View } from "nsh";
 import { Button, ButtonGroup, ButtonGroupText, Input, type Size } from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -273,8 +295,11 @@ export function ButtonGroupSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  vertical: `import { Text, View } from "nsh";
+  vertical: {
+    tsx: `import { Text, View } from "nsh";
 import { Button, ButtonGroup } from "nsh-ui";
 
 export function ButtonGroupVertical() {
@@ -308,4 +333,6 @@ export function ButtonGroupVertical() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

@@ -1,7 +1,8 @@
-// Generated from `../pages/number-input.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/number-input.tsx` and `tests/samples/number_input.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { NumberInput } from "nsh-ui";
 
 export function NumberInputOverview() {
@@ -25,8 +26,11 @@ export function NumberInputOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  default: `import { View } from "nsh";
+  default: {
+    tsx: `import { View } from "nsh";
 import { NumberInput } from "nsh-ui";
 
 export function NumberInputDefault() {
@@ -36,8 +40,11 @@ export function NumberInputDefault() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  controlsRight: `import { View } from "nsh";
+  controlsRight: {
+    tsx: `import { View } from "nsh";
 import { NumberInput } from "nsh-ui";
 
 export function NumberInputControlsRight() {
@@ -53,8 +60,11 @@ export function NumberInputControlsRight() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  sizes: `import { Text, View } from "nsh";
+  sizes: {
+    tsx: `import { Text, View } from "nsh";
 import { Button, Input, NumberInput, type Size } from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -95,8 +105,11 @@ export function NumberInputSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  states: `import { Text, View } from "nsh";
+  states: {
+    tsx: `import { Text, View } from "nsh";
 import { NumberInput } from "nsh-ui";
 
 const states: {
@@ -141,8 +154,11 @@ export function NumberInputStates() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  price: `import { Text, View } from "nsh";
+  price: {
+    tsx: `import { Text, View } from "nsh";
 import { NumberInput } from "nsh-ui";
 
 export function NumberInputPrice() {
@@ -159,8 +175,11 @@ export function NumberInputPrice() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  percentage: `import { Text, View } from "nsh";
+  percentage: {
+    tsx: `import { Text, View } from "nsh";
 import { NumberInput } from "nsh-ui";
 
 export function NumberInputPercentage() {
@@ -178,8 +197,11 @@ export function NumberInputPercentage() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  weight: `import { Text, View } from "nsh";
+  weight: {
+    tsx: `import { Text, View } from "nsh";
 import { NumberInput } from "nsh-ui";
 
 export function NumberInputWeight() {
@@ -196,8 +218,11 @@ export function NumberInputWeight() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  field: `import { signal, Text, View } from "nsh";
+  field: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Field, FieldDescription, FieldLabel, NumberInput } from "nsh-ui";
 
 function TimeoutField() {
@@ -232,4 +257,6 @@ export function NumberInputField() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

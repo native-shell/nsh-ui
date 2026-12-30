@@ -1,7 +1,8 @@
-// Generated from `../pages/card.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/card.tsx` and `tests/samples/card.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Button,
   Card,
@@ -77,8 +78,11 @@ export function CardOverview() {
     </Card>
   );
 }`,
+    rust: ``,
+  },
 
-  figures: `import { Text, View } from "nsh";
+  figures: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Badge,
   Card,
@@ -130,8 +134,11 @@ export function CardFigures() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  dividers: `import { signal, Text, View } from "nsh";
+  dividers: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Button,
   Card,
@@ -197,8 +204,11 @@ export function CardDividers() {
     </Card>
   );
 }`,
+    rust: ``,
+  },
 
-  plain: `import { Text, View } from "nsh";
+  plain: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Card,
   CardContent,
@@ -234,8 +244,11 @@ export function CardPlain() {
     </Card>
   );
 }`,
+    rust: ``,
+  },
 
-  dense: `import { Text, View } from "nsh";
+  dense: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Card,
   CardContent,
@@ -282,4 +295,6 @@ export function CardDense() {
     </ThemeScope>
   );
 }`,
+    rust: ``,
+  },
 };

@@ -1,7 +1,8 @@
-// Generated from `../pages/selection-bar.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/selection-bar.tsx` and `tests/samples/selection_bar.rs` by `website/scripts/samples.ts`.
 
 export default {
-  sizes: `import { View } from "nsh";
+  sizes: {
+    tsx: `import { View } from "nsh";
 import {
   SelectionBar,
   SelectionBarAction,
@@ -39,8 +40,11 @@ export function SelectionBarSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  darkBar: `import { Text, View } from "nsh";
+  darkBar: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Button,
   DropdownMenu,
@@ -82,8 +86,11 @@ export function SelectionBarDarkBar() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  shortRoom: `import { Text, View } from "nsh";
+  shortRoom: {
+    tsx: `import { Text, View } from "nsh";
 import {
   SelectionBar,
   SelectionBarAction,
@@ -124,8 +131,11 @@ export function SelectionBarShortRoom() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Button,
   DataTable,
@@ -382,4 +392,6 @@ export function SelectionBarOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

@@ -1,7 +1,8 @@
-// Generated from `../pages/switch.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/switch.tsx` and `tests/samples/switch.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Badge, Separator, Switch } from "nsh-ui";
 
 const settings = [
@@ -60,8 +61,11 @@ export function SwitchOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  states: `import { signal, Text, View } from "nsh";
+  states: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Switch } from "nsh-ui";
 
 const states: { label: string; checked?: boolean; disabled?: boolean }[] = [
@@ -95,8 +99,11 @@ export function SwitchStates() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  sizes: `import { signal, Text, View } from "nsh";
+  sizes: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { type Size, Switch } from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -129,8 +136,11 @@ export function SwitchSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  mutedLabel: `import { signal, Text } from "nsh";
+  mutedLabel: {
+    tsx: `import { signal, Text } from "nsh";
 import { Switch } from "nsh-ui";
 
 export function SwitchMutedLabel() {
@@ -146,8 +156,11 @@ export function SwitchMutedLabel() {
     </Switch>
   );
 }`,
+    rust: ``,
+  },
 
-  labelFirst: `import { signal, Text } from "nsh";
+  labelFirst: {
+    tsx: `import { signal, Text } from "nsh";
 import { Switch } from "nsh-ui";
 
 export function SwitchLabelFirst() {
@@ -162,8 +175,11 @@ export function SwitchLabelFirst() {
     </Switch>
   );
 }`,
+    rust: ``,
+  },
 
-  flags: `import { signal, Text, View } from "nsh";
+  flags: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Badge,
   Switch,
@@ -231,4 +247,6 @@ export function SwitchFlags() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

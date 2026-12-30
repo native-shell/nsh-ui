@@ -1,7 +1,8 @@
-// Generated from `../pages/kbd.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/kbd.tsx` and `tests/samples/kbd.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { keymap, Text, View } from "nsh";
+  overview: {
+    tsx: `import { keymap, Text, View } from "nsh";
 import { Icon } from "nsh-icon";
 import { Search } from "nsh-icon-lucide";
 import { Kbd, KbdGroup, Separator } from "nsh-ui";
@@ -82,8 +83,11 @@ export function KbdOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  keys: `import { Text, View } from "nsh";
+  keys: {
+    tsx: `import { Text, View } from "nsh";
 import { Kbd } from "nsh-ui";
 
 const keys = ["⌘", "⇧", "⌥", "⌃", "Esc", "Enter", "Tab", "←"];
@@ -99,8 +103,11 @@ export function KbdKeys() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  chord: `import { Text } from "nsh";
+  chord: {
+    tsx: `import { Text } from "nsh";
 import { Kbd, KbdGroup } from "nsh-ui";
 
 export function KbdChord() {
@@ -116,8 +123,11 @@ export function KbdChord() {
     </KbdGroup>
   );
 }`,
+    rust: ``,
+  },
 
-  platform: `import { keymap, Text, View } from "nsh";
+  platform: {
+    tsx: `import { keymap, Text, View } from "nsh";
 import { Kbd, KbdGroup } from "nsh-ui";
 
 export function keyCaps(combo: string): string[] {
@@ -148,8 +158,11 @@ export function KbdPlatform() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  inButton: `import { keymap, Text, View } from "nsh";
+  inButton: {
+    tsx: `import { keymap, Text, View } from "nsh";
 import { Icon } from "nsh-icon";
 import { Search } from "nsh-icon-lucide";
 import { Button, Kbd } from "nsh-ui";
@@ -169,8 +182,11 @@ export function KbdInButton() {
     </Button>
   );
 }`,
+    rust: ``,
+  },
 
-  inTooltip: `import { keymap, Text, View } from "nsh";
+  inTooltip: {
+    tsx: `import { keymap, Text, View } from "nsh";
 import { Button, Kbd, Tooltip } from "nsh-ui";
 
 export function KbdInTooltip() {
@@ -191,4 +207,6 @@ export function KbdInTooltip() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

@@ -1,7 +1,8 @@
-// Generated from `../pages/stepper.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/stepper.tsx` and `tests/samples/stepper.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Button, Stepper, StepperItem } from "nsh-ui";
 
 const checkout = [
@@ -66,8 +67,11 @@ export function StepperOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  vertical: `import { Text, View } from "nsh";
+  vertical: {
+    tsx: `import { Text, View } from "nsh";
 import { Stepper, StepperItem } from "nsh-ui";
 
 export function StepperVertical() {
@@ -103,8 +107,11 @@ export function StepperVertical() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  states: `import { Text, View } from "nsh";
+  states: {
+    tsx: `import { Text, View } from "nsh";
 import { Stepper, StepperItem } from "nsh-ui";
 
 export function StepperStates() {
@@ -138,8 +145,11 @@ export function StepperStates() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  progress: `import { Text, View } from "nsh";
+  progress: {
+    tsx: `import { Text, View } from "nsh";
 import { Stepper, StepperItem } from "nsh-ui";
 
 export function StepperProgress() {
@@ -166,4 +176,6 @@ export function StepperProgress() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

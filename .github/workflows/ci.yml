@@ -11,6 +11,8 @@ on:
     paths:
       - "src/**"
       - "tests/**"
+      # The examples whose Rust `tests/samples` holds to their TSX.
+      - "gallery/samples/**"
       - "registry/**"
       - "themes/**"
       - "docs/**"
@@ -31,6 +33,8 @@ on:
     paths:
       - "src/**"
       - "tests/**"
+      # The examples whose Rust `tests/samples` holds to their TSX.
+      - "gallery/samples/**"
       - "registry/**"
       - "themes/**"
       - "docs/**"

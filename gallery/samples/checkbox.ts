@@ -1,7 +1,8 @@
-// Generated from `../pages/checkbox.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/checkbox.tsx` and `tests/samples/checkbox.rs` by `website/scripts/samples.ts`.
 
 export default {
-  round: `import { signal } from "nsh";
+  round: {
+    tsx: `import { signal } from "nsh";
 import { Checkbox, ThemeScope } from "nsh-ui";
 
 export function CheckboxRound() {
@@ -15,8 +16,11 @@ export function CheckboxRound() {
     </ThemeScope>
   );
 }`,
+    rust: ``,
+  },
 
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Checkbox,
   Field,
@@ -56,8 +60,11 @@ export function CheckboxOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  states: `import { signal, Text, View } from "nsh";
+  states: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Checkbox } from "nsh-ui";
 
 const states: {
@@ -105,8 +112,11 @@ export function CheckboxStates() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  sizes: `import { signal, Text, View } from "nsh";
+  sizes: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Checkbox, type Size } from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -140,8 +150,11 @@ export function CheckboxSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  selectAll: `import { signal, Text, View } from "nsh";
+  selectAll: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Checkbox } from "nsh-ui";
 
 const notifications = ["Mentions", "Approvals", "Weekly summary"];
@@ -178,8 +191,11 @@ export function CheckboxSelectAll() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  table: `import { signal, Text, View } from "nsh";
+  table: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Badge,
   Checkbox,
@@ -278,4 +294,6 @@ export function CheckboxTable() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

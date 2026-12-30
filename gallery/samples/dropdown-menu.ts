@@ -1,7 +1,8 @@
-// Generated from `../pages/dropdown-menu.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/dropdown-menu.tsx` and `tests/samples/dropdown_menu.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { keymap, platform, signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { keymap, platform, signal, Text, View } from "nsh";
 import {
   Button,
   DropdownMenu,
@@ -144,8 +145,11 @@ function AccountMenu(props: {
 export function DropdownMenuOverview() {
   return <AppHeader />;
 }`,
+    rust: ``,
+  },
 
-  overflowMenu: `import { keymap, signal, Text, View } from "nsh";
+  overflowMenu: {
+    tsx: `import { keymap, signal, Text, View } from "nsh";
 import {
   Badge,
   Button,
@@ -234,8 +238,11 @@ export function DropdownMenuOverflowMenu() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  sizes: `import { Text, View } from "nsh";
+  sizes: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Button,
   DropdownMenu,
@@ -273,8 +280,11 @@ export function DropdownMenuSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  sides: `import { Text, View } from "nsh";
+  sides: {
+    tsx: `import { Text, View } from "nsh";
 import { Button, DropdownMenu, DropdownMenuItem, type Placement } from "nsh-ui";
 
 const sides: Placement[] = ["bottom", "top", "right", "left"];
@@ -303,8 +313,11 @@ export function DropdownMenuSides() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  phoneRows: `import { Text } from "nsh";
+  phoneRows: {
+    tsx: `import { Text } from "nsh";
 import {
   Button,
   DropdownMenu,
@@ -343,8 +356,11 @@ export function DropdownMenuPhoneRows() {
     </ThemeScope>
   );
 }`,
+    rust: ``,
+  },
 
-  viewMenu: `import { signal, Text } from "nsh";
+  viewMenu: {
+    tsx: `import { signal, Text } from "nsh";
 import {
   Button,
   DropdownMenu,
@@ -411,8 +427,11 @@ export function DropdownMenuViewMenu() {
     </DropdownMenu>
   );
 }`,
+    rust: ``,
+  },
 
-  ownRows: `import { keymap, signal, Text } from "nsh";
+  ownRows: {
+    tsx: `import { keymap, signal, Text } from "nsh";
 import { Icon } from "nsh-icon";
 import { Bookmark, FileText, Star } from "nsh-icon-lucide";
 import {
@@ -480,8 +499,11 @@ export function DropdownMenuOwnRows() {
     </DropdownMenu>
   );
 }`,
+    rust: ``,
+  },
 
-  speedMenu: `import { keymap, signal, Text } from "nsh";
+  speedMenu: {
+    tsx: `import { keymap, signal, Text } from "nsh";
 import {
   Button,
   DropdownMenu,
@@ -550,4 +572,6 @@ export function DropdownMenuSpeedMenu() {
     </DropdownMenu>
   );
 }`,
+    rust: ``,
+  },
 };

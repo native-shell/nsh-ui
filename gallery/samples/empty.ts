@@ -1,7 +1,8 @@
-// Generated from `../pages/empty.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/empty.tsx` and `tests/samples/empty.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { Text, View } from "nsh";
+  overview: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Button,
   Empty,
@@ -46,8 +47,11 @@ export function EmptyOverview() {
     </Empty>
   );
 }`,
+    rust: ``,
+  },
 
-  icon: `import { Text } from "nsh";
+  icon: {
+    tsx: `import { Text } from "nsh";
 import { Icon } from "nsh-icon";
 import { Inbox } from "nsh-icon-lucide";
 import {
@@ -75,8 +79,11 @@ export function EmptyIcon() {
     </Empty>
   );
 }`,
+    rust: ``,
+  },
 
-  avatars: `import { Text } from "nsh";
+  avatars: {
+    tsx: `import { Text } from "nsh";
 import {
   Avatar,
   AvatarGroup,
@@ -117,8 +124,11 @@ export function EmptyAvatars() {
     </Empty>
   );
 }`,
+    rust: ``,
+  },
 
-  noResults: `import { Text } from "nsh";
+  noResults: {
+    tsx: `import { Text } from "nsh";
 import {
   Button,
   Empty,
@@ -152,8 +162,11 @@ export function EmptyNoResults() {
     </Empty>
   );
 }`,
+    rust: ``,
+  },
 
-  firstRun: `import { Text } from "nsh";
+  firstRun: {
+    tsx: `import { Text } from "nsh";
 import {
   Button,
   Empty,
@@ -189,8 +202,11 @@ export function EmptyFirstRun() {
     </Empty>
   );
 }`,
+    rust: ``,
+  },
 
-  missingPermission: `import { Text } from "nsh";
+  missingPermission: {
+    tsx: `import { Text } from "nsh";
 import { Icon } from "nsh-icon";
 import { Lock } from "nsh-icon-lucide";
 import {
@@ -225,8 +241,11 @@ export function EmptyMissingPermission() {
     </Empty>
   );
 }`,
+    rust: ``,
+  },
 
-  offline: `import { Text } from "nsh";
+  offline: {
+    tsx: `import { Text } from "nsh";
 import { Icon } from "nsh-icon";
 import { CloudOff } from "nsh-icon-lucide";
 import {
@@ -261,8 +280,11 @@ export function EmptyOffline() {
     </Empty>
   );
 }`,
+    rust: ``,
+  },
 
-  bordered: `import { Text } from "nsh";
+  bordered: {
+    tsx: `import { Text } from "nsh";
 import {
   Button,
   Empty,
@@ -296,8 +318,11 @@ export function EmptyBordered() {
     </Empty>
   );
 }`,
+    rust: ``,
+  },
 
-  filled: `import { Text } from "nsh";
+  filled: {
+    tsx: `import { Text } from "nsh";
 import {
   Empty,
   EmptyDescription,
@@ -324,8 +349,11 @@ export function EmptyFilled() {
     </Empty>
   );
 }`,
+    rust: ``,
+  },
 
-  inCard: `import { Text } from "nsh";
+  inCard: {
+    tsx: `import { Text } from "nsh";
 import {
   Card,
   CardContent,
@@ -369,8 +397,11 @@ export function EmptyInCard() {
     </Card>
   );
 }`,
+    rust: ``,
+  },
 
-  plain: `import { Text } from "nsh";
+  plain: {
+    tsx: `import { Text } from "nsh";
 import {
   Button,
   Empty,
@@ -404,8 +435,11 @@ export function EmptyPlain() {
     </Empty>
   );
 }`,
+    rust: ``,
+  },
 
-  dense: `import { Text } from "nsh";
+  dense: {
+    tsx: `import { Text } from "nsh";
 import {
   Button,
   Empty,
@@ -456,4 +490,6 @@ export function EmptyDense() {
     </ThemeScope>
   );
 }`,
+    rust: ``,
+  },
 };

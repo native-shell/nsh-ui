@@ -1,7 +1,8 @@
-// Generated from `../pages/field.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/field.tsx` and `tests/samples/field.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Button,
   Checkbox,
@@ -163,8 +164,11 @@ export function FieldOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  horizontal: `import { signal, Text, View } from "nsh";
+  horizontal: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Checkbox,
   Field,
@@ -238,8 +242,11 @@ export function FieldHorizontal() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  invalid: `import { signal, Text, View } from "nsh";
+  invalid: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Field, FieldDescription, FieldError, FieldLabel, Input } from "nsh-ui";
 
 export function FieldInvalid() {
@@ -268,8 +275,11 @@ export function FieldInvalid() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  errors: `import { signal, Text, View } from "nsh";
+  errors: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Field, FieldDescription, FieldError, FieldLabel, Input } from "nsh-ui";
 
 const rules = [
@@ -308,8 +318,11 @@ export function FieldErrors() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  choices: `import { signal, Text, View } from "nsh";
+  choices: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Field,
   FieldContent,
@@ -372,8 +385,11 @@ export function FieldChoices() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  choicesSeveral: `import { signal, Text, View } from "nsh";
+  choicesSeveral: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Checkbox,
   Field,
@@ -426,8 +442,11 @@ export function FieldChoicesSeveral() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  disabled: `import { Text, View } from "nsh";
+  disabled: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Field,
   FieldContent,
@@ -473,8 +492,11 @@ export function FieldDisabled() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  responsive: `import { signal, Text, View } from "nsh";
+  responsive: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Field,
   FieldContent,
@@ -540,4 +562,6 @@ export function FieldResponsive() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

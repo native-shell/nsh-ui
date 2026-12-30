@@ -1,7 +1,8 @@
-// Generated from `../pages/item.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/item.tsx` and `tests/samples/item.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { Text, View } from "nsh";
+  overview: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Button,
   Icon,
@@ -53,8 +54,11 @@ export function ItemOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  variants: `import { Text, View } from "nsh";
+  variants: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Button,
   Item,
@@ -90,8 +94,11 @@ export function ItemVariants() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  sizes: `import { Text, View } from "nsh";
+  sizes: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Button,
   Icon,
@@ -131,8 +138,11 @@ export function ItemSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  icon: `import { Text } from "nsh";
+  icon: {
+    tsx: `import { Text } from "nsh";
 import {
   Icon,
   Item,
@@ -159,8 +169,11 @@ export function ItemIcon() {
     </Item>
   );
 }`,
+    rust: ``,
+  },
 
-  avatar: `import { Text } from "nsh";
+  avatar: {
+    tsx: `import { Text } from "nsh";
 import {
   Avatar,
   Badge,
@@ -191,8 +204,11 @@ export function ItemAvatar() {
     </Item>
   );
 }`,
+    rust: ``,
+  },
 
-  image: `import { Text, View } from "nsh";
+  image: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Item,
   ItemContent,
@@ -218,8 +234,11 @@ export function ItemImage() {
     </Item>
   );
 }`,
+    rust: ``,
+  },
 
-  people: `import { Text } from "nsh";
+  people: {
+    tsx: `import { Text } from "nsh";
 import {
   Avatar,
   Button,
@@ -275,8 +294,11 @@ export function ItemPeople() {
     </ItemGroup>
   );
 }`,
+    rust: ``,
+  },
 
-  settings: `import { signal, Text } from "nsh";
+  settings: {
+    tsx: `import { signal, Text } from "nsh";
 import {
   Icon,
   Item,
@@ -342,8 +364,11 @@ export function ItemSettings() {
     </ItemGroup>
   );
 }`,
+    rust: ``,
+  },
 
-  headerFooter: `import { Text, View } from "nsh";
+  headerFooter: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Badge,
   Button,
@@ -396,8 +421,11 @@ export function ItemHeaderFooter() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  plain: `import { Text } from "nsh";
+  plain: {
+    tsx: `import { Text } from "nsh";
 import {
   Icon,
   Item,
@@ -424,8 +452,11 @@ export function ItemPlain() {
     </Item>
   );
 }`,
+    rust: ``,
+  },
 
-  dense: `import { Text } from "nsh";
+  dense: {
+    tsx: `import { Text } from "nsh";
 import {
   Icon,
   Item,
@@ -462,4 +493,6 @@ export function ItemDense() {
     </ThemeScope>
   );
 }`,
+    rust: ``,
+  },
 };

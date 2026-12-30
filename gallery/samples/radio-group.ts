@@ -1,7 +1,8 @@
-// Generated from `../pages/radio-group.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/radio-group.tsx` and `tests/samples/radio_group.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Field,
   FieldContent,
@@ -56,8 +57,11 @@ export function RadioGroupOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  states: `import { Text, View } from "nsh";
+  states: {
+    tsx: `import { Text, View } from "nsh";
 import { RadioGroup, RadioGroupItem } from "nsh-ui";
 
 const plans = [
@@ -103,8 +107,11 @@ export function RadioGroupStates() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  destructive: `import { Text } from "nsh";
+  destructive: {
+    tsx: `import { Text } from "nsh";
 import { RadioGroup, RadioGroupItem } from "nsh-ui";
 
 export function RadioGroupDestructive() {
@@ -123,8 +130,11 @@ export function RadioGroupDestructive() {
     </RadioGroup>
   );
 }`,
+    rust: ``,
+  },
 
-  muted: `import { Text } from "nsh";
+  muted: {
+    tsx: `import { Text } from "nsh";
 import { RadioGroup, RadioGroupItem } from "nsh-ui";
 
 export function RadioGroupMuted() {
@@ -139,8 +149,11 @@ export function RadioGroupMuted() {
     </RadioGroup>
   );
 }`,
+    rust: ``,
+  },
 
-  circle: `import { Text } from "nsh";
+  circle: {
+    tsx: `import { Text } from "nsh";
 import { RadioGroup, RadioGroupItem } from "nsh-ui";
 
 const languages = [
@@ -176,8 +189,11 @@ function LanguageList(props: { atEnd?: boolean }) {
 export function RadioGroupCircle() {
   return <LanguageList />;
 }`,
+    rust: ``,
+  },
 
-  check: `import { Text } from "nsh";
+  check: {
+    tsx: `import { Text } from "nsh";
 import { RadioGroup, RadioGroupItem, ThemeScope } from "nsh-ui";
 
 const languages = [
@@ -217,8 +233,11 @@ export function RadioGroupCheck() {
     </ThemeScope>
   );
 }`,
+    rust: ``,
+  },
 
-  sort: `import { signal, Text, View } from "nsh";
+  sort: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { RadioGroup, RadioGroupItem, type Size } from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -253,8 +272,11 @@ export function RadioGroupSort() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  tier: `import { signal, Text, View } from "nsh";
+  tier: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Badge, RadioGroup, RadioGroupItem } from "nsh-ui";
 
 const tiers = [
@@ -314,4 +336,6 @@ export function RadioGroupTier() {
     </RadioGroup>
   );
 }`,
+    rust: ``,
+  },
 };

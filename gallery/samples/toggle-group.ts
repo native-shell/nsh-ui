@@ -1,7 +1,8 @@
-// Generated from `../pages/toggle-group.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/toggle-group.tsx` and `tests/samples/toggle_group.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Icon } from "nsh-icon";
 import {
   AlignCenter,
@@ -81,8 +82,11 @@ export function ToggleGroupOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  joined: `import { signal } from "nsh";
+  joined: {
+    tsx: `import { signal } from "nsh";
 import { Icon } from "nsh-icon";
 import { AlignCenter, AlignLeft, AlignRight } from "nsh-icon-lucide";
 import { type Size, ToggleGroup, ToggleGroupItem } from "nsh-ui";
@@ -122,8 +126,11 @@ function AlignGroup(props: {
 export function ToggleGroupJoined() {
   return <AlignGroup />;
 }`,
+    rust: ``,
+  },
 
-  outlineJoined: `import { signal } from "nsh";
+  outlineJoined: {
+    tsx: `import { signal } from "nsh";
 import { Icon } from "nsh-icon";
 import { AlignCenter, AlignLeft, AlignRight } from "nsh-icon-lucide";
 import { type Size, ToggleGroup, ToggleGroupItem } from "nsh-ui";
@@ -163,8 +170,11 @@ function AlignGroup(props: {
 export function ToggleGroupOutlineJoined() {
   return <AlignGroup variant="outline" />;
 }`,
+    rust: ``,
+  },
 
-  spaced: `import { signal } from "nsh";
+  spaced: {
+    tsx: `import { signal } from "nsh";
 import { Icon } from "nsh-icon";
 import { AlignCenter, AlignLeft, AlignRight } from "nsh-icon-lucide";
 import { type Size, ToggleGroup, ToggleGroupItem } from "nsh-ui";
@@ -204,8 +214,11 @@ function AlignGroup(props: {
 export function ToggleGroupSpaced() {
   return <AlignGroup variant="outline" spacing={2} />;
 }`,
+    rust: ``,
+  },
 
-  sizes: `import { signal, View } from "nsh";
+  sizes: {
+    tsx: `import { signal, View } from "nsh";
 import { Icon } from "nsh-icon";
 import { AlignCenter, AlignLeft, AlignRight } from "nsh-icon-lucide";
 import { type Size, ToggleGroup, ToggleGroupItem } from "nsh-ui";
@@ -255,8 +268,11 @@ export function ToggleGroupSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  multiple: `import { signal, Text, View } from "nsh";
+  multiple: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Icon } from "nsh-icon";
 import { Bold, Italic, Underline } from "nsh-icon-lucide";
 import { ToggleGroup, ToggleGroupItem } from "nsh-ui";
@@ -290,8 +306,11 @@ export function ToggleGroupMultiple() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  disabled: `import { Icon } from "nsh-icon";
+  disabled: {
+    tsx: `import { Icon } from "nsh-icon";
 import { Bold, Italic, Underline } from "nsh-icon-lucide";
 import { ToggleGroup, ToggleGroupItem } from "nsh-ui";
 
@@ -317,8 +336,11 @@ export function ToggleGroupDisabled() {
     </ToggleGroup>
   );
 }`,
+    rust: ``,
+  },
 
-  words: `import { signal, Text, View } from "nsh";
+  words: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Icon } from "nsh-icon";
 import { Calendar, LayoutGrid, LayoutList } from "nsh-icon-lucide";
 import { ToggleGroup, ToggleGroupItem } from "nsh-ui";
@@ -350,8 +372,11 @@ export function ToggleGroupWords() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  filter: `import { signal, Text } from "nsh";
+  filter: {
+    tsx: `import { signal, Text } from "nsh";
 import { ToggleGroup, ToggleGroupItem } from "nsh-ui";
 
 export function ToggleGroupFilter() {
@@ -376,4 +401,6 @@ export function ToggleGroupFilter() {
     </ToggleGroup>
   );
 }`,
+    rust: ``,
+  },
 };

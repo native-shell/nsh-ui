@@ -1,7 +1,8 @@
-// Generated from `../pages/alert.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/alert.tsx` and `tests/samples/alert.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { Text, View } from "nsh";
+  overview: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Alert,
   AlertAction,
@@ -40,8 +41,11 @@ export function AlertOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  default: `import { Text } from "nsh";
+  default: {
+    tsx: `import { Text } from "nsh";
 import { Alert, AlertDescription, AlertTitle } from "nsh-ui";
 
 export function AlertDefault() {
@@ -56,8 +60,11 @@ export function AlertDefault() {
     </Alert>
   );
 }`,
+    rust: ``,
+  },
 
-  destructive: `import { Text } from "nsh";
+  destructive: {
+    tsx: `import { Text } from "nsh";
 import { Alert, AlertDescription, AlertTitle } from "nsh-ui";
 
 export function AlertDestructive() {
@@ -72,8 +79,11 @@ export function AlertDestructive() {
     </Alert>
   );
 }`,
+    rust: ``,
+  },
 
-  success: `import { Text } from "nsh";
+  success: {
+    tsx: `import { Text } from "nsh";
 import { Alert, AlertDescription, AlertTitle } from "nsh-ui";
 
 export function AlertSuccess() {
@@ -88,8 +98,11 @@ export function AlertSuccess() {
     </Alert>
   );
 }`,
+    rust: ``,
+  },
 
-  warning: `import { Text } from "nsh";
+  warning: {
+    tsx: `import { Text } from "nsh";
 import { Alert, AlertDescription, AlertTitle } from "nsh-ui";
 
 export function AlertWarning() {
@@ -104,8 +117,11 @@ export function AlertWarning() {
     </Alert>
   );
 }`,
+    rust: ``,
+  },
 
-  info: `import { Text } from "nsh";
+  info: {
+    tsx: `import { Text } from "nsh";
 import { Alert, AlertDescription, AlertTitle } from "nsh-ui";
 
 export function AlertInfo() {
@@ -120,8 +136,11 @@ export function AlertInfo() {
     </Alert>
   );
 }`,
+    rust: ``,
+  },
 
-  noIcon: `import { Text } from "nsh";
+  noIcon: {
+    tsx: `import { Text } from "nsh";
 import { Alert, AlertDescription, AlertTitle } from "nsh-ui";
 
 export function AlertNoIcon() {
@@ -136,8 +155,11 @@ export function AlertNoIcon() {
     </Alert>
   );
 }`,
+    rust: ``,
+  },
 
-  title: `import { Text } from "nsh";
+  title: {
+    tsx: `import { Text } from "nsh";
 import { Alert } from "nsh-ui";
 
 export function AlertTitle() {
@@ -149,8 +171,11 @@ export function AlertTitle() {
     </Alert>
   );
 }`,
+    rust: ``,
+  },
 
-  description: `import { Text } from "nsh";
+  description: {
+    tsx: `import { Text } from "nsh";
 import { Alert } from "nsh-ui";
 
 export function AlertDescription() {
@@ -162,8 +187,11 @@ export function AlertDescription() {
     </Alert>
   );
 }`,
+    rust: ``,
+  },
 
-  paragraphs: `import { Text, View } from "nsh";
+  paragraphs: {
+    tsx: `import { Text, View } from "nsh";
 import { Alert, AlertDescription, AlertTitle } from "nsh-ui";
 
 export function AlertParagraphs() {
@@ -182,8 +210,11 @@ export function AlertParagraphs() {
     </Alert>
   );
 }`,
+    rust: ``,
+  },
 
-  button: `import { Text } from "nsh";
+  button: {
+    tsx: `import { Text } from "nsh";
 import {
   Alert,
   AlertAction,
@@ -209,8 +240,11 @@ export function AlertButton() {
     </Alert>
   );
 }`,
+    rust: ``,
+  },
 
-  close: `import { Text } from "nsh";
+  close: {
+    tsx: `import { Text } from "nsh";
 import { Alert, AlertAction, AlertTitle, Button } from "nsh-ui";
 
 export function AlertClose() {
@@ -231,8 +265,11 @@ export function AlertClose() {
     </Alert>
   );
 }`,
+    rust: ``,
+  },
 
-  colors: `import { Text } from "nsh";
+  colors: {
+    tsx: `import { Text } from "nsh";
 import { Alert, AlertDescription, AlertTitle, ThemeScope } from "nsh-ui";
 
 export function AlertColors() {
@@ -255,8 +292,11 @@ export function AlertColors() {
     </ThemeScope>
   );
 }`,
+    rust: ``,
+  },
 
-  dense: `import { Text } from "nsh";
+  dense: {
+    tsx: `import { Text } from "nsh";
 import { Alert, AlertTitle, ThemeScope } from "nsh-ui";
 
 export function AlertDense() {
@@ -270,4 +310,6 @@ export function AlertDense() {
     </ThemeScope>
   );
 }`,
+    rust: ``,
+  },
 };

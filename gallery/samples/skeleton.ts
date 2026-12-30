@@ -1,7 +1,8 @@
-// Generated from `../pages/skeleton.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/skeleton.tsx` and `tests/samples/skeleton.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Button, Card, CardContent, CardHeader, Skeleton } from "nsh-ui";
 
 const posts = [
@@ -78,8 +79,11 @@ export function SkeletonOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  profile: `import { View } from "nsh";
+  profile: {
+    tsx: `import { View } from "nsh";
 import { Skeleton } from "nsh-ui";
 
 const lines = ["w-full sm:w-[250px]", "w-4/5 sm:w-[200px]"];
@@ -100,8 +104,11 @@ export function SkeletonProfile() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  card: `import { View } from "nsh";
+  card: {
+    tsx: `import { View } from "nsh";
 import { Skeleton } from "nsh-ui";
 
 const lines = ["w-full sm:w-[250px]", "w-4/5 sm:w-[200px]"];
@@ -122,8 +129,11 @@ export function SkeletonCard() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  table: `import { Text, View } from "nsh";
+  table: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Skeleton,
   Table,
@@ -175,4 +185,6 @@ export function SkeletonTable() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

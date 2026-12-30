@@ -1,7 +1,8 @@
-// Generated from `../pages/scroll-area.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/scroll-area.tsx` and `tests/samples/scroll_area.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { Text, View } from "nsh";
+  overview: {
+    tsx: `import { Text, View } from "nsh";
 import { ScrollArea, Separator } from "nsh-ui";
 
 const tags = Array.from({ length: 50 }, (_, i) => \`v1.2.0-beta.\${50 - i}\`);
@@ -25,8 +26,11 @@ export function ScrollAreaOverview() {
     </ScrollArea>
   );
 }`,
+    rust: ``,
+  },
 
-  horizontal: `import { Text, View } from "nsh";
+  horizontal: {
+    tsx: `import { Text, View } from "nsh";
 import { ScrollArea } from "nsh-ui";
 
 const works = [
@@ -58,8 +62,11 @@ export function ScrollAreaHorizontal() {
     </ScrollArea>
   );
 }`,
+    rust: ``,
+  },
 
-  both: `import { Text, View } from "nsh";
+  both: {
+    tsx: `import { Text, View } from "nsh";
 import { ScrollArea } from "nsh-ui";
 
 const columns = [
@@ -112,8 +119,11 @@ export function ScrollAreaBoth() {
     </ScrollArea>
   );
 }`,
+    rust: ``,
+  },
 
-  scrolling: `import { Text, View } from "nsh";
+  scrolling: {
+    tsx: `import { Text, View } from "nsh";
 import { ScrollArea } from "nsh-ui";
 
 const notes = Array.from(
@@ -140,8 +150,11 @@ function Notes(props: { mode: "hover" | "scrolling" | "always" }) {
 export function ScrollAreaScrolling() {
   return <Notes mode="scrolling" />;
 }`,
+    rust: ``,
+  },
 
-  hover: `import { Text, View } from "nsh";
+  hover: {
+    tsx: `import { Text, View } from "nsh";
 import { ScrollArea } from "nsh-ui";
 
 const notes = Array.from(
@@ -168,8 +181,11 @@ function Notes(props: { mode: "hover" | "scrolling" | "always" }) {
 export function ScrollAreaHover() {
   return <Notes mode="hover" />;
 }`,
+    rust: ``,
+  },
 
-  always: `import { Text, View } from "nsh";
+  always: {
+    tsx: `import { Text, View } from "nsh";
 import { ScrollArea } from "nsh-ui";
 
 const notes = Array.from(
@@ -196,8 +212,11 @@ function Notes(props: { mode: "hover" | "scrolling" | "always" }) {
 export function ScrollAreaAlways() {
   return <Notes mode="always" />;
 }`,
+    rust: ``,
+  },
 
-  ownLook: `import { Text, View } from "nsh";
+  ownLook: {
+    tsx: `import { Text, View } from "nsh";
 import { ScrollArea } from "nsh-ui";
 
 const notes = Array.from(
@@ -223,4 +242,6 @@ export function ScrollAreaOwnLook() {
     </ScrollArea>
   );
 }`,
+    rust: ``,
+  },
 };

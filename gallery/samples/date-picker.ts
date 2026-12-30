@@ -1,7 +1,8 @@
-// Generated from `../pages/date-picker.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/date-picker.tsx` and `tests/samples/date_picker.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Button,
   DatePicker,
@@ -72,8 +73,11 @@ export function DatePickerOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  sizes: `import { Text, View } from "nsh";
+  sizes: {
+    tsx: `import { Text, View } from "nsh";
 import { Button, DatePicker, Input, type Size } from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -104,8 +108,11 @@ export function DatePickerSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  states: `import { Text, View } from "nsh";
+  states: {
+    tsx: `import { Text, View } from "nsh";
 import { DatePicker, Label } from "nsh-ui";
 
 const states: {
@@ -146,8 +153,11 @@ export function DatePickerStates() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  controlled: `import { signal, Text, View } from "nsh";
+  controlled: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { DatePicker, type DatePickerValue } from "nsh-ui";
 
 export function DatePickerControlled() {
@@ -166,8 +176,11 @@ export function DatePickerControlled() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  range: `import { DatePicker } from "nsh-ui";
+  range: {
+    tsx: `import { DatePicker } from "nsh-ui";
 
 export function DatePickerRange() {
   return (
@@ -181,8 +194,11 @@ export function DatePickerRange() {
     />
   );
 }`,
+    rust: ``,
+  },
 
-  confirmTime: `import { DatePicker } from "nsh-ui";
+  confirmTime: {
+    tsx: `import { DatePicker } from "nsh-ui";
 
 export function DatePickerConfirmTime() {
   return (
@@ -195,8 +211,11 @@ export function DatePickerConfirmTime() {
     />
   );
 }`,
+    rust: ``,
+  },
 
-  hourCycle12: `import { DatePicker } from "nsh-ui";
+  hourCycle12: {
+    tsx: `import { DatePicker } from "nsh-ui";
 
 export function DatePickerHourCycle12() {
   return (
@@ -209,8 +228,11 @@ export function DatePickerHourCycle12() {
     />
   );
 }`,
+    rust: ``,
+  },
 
-  hourCycle23: `import { DatePicker } from "nsh-ui";
+  hourCycle23: {
+    tsx: `import { DatePicker } from "nsh-ui";
 
 export function DatePickerHourCycle23() {
   return (
@@ -224,8 +246,11 @@ export function DatePickerHourCycle23() {
     />
   );
 }`,
+    rust: ``,
+  },
 
-  inDialog: `import { Text } from "nsh";
+  inDialog: {
+    tsx: `import { Text } from "nsh";
 import {
   Button,
   DatePicker,
@@ -269,8 +294,11 @@ export function DatePickerInDialog() {
     </Dialog>
   );
 }`,
+    rust: ``,
+  },
 
-  periodInDialog: `import { Text } from "nsh";
+  periodInDialog: {
+    tsx: `import { Text } from "nsh";
 import {
   Button,
   DatePicker,
@@ -316,8 +344,11 @@ export function DatePickerPeriodInDialog() {
     </Dialog>
   );
 }`,
+    rust: ``,
+  },
 
-  sheet: `import { DatePicker, ThemeScope } from "nsh-ui";
+  sheet: {
+    tsx: `import { DatePicker, ThemeScope } from "nsh-ui";
 
 export function DatePickerSheet() {
   return (
@@ -340,8 +371,11 @@ export function DatePickerSheet() {
     </ThemeScope>
   );
 }`,
+    rust: ``,
+  },
 
-  sheetApply: `import { DatePicker, ThemeScope } from "nsh-ui";
+  sheetApply: {
+    tsx: `import { DatePicker, ThemeScope } from "nsh-ui";
 
 export function DatePickerSheetApply() {
   return (
@@ -362,8 +396,11 @@ export function DatePickerSheetApply() {
     </ThemeScope>
   );
 }`,
+    rust: ``,
+  },
 
-  period: `import { signal } from "nsh";
+  period: {
+    tsx: `import { signal } from "nsh";
 import { DatePicker, type DatePickerValue, type DateRangePreset } from "nsh-ui";
 
 function isoDate(d: Date): string {
@@ -400,8 +437,11 @@ export function DatePickerPeriod() {
     />
   );
 }`,
+    rust: ``,
+  },
 
-  analytics: `import { signal, Text, View } from "nsh";
+  analytics: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { DatePicker, type DatePickerValue, type DateRangePreset } from "nsh-ui";
 
 function isoDate(d: Date): string {
@@ -460,8 +500,11 @@ export function DatePickerAnalytics() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  toolbar: `import { signal, Text, View } from "nsh";
+  toolbar: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Button, DatePicker, type DatePickerValue } from "nsh-ui";
 
 export function DatePickerToolbar() {
@@ -491,4 +534,6 @@ export function DatePickerToolbar() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

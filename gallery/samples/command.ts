@@ -1,7 +1,8 @@
-// Generated from `../pages/command.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/command.tsx` and `tests/samples/command.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { View } from "nsh";
+  overview: {
+    tsx: `import { View } from "nsh";
 import { Command, type CommandItem } from "nsh-ui";
 
 const commands: CommandItem[] = [
@@ -52,8 +53,11 @@ export function CommandOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  palette: `import { keymap, signal, Text, View } from "nsh";
+  palette: {
+    tsx: `import { keymap, signal, Text, View } from "nsh";
 import { Icon } from "nsh-icon";
 import { Search } from "nsh-icon-lucide";
 import { Button, Command, CommandDialog, type CommandItem, Kbd } from "nsh-ui";
@@ -124,8 +128,11 @@ export function CommandPalette() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  icons: `import { Text, View } from "nsh";
+  icons: {
+    tsx: `import { Text, View } from "nsh";
 import { Icon } from "nsh-icon";
 import { Calendar, FileText, Search, Star } from "nsh-icon-lucide";
 import { Command, type CommandItem } from "nsh-ui";
@@ -193,8 +200,11 @@ export function CommandIcons() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  choice: `import { signal, View } from "nsh";
+  choice: {
+    tsx: `import { signal, View } from "nsh";
 import { Command } from "nsh-ui";
 
 export function CommandChoice() {
@@ -221,8 +231,11 @@ export function CommandChoice() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  search: `import { signal, Text, View } from "nsh";
+  search: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Command, type CommandItem } from "nsh-ui";
 
 const pages = [
@@ -294,8 +307,11 @@ export function CommandSearch() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  sizes: `import { View } from "nsh";
+  sizes: {
+    tsx: `import { View } from "nsh";
 import { Command, type CommandItem, type Size } from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -355,8 +371,11 @@ export function CommandSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  empty: `import { View } from "nsh";
+  empty: {
+    tsx: `import { View } from "nsh";
 import { Command, type CommandItem } from "nsh-ui";
 
 const commands: CommandItem[] = [
@@ -407,8 +426,11 @@ export function CommandEmpty() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  ownEmpty: `import { Text, View } from "nsh";
+  ownEmpty: {
+    tsx: `import { Text, View } from "nsh";
 import { Command } from "nsh-ui";
 
 export function CommandOwnEmpty() {
@@ -423,8 +445,11 @@ export function CommandOwnEmpty() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  phoneRows: `import { View } from "nsh";
+  phoneRows: {
+    tsx: `import { View } from "nsh";
 import { Command, type CommandItem, ThemeScope } from "nsh-ui";
 
 const commands: CommandItem[] = [
@@ -485,4 +510,6 @@ export function CommandPhoneRows() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

@@ -1,7 +1,8 @@
-// Generated from `../pages/hover-card.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/hover-card.tsx` and `tests/samples/hover_card.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { Text, View } from "nsh";
+  overview: {
+    tsx: `import { Text, View } from "nsh";
 import { Avatar, Button, HoverCard } from "nsh-ui";
 
 const people = {
@@ -51,8 +52,11 @@ export function HoverCardOverview() {
     </HoverCard>
   );
 }`,
+    rust: ``,
+  },
 
-  mentions: `import { Text, View } from "nsh";
+  mentions: {
+    tsx: `import { Text, View } from "nsh";
 import { Avatar, HoverCard } from "nsh-ui";
 
 const people = {
@@ -143,8 +147,11 @@ export function HoverCardMentions() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  sides: `import { Text, View } from "nsh";
+  sides: {
+    tsx: `import { Text, View } from "nsh";
 import { Button, HoverCard } from "nsh-ui";
 
 const sides = ["top", "right", "bottom", "left"] as const;
@@ -170,8 +177,11 @@ export function HoverCardSides() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  delays: `import { Text, View } from "nsh";
+  delays: {
+    tsx: `import { Text, View } from "nsh";
 import { Avatar, Badge, HoverCard } from "nsh-ui";
 
 const people = {
@@ -231,8 +241,11 @@ export function HoverCardDelays() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  controlled: `import { signal, Text, View } from "nsh";
+  controlled: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Avatar, Button, HoverCard, Switch } from "nsh-ui";
 
 const people = {
@@ -294,4 +307,6 @@ export function HoverCardControlled() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

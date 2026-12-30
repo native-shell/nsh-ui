@@ -1,7 +1,8 @@
-// Generated from `../pages/icons.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/icons.tsx` and `tests/samples/icons.rs` by `website/scripts/samples.ts`.
 
 export default {
-  inButtons: `import { Text, View } from "nsh";
+  inButtons: {
+    tsx: `import { Text, View } from "nsh";
 import { Button, type Size } from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -17,8 +18,11 @@ export function IconsInButtons() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  inBadges: `import { Text, View } from "nsh";
+  inBadges: {
+    tsx: `import { Text, View } from "nsh";
 import { Badge, Icon } from "nsh-ui";
 
 export function IconsInBadges() {
@@ -39,4 +43,6 @@ export function IconsInBadges() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

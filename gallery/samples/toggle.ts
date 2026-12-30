@@ -1,7 +1,8 @@
-// Generated from `../pages/toggle.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/toggle.tsx` and `tests/samples/toggle.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Icon } from "nsh-icon";
 import { Bold, Italic, Strikethrough, Underline } from "nsh-icon-lucide";
 import { Toggle } from "nsh-ui";
@@ -65,8 +66,11 @@ export function ToggleOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  default: `import { type JSX, signal, View } from "nsh";
+  default: {
+    tsx: `import { type JSX, signal, View } from "nsh";
 import { Icon } from "nsh-icon";
 import { Bold, Italic } from "nsh-icon-lucide";
 import { type Size, Toggle, type ToggleVariant } from "nsh-ui";
@@ -106,8 +110,11 @@ export function ToggleDefault() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  outline: `import { type JSX, signal, View } from "nsh";
+  outline: {
+    tsx: `import { type JSX, signal, View } from "nsh";
 import { Icon } from "nsh-icon";
 import { Bold, Italic } from "nsh-icon-lucide";
 import { type Size, Toggle, type ToggleVariant } from "nsh-ui";
@@ -147,8 +154,11 @@ export function ToggleOutline() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  sizes: `import { type JSX, signal, Text, View } from "nsh";
+  sizes: {
+    tsx: `import { type JSX, signal, Text, View } from "nsh";
 import { Icon } from "nsh-icon";
 import { Bold, Italic, Star } from "nsh-icon-lucide";
 import { type Size, Toggle, type ToggleVariant } from "nsh-ui";
@@ -204,8 +214,11 @@ export function ToggleSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  states: `import { type JSX, signal, Text, View } from "nsh";
+  states: {
+    tsx: `import { type JSX, signal, Text, View } from "nsh";
 import { Icon } from "nsh-icon";
 import { Bookmark } from "nsh-icon-lucide";
 import { type Size, Toggle, type ToggleVariant } from "nsh-ui";
@@ -252,8 +265,11 @@ export function ToggleStates() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  filters: `import { signal, Text, View } from "nsh";
+  filters: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Icon } from "nsh-icon";
 import { Heart, Star } from "nsh-icon-lucide";
 import { Toggle } from "nsh-ui";
@@ -293,4 +309,6 @@ export function ToggleFilters() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

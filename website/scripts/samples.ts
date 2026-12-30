@@ -414,6 +414,20 @@ function samplesOf(page: string): Map<string, string> {
   return samples;
 }
 
+/**
+ * The Rust of a page's examples, by name: the modules of `tests/samples/<page>.rs`, written by hand and held there to
+ * what the TSX draws. rustfmt lays them out, so a module ends at the first `}` that starts a line.
+ */
+function rustOf(page: string): Map<string, string> {
+  const path = join(gallery, '../tests/samples', `${page.replaceAll('-', '_')}.rs`);
+  const found = new Map<string, string>();
+  if (!existsSync(path)) return found;
+  for (const [, name, body] of readFileSync(path, 'utf8').matchAll(/^mod (\w+) \{\n([\s\S]*?)\n\}$/gm)) {
+    found.set(name, body.replace(/^ {4}/gm, ''));
+  }
+  return found;
+}
+
 const literal = (s: string) => `\`${s.replace(/[\\`]|\$\{/g, '\\$&')}\``;
 
 const files = new Map<string, string>();
@@ -425,8 +439,14 @@ for (const file of readdirSync(join(gallery, 'pages')).filter((f) => f.endsWith(
   for (const [name, code] of samples) samples.set(name, (await format(code, { parser: 'typescript', printWidth: 80 })).trimEnd());
   if (samples.size === 0) continue;
   for (const [name, code] of samples) modules.set(`${page}-${name}.tsx`, code);
-  const entries = [...samples].map(([name, code]) => `  ${name}: ${literal(code)},\n`).join('\n');
-  files.set(`${page}.ts`, `// Generated from \`../pages/${file}\` by \`website/scripts/samples.ts\`.\n\nexport default {\n${entries}};\n`);
+  const rust = rustOf(page);
+  const missing = [...samples.keys()].filter((name) => !rust.has(name));
+  if (missing.length > 0) failed.push(`tests/samples/${page.replaceAll('-', '_')}.rs: no Rust for ${missing.join(', ')}`);
+  const entries = [...samples]
+    .map(([name, code]) => `  ${name}: {\n    tsx: ${literal(code)},\n    rust: ${literal(rust.get(name) ?? '')},\n  },\n`)
+    .join('\n');
+  const from = `\`../pages/${file}\` and \`tests/samples/${page.replaceAll('-', '_')}.rs\``;
+  files.set(`${page}.ts`, `// Generated from ${from} by \`website/scripts/samples.ts\`.\n\nexport default {\n${entries}};\n`);
 }
 
 if (failed.length > 0) {

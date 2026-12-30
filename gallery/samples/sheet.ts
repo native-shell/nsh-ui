@@ -1,7 +1,8 @@
-// Generated from `../pages/sheet.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/sheet.tsx` and `tests/samples/sheet.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, type Signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, type Signal, Text, View } from "nsh";
 import {
   Input,
   type InputRef,
@@ -72,8 +73,11 @@ export function SheetOverview() {
     </SheetContent>
   );
 }`,
+    rust: ``,
+  },
 
-  edges: `import { signal, type Signal, Text, View } from "nsh";
+  edges: {
+    tsx: `import { signal, type Signal, Text, View } from "nsh";
 import {
   Button,
   Input,
@@ -256,8 +260,11 @@ export function SheetEdges() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  longBody: `import { Scroll, signal, Text, View } from "nsh";
+  longBody: {
+    tsx: `import { Scroll, signal, Text, View } from "nsh";
 import {
   Button,
   Sheet,
@@ -325,8 +332,11 @@ export function SheetLongBody() {
     </Sheet>
   );
 }`,
+    rust: ``,
+  },
 
-  bottomSheet: `import { signal, Text, View } from "nsh";
+  bottomSheet: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Button,
   Sheet,
@@ -411,8 +421,11 @@ export function SheetBottomSheet() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  controlled: `import { signal, type Signal, Text, View } from "nsh";
+  controlled: {
+    tsx: `import { signal, type Signal, Text, View } from "nsh";
 import {
   Button,
   Input,
@@ -493,8 +506,11 @@ export function SheetControlled() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  events: `import { signal, Text, View } from "nsh";
+  events: {
+    tsx: `import { signal, Text, View } from "nsh";
 
 export function SheetEvents() {
   const log = signal<string[]>([]);
@@ -510,4 +526,6 @@ export function SheetEvents() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

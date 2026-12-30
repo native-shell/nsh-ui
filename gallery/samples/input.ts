@@ -1,7 +1,8 @@
-// Generated from `../pages/input.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/input.tsx` and `tests/samples/input.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Button, Input, type InputRef, Label } from "nsh-ui";
 
 export function InputOverview() {
@@ -71,8 +72,11 @@ export function InputOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  sizes: `import { Text, View } from "nsh";
+  sizes: {
+    tsx: `import { Text, View } from "nsh";
 import { Button, Input, type Size } from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -97,8 +101,11 @@ export function InputSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  states: `import { signal, Text, View } from "nsh";
+  states: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Input, type InputRef, Label } from "nsh-ui";
 
 const states: {
@@ -163,8 +170,11 @@ export function InputStates() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  password: `import { Text, View } from "nsh";
+  password: {
+    tsx: `import { Text, View } from "nsh";
 import { Input, Label } from "nsh-ui";
 
 export function InputPassword() {
@@ -182,8 +192,11 @@ export function InputPassword() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  search: `import { Text, View } from "nsh";
+  search: {
+    tsx: `import { Text, View } from "nsh";
 import { Button, Input } from "nsh-ui";
 
 export function InputSearch() {
@@ -201,8 +214,11 @@ export function InputSearch() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  addMore: `import { signal, Text, View } from "nsh";
+  addMore: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Input } from "nsh-ui";
 
 export function InputAddMore() {
@@ -227,8 +243,11 @@ export function InputAddMore() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  controlled: `import { signal, Text, View } from "nsh";
+  controlled: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Input } from "nsh-ui";
 
 export function InputControlled() {
@@ -246,8 +265,11 @@ export function InputControlled() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  uncontrolled: `import { View } from "nsh";
+  uncontrolled: {
+    tsx: `import { View } from "nsh";
 import { Input } from "nsh-ui";
 
 export function InputUncontrolled() {
@@ -262,8 +284,11 @@ export function InputUncontrolled() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  padded: `import { View } from "nsh";
+  padded: {
+    tsx: `import { View } from "nsh";
 import { Input } from "nsh-ui";
 
 export function InputPadded() {
@@ -273,8 +298,11 @@ export function InputPadded() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  cut: `import { View } from "nsh";
+  cut: {
+    tsx: `import { View } from "nsh";
 import { Input } from "nsh-ui";
 
 export function InputCut() {
@@ -284,4 +312,6 @@ export function InputCut() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

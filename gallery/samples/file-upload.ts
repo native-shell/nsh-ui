@@ -1,7 +1,8 @@
-// Generated from `../pages/file-upload.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/file-upload.tsx` and `tests/samples/file_upload.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   FileUpload,
   FileUploadDescription,
@@ -62,8 +63,11 @@ export function FileUploadOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  sizes: `import { View } from "nsh";
+  sizes: {
+    tsx: `import { View } from "nsh";
 import {
   FileUpload,
   FileUploadDescription,
@@ -90,8 +94,11 @@ export function FileUploadSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  tile: `import { signal, Text, View } from "nsh";
+  tile: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { FileUpload, type FileUploadFiles, FileUploadTrigger } from "nsh-ui";
 
 function names(e: FileUploadFiles): string[] {
@@ -125,8 +132,11 @@ export function FileUploadTile() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  invalid: `import {
+  invalid: {
+    tsx: `import {
   FileUpload,
   FileUploadDescription,
   FileUploadDropzone,
@@ -143,8 +153,11 @@ export function FileUploadInvalid() {
     </FileUpload>
   );
 }`,
+    rust: ``,
+  },
 
-  disabled: `import {
+  disabled: {
+    tsx: `import {
   FileUpload,
   FileUploadDescription,
   FileUploadDropzone,
@@ -161,8 +174,11 @@ export function FileUploadDisabled() {
     </FileUpload>
   );
 }`,
+    rust: ``,
+  },
 
-  loading: `import {
+  loading: {
+    tsx: `import {
   FileUpload,
   FileUploadDescription,
   FileUploadDropzone,
@@ -179,8 +195,11 @@ export function FileUploadLoading() {
     </FileUpload>
   );
 }`,
+    rust: ``,
+  },
 
-  dense: `import {
+  dense: {
+    tsx: `import {
   FileUpload,
   FileUploadDescription,
   FileUploadDropzone,
@@ -206,4 +225,6 @@ export function FileUploadDense() {
     </ThemeScope>
   );
 }`,
+    rust: ``,
+  },
 };

@@ -1,7 +1,8 @@
-// Generated from `../pages/label.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/label.tsx` and `tests/samples/label.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Input,
   type InputRef,
@@ -54,8 +55,11 @@ export function LabelOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  withElements: `import { Text, View } from "nsh";
+  withElements: {
+    tsx: `import { Text, View } from "nsh";
 import { Badge, Icon, Label } from "nsh-ui";
 
 export function LabelWithElements() {
@@ -78,8 +82,11 @@ export function LabelWithElements() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  lineHeight: `import { Text, View } from "nsh";
+  lineHeight: {
+    tsx: `import { Text, View } from "nsh";
 import { Label } from "nsh-ui";
 
 const lineHeightSamples = [
@@ -101,8 +108,11 @@ export function LabelLineHeight() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  locked: `import { signal, Text, View } from "nsh";
+  locked: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Input, type InputRef, Label, Switch } from "nsh-ui";
 
 export function LabelLocked() {
@@ -131,4 +141,6 @@ export function LabelLocked() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

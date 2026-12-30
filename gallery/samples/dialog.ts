@@ -1,7 +1,8 @@
-// Generated from `../pages/dialog.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/dialog.tsx` and `tests/samples/dialog.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, type Signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, type Signal, Text, View } from "nsh";
 import {
   Button,
   DialogClose,
@@ -61,8 +62,11 @@ export function DialogOverview() {
     </DialogContent>
   );
 }`,
+    rust: ``,
+  },
 
-  open: `import { Scroll, signal, type Signal, Text, View } from "nsh";
+  open: {
+    tsx: `import { Scroll, signal, type Signal, Text, View } from "nsh";
 import {
   Button,
   Checkbox,
@@ -280,8 +284,11 @@ export function DialogOpen() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  placement: `import { Scroll, signal, Text, View } from "nsh";
+  placement: {
+    tsx: `import { Scroll, signal, Text, View } from "nsh";
 import {
   Button,
   Dialog,
@@ -394,8 +401,11 @@ export function DialogPlacement() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  longContent: `import { Scroll, signal, Text, View } from "nsh";
+  longContent: {
+    tsx: `import { Scroll, signal, Text, View } from "nsh";
 import {
   Button,
   Checkbox,
@@ -471,8 +481,11 @@ export function DialogLongContent() {
     </Dialog>
   );
 }`,
+    rust: ``,
+  },
 
-  bottomSheet: `import { Text, View } from "nsh";
+  bottomSheet: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Button,
   Dialog,
@@ -549,8 +562,11 @@ export function DialogBottomSheet() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  controlled: `import { signal, type Signal, Text, View } from "nsh";
+  controlled: {
+    tsx: `import { signal, type Signal, Text, View } from "nsh";
 import {
   Button,
   Dialog,
@@ -631,8 +647,11 @@ export function DialogControlled() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  events: `import { signal, Text, View } from "nsh";
+  events: {
+    tsx: `import { signal, Text, View } from "nsh";
 
 export function DialogEvents() {
   const log = signal<string[]>([]);
@@ -648,4 +667,6 @@ export function DialogEvents() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

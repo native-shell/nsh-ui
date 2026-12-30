@@ -1,7 +1,8 @@
-// Generated from `../pages/shimmer.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/shimmer.tsx` and `tests/samples/shimmer.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { effect, signal, Text, untracked, View } from "nsh";
+  overview: {
+    tsx: `import { effect, signal, Text, untracked, View } from "nsh";
 import { Button, Card, CardContent, Shimmer } from "nsh-ui";
 
 const steps = ["Thinking…", "Searching 4 sources…", "Writing the answer…"];
@@ -47,8 +48,11 @@ export function ShimmerOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  small: `import { View } from "nsh";
+  small: {
+    tsx: `import { View } from "nsh";
 import { Shimmer } from "nsh-ui";
 
 const sizes = ["text-xs", "text-sm", "text-base", "text-lg"];
@@ -62,8 +66,11 @@ export function ShimmerSmall() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  medium: `import { View } from "nsh";
+  medium: {
+    tsx: `import { View } from "nsh";
 import { Shimmer } from "nsh-ui";
 
 export function ShimmerMedium() {
@@ -78,8 +85,11 @@ export function ShimmerMedium() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  statusLine: `import { View } from "nsh";
+  statusLine: {
+    tsx: `import { View } from "nsh";
 import { Shimmer, Spinner, ThemeScope } from "nsh-ui";
 
 export function ShimmerStatusLine() {
@@ -95,8 +105,11 @@ export function ShimmerStatusLine() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  card: `import { Card, CardContent, Shimmer } from "nsh-ui";
+  card: {
+    tsx: `import { Card, CardContent, Shimmer } from "nsh-ui";
 
 export function ShimmerCard() {
   return (
@@ -107,4 +120,6 @@ export function ShimmerCard() {
     </Card>
   );
 }`,
+    rust: ``,
+  },
 };

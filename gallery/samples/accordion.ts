@@ -1,7 +1,8 @@
-// Generated from `../pages/accordion.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/accordion.tsx` and `tests/samples/accordion.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Accordion,
   AccordionItem,
@@ -59,8 +60,11 @@ export function AccordionOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  single: `import { signal, Text, View } from "nsh";
+  single: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Accordion,
   AccordionItem,
@@ -118,8 +122,11 @@ export function AccordionSingle() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  multiple: `import { signal, Text, View } from "nsh";
+  multiple: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Accordion,
   AccordionItem,
@@ -172,8 +179,11 @@ export function AccordionMultiple() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  disabledItem: `import { signal, Text, View } from "nsh";
+  disabledItem: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Accordion,
   AccordionItem,
@@ -231,8 +241,11 @@ export function AccordionDisabledItem() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  disabled: `import { signal, Text, View } from "nsh";
+  disabled: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Accordion,
   AccordionItem,
@@ -290,8 +303,11 @@ export function AccordionDisabled() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  richContent: `import { signal, Text, View } from "nsh";
+  richContent: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Accordion,
   AccordionItem,
@@ -369,8 +385,11 @@ export function AccordionRichContent() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  cards: `import { signal, Text, View } from "nsh";
+  cards: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Accordion,
   AccordionItem,
@@ -431,8 +450,11 @@ export function AccordionCards() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  tokens: `import { signal, Text, View } from "nsh";
+  tokens: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Accordion,
   AccordionItem,
@@ -498,4 +520,6 @@ export function AccordionTokens() {
     </ThemeScope>
   );
 }`,
+    rust: ``,
+  },
 };

@@ -1,7 +1,8 @@
-// Generated from `../pages/tabs.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/tabs.tsx` and `tests/samples/tabs.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { Text, View } from "nsh";
+  overview: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Button,
   Card,
@@ -98,8 +99,11 @@ export function TabsOverview() {
     </Tabs>
   );
 }`,
+    rust: ``,
+  },
 
-  variants: `import { Text, View } from "nsh";
+  variants: {
+    tsx: `import { Text, View } from "nsh";
 import { Tabs, TabsList, TabsTrigger, type TabsVariant } from "nsh-ui";
 
 const variants: TabsVariant[] = ["default", "line", "outline"];
@@ -123,8 +127,11 @@ export function TabsVariants() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  fillingRow: `import { Text } from "nsh";
+  fillingRow: {
+    tsx: `import { Text } from "nsh";
 import { Tabs, TabsList, TabsTrigger, ThemeScope } from "nsh-ui";
 
 export function TabsFillingRow() {
@@ -143,8 +150,11 @@ export function TabsFillingRow() {
     </ThemeScope>
   );
 }`,
+    rust: ``,
+  },
 
-  sizes: `import { Text, View } from "nsh";
+  sizes: {
+    tsx: `import { Text, View } from "nsh";
 import { Button, type Size, Tabs, TabsList, TabsTrigger } from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -173,8 +183,11 @@ export function TabsSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  metric: `import { signal, Text, View } from "nsh";
+  metric: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Tabs, TabsList, TabsTrigger } from "nsh-ui";
 
 export function TabsMetric() {
@@ -201,8 +214,11 @@ export function TabsMetric() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  countSegmentedList: `import { Text } from "nsh";
+  countSegmentedList: {
+    tsx: `import { Text } from "nsh";
 import { Tabs, TabsList, TabsTrigger } from "nsh-ui";
 
 export function TabsCountSegmentedList() {
@@ -222,8 +238,11 @@ export function TabsCountSegmentedList() {
     </Tabs>
   );
 }`,
+    rust: ``,
+  },
 
-  projectTabs: `import { Text, View } from "nsh";
+  projectTabs: {
+    tsx: `import { Text, View } from "nsh";
 import { Badge, Tabs, TabsContent, TabsList, TabsTrigger } from "nsh-ui";
 
 export function TabsProjectTabs() {
@@ -271,8 +290,11 @@ export function TabsProjectTabs() {
     </Tabs>
   );
 }`,
+    rust: ``,
+  },
 
-  files: `import { signal, Text, View } from "nsh";
+  files: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Button,
   Tabs,
@@ -332,8 +354,11 @@ export function TabsFiles() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  filter: `import { signal, Text, View } from "nsh";
+  filter: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Tabs, TabsList, TabsTrigger } from "nsh-ui";
 
 const statuses = ["All", "Open", "Closed"];
@@ -373,8 +398,11 @@ export function TabsFilter() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  scrolling: `import { signal, Text, View } from "nsh";
+  scrolling: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Tabs, TabsList, TabsTrigger } from "nsh-ui";
 
 const sections = [
@@ -409,8 +437,11 @@ export function TabsScrolling() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  overflow: `import { signal, Text, View } from "nsh";
+  overflow: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Tabs, TabsList, TabsTrigger, type TabsVariant } from "nsh-ui";
 
 const sections = [
@@ -449,8 +480,11 @@ export function TabsOverflow() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  settings: `import { signal, Text, View } from "nsh";
+  settings: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Switch, Tabs, TabsContent, TabsList, TabsTrigger } from "nsh-ui";
 
 function Setting(props: { label: string; on?: boolean }) {
@@ -490,8 +524,11 @@ export function TabsSettings() {
     </Tabs>
   );
 }`,
+    rust: ``,
+  },
 
-  wizard: `import { signal, Text, View } from "nsh";
+  wizard: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from "nsh-ui";
 
 const steps = [
@@ -550,4 +587,6 @@ export function TabsWizard() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

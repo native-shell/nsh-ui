@@ -1,7 +1,8 @@
-// Generated from `../pages/toast.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/toast.tsx` and `tests/samples/toast.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Badge,
   Button,
@@ -52,8 +53,11 @@ export function ToastOverview() {
     </Card>
   );
 }`,
+    rust: ``,
+  },
 
-  kinds: `import { Text, View } from "nsh";
+  kinds: {
+    tsx: `import { Text, View } from "nsh";
 import { Button, dismissToast, toast, type ToastKind } from "nsh-ui";
 
 const kinds: {
@@ -111,8 +115,11 @@ export function ToastKinds() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  answer: `import { signal, Text } from "nsh";
+  answer: {
+    tsx: `import { signal, Text } from "nsh";
 import { Button, toast } from "nsh-ui";
 
 export function ToastAnswer() {
@@ -133,8 +140,11 @@ export function ToastAnswer() {
     </Button>
   );
 }`,
+    rust: ``,
+  },
 
-  upload: `import { signal, Text, View } from "nsh";
+  upload: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Button, toast } from "nsh-ui";
 
 export function ToastUpload() {
@@ -170,8 +180,11 @@ export function ToastUpload() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  undo: `import { signal, Text, View } from "nsh";
+  undo: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Button, toast } from "nsh-ui";
 
 export function ToastUndo() {
@@ -200,8 +213,11 @@ export function ToastUndo() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  retry: `import { signal, Text } from "nsh";
+  retry: {
+    tsx: `import { signal, Text } from "nsh";
 import { Button, toast } from "nsh-ui";
 
 export function ToastRetry() {
@@ -229,4 +245,6 @@ export function ToastRetry() {
     </Button>
   );
 }`,
+    rust: ``,
+  },
 };

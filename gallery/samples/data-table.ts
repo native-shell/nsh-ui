@@ -1,7 +1,8 @@
-// Generated from `../pages/data-table.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/data-table.tsx` and `tests/samples/data_table.rs` by `website/scripts/samples.ts`.
 
 export default {
-  tenThousandRows: `import { View } from "nsh";
+  tenThousandRows: {
+    tsx: `import { View } from "nsh";
 import { DataTable, type DataTableColumn } from "nsh-ui";
 
 const symbols = [
@@ -64,8 +65,11 @@ export function DataTableTenThousandRows() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  fixedColumns: `import { View } from "nsh";
+  fixedColumns: {
+    tsx: `import { View } from "nsh";
 import { DataTable, type DataTableColumn } from "nsh-ui";
 
 const symbols = [
@@ -134,8 +138,11 @@ export function DataTableFixedColumns() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  rangesCells: `import { View } from "nsh";
+  rangesCells: {
+    tsx: `import { View } from "nsh";
 import { DataTable, type DataTableColumn } from "nsh-ui";
 
 const symbols = [
@@ -208,8 +215,11 @@ export function DataTableRangesCells() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  sizes: `import { View } from "nsh";
+  sizes: {
+    tsx: `import { View } from "nsh";
 import { DataTable, type DataTableColumn, type Size } from "nsh-ui";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -296,8 +306,11 @@ export function DataTableSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Badge,
   Button,
@@ -446,8 +459,11 @@ export function DataTableOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  empty: `import { signal, Text, View } from "nsh";
+  empty: {
+    tsx: `import { signal, Text, View } from "nsh";
 import { Button, DataTable, type DataTableColumn, Spinner } from "nsh-ui";
 
 type Payment = { id: string; status: string; email: string; amount: number };
@@ -550,4 +566,6 @@ export function DataTableEmpty() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 };

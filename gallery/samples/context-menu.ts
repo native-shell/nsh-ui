@@ -1,7 +1,8 @@
-// Generated from `../pages/context-menu.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/context-menu.tsx` and `tests/samples/context_menu.rs` by `website/scripts/samples.ts`.
 
 export default {
-  overview: `import { keymap, signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { keymap, signal, Text, View } from "nsh";
 import {
   Badge,
   ContextMenu,
@@ -109,8 +110,11 @@ export function ContextMenuOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  sizes: `import { Text, View } from "nsh";
+  sizes: {
+    tsx: `import { Text, View } from "nsh";
 import {
   ContextMenu,
   DropdownMenuItem,
@@ -147,8 +151,11 @@ export function ContextMenuSizes() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  disabled: `import { Text, View } from "nsh";
+  disabled: {
+    tsx: `import { Text, View } from "nsh";
 import { ContextMenu, DropdownMenuItem } from "nsh-ui";
 
 export function ContextMenuDisabled() {
@@ -167,8 +174,11 @@ export function ContextMenuDisabled() {
     </ContextMenu>
   );
 }`,
+    rust: ``,
+  },
 
-  canvas: `import { platform, signal, Text, View } from "nsh";
+  canvas: {
+    tsx: `import { platform, signal, Text, View } from "nsh";
 import {
   ContextMenu,
   DropdownMenuCheckboxItem,
@@ -233,4 +243,6 @@ export function ContextMenuCanvas() {
     </ContextMenu>
   );
 }`,
+    rust: ``,
+  },
 };

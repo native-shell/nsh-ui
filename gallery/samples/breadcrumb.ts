@@ -1,7 +1,8 @@
-// Generated from `../pages/breadcrumb.tsx` by `website/scripts/samples.ts`.
+// Generated from `../pages/breadcrumb.tsx` and `tests/samples/breadcrumb.rs` by `website/scripts/samples.ts`.
 
 export default {
-  slash: `import { Text } from "nsh";
+  slash: {
+    tsx: `import { Text } from "nsh";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -40,8 +41,11 @@ export function BreadcrumbSlash() {
     </Breadcrumb>
   );
 }`,
+    rust: ``,
+  },
 
-  icon: `import { Text } from "nsh";
+  icon: {
+    tsx: `import { Text } from "nsh";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -78,8 +82,11 @@ export function BreadcrumbIcon() {
     </Breadcrumb>
   );
 }`,
+    rust: ``,
+  },
 
-  longTrail: `import { Text, View } from "nsh";
+  longTrail: {
+    tsx: `import { Text, View } from "nsh";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -118,8 +125,11 @@ export function BreadcrumbLongTrail() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  overview: `import { signal, Text, View } from "nsh";
+  overview: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -185,8 +195,11 @@ export function BreadcrumbOverview() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  collapsed: `import { signal, Text, View } from "nsh";
+  collapsed: {
+    tsx: `import { signal, Text, View } from "nsh";
 import {
   Breadcrumb,
   BreadcrumbEllipsis,
@@ -261,8 +274,11 @@ export function BreadcrumbCollapsed() {
     </View>
   );
 }`,
+    rust: ``,
+  },
 
-  menu: `import { signal } from "nsh";
+  menu: {
+    tsx: `import { signal } from "nsh";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -308,4 +324,6 @@ export function BreadcrumbMenu() {
     </Breadcrumb>
   );
 }`,
+    rust: ``,
+  },
 };
