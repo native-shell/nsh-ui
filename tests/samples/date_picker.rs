@@ -525,13 +525,22 @@ mod period {
     use nsh_core::prelude::*;
     use nsh_ui::{
         DatePickerValue, DateRangePreset, DateTime, Matcher, PickedDate,
-        chrono::{Days, Local},
+        chrono::{self, Days, NaiveDate},
         date_picker,
     };
 
+    fn today() -> NaiveDate {
+        let ms = nsh_core::time::unix_ms() as i64;
+        let now = chrono::DateTime::from_timestamp_millis(ms).unwrap_or_default();
+        // `chrono` has no local time on the web: today is UTC's there.
+        #[cfg(not(target_arch = "wasm32"))]
+        let now = now.with_timezone(&chrono::Local);
+        now.date_naive()
+    }
+
     #[component]
     pub fn DatePickerPeriod() -> impl IntoElement {
-        let today = Local::now().date_naive();
+        let today = today();
         let next = |days| today + Days::new(days);
         let period = signal(DateTime::from((next(7), next(20))));
         date_picker()
@@ -556,7 +565,7 @@ mod analytics {
     use nsh_core::prelude::*;
     use nsh_ui::{
         DatePickerValue, DateRangePreset, DateTime, Matcher, PickedDate,
-        chrono::{Datelike, Days, Local, Months, NaiveDate},
+        chrono::{self, Datelike, Days, Months, NaiveDate},
         date_picker,
     };
 
@@ -578,9 +587,18 @@ mod analytics {
         ]
     }
 
+    fn today() -> NaiveDate {
+        let ms = nsh_core::time::unix_ms() as i64;
+        let now = chrono::DateTime::from_timestamp_millis(ms).unwrap_or_default();
+        // `chrono` has no local time on the web: today is UTC's there.
+        #[cfg(not(target_arch = "wasm32"))]
+        let now = now.with_timezone(&chrono::Local);
+        now.date_naive()
+    }
+
     #[component]
     pub fn DatePickerAnalytics() -> impl IntoElement {
-        let today = Local::now().date_naive();
+        let today = today();
         let period = signal(DateTime::from((today - Days::new(29), today)));
         view()
             .w_full()

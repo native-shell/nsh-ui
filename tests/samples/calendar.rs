@@ -203,12 +203,21 @@ mod single {
     use nsh_core::prelude::*;
     use nsh_ui::{
         CalendarValue, Date, Matcher, calendar,
-        chrono::{Datelike, Local, Weekday},
+        chrono::{self, Datelike, NaiveDate, Weekday},
     };
+
+    fn today() -> NaiveDate {
+        let ms = nsh_core::time::unix_ms() as i64;
+        let now = chrono::DateTime::from_timestamp_millis(ms).unwrap_or_default();
+        // `chrono` has no local time on the web: today is UTC's there.
+        #[cfg(not(target_arch = "wasm32"))]
+        let now = now.with_timezone(&chrono::Local);
+        now.date_naive()
+    }
 
     #[component]
     pub fn CalendarSingle() -> impl IntoElement {
-        let today = Local::now().date_naive();
+        let today = today();
         let day = signal(Date::Single(None));
         calendar()
             .rounded_lg()
