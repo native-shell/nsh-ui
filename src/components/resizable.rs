@@ -10,7 +10,7 @@ use nsh_base::{resizable_panel as base_panel, resizable_panel_group as base_grou
 use nsh_core::{StyleKey, StyleValue, element::Style, geometry::Axis, prelude::*};
 
 use crate::{
-    foundation::{class::Classes, typography::string_in_text},
+    foundation::{class::Classes, icon::text_color_here, typography::string_in_text},
     theme::{
         Theme,
         seeds::SPACING,
@@ -135,6 +135,13 @@ pub fn ResizablePanelGroup(
     let shown = props.handle_thumb;
     let thumb_class = props.handle_thumb_class;
     let thumb_style = props.handle_thumb_style;
+    // Inside a part that colors its text (a card, a dialog), the panels'
+    // words keep its color, and inside a panel of another group that
+    // panel's (the app's own, when it colors it); elsewhere NSH's own text
+    // color is black in both appearances. On the group, so that a color in
+    // its class reaches the panels. No `provide_text_color()`: a panel holds
+    // a page of the app's, as a `TabsContent` does.
+    let colored = text_color_here() || use_context::<InPanel>().is_some();
     let mut root = base_group()
         .axis(axis)
         .disabled(disabled)
@@ -158,6 +165,13 @@ pub fn ResizablePanelGroup(
         })
         .on_resize(move |sizes: &Vec<Points>| {
             cx.emit(ResizablePanelGroupEvent::Resize(sizes.clone()))
+        })
+        .app_class(move || {
+            (!colored).then(|| {
+                Classes::new()
+                    .color("", "text", t.color(FOREGROUND))
+                    .build()
+            })
         })
         .child(props.children);
     let parts = root.__element().__props_mut();
@@ -333,6 +347,11 @@ pub enum ResizablePanelEvent {
     Resize(Points),
 }
 
+/// Says the content here is in a panel, whose group has given its words a
+/// color: a group nested in it keeps the color around it.
+#[derive(Debug, Clone, Copy)]
+struct InPanel;
+
 /// A panel of a [`ResizablePanelGroup`], one of its direct children: the
 /// group sizes it along its axis from its `preferredSize`, within
 /// `minSize` and `maxSize`, and stretches it across. Its look and content
@@ -342,6 +361,7 @@ pub fn ResizablePanel(
     props: ResizablePanelProps,
     cx: Scope<ResizablePanelEvent>,
 ) -> impl IntoElement {
+    provide_context(InPanel);
     base_panel()
         .size(props.preferred_size)
         .min_size(props.min_size)

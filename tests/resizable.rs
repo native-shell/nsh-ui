@@ -5,7 +5,8 @@
 //! rest, growing on hover and while held, none while disabled or with a
 //! thumb of the app's), the grip (`handleThumb`): its size, its place on
 //! the line, turned on a stacked group, dimmed and not dragged while
-//! disabled; nested groups, and the same from TSX.
+//! disabled; nested groups, and the same from TSX; the color of the words
+//! in the panels.
 
 mod common;
 
@@ -13,6 +14,7 @@ use common::{bounds, css, light, start, start_styled, start_tsx, style};
 use nsh_core::{
     Bounds, NodeId, TransformKind,
     geometry::{Along, Axis, point},
+    platform::ColorScheme,
     prelude::*,
 };
 use nsh_testing::{DragOptions, Headless};
@@ -23,7 +25,9 @@ use nsh_ui::{
         RESIZABLE_HANDLE_INDICATOR_LENGTH_HOVER, RESIZABLE_HANDLE_INDICATOR_THICKNESS,
         RESIZABLE_HANDLE_THUMB,
     },
-    resizable_panel, resizable_panel_group, theme_scope,
+    resizable_panel, resizable_panel_group,
+    theme::semantic::FOREGROUND,
+    theme_scope,
 };
 
 /// The sizes, rounded, as the app shows them.
@@ -620,4 +624,55 @@ fn nested_groups_from_tsx() {
     app.wait_for("text:Reported 170, 229").unwrap();
     app.wait_for("text:Sidebar 170").unwrap();
     assert_eq!(bounds(&app, "text:Editor").origin.x.0.round(), 171.0);
+}
+
+/// Words with no color of their own in a panel are `foreground` (NSH's own
+/// text color is black in the dark too), under a color of the app's on the
+/// group, on the panel or on the panel around a nested group; in a part
+/// that colors its text they keep that color. An icon and an `Item` in a
+/// panel take the nearest scope's `foreground`, not the group's.
+#[test]
+fn the_panels_words_are_foreground_unless_colored() {
+    let (mut app, strokes) = common::start_tsx_dark("tests/tsx/resizable_colors.tsx");
+    let color = |app: &Headless, words: &str| {
+        let words = format!("text:{words}");
+        Some(app.screen().span_style(&words).unwrap().color.0)
+    };
+    for (scheme, foreground) in [
+        (ColorScheme::Dark, Some(common::dark(FOREGROUND).0)),
+        (ColorScheme::Light, light(FOREGROUND)),
+    ] {
+        app.set_environment("appearance", |e| e.color_scheme = scheme)
+            .unwrap();
+        for (words, expected) in [
+            ("On the page", foreground),
+            ("A string on the page", foreground),
+            ("In a nested group", foreground),
+            ("In a colored View", foreground),
+            ("Around a colored View", css("#e11d48")),
+            ("By the group's class", css("#e11d48")),
+            ("By the group's style", css("#e11d48")),
+            ("By the panel's class", css("#e11d48")),
+            ("By the panel's style", css("#e11d48")),
+            ("By its Text", css("#e11d48")),
+            ("Nested in a colored panel", css("#e11d48")),
+            ("Nested, by its own group", css("#2563eb")),
+            ("In a card", css("#2563eb")),
+            ("In a dialog", css("#0891b2")),
+            ("In a scope", css("#16a34a")),
+            ("In the inner scope", css("#7c3aed")),
+            ("Nested in a scope in a panel", foreground),
+            ("Nested in a surface in a panel", css("#16a34a")),
+            ("An item in a scope in a panel", css("#16a34a")),
+        ] {
+            assert_eq!(color(&app, words), expected, "{words}, {scheme:?}");
+        }
+        for (id, expected) in [
+            ("id:panel-icon", foreground),
+            ("id:scope-icon", css("#16a34a")),
+        ] {
+            let icon = common::stroke(&app, &strokes, id);
+            assert_eq!(Some(icon.0), expected, "{id}, {scheme:?}");
+        }
+    }
 }
