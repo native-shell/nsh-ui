@@ -109,14 +109,15 @@ A core scroll view can draw a built-in bar of its own theme (`scroll().scrollbar
 | `mode` | `mode` | `"scrolling"` \| `"hover"` \| `"always"` (`nsh/base`'s `ScrollbarMode`) | `"scrolling"` | When the bars show: while scrolling; also while the pointer is on a bar (a hidden bar then takes the pointer over its strip); always. Never while the content fits |
 | `scrollbarClass` / `scrollbarStyle` | `scrollbar_class` / `scrollbar_style` | | — | Each bar, its track: width (`w-4`), fill, padding; after its look |
 | `thumbClass` / `thumbStyle` | `thumb_class` / `thumb_style` | | — | Each thumb: fill (`bg-primary/40`), corners; after its look |
-| `class` / `style` | `class` / `style` | | — | The root: its size (`h-72 w-48`), edge (`rounded-md border`); merged last |
-| `children` | `.child(..)` | string, elements | — | The content that scrolls. A string shows as the same words in a `Text` do, in the color and size around the area, which sets none (conventions.md, "Strings in a container") |
+| `class` / `style` | `class` / `style` | | — | The root: its size (`h-72 w-48`), edge (`rounded-md border border-border`); merged last |
+| `children` | `.child(..)` | string, elements | — | The content that scrolls. A string shows as the same words in a `Text` do, in the color and size around the area, which sets none: give the words one (`text-foreground`), or they are black on a dark page (conventions.md, "Strings in a container") |
 
 No events and no ref methods (Decisions 4). No `size` and no variants: the bars' sizes are tokens.
 
 Coming from a web scroll area (`<ScrollArea className="h-72 w-48 rounded-md border">`): the same here with
-`class`. Its `<ScrollBar orientation="horizontal" />` child is `orientation="horizontal"` (or `"both"`) here: an NSH
-child component cannot place itself outside the scrolling content, nor find the area's scroll view.
+`class`, and a color for the edge (`border-border`), which otherwise takes the text's. Its
+`<ScrollBar orientation="horizontal" />` child is `orientation="horizontal"` (or `"both"`) here: an NSH child component
+cannot place itself outside the scrolling content, nor find the area's scroll view.
 
 ### Parts
 
@@ -209,12 +210,12 @@ import { ScrollArea, Separator } from "nsh-ui";
 
 const tags = Array.from({ length: 50 }, (_, i) => `v1.2.0-beta.${50 - i}`);
 
-<ScrollArea class="h-72 w-48 rounded-md border">
+<ScrollArea class="h-72 w-48 rounded-md border border-border">
   <View class="p-4">
-    <Text class="mb-4 text-sm font-medium">Tags</Text>
+    <Text class="mb-4 text-sm font-medium text-foreground">Tags</Text>
     {tags.map((tag) => (
       <View>
-        <Text class="text-sm">{tag}</Text>
+        <Text class="text-sm text-foreground">{tag}</Text>
         <Separator class="my-2" />
       </View>
     ))}
@@ -222,12 +223,12 @@ const tags = Array.from({ length: 50 }, (_, i) => `v1.2.0-beta.${50 - i}`);
 </ScrollArea>
 
 // Sideways.
-<ScrollArea orientation="horizontal" class="w-96 rounded-md border">
+<ScrollArea orientation="horizontal" class="w-96 rounded-md border border-border">
   <View class="flex-row gap-4 p-4">{/* … */}</View>
 </ScrollArea>
 
 // Both ways, bars always shown.
-<ScrollArea orientation="both" mode="always" class="h-64 w-80 rounded-md border">
+<ScrollArea orientation="both" mode="always" class="h-64 w-80 rounded-md border border-border">
   <View class="w-[800px] p-4">{/* … */}</View>
 </ScrollArea>
 ```
@@ -235,16 +236,17 @@ const tags = Array.from({ length: 50 }, (_, i) => `v1.2.0-beta.${50 - i}`);
 Rust:
 
 ```rust
+use nsh_base::theme;
 use nsh_core::prelude::*;
 use nsh_ui::{ScrollAreaOrientation, scroll_area};
 
 scroll_area()
-    .app_class(Some("h-72 w-48 rounded-md border".into()))
-    .child(view().p_4().child(text("Tags")))
+    .app_class(Some("h-72 w-48 rounded-md border border-border".into()))
+    .child(view().p_4().child(text("Tags").text_color(move || theme().foreground)))
 
 scroll_area()
     .orientation(ScrollAreaOrientation::Horizontal)
-    .app_class(Some("w-96 rounded-md border".into()))
+    .app_class(Some("w-96 rounded-md border border-border".into()))
     .child(view().flex_row().gap_4().p_4())
 ```
 
