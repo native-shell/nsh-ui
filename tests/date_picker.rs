@@ -2110,3 +2110,23 @@ fn a_clear_button_keeps_the_popups_order() {
     let end = [Some("Cancel"), Some("Apply"), None, None];
     assert_clearable_stops::<ClearableConfirmed>(&[&calendar[..], &end].concat());
 }
+
+/// From TSX, a trigger of the app's own keeps the picker's role and name,
+/// a library `Button` too, and a press on it opens and closes the calendar.
+#[test]
+fn from_tsx_the_apps_trigger_is_the_picker_and_opens_it() {
+    let mut app = common::start_tsx("tests/tsx/date_picker_trigger.tsx", true);
+    for name in ["View", "Button", "Wrapped"] {
+        let expanded = |app: &Headless| {
+            let node = app.screen().accessibility(Some(&combobox(name))).unwrap();
+            node.unwrap_or_else(|| panic!("{name}: no combobox"))
+                .expanded
+        };
+        assert_eq!(expanded(&app), Some(false), "{name} closed");
+        for open in [true, false] {
+            app.press(&combobox(name)).unwrap();
+            app.run_for(Duration::from_millis(400)).unwrap();
+            assert_eq!(expanded(&app), Some(open), "{name} pressed");
+        }
+    }
+}
