@@ -624,6 +624,20 @@ fn a_row_grows_with_taller_content() {
     assert_eq!(next.size.height.0, 28.0);
 }
 
+/// A list is as wide as what a TSX app's `renderItem` draws of its widest
+/// title, not as the title alone.
+#[test]
+fn a_tsx_list_is_as_wide_as_its_drawn_rows() {
+    let mut app = common::start_tsx("tests/tsx/select_render_item.tsx", true);
+    open(&mut app, "Status");
+    let row = bounds(&app, "role:option[Todo]");
+    let note = bounds(&app, "id:note-todo");
+    assert!(
+        note.origin.x + note.size.width <= row.origin.x + row.size.width,
+        "{note:?} inside {row:?}"
+    );
+}
+
 /// TSX apps' declarations name the item types (`nsh/base`'s, declared by
 /// this library too) and `Select`'s props.
 #[test]

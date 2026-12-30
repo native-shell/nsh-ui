@@ -382,20 +382,7 @@ fn lucide() -> String {
 /// Examples whose Rust is right and draws something else than their TSX, by a
 /// fault that is not theirs: page, name, why. One that draws the same again
 /// fails until it is taken off.
-const KNOWN: &[(&str, &str, &str)] = &[
-    (
-        "select",
-        "status",
-        "TSX draws `renderItem` once per key, and the popup's row that measures its width has the \
-         listed row's (`src/foundation/menu.rs`): the width leaves out what the app draws",
-    ),
-    (
-        "tabs",
-        "scrolling",
-        "a controlled TSX `Tabs` does not bring the pressed tab to the middle of its row: \
-         `select` in `src/components/tabs.rs` forgets the press before `onChange` has set the value",
-    ),
-];
+const KNOWN: &[(&str, &str, &str)] = &[];
 
 /// Fails with every example of `page` that has no Rust, whose Rust draws
 /// something else than its TSX, or whose Rust the gallery shows out of date.

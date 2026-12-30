@@ -1392,32 +1392,22 @@ pub fn TabsTrigger(props: TabsTriggerProps, cx: Scope<TabsTriggerEvent>) -> impl
             !reduce_motion(),
         );
     };
-    let picked = signal(false);
-    effect(move || {
-        if selected() && picked.get_untracked() {
-            picked.set(false);
-            center();
-        }
-    });
     let select = move || {
         if let Some(c) = tabs
             && !props.disabled.get_untracked()
         {
-            if scroller.is_some() {
-                if untracked(selected) {
-                    center();
-                } else {
-                    // Once it is selected: a controlled root takes the
-                    // value in the app's `onChange`, or refuses it, and
-                    // then nothing moves, now or when the app selects it
-                    // later on its own.
-                    picked.set(true);
-                    after_render(move || {
-                        picked.try_set(false);
-                    });
-                }
-            }
             c.select(props.value.get_untracked());
+            if scroller.is_some() {
+                // Once the app has answered: a controlled root takes the
+                // value in the app's `onChange`, which JS hears a commit
+                // later, or refuses it, and then nothing moves, now or when
+                // the app selects it later on its own.
+                after_answer(move || {
+                    if untracked(selected) {
+                        center();
+                    }
+                });
+            }
         }
     };
     // A press (not the arrows) reaches `onPress`, with its data, after the

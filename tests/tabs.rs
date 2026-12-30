@@ -1502,6 +1502,21 @@ fn a_refused_tab_does_not_scroll_the_row() {
     assert_eq!(bounds(&app, "role:tab[Tab 0]").origin.x, start);
 }
 
+/// So in a TSX app, whose `onChange` sets the value a commit after the press:
+/// a tab it takes goes to the middle, one it refuses does not move the row.
+#[test]
+fn a_pressed_tab_of_a_controlled_tsx_list_goes_to_the_middle() {
+    let mut app = common::start_tsx("tests/tsx/tabs_scrolling.tsx", true);
+    let start = bounds(&app, "role:tab[Tab 0]").origin.x;
+    app.press("role:tab[Tab 2]").unwrap();
+    app.run_for(Duration::from_millis(1000)).unwrap();
+    assert_eq!(bounds(&app, "role:tab[Tab 0]").origin.x, start);
+    app.press("role:tab[Tab 3]").unwrap();
+    app.run_for(Duration::from_millis(1000)).unwrap();
+    let after = off_middle(&app, "role:tab[Tab 3]");
+    assert!(after.abs() < 1.0, "{after}");
+}
+
 /// A held tab (the pressed state the platform reports) shows it before
 /// the release selects it: the hover's text, a touch screen's only
 /// feedback. The selected tab keeps its own.

@@ -13,7 +13,7 @@
 //! (`menu-group-separator-visible`) and whether rows show shortcuts
 //! (`menu-shortcut-visible`).
 
-use std::rc::Rc;
+use std::{cell::Cell, rc::Rc};
 
 use nsh_base::{SelectEntry, SelectItem, terminal::is_terminal};
 use nsh_core::{
@@ -958,7 +958,12 @@ pub(crate) fn list_row_with(
     let size = look.size;
     let keep = look.keep_check_room;
     let items = look.items;
+    // `nsh/base` calls this for the listed row and again for the row that
+    // measures the popup's width, telling them apart by keys the entry does
+    // not carry. JS draws one key in one place, so each call has its own.
+    let calls = Cell::new(0_u32);
     move |entry: &SelectEntry| {
+        let call = calls.replace(calls.get().wrapping_add(1));
         let value = entry.value.clone();
         let chosen = look.chosen.clone();
         let chosen = computed(move || chosen(&value));
@@ -972,7 +977,7 @@ pub(crate) fn list_row_with(
         };
         let label = match look.render_item.get() {
             Some(render) => render
-                .render(format!("item:{}", entry.index), entry.clone())
+                .render(format!("item:{}:{call}", entry.index), entry.clone())
                 .flex_1()
                 .min_w(px(0.0))
                 .into_element(),
