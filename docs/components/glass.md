@@ -39,7 +39,7 @@ focusable, no presses.
 - **No fill over the material.** NSH draws a view's background over its glass, and even a translucent one turns it into
   a flat gray slab. The fill's color is the glass's tint instead.
 - **The tint** of a surface is its fill at 34% when light and at 55% when dark: at less, bright text behind a dark surface
-  reads through the text on it. A main button keeps 80% of its fill, and stays visibly glass under a label in
+  reads through the text on it. A main button keeps 88% of its fill, and stays visibly glass under a label in
   the page's color; `destructive` 90%, for its white label's contrast; `secondary` and `outline` 56%.
 - **`regular`, not `clear`**: with Reduce Transparency on, macOS draws `clear` as an opaque dark gray, in the light
   appearance too, and dark text on it cannot be read.

@@ -879,12 +879,12 @@ pub(crate) fn rest_fill(t: Theme, variant: ButtonVariant) -> AdaptiveColor {
 
 /// How much of its fill a button on Liquid Glass keeps as the material's
 /// tint, on the page or on a glass surface (`covered`); `None` for one that
-/// stays flat. The main action's label is the page's color, so its tint is
-/// firm; `destructive` with a white label is close to the least contrast
-/// already, so its tint is firmer.
+/// stays flat. The main action's tint is firm: at 0.8 a near-black fill over
+/// a white page reads as gray. `destructive` with a white label is close to
+/// the least contrast already, so its tint is firmer.
 fn glass_tint_share(variant: ButtonVariant, covered: bool) -> Option<f32> {
     match variant {
-        ButtonVariant::Default => Some(0.8),
+        ButtonVariant::Default => Some(0.88),
         ButtonVariant::Destructive => Some(0.9),
         ButtonVariant::Secondary | ButtonVariant::Outline if !covered => Some(0.56),
         _ => None,

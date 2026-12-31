@@ -240,7 +240,7 @@ fn a_button_is_glass_in_its_own_color() {
                 assert!(tint(&look) <= 0.91, "{id}: {}", tint(&look));
             }
             let main = tint(&app.style("id:page-default"));
-            assert!((0.7..=0.81).contains(&main), "{main}");
+            assert!((0.85..=0.9).contains(&main), "{main}");
             assert_eq!(app.style("id:page-ghost").glass_effect, GlassEffect::None);
         }
     }
