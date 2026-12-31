@@ -886,20 +886,139 @@ fn a_lines_ends_do_not_jump() {
     rests(&mut scene, &months(Shape::Line));
 }
 
+/// How far each line is from the curve `goal` has at rest.
+fn from_goal(scene: &Scene, goal: &Goal) -> f64 {
+    let mut rest = Scene::default();
+    rest.look(scene.look.clone(), true);
+    rest.go(goal.clone(), true);
+    // Beside the plot nobody sees it.
+    let seen = |scene: &Scene| lines_at(scene).map(|all| all[50..].to_vec());
+    farthest(&seen(&rest), &seen(scene))
+}
+
+/// Points that leave a line are on it by the end, and bend it otherwise than it
+/// does without them: once everything is where it goes, no bend is left that
+/// goes only when the points do.
+#[test]
+fn a_line_has_its_own_curve_when_its_points_are_there() {
+    let year = wide(laid(&[], &YEAR, Shape::Line));
+    let weeks = [(100, 3.0), (101, 1.0), (102, 2.0), (103, 4.0), (104, 1.5)];
+    let weeks = weeks.map(|(id, share)| (id, [90.0, 60.0].map(|v| v * share / 11.5)));
+    let weeks = wide(laid(&[2], &weeks, Shape::Line));
+    let fewer = wide(laid(&[], &[YEAR[0], YEAR[1], YEAR[3]], Shape::Line));
+    for kind in [
+        ChartCurve::Natural,
+        ChartCurve::Linear,
+        ChartCurve::StepAfter,
+    ] {
+        for to in [&weeks, &year, &fewer, &year] {
+            let mut scene = Scene::default();
+            let from = if to == &year { &weeks } else { &year };
+            let curves = vec![kind; 2];
+            scene.look(Look { curves, gap: 0.0 }, true);
+            scene.go(from.clone(), true);
+            scene.go(to.clone(), false);
+            // The upright of a step is a whole step off until it is there.
+            let there = if kind == ChartCurve::StepAfter {
+                460
+            } else {
+                400
+            };
+            let mut before = lines_at(&scene);
+            for ms in (4..=700).step_by(4) {
+                scene.step(0.004);
+                let now = lines_at(&scene);
+                if kind != ChartCurve::StepAfter {
+                    let off = farthest(&before, &now);
+                    assert!(off < 6.0, "{kind:?}: {off} in a moment, after {ms} ms");
+                }
+                if ms >= there && ms % 20 == 0 {
+                    let off = from_goal(&scene, to);
+                    assert!(off < 1.2, "{kind:?}: {off} from its place after {ms} ms");
+                }
+                before = now;
+            }
+        }
+    }
+}
+
+/// How sharp the sharpest bend of either line is, over 8 points.
+fn sharpest(scene: &Scene) -> f64 {
+    let bends = lines_at(scene).into_iter().flat_map(|all| {
+        let bend = move |x: usize| (all[x + 4] - 2.0 * all[x] + all[x - 4]).abs() / 4.0;
+        (56..794).map(bend)
+    });
+    bends.fold(0.0, f64::max)
+}
+
+/// A curve has no corner on its way, neither where the points that go have been
+/// nor where the ones that stay end.
+#[test]
+fn a_curve_stays_smooth_while_a_row_opens_and_closes() {
+    let months = [
+        [342.0, 78.0],
+        [289.0, 147.0],
+        [256.0, 140.0],
+        [202.0, 286.0],
+        [367.0, 189.0],
+        [346.0, 197.0],
+        [271.0, 196.0],
+        [277.0, 198.0],
+    ];
+    let weeks = [
+        [82.0, 51.0],
+        [43.0, 8.0],
+        [29.0, 38.0],
+        [87.0, 34.0],
+        [15.0, 9.0],
+    ];
+    let months: Vec<_> = (1..).zip(months).collect();
+    let weeks: Vec<_> = (100..).zip(weeks).collect();
+    let year = wide(laid(&[], &months, Shape::Line));
+    let inner = wide(laid(&[3], &weeks, Shape::Line));
+    // At rest neither is sharper than 0.15.
+    for (from, to, turns) in [
+        (&year, &inner, false),
+        (&inner, &year, false),
+        (&year, &inner, true),
+        (&inner, &year, true),
+    ] {
+        let mut scene = Scene::default();
+        scene.go(from.clone(), true);
+        scene.go(to.clone(), false);
+        for ms in (5..=700).step_by(5) {
+            scene.step(0.005);
+            if turns && ms == 90 {
+                scene.go(from.clone(), false);
+            }
+            let is = sharpest(&scene);
+            let most = match ms {
+                // The points of a small row lie close.
+                _ if turns && ms < 300 => 1.2,
+                0..100 => 0.6,
+                100..200 => 0.28,
+                _ => 0.25,
+            };
+            assert!(is < most, "{is} after {ms} ms, turns {turns}");
+        }
+    }
+}
+
+/// As a chart lays its rows out where it has no bars.
+fn wide(mut goal: Goal) -> Goal {
+    let [left, _, right, _] = goal.plot;
+    let step = (right - left) / (goal.spots.len() - 1) as f64;
+    for (i, spot) in goal.spots.iter_mut().enumerate() {
+        spot.center = left + step * i as f64;
+        spot.rects.iter_mut().for_each(|r| r[X] = spot.center);
+    }
+    goal
+}
+
 /// The rows beside an open one come back from beyond the plot with speed. The
 /// line does not swing off the plot's edges then, where its labels are.
 #[test]
 fn a_line_that_closes_goes_from_edge_to_edge() {
-    // As a chart lays its rows out where it has no bars.
-    let wide = |mut goal: Goal| {
-        let [left, _, right, _] = goal.plot;
-        let step = (right - left) / (goal.spots.len() - 1) as f64;
-        for (i, spot) in goal.spots.iter_mut().enumerate() {
-            spot.center = left + step * i as f64;
-            spot.rects.iter_mut().for_each(|r| r[X] = spot.center);
-        }
-        goal
-    };
     let year = wide(laid(&[], &YEAR, Shape::Line));
     let days: Vec<_> = (0..12).map(|i| (100 + i, [8.0, 5.0])).collect();
     let days = wide(laid(&[2], &days, Shape::Line));

@@ -18,7 +18,7 @@ Rust crate says `features = ["chart"]` in its dependency. Without it a build sto
 - Comparing groups: bars side by side, stacked, or lying across when the names are long.
 - Choosing on the chart itself: a stretch of days (`ChartBrush`), a goal to set (`ChartReferenceLine` with `draggable`).
 - Holding the values against one: a target, a limit, an average (`ChartReferenceLine`).
-- Going into a value: a year's months, each opening into its days (`drilldown`, *planned*).
+- Going into a value: a year's months, each opening into its days (`drilldown`).
 - Search terms: chart, graph, plot, line chart, area chart, bar chart, column chart, histogram, stacked, time series,
   sparkline, real-time chart, streaming chart, dashboard, statistics, analytics, brush, range selection, reference line,
   goal, target, threshold, limit, average line, end label, last value, drilldown, drill down, morphing, animated chart.

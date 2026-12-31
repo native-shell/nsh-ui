@@ -11,6 +11,9 @@ struct Stand {
     /// Where it will be, and how far from there it is.
     to: f32,
     off: f32,
+    /// How far more its text is, where it is under or over the plot: near the
+    /// plot's ends it is not centered.
+    lean: f32,
     alpha: f64,
     text: SharedString,
 }
@@ -34,7 +37,7 @@ fn stands(chart: ChartContext, morph: Morph, of: u64, values: bool) -> Vec<Stand
         let placed = |tag: &Tag| {
             let ([lo, hi], long) = (goal.domain, long as f32);
             match tag.at {
-                At::Value(v) if lo != hi => {
+                At::Value(v) if lo != hi && !tag.leaves() => {
                     let share = ((v - lo) / (hi - lo)) as f32;
                     Some(if along == 1 {
                         long - share * long
@@ -55,10 +58,15 @@ fn stands(chart: ChartContext, morph: Morph, of: u64, values: bool) -> Vec<Stand
                 true => (1.0 - past / half).clamp(0.0, 1.0),
                 false => 1.0,
             };
+            let lean = |at: f32| {
+                let (at, half) = (at.clamp(0.0, long as f32), tag.width as f32 / 2.0);
+                at.max(half).min((long as f32 - half).max(half)) - at
+            };
             Stand {
                 key: tag.key,
                 to: placed(tag).unwrap_or(to),
                 off: is - to,
+                lean: lean(is) - lean(to),
                 alpha: tag.body.p[A].clamp(0.0, 1.0) * tag.room * within,
                 text: tag.text.clone(),
             }
@@ -145,9 +153,13 @@ pub(in super::super) fn labels(
                 .app_class(Some("rtl:flex-row-reverse".into()))
                 .style_with(move |s| {
                     let s = anchor(s);
-                    let Some(Stand { off, alpha, .. }) = is.get() else {
+                    let Some(Stand {
+                        off, lean, alpha, ..
+                    }) = is.get()
+                    else {
                         return s;
                     };
+                    let off = if on_x() { off + lean } else { off };
                     let (along, across) = (
                         f64::from(off),
                         f64::from(edge(chart, morph, placement.get())),

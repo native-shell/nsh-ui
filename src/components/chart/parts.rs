@@ -1060,15 +1060,25 @@ impl ChartContext {
             .text_color(color)
     }
 
+    /// A dot in `color`.
+    fn plain_dot(&self, color: usize) -> morph::DotLook {
+        morph::DotLook {
+            size: self.t.length(CHART_DOT_SIZE).0,
+            edge: 1.5,
+            ring: self.t.color(BACKGROUND),
+            fill: self.color(color),
+        }
+    }
+
     /// The look of a dot in `color`.
     fn dot_look(&self, color: usize) -> StyleRefinement {
-        let t = self.t;
+        let dot = self.plain_dot(color);
         StyleRefinement::default()
             .rounded_full()
-            .border(px(1.5))
-            .size(t.length(CHART_DOT_SIZE))
-            .bg(self.color(color))
-            .border_color(t.color(BACKGROUND))
+            .border(px(dot.edge))
+            .size(px(dot.size))
+            .bg(dot.fill)
+            .border_color(dot.ring)
     }
 
     /// The dot at the row the user is on, with a tooltip.
@@ -3264,6 +3274,11 @@ pub fn ChartLine(props: ChartLineProps, _cx: Scope<NoEvent>) -> impl IntoElement
                             on: dot,
                             class: props.dot_class,
                             style: dot_style,
+                            plain: move || {
+                                let own = props.dot_class.with(Option::is_some)
+                                    || props.dot_style.with(|s| *s != Style::default());
+                                (!own).then(|| chart.plain_dot(color()))
+                            },
                         };
                         morph::line(chart, morph, mark, key, dots)
                             .app_class(props.line_class)
@@ -3406,6 +3421,7 @@ pub fn ChartArea(props: ChartAreaProps, _cx: Scope<NoEvent>) -> impl IntoElement
                             on: dot,
                             class: Prop::new(None),
                             style: dot_style,
+                            plain: move || Some(chart.plain_dot(color())),
                         };
                         morph::line(chart, morph, mark, key, dots)
                             .app_class(props.line_class)
@@ -4191,6 +4207,7 @@ pub fn ChartEndLabel(props: ChartEndLabelProps, _cx: Scope<NoEvent>) -> impl Int
             move |item, _| {
                 let (dot, tag) = (animated_value(0.0), animated_value(0.0));
                 let placed = stored(None::<f64>);
+                let rides = stored(None::<u64>);
                 let place = computed(move || {
                     let key = item.get().0;
                     places.with(|all| {
@@ -4220,7 +4237,7 @@ pub fn ChartEndLabel(props: ChartEndLabelProps, _cx: Scope<NoEvent>) -> impl Int
                             .data
                             .values(&key, |v| v.iter().rposition(|v| v.is_finite()));
                         let end = row.and_then(|row| {
-                            morph::off_end(chart, morph, (&key, row), f64::from(to))
+                            morph::off_end(chart, morph, (&key, row), f64::from(to), rides)
                         });
                         let off = end.unwrap_or_else(|| own(false, to));
                         dot.set(to + off as f32);

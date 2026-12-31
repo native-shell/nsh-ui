@@ -1,7 +1,6 @@
 # Chart
 
-Status: implemented, but for what is marked *planned*: opening a row into the rows inside it ("Drilldown") and marks
-that move to a change ("Morphing").
+Status: implemented
 
 Lines, areas and bars over an app's rows, with axes, a grid, a tooltip and a legend, a live view that scrolls,
 reference lines, and a range of the rows to brush: the library's look on `nsh/base/plot`.
@@ -22,7 +21,7 @@ Rust crate says `features = ["chart"]` in its dependency. Without it a build sto
 - Comparing groups: bars side by side, stacked, or lying across when the names are long.
 - Choosing on the chart itself: a stretch of days (`ChartBrush`), a goal to set (`ChartReferenceLine` with `draggable`).
 - Holding the values against one: a target, a limit, an average (`ChartReferenceLine`).
-- Going into a value: a year's months, each opening into its days (`drilldown`, *planned*).
+- Going into a value: a year's months, each opening into its days (`drilldown`).
 - Search terms: chart, graph, plot, line chart, area chart, bar chart, column chart, histogram, stacked, time series,
   sparkline, real-time chart, streaming chart, dashboard, statistics, analytics, brush, range selection, reference line,
   goal, target, threshold, limit, average line, end label, last value, drilldown, drill down, morphing, animated chart.
@@ -447,7 +446,10 @@ and another change may come at any moment on its way. All that an app changes in
 - **Out of sight**, in the background, scrolled out of the window or without a size, a change is there at once.
 - **A line with more than four rows to a pixel's column**, and one that goes back and forth along a `linear` scale, change
   at once: no point of the one can be told from the next, and the other has no one height at a place.
-
+- **More than 250 dots** are one drawing on their way and views again once they rest, which looks the same: so many views
+  would not keep up. With a `dotClass` or a `dotStyle` they stay views, as only a view takes those, and a thousand of
+  them may miss frames.
+- **An end label** goes with the end of its mark; when another row becomes the last, it goes over to that one's.
 - **Turned back on its way**, a row that opens closes at once, and the other way round: no bar goes on first to where it
   no longer belongs.
 

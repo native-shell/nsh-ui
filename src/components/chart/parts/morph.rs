@@ -15,7 +15,7 @@ use nsh_core::{
     Corners,
     canvas::FillRule,
     element::{CanvasView, after_render},
-    platform::Lifecycle,
+    platform::{Lifecycle, Os},
 };
 
 use self::scene::{
@@ -991,9 +991,10 @@ fn drawn(
                 let whole = line.pieces(around).map(place);
                 whole.or_else(|| trail(line, within, around))
             };
-            // What other labels moved the plot from is not beside it.
+            // The plot as it is by now: a line that goes on past it stops where
+            // its area and its end label's dot do.
             let [left, _, right, _] = scene.plot();
-            let plot = [left.min(goal.plot[0]), right.max(goal.plot[2])];
+            let plot = [left, right];
             let whole = scene.line(s);
             let line = path(&whole, plot, false)?;
             let floor = (filled > 0.0).then(|| {
@@ -1151,10 +1152,21 @@ fn area_canvas(chart: ChartContext, drawn: Memo<Option<Rc<Drawn>>>) -> CanvasVie
 }
 
 /// The dots on a line's points: whether it has them, and their look.
-pub(super) struct Dots<O, S> {
+pub(super) struct Dots<O, S, P> {
     pub(super) on: O,
     pub(super) class: Prop<Option<SharedString>>,
     pub(super) style: S,
+    /// The look where it is the chart's own, with nothing of the app's.
+    pub(super) plain: P,
+}
+
+/// A dot as the chart has it: a disc of `fill` with an edge.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(super) struct DotLook {
+    pub(super) size: f32,
+    pub(super) edge: f32,
+    pub(super) ring: AdaptiveColor,
+    pub(super) fill: AdaptiveColor,
 }
 
 /// How far what a part has as `key` is from `to`, its place along the values in
@@ -1219,12 +1231,15 @@ pub(super) fn off_bar(
 
 /// How far the last value of the chart's series `key` is from `to`, its place
 /// along the values in the plot: the end of its line, or of row `row`'s bar.
-/// `None` where no mark has it.
+/// `None` where no mark has it. `rides` is the row whose bar that was at rest:
+/// where another row's is the last now, there is no way along the marks from
+/// one to the other, so what stands there goes by itself, `None` too.
 pub(super) fn off_end(
     chart: ChartContext,
     morph: Morph,
     (key, row): (&str, usize),
     to: f64,
+    rides: Stored<Option<u64>>,
 ) -> Option<f64> {
     morph.shown.get();
     let s = morph.layers.with(|all| {
@@ -1235,6 +1250,8 @@ pub(super) fn off_end(
     let id = *morph.ids.get().get(row)?;
     morph.with(|scene| {
         if !scene.moves() {
+            // Of the rows it has: a change is seen here before it is taken.
+            rides.replace(scene.newest(s));
             return Some(0.0);
         }
         let [_, top] = lie(chart, scene).from;
@@ -1249,6 +1266,7 @@ pub(super) fn off_end(
                     false => last.min(right),
                 })
             }
+            false if rides.get().is_some_and(|row| row != id) => return None,
             false => scene.mark(id, s)?.end()[0][1],
         };
         Some(settled(y - top - to))
@@ -1292,39 +1310,69 @@ pub(super) fn line(
     morph: Morph,
     mark: u64,
     key: impl Fn() -> SharedString + Copy + 'static,
-    dots: Dots<impl Fn() -> bool + 'static, impl Fn() -> Style + Copy + 'static>,
+    dots: Dots<
+        impl Fn() -> bool + 'static,
+        impl Fn() -> Style + Copy + 'static,
+        impl Fn() -> Option<DotLook> + Copy + 'static,
+    >,
 ) -> View {
     let canvas = line_canvas(chart, drawn(chart, morph, mark, key));
-    let Dots { on, class, style } = dots;
+    let Dots {
+        on,
+        class,
+        style,
+        plain,
+    } = dots;
     layer().child(canvas).child(when(on, move || {
         // All in one pass over the marks: where each will be, how far it is from
-        // there, and how much of it shows.
-        let points = computed(move || {
-            Rc::new(match morph.series(mark, &key()) {
-                Some(s) => morph.with(|scene| {
-                    let (lie, curved) = (lie(chart, scene), drawn_as_line(scene.shape(s)[0]));
-                    let many = scene.marks.len() > MANY;
-                    let at = |m: &Mark| {
-                        let [is, to] = m.end().map(|p| lie.point(p));
-                        let to = if many { is } else { to };
-                        let alpha = shows(m.body.p[A] * curved);
-                        (m.row, (to, [is[0] - to[0], is[1] - to[1]], alpha))
-                    };
-                    let marks = scene.marks.iter().filter(|m| m.series == s);
-                    marks.map(at).collect::<HashMap<_, _>>()
-                }),
-                None => HashMap::new(),
+        // there, and how much of it shows. In the order of the rows, so that
+        // each dot is over the one before.
+        let points = computed(move || -> Rc<[(u64, Spotted)]> {
+            let Some(s) = morph.series(mark, &key()) else {
+                return Rc::from([]);
+            };
+            morph.with(|scene| {
+                let (lie, curved) = (lie(chart, scene), drawn_as_line(scene.shape(s)[0]));
+                let many = scene.marks.len() > MANY;
+                let line = scene.line(s);
+                let at = |m: &Mark| {
+                    let [mut is, to] = m.end();
+                    if scene.moves() {
+                        // On its way a line is not through all its points.
+                        is[1] = line.at(is[0]);
+                    }
+                    let [is, to] = [is, to].map(|p| lie.point(p));
+                    let to = if many { is } else { to };
+                    let alpha = shows(m.body.p[A] * curved);
+                    (m.row, (to, [is[0] - to[0], is[1] - to[1]], alpha))
+                };
+                let marks = scene.marks.iter().filter(|m| m.series == s);
+                marks.map(at).collect()
             })
         });
-        each(
-            move || {
-                let mut rows: Vec<u64> = points.with(|all| all.keys().copied().collect());
-                rows.sort_unstable();
-                rows
-            },
+        // A thousand views that move miss every other frame: until they rest,
+        // so many dots are drawn, where they look as the chart has them.
+        let painted = computed(move || {
+            let look =
+                plain().filter(|_| morph.with(|scene| scene.moves() && scene.marks.len() > MANY));
+            look.filter(|_| !is_terminal())
+        });
+        let still = stored(Rc::from([]));
+        let placed = computed(move || {
+            if painted.with(Option::is_none) {
+                still.replace(points.get());
+            }
+            still.get()
+        });
+        let spots = computed(move || {
+            let of = |all: &Rc<[(u64, Spotted)]>| all.iter().copied().collect();
+            Rc::<HashMap<u64, Spotted>>::new(placed.with(of))
+        });
+        let dots = each(
+            move || placed.with(|all| all.iter().map(|(row, _)| *row).collect::<Vec<_>>()),
             |row| *row,
             move |row, _| {
-                let at = computed(move || points.with(|all| all.get(&row.get()).copied()));
+                let at = computed(move || spots.with(|all| all.get(&row.get()).copied()));
                 view()
                     .absolute()
                     .w(px(0.0))
@@ -1340,8 +1388,61 @@ pub(super) fn line(
                     })
                     .child(view().flex_none().app_class(class).inline_style(style))
             },
-        )
+        );
+        layer()
+            .child(
+                layer()
+                    .style_with(move |s| match painted.with(Option::is_some) {
+                        true => s.hidden(),
+                        false => s,
+                    })
+                    .child(dots),
+            )
+            .child(when(
+                move || painted.with(Option::is_some),
+                move || dots_canvas(painted, points),
+            ))
     }))
+}
+
+/// Where a dot is laid out, how far it is from there, and how much of it shows.
+type Spotted = ([f64; 2], [f64; 2], f32);
+
+/// How wide a view's border of `edge` points is on a screen of `ratio` pixels to
+/// one: a browser takes whole pixels, down to one, and a dot that did not would
+/// change its size as it turns into a view.
+fn edge_as_drawn(edge: f32, ratio: f32, browser: bool) -> f32 {
+    match browser && ratio > 0.0 {
+        true => (edge * ratio).floor().max(1.0) / ratio,
+        false => edge,
+    }
+}
+
+/// Dots with the look the chart gives them, each over the one before.
+fn dots_canvas(look: Memo<Option<DotLook>>, all: Memo<Rc<[(u64, Spotted)]>>) -> CanvasView {
+    mark_canvas(
+        move || STROKE_ROOM.max(look.get().map_or(0.0, |look| look.size)),
+        move |mut p| {
+            let Some(look) = look.get() else { return p };
+            let shown = |color: AdaptiveColor| if dark() { color.dark } else { color.light };
+            let (ring, fill) = (shown(look.ring), shown(look.fill));
+            let (full, half) = (Radians(std::f32::consts::TAU), look.size / 2.0);
+            let edge = edge_as_drawn(look.edge, pixel_ratio(), os() == Os::Web);
+            let mut alpha = 1.0;
+            for (_, (to, off, shows)) in all.get().iter().filter(|(_, at)| at.2 > 0.0) {
+                let [x, y] = [0, 1].map(|i| (to[i] + off[i]) as f32);
+                if *shows != alpha {
+                    alpha = *shows;
+                    p = p.global_alpha(alpha);
+                }
+                for (color, radius) in [(ring, half), (fill, half - edge)] {
+                    p = p.begin_path().arc(x, y, radius, Radians(0.0), full);
+                    p = p.fill_style(color).fill();
+                }
+            }
+            p
+        },
+    )
 }
 
 /// The area under the line `mark` draws the chart's series `key` as.
@@ -1352,4 +1453,19 @@ pub(super) fn area(
     key: impl Fn() -> SharedString + 'static,
 ) -> CanvasView {
     area_canvas(chart, drawn(chart, morph, mark, key))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::edge_as_drawn;
+
+    #[test]
+    fn a_dots_edge_is_as_wide_as_a_views_border() {
+        // What a browser makes of 1.5 at 1, 2 and 3 pixels to a point.
+        let there = [1.0, 2.0, 3.0].map(|ratio| edge_as_drawn(1.5, ratio, true));
+        assert_eq!(there, [1.0, 1.5, 4.0 / 3.0]);
+        // A thinner one still shows.
+        assert_eq!(edge_as_drawn(0.5, 1.0, true), 1.0);
+        assert_eq!(edge_as_drawn(1.5, 1.0, false), 1.5);
+    }
 }

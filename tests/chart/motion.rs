@@ -611,6 +611,177 @@ fn what_stands_at_a_value_is_there_in_every_frame() {
     assert!((back[89] - at).abs() < 0.1, "{at} {back:?}");
 }
 
+/// Between which values the scale goes, and whether the rows go down.
+static AXES: Mutex<([f64; 2], bool)> = Mutex::new(([0.0, 400.0], false));
+
+/// Labels of the values on both sides of the plot, and the grid's lines.
+#[component]
+fn AxesPage() -> impl IntoElement {
+    let now = signal(*AXES.lock().unwrap());
+    let sides = move |first: bool| match (now.get().1, first) {
+        (false, true) => Placement::Left,
+        (false, false) => Placement::Right,
+        (true, true) => Placement::Top,
+        (true, false) => Placement::Bottom,
+    };
+    let rows = Rows::from_columns(3, [("a".into(), vec![120.0, -40.0, 180.0])]);
+    let c = chart()
+        .data(rows)
+        .x(RowText::from_fn(|i| format!("R{i}").into()))
+        .series(vec![ChartSeries::new("a", "a")])
+        .layout(move || match now.get().1 {
+            true => Axis::Vertical,
+            false => Axis::Horizontal,
+        })
+        .y_scale(move || {
+            Some(ChartScale::Linear {
+                domain: Some(now.get().0),
+                reverse: false,
+            })
+        })
+        .accessibility_label("Moves")
+        .child(chart_grid())
+        .child(chart_axis().placement(move || sides(true)))
+        .child(chart_axis().placement(move || sides(false)))
+        .child(chart_bar());
+    view()
+        .w(px(600.0))
+        .child(view().test_id("Moves").child(c))
+        .child(
+            view()
+                .label("Next")
+                .size(px(10.0))
+                .on_press(move || now.set(*AXES.lock().unwrap())),
+        )
+}
+
+/// Where the lines of the grid are along the values, and how much of each
+/// shows.
+fn grid_in(all: &[Shown], down: bool) -> Vec<(f32, f32)> {
+    let mut out = Vec::new();
+    for s in all {
+        let Some(d) = &s.drawing else { continue };
+        let ([mut dx, mut dy], mut alpha) = (s.at, 1.0);
+        let mut from = None;
+        let mut lines = Vec::new();
+        for op in &d.ops {
+            match op {
+                CanvasOp::Translate(Num::Const(x), Num::Const(y)) => (dx, dy) = (dx + x, dy + y),
+                CanvasOp::GlobalAlpha(Num::Const(a)) => alpha = *a,
+                CanvasOp::Path(PathOp::MoveTo(Num::Const(x), Num::Const(y))) => {
+                    from = Some([x + dx, y + dy]);
+                }
+                CanvasOp::Path(PathOp::LineTo(Num::Const(x), Num::Const(y))) => {
+                    let (Some([a, b]), [x, y]) = (from.take(), [x + dx, y + dy]) else {
+                        continue;
+                    };
+                    let (same, long) = match down {
+                        true => (a == x, (b - y).abs()),
+                        false => (b == y, (a - x).abs()),
+                    };
+                    if same && long > 100.0 {
+                        lines.push(if down { a } else { b });
+                    }
+                }
+                CanvasOp::Stroke(_) => {
+                    out.extend(lines.drain(..).map(|at| (at, alpha * s.alpha)));
+                }
+                _ => {}
+            }
+        }
+    }
+    out
+}
+
+/// The values of a scale that goes and of one that comes leave and come at the
+/// scale's own pace: each label, on either side, and each line of the grid is
+/// where the scale has its value by then, whatever it is by the end, and goes
+/// one way only.
+#[test]
+fn a_scales_values_go_out_as_far_apart_as_they_are() {
+    let (mut app, seen) = opened::<AxesPage>(700.0);
+    let value = |s: &Shown| -> Option<f64> {
+        let text = s.text.as_ref()?.replace('\u{2212}', "-");
+        text.replace(',', "").parse().ok()
+    };
+    for down in [false, true] {
+        *AXES.lock().unwrap() = ([0.0, 400.0], down);
+        app.press("label:Next").unwrap();
+        wait(&mut app, 3_000);
+        let changes = [
+            [0.0, 200.0],
+            [0.0, 400.0],
+            [-400.0, 400.0],
+            [-100.0, 400.0],
+            [0.0, 4_000.0],
+            [0.0, 400.0],
+        ];
+        for to in changes {
+            let from = std::mem::replace(&mut AXES.lock().unwrap().0, to);
+            // The labels of a value, one on each side; the middle of each, and
+            // how much of it shows.
+            let labels = |all: &[Shown], v: f64| -> Vec<(f32, f32)> {
+                let of = all.iter().filter(|s| value(s) == Some(v) && s.alpha > 0.0);
+                let along = usize::from(!down);
+                of.map(|s| (s.at[along] + s.size[along] / 2.0, s.alpha))
+                    .collect()
+            };
+            let all = shown(&app, &seen, "Moves");
+            let mut ticks: Vec<f64> = all.iter().filter_map(value).collect();
+            ticks.sort_by(f64::total_cmp);
+            ticks.dedup();
+            assert!(ticks.len() > 2, "{ticks:?}");
+            let rest: Vec<f32> = ticks.iter().map(|v| labels(&all, *v)[0].0).collect();
+            app.press("label:Next").unwrap();
+            let mut before = rest;
+            let mut ways = vec![None; ticks.len()];
+            for i in 0..45 {
+                let all = moment(&mut app, &seen, "Moves");
+                // The ends of the last row's bar say where all values are.
+                let bars = bars_in(&all).into_iter().map(|b| b.0);
+                let across = usize::from(down);
+                let bar = bars.max_by(|a, b| a[across].total_cmp(&b[across]));
+                let [l, t, r, b] = bar.expect("a bar");
+                let (zero, end) = if down { (l, r) } else { (b, t) };
+                let each = f64::from(end - zero) / 180.0;
+                let place = |v: f64| zero + (v * each) as f32;
+                let what = format!("{from:?} to {to:?}, down {down}, frame {i}");
+                for (n, v) in ticks.iter().enumerate() {
+                    let is = labels(&all, *v);
+                    for (at, _) in &is {
+                        // At the ends of a row of labels they stay within it.
+                        let near = match down && !(20.0..580.0).contains(&place(*v)) {
+                            true => 16.0,
+                            false => 0.6,
+                        };
+                        let off = (at - place(*v)).abs();
+                        assert!(off < near, "{what}: {v} at {at}, not {}", place(*v));
+                    }
+                    if let Some((at, _)) = is.first() {
+                        let step = *at - before[n];
+                        if step.abs() > 0.5 {
+                            let way = *ways[n].get_or_insert(step.signum());
+                            assert!(way == step.signum(), "{what}: {v} turns around at {at}");
+                        }
+                        before[n] = *at;
+                    }
+                }
+                // Every line has a label on each side.
+                let values: Vec<f64> = all.iter().filter_map(value).collect();
+                for (at, alpha) in grid_in(&all, down) {
+                    let off = |v: f64| (at - place(v)).abs();
+                    let nearest = values.iter().map(|v| off(*v)).min_by(f32::total_cmp);
+                    let nearest = nearest.expect("a label");
+                    assert!(
+                        alpha < 0.05 || nearest < 1.1,
+                        "{what}: a line at {at}, {nearest} from any value"
+                    );
+                }
+            }
+        }
+    }
+}
+
 page_of!(OrderPage, ORDER, true);
 
 /// The rows change places: each name stays under its bar, and none of them
@@ -889,10 +1060,190 @@ fn with_reduced_motion_each_change_is_there_at_once() {
     }
 }
 
+page_of!(PilesPage, PILES, true);
+
+/// The tag of a series in a stack is at the end of its mark, on top of what
+/// lies under it: at rest, and in every frame of a change.
+#[test]
+fn a_tag_in_a_stack_goes_with_the_end_of_its_mark() {
+    let of = |id: u32, v: [f64; 3]| (id, v);
+    let year = vec![
+        of(0, [210.0, 180.0, 260.0]),
+        of(1, [320.0, 240.0, 190.0]),
+        of(2, [311.0, 257.0, 342.0]),
+    ];
+    *PILES.lock().unwrap() = State {
+        rows: year.clone(),
+        series: 3,
+        mark: Mark::Piled,
+        ..first()
+    };
+    let (mut app, seen) = opened::<PilesPage>(600.0);
+    // The heights at which the marks of the last row end, from the base up.
+    let ends = |all: &[Shown], mark: Mark| -> Vec<f32> {
+        let mut out: Vec<f32> = if mark == Mark::Piled {
+            let bars = bars_in(all).into_iter().map(|b| b.0);
+            let bars: Vec<_> = bars.filter(|b| b[2] - b[0] > 40.0).collect();
+            let last = bars.iter().map(|b| b[0]).fold(0.0, f32::max);
+            let row = bars.iter().filter(|b| (b[0] - last).abs() < 1.0);
+            row.map(|b| b[1]).collect()
+        } else {
+            let mut lines = lines_in(all);
+            // The goal's line has two points.
+            lines.retain(|l| l.len() > 2);
+            let last = lines.iter().flatten().map(|p| p.0).fold(0.0, f32::max);
+            let there = lines.iter().flatten().filter(|p| last - p.0 < 0.01);
+            there.map(|p| p.1).collect()
+        };
+        out.sort_by(|a, b| b.total_cmp(a));
+        if mark != Mark::Piled {
+            // Each is a line's and an area's; an area goes down to its base.
+            out.dedup_by(|a, b| (*a - *b).abs() < 0.05);
+            out.remove(0);
+        }
+        out
+    };
+    let mut before: Option<Vec<f32>> = None;
+    // `with`: from which frame on the tags are at the marks.
+    let mut check = |app: &mut Headless, mark: Mark, (frames, with): (usize, usize), what: &str| {
+        let last = PILES.lock().unwrap().rows.last().unwrap().1;
+        if what == "at rest" {
+            before = None;
+        }
+        for i in 0..frames {
+            let all = moment(app, &seen, "Moves");
+            let tags: Vec<f32> = (last.iter())
+                .map(|v| {
+                    let words = format!("{v}");
+                    let is = |s: &&Shown| s.text.as_deref() == Some(&words) && s.at[0] > 480.0;
+                    let tag = all.iter().find(is).expect("the tag");
+                    tag.at[1] + tag.size[1] / 2.0
+                })
+                .collect();
+            let ends = ends(&all, mark);
+            assert!(i < with || ends.len() == 3, "{mark:?}, {what}: {ends:?}");
+            for (tag, end) in tags.iter().zip(&ends).filter(|_| i >= with) {
+                let off = (tag - end).abs();
+                assert!(
+                    off < 0.7,
+                    "{mark:?}, {what}, frame {i}: {tags:?} at {ends:?}"
+                );
+            }
+            if let Some(before) = before.replace(tags.clone()) {
+                let step = before.iter().zip(&tags).map(|(a, b)| (a - b).abs());
+                let step = step.fold(0.0, f32::max);
+                assert!(step < 16.0, "{mark:?}, {what}, frame {i}: a jump of {step}");
+            }
+        }
+    };
+    for mark in [Mark::Piled, Mark::PiledArea] {
+        turn(&mut app, &PILES, |s| {
+            (s.mark, s.rows) = (mark, year.clone())
+        });
+        wait(&mut app, 3_000);
+        check(&mut app, mark, (2, 0), "at rest");
+        turn(&mut app, &PILES, |s| s.rows[2].1 = [205.0, 333.0, 187.0]);
+        check(&mut app, mark, (60, 0), "other values");
+        turn(&mut app, &PILES, |s| s.most = Some(1_500.0));
+        check(&mut app, mark, (6, 0), "another scale");
+        // Back in the middle of it.
+        turn(&mut app, &PILES, |s| s.most = None);
+        check(&mut app, mark, (60, 0), "the first scale again");
+        // A line's end goes on to its new last point. A bar's tag goes over to
+        // the next bar, which it cannot be at on its way.
+        let with = if mark == Mark::Piled { 45 } else { 0 };
+        turn(&mut app, &PILES, |s| {
+            s.rows.push((3, [281.0, 163.0, 304.0]))
+        });
+        check(&mut app, mark, (60, with), "one more row");
+        turn(&mut app, &PILES, |s| s.rows.truncate(3));
+        check(&mut app, mark, (60, with), "one row less");
+    }
+}
+
+page_of!(DotsPage, DOTS);
+
+/// Where a chart's dots that are views stand along the rows, in the order they
+/// are drawn, and the centers of those on a canvas.
+fn dots_in(all: &[Shown]) -> (Vec<f32>, Vec<(f32, f32)>) {
+    let views = all.iter().filter(|s| s.size == [8.0, 8.0]);
+    let mut views: Vec<_> = views.map(|s| s.at[0]).collect();
+    // The last one is the end label's.
+    views.pop();
+    let mut drawn = Vec::new();
+    for s in all {
+        let Some(d) = &s.drawing else { continue };
+        let [mut dx, mut dy] = s.at;
+        for op in &d.ops {
+            match op {
+                CanvasOp::Translate(Num::Const(x), Num::Const(y)) => (dx, dy) = (dx + x, dy + y),
+                CanvasOp::Path(PathOp::Arc { x, y, .. }) => {
+                    if let (Num::Const(x), Num::Const(y)) = (x, y) {
+                        drawn.push((x + dx, y + dy));
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    (views, drawn)
+}
+
+/// Hundreds of dots are drawn while they move, on their line, and are views
+/// where they rest; a few are views all the way.
+#[test]
+fn many_dots_are_drawn_while_they_move() {
+    *DOTS.lock().unwrap() = State {
+        rows: rows(300),
+        mark: Mark::Dots,
+        ..first()
+    };
+    let (mut app, seen) = opened::<DotsPage>(1200.0);
+    let count = |app: &Headless| {
+        let (views, drawn) = dots_in(&shown(app, &seen, "Moves"));
+        let rises = views.windows(2).all(|two| two[0] < two[1]);
+        assert!(rises, "each dot is over the one before: {views:?}");
+        [views.len(), drawn.len()]
+    };
+    assert_eq!(count(&app), [300, 0]);
+    turn(&mut app, &DOTS, |s| {
+        s.rows.iter_mut().for_each(|r| r.1[0] = 420.0 - r.1[0])
+    });
+    for i in 0..20 {
+        let all = moment(&mut app, &seen, "Moves");
+        let (views, drawn) = dots_in(&all);
+        // A ring and what is in it.
+        assert_eq!([views.len(), drawn.len()], [0, 600], "frame {i}");
+        let line = line_in(&all);
+        for (x, y) in drawn {
+            let on = height_at(&line, x);
+            assert!(
+                (on - y).abs() < 0.6,
+                "frame {i}: {x}, {y} and the line at {on}"
+            );
+        }
+    }
+    wait(&mut app, 3_000);
+    assert_eq!(count(&app), [300, 0]);
+    same(&app, &seen, "at rest again");
+    turn(&mut app, &DOTS, |s| s.rows.truncate(12));
+    wait(&mut app, 3_000);
+    assert_eq!(count(&app), [12, 0]);
+    turn(&mut app, &DOTS, |s| s.rows.reverse());
+    wait(&mut app, 100);
+    assert_eq!(count(&app), [12, 0], "so few are views");
+}
+
 page_of!(HoverPage, HOVER, true);
 
-/// The points a line is drawn through, from the box's corner.
+/// The points the longest line is drawn through, from the box's corner.
 fn line_in(all: &[Shown]) -> Vec<(f32, f32)> {
+    let lines = lines_in(all).into_iter();
+    lines.max_by_key(Vec::len).unwrap_or_default()
+}
+
+/// The points each line and each area's edge is drawn through.
+pub(super) fn lines_in(all: &[Shown]) -> Vec<Vec<(f32, f32)>> {
     let line = |s: &Shown| {
         let num = |n: &Num| match *n {
             Num::Const(c) => c,
@@ -931,10 +1282,7 @@ fn line_in(all: &[Shown]) -> Vec<(f32, f32)> {
         }
         Some(out)
     };
-    all.iter()
-        .filter_map(line)
-        .max_by_key(Vec::len)
-        .unwrap_or_default()
+    all.iter().filter_map(line).collect()
 }
 
 /// How high `line` is at `x`.

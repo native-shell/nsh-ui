@@ -6,7 +6,7 @@ use nsh_core::{EventKind, EventPayload, MouseEvent, PayloadValue};
 use nsh_ui::{ChartDrilldown, ChartEvent};
 
 use super::{
-    motion::{Dice, busy, moment, picture, same, wait},
+    motion::{Dice, busy, lines_in, moment, picture, same, wait},
     *,
 };
 use nsh_core::platform::Os;
@@ -464,6 +464,49 @@ fn bars_that_lie_across_open_and_close() {
     let mut run = Run::new::<SidePage>(&SIDE, |_| {});
     for mark in &MARKS[..3] {
         there_and_back(&mut run, *mark, true);
+    }
+}
+
+page_of!(SidesPage, SIDES);
+
+/// While other labels move the plot's edge and the rows beside the open one go
+/// out over it, an area ends upright there: its line and its lower edge at one
+/// place.
+#[test]
+fn an_areas_sides_are_upright_on_the_way() {
+    let mut run = Run::new::<SidesPage>(&SIDES, |s| (s.mark, s.times) = (Mark::Area, 5.0));
+    for (mark, path) in [
+        (Mark::Area, vec!["1"]),
+        (Mark::Area, Vec::new()),
+        (Mark::PiledArea, vec!["1"]),
+        (Mark::PiledArea, Vec::new()),
+    ] {
+        run.turn(|s| s.mark = mark);
+        wait(&mut run.app, 2_000);
+        run.turn(|s| s.path = Some(path.clone()));
+        for i in 0..40 {
+            let all = moment(&mut run.app, &run.seen, "Moves");
+            let mut areas = 0;
+            for line in lines_in(&all) {
+                // An area's edge goes along the rows and back.
+                let end = |p: &&(f32, f32)| p.0;
+                let last = line.iter().map(|p| end(&p)).fold(f32::MIN, f32::max);
+                let turn = line.iter().position(|p| p.0 == last).unwrap();
+                if line.len() < 10 || turn + 2 > line.len() || line[turn + 1..].len() < 2 {
+                    continue;
+                }
+                areas += 1;
+                let (up, down) = (line[turn], line[turn + 1]);
+                let (first, back) = (line[0], line[line.len() - 1]);
+                for (a, b) in [(up, down), (first, back)] {
+                    assert!(
+                        (a.0 - b.0).abs() < 0.05,
+                        "{mark:?} to {path:?}, frame {i}: {a:?} and {b:?}"
+                    );
+                }
+            }
+            assert_eq!(areas, 2, "{mark:?} to {path:?}, frame {i}");
+        }
     }
 }
 
