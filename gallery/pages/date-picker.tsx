@@ -138,9 +138,12 @@ export function DatePickerPage() {
 
       <Section
         title="Ranges and presets"
-        description="With range the first press starts the range and the second ends it and closes the popup. Presets sit beside the calendar on desktops and above it in a sheet; past days are out of reach here."
+        description="With range the first press starts the range and the second ends it and closes the popup. Presets sit beside the calendar on desktops, or on the side presetsPlacement names, and above it in a sheet; past days are out of reach in the report's period."
       >
-        <PeriodDemo />
+        <Demos>
+          <PeriodDemo />
+          <UnderDemo />
+        </Demos>
       </Section>
 
       <Section
@@ -371,6 +374,21 @@ function PeriodDemo() {
         presets={presets}
         disabledMatcher={{ before: today }}
         accessibilityLabel="Report period"
+      />
+    </Demo>
+  );
+}
+
+/** A lone "Today" under the calendar, where a column would be mostly empty. */
+function UnderDemo() {
+  const today = isoDate(new Date());
+  return (
+    <Demo code={samples.presetsUnder} label={'presetsPlacement="bottom"'}>
+      <DatePicker
+        class="w-full sm:w-64"
+        presets={[{ label: "Today", value: today }]}
+        presetsPlacement="bottom"
+        accessibilityLabel="Invoice date"
       />
     </Demo>
   );

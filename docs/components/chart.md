@@ -238,7 +238,8 @@ With a row open, `onHoverChange`'s index is one of the rows shown, not of `data`
 | `swatchClass` / `swatchStyle` | `swatch_class` / `swatch_style` | | — | A series' color |
 | `labelClass` / `labelStyle` | `label_class` / `label_style` | | — | A series' name |
 
-`ChartEndLabel`, each series' newest value in a tag at the right edge:
+`ChartEndLabel`, each series' newest value in a tag at the right edge, beside its mark's end: in a stack, on top of what
+lies under it:
 
 | TSX | Rust | Type | Default | Description |
 |---|---|---|---|---|

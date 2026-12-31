@@ -48,7 +48,8 @@
 | `timePrecision` | `time_precision` | `"minute"` \| `"second"` / `Option<TimePrecision>` | — | Edit the time of day too (a single date only): a time row under the calendar |
 | `hourCycle` | `hour_cycle` | `"h23"` \| `"h12"` / `Option<HourCycle>` | the user's | How the time field counts the hours; unset, `localeSettings()`'s (12-hour where the user's is) |
 | `defaultTime` | `default_time` | `string` / `Option<TimeOfDay>` | `"00:00"` | The time a date gets before the user sets one |
-| `presets` | `presets` | `DateRangePreset[]` / `Vec<DateRangePreset>` | `[]` | Buttons beside the calendar that set the value: `{ label, value }` ("Today", "Last 7 days"); with `confirm` they fill the calendar instead, and on desktops show the dates they stand for under the label |
+| `presets` | `presets` | `DateRangePreset[]` / `Vec<DateRangePreset>` | `[]` | Buttons with the calendar (on desktops beside it, or where `presetsPlacement` names) that set the value: `{ label, value }` ("Today", "Last 7 days"); with `confirm` they fill the calendar instead, and on desktops show the dates they stand for under the label |
+| `presetsPlacement` | `presets_placement` | `Placement` | `"left"` | Desktops: the side of the calendar the presets go on: a column (`"left"`, `"right"`, which mirror in a right-to-left layout), or a row that wraps (`"top"`, `"bottom"`, a lone "Today"). The sheet keeps them above |
 | `numberOfMonths` | `number_of_months` | `number` | `1` | As Calendar's (one below `md`) |
 | `firstDayOfWeek` | `first_day_of_week` | `number` / `Option<u32>` | the user's | As Calendar's |
 | `disabledMatcher` | `disabled_matcher` | `DateMatcher` / `Matcher` | — | As Calendar's |
@@ -69,7 +70,7 @@
 | `contentClass` / `contentStyle` | `content_class` / `content_style` | | | The popup or sheet surface, as Select's: `contentStyle` wins over the library's look, `contentClass` only adds to it; a width in either is the popup's, not the sheet's |
 | `calendarClass` / `calendarStyle` | `calendar_class` / `calendar_style` | | | The calendar's box in the popup |
 | `itemClass` / `itemStyle` | `item_class` / `item_style` | | | The calendar's items, as Calendar's |
-| `presetsClass` / `presetsStyle` | `presets_class` / `presets_style` | | | The presets' column (row in a sheet) |
+| `presetsClass` / `presetsStyle` | `presets_class` / `presets_style` | | | The presets' column or row (`presetsPlacement`; a row in a sheet) |
 | `presetClass` / `presetStyle` | `preset_class` / `preset_style` | | | Each preset button |
 | `presetDescriptionClass` / `presetDescriptionStyle` | `preset_description_class` / `preset_description_style` | | | `confirm`, desktops: each preset's dates line (`hidden` hides it) |
 | `fieldsClass` / `fieldsStyle` | `fields_class` / `fields_style` | | | `confirm`, desktops: the row of typed fields above the calendar |
@@ -123,7 +124,7 @@ TSX: `ref={due}` gives a `DatePickerRef`, into a variable or a signal (`const du
 | clear button | With `cleanable`, the clear button at the field's end (`input-clear-button-foreground`, `field-button-*`) | `clearButtonClass` / `clearButtonStyle` |
 | content | The popup or the sheet | `contentClass` / `contentStyle` |
 | calendar | The calendar in it | `calendarClass` / `calendarStyle`, `itemClass` / `itemStyle`, `renderItem` |
-| presets, preset | The presets' column and each button | `presetsClass` / `presetsStyle`, `presetClass` / `presetStyle` |
+| presets, preset | The presets' column or row, and each button | `presetsClass` / `presetsStyle`, `presetClass` / `presetStyle` |
 | time, time field, segment | The time row, its field, each segment | `timeClass` / `timeStyle`, `timeFieldClass` / `timeFieldStyle`, `segmentClass` / `segmentStyle` |
 | preset description | `confirm`, desktops: the dates under a preset's label | `presetDescriptionClass` / `presetDescriptionStyle` |
 | fields | `confirm`, desktops: the typed fields' row, each a label over an [Input](input.md) | `fieldsClass` / `fieldsStyle` |

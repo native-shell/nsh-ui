@@ -219,6 +219,7 @@ html.dark .d-steps__next { --next: color-mix(in oklab, var(--ui-foreground) 14%,
 .d-window { position: relative; width: 132px; height: 82px; border-radius: 10px; overflow: hidden; background: var(--ui-background); box-shadow: 0 0 0 1px var(--ui-border), 0 6px 16px -8px var(--black-22); }
 .d-window > span { position: absolute; display: grid; align-content: start; gap: 8px; padding: 14px 12px; }
 .d-window__page { inset: 0; }
+.d-window > .d-glass { z-index: 2; inset: auto 10px 10px; padding: 7px 12px; border-radius: 999px; background: color-mix(in srgb, var(--ui-background) 70%, transparent); backdrop-filter: blur(6px) saturate(1.6); }
 .d-window::before { content: ""; position: absolute; inset: 0; z-index: 1; background: #000; opacity: calc(.08 + var(--on) * .22); transition: opacity .3s; }
 .d-window__sheet { inset: 0 0 0 auto; z-index: 2; width: 74px; box-sizing: border-box; background: var(--ui-popover); border-left: 1px solid var(--ui-border); transform: translateX(calc((1 - var(--on)) * 40px)); transition: transform .4s var(--ease); }
 .d-toasts { position: relative; width: min(330px, 100%); }

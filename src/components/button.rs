@@ -5,16 +5,22 @@
 use nsh_base::button as base_button;
 use std::rc::Rc;
 
-use nsh_core::{element::Style, element::TextPartStyle, prelude::*};
+use nsh_core::{
+    GlassEffect,
+    element::{Style, StyleRefinement, TextPartStyle},
+    geometry::Bounds,
+    prelude::*,
+};
 
 use crate::{
     components::{button_group, spinner, table},
     foundation::{
         focus::focus_ring,
+        glass::{self, Dye, Material, QUIET_TINT, ROW_ITEM},
         icon::{IconName, icon_size_token, icon_view, provide_icon_size, provide_text_color},
         labels::{self, Label},
         motion,
-        press::{PressEvent, Reports, press_by},
+        press::{PressEvent, Reports, press_scale},
         shadow,
         size::{Size, hit_slop},
         trigger,
@@ -383,15 +389,52 @@ pub(crate) fn draw_with(
     extras: Extras,
 ) -> impl IntoElement {
     let t = theme();
-    let variant = move || props.variant.get();
+    let material = Material::here();
+    let dye = material.is_liquid().then(Dye::here);
+    // An item of a `ButtonGroup`: joined to its neighbors by its place.
+    // What it makes inside is not.
+    let join = button_group::join();
+    let joined = join.joined();
+    // The variant it is drawn as and, on Liquid Glass (`glass`), the share
+    // of its fill that is the material's tint. Worked out once for all of
+    // its bindings: a list may hold a button per row.
+    //
+    // In a window that is not in use, the main action and a destructive one
+    // lose their color, as the system's do. Only those two stay glass on a
+    // glass surface. Joined in a group, it lies on the group's glass and has
+    // none of its own.
+    let on_liquid = dye.map(|dye| {
+        let covered = glass::covered(t);
+        computed(move || {
+            let variant = props.variant.get();
+            if !glass::enabled(t) {
+                return (variant, None);
+            }
+            let variant = if solid(variant) && dye.away() {
+                ButtonVariant::Secondary
+            } else {
+                variant
+            };
+            let share = if joined {
+                None
+            } else {
+                glass_tint_share(variant, covered())
+            };
+            (variant, share)
+        })
+    });
+    let drawn = move || match on_liquid {
+        Some(drawn) => drawn.get(),
+        None => (props.variant.get(), None),
+    };
     let size = move || props.size.get();
     let idle = move || props.disabled.get() || props.loading.get();
     let height = move || t.length(height_token(size()));
     let has_icon =
         move || props.loading.get() || props.icon.get().is_some() || props.icon_end.get().is_some();
     let padding = move || {
-        let flush =
-            variant() == ButtonVariant::Link && t.number(BUTTON_LINK_PADDING_VISIBLE) == 0.0;
+        let flush = props.variant.get() == ButtonVariant::Link
+            && t.number(BUTTON_LINK_PADDING_VISIBLE) == 0.0;
         if props.icon_only.get() || flush {
             return px(0.0);
         }
@@ -399,9 +442,6 @@ pub(crate) fn draw_with(
     };
     let font_size = move || t.length(font_size_token(size()));
     let icon_side = move || t.length(icon_size_token(size()));
-    // An item of a `ButtonGroup`: joined to its neighbors by its place.
-    // What it makes inside is not.
-    let join = button_group::join();
     provide_icon_size(size);
     provide_text_color();
 
@@ -429,7 +469,7 @@ pub(crate) fn draw_with(
     // `link-cursor`); `underline()` and `cursor()` take no binding, so each
     // is a layer switched by the variant and the token (`style_when`), which
     // follows a change.
-    let link = move || variant() == ButtonVariant::Link;
+    let link = move || props.variant.get() == ButtonVariant::Link;
     let link_underline = move || link() && t.number(LINK_HOVER_UNDERLINE) != 0.0;
     let link_hand = move || link() && t.number(LINK_CURSOR) != 0.0;
     // An overlay's trigger: wrapped in a view of the app's, the press stops
@@ -462,48 +502,81 @@ pub(crate) fn draw_with(
     let flat_when_disabled = move || t.number(BUTTON_PRESENTATION_DISABLED) != 0.0;
     let flat = move || props.disabled.get() && flat_when_disabled();
     // The fill and text while no press or pointer lights it.
-    let idle_fill = move || {
+    let idle_fill = move |variant: ButtonVariant| {
         if flat() {
-            disabled_fill(t, variant())
+            disabled_fill(t, variant)
         } else {
-            rest_fill(t, variant())
+            rest_fill(t, variant)
         }
     };
-    let idle_foreground = move || {
+    let idle_foreground = move |variant: ButtonVariant| {
         if flat() {
             t.color(BUTTON_FOREGROUND_DISABLED)
         } else {
-            rest_foreground(t, variant())
+            rest_foreground(t, variant)
         }
     };
     // A selected secondary button has a fill of its own (the hover fill
     // until a theme sets it); every other lit one takes its hover fill.
-    let lit_fill = move || {
-        if props.selected.get() && variant() == ButtonVariant::Secondary {
+    let lit_fill = move |variant: ButtonVariant| {
+        if props.selected.get() && variant == ButtonVariant::Secondary {
             t.color(BUTTON_SECONDARY_SELECTED)
         } else {
-            hover_fill(t, variant())
+            hover_fill(t, variant)
         }
     };
-    let fill = move || {
+    let fill = move |variant: ButtonVariant| {
         if lit.get() && !flat() {
-            lit_fill()
+            lit_fill(variant)
         } else {
-            idle_fill()
+            idle_fill(variant)
         }
     };
-    let foreground = move || {
+    let foreground = move |variant: ButtonVariant| {
         if lit.get() && !flat() {
-            hover_foreground(t, variant())
+            hover_foreground(t, variant)
         } else {
-            idle_foreground()
+            idle_foreground(variant)
         }
     };
-    let outlined = move || variant() == ButtonVariant::Outline;
+    let outlined = move || props.variant.get() == ButtonVariant::Outline;
+    // In a row of glass all but the main action and a destructive one show
+    // the glass itself, and their fill, once they have one, as a capsule on
+    // it.
+    let on_row = move |variant: ButtonVariant| joined && !solid(variant) && join.on_glass();
+    let (row, row_frame) = (join.row(), join.row_frame());
+    // `color` painted, and as the glass's tint: the hover fill lights glass
+    // as it does a flat button. Nothing is painted over the material while
+    // the system shows the tint.
+    let colored = move |(variant, share): (ButtonVariant, Option<f32>), color: AdaptiveColor| match (
+        dye, share,
+    ) {
+        (Some(dye), Some(share)) if color == rest_fill(t, variant) => {
+            if quiet(variant) {
+                dye.quiet(color)
+            } else if variant == ButtonVariant::Destructive {
+                // In dark its token lets the page through, to calm a flat
+                // fill; the system's red glass is a full red.
+                dye.on_glass(glass::solid(color), share)
+            } else {
+                dye.on_glass(color, share)
+            }
+        }
+        (Some(dye), Some(share)) => dye.on_glass(color, share),
+        _ if on_row(variant) => (AdaptiveColor::TRANSPARENT, None),
+        _ => (color, None),
+    };
+    let filled =
+        move |s: StyleRefinement, drawn: (ButtonVariant, Option<f32>), color: AdaptiveColor| {
+            dyed(s, colored(drawn, color), drawn.1.is_some())
+        };
     // The other variants' edge is `button-selected-border-width` wide (0
     // by default): drawn while selected, transparent otherwise.
-    let edge = move || {
-        let drawn = outlined() || props.selected.get();
+    // Glass has a rim of its own, so an outline button's edge is drawn only
+    // for a state; it keeps its width, and the button its size.
+    let edge = move |on_glass: bool| {
+        let drawn = props.selected.get()
+            || (outlined() && (props.invalid.get() || !(on_glass || join.on_glass())));
         if !drawn {
             AdaptiveColor::TRANSPARENT
         } else if flat() {
@@ -517,7 +590,7 @@ pub(crate) fn draw_with(
         }
     };
     // A `Kbd` inside takes its colors from the text's (`components::kbd`).
-    provide_context(InButton(computed(foreground)));
+    provide_context(InButton(computed(move || foreground(drawn().0))));
     let says_expanded = move || !in_slot && (props.has_popup.get() || props.expandable.get());
     let root = base_button()
         .disabled(props.disabled)
@@ -545,77 +618,92 @@ pub(crate) fn draw_with(
         .items_center()
         .justify_center()
         .flex_shrink_0()
-        .gap(move || content_gap(t, size()))
-        .h(height)
-        .style_when(props.icon_only, move |s| s.w(height))
-        .px(padding)
-        .border_color(edge)
-        .bg(fill)
-        .text_color(foreground)
-        .text_size(font_size)
-        .line_height(move || line_height(font_size()))
+        // One binding for what its size changes, one for its state, and one
+        // for each state below: a list may hold a button per row.
+        .style_with(move |s| {
+            let (height, font_size) = (height(), font_size());
+            let s = s
+                .gap(content_gap(t, size()))
+                .h(height)
+                .px(padding())
+                .text_size(font_size)
+                .line_height(line_height(font_size));
+            if props.icon_only.get() {
+                s.w(height)
+            } else {
+                s
+            }
+        })
+        .style_with(move |s| {
+            let (variant, share) = drawn();
+            let s = filled(s, (variant, share), fill(variant))
+                .border_color(edge(share.is_some()))
+                .text_color(foreground(variant));
+            if share.is_none() {
+                let level = if outlined() {
+                    shadow::level(t.number(BUTTON_OUTLINE_SHADOW))
+                } else {
+                    0
+                };
+                return s.shadow(shadow::box_shadows(t, level));
+            }
+            s.shadow(Vec::new()).glass_effect(if idle() {
+                GlassEffect::Regular.into()
+            } else {
+                GlassEffect::Regular.interactive()
+            })
+        })
         .font_weight(font_weight(t, BUTTON_FONT_WEIGHT))
         // The weight takes no binding: a layer `selected` switches.
         .style_when(props.selected, move |s| {
             s.font_weight(font_weight(t, BUTTON_SELECTED_FONT_WEIGHT))
         })
         .whitespace_nowrap()
-        .inline_style(move || {
-            let level = if variant() == ButtonVariant::Outline {
-                shadow::level(t.number(BUTTON_OUTLINE_SHADOW))
-            } else {
-                0
-            };
-            shadow::shadow(t, level)
-        })
         .hover(move |s| {
             s.style_when(link_underline, |s| s.underline().underline_offset(px(4.0)))
-                .bg(move || {
-                    if idle() {
-                        idle_fill()
+                .style_with(move |s| {
+                    let (variant, share) = drawn();
+                    let (color, text) = if idle() {
+                        (idle_fill(variant), idle_foreground(variant))
                     } else {
-                        hover_fill(t, variant())
-                    }
-                })
-                .text_color(move || {
-                    if idle() {
-                        idle_foreground()
-                    } else {
-                        hover_foreground(t, variant())
-                    }
+                        (hover_fill(t, variant), hover_foreground(t, variant))
+                    };
+                    filled(s, (variant, share), color).text_color(text)
                 })
         })
         .active(move |s| {
-            press_by(
-                s.bg(move || {
-                    if idle() {
-                        idle_fill()
-                    } else {
-                        hover_fill(t, variant())
-                    }
-                }),
-                t,
-                SCALE_ACTIVE,
-                idle,
-            )
+            s.style_with(move |s| {
+                let (idle, (variant, share)) = (idle(), drawn());
+                let color = if idle {
+                    idle_fill(variant)
+                } else {
+                    hover_fill(t, variant)
+                };
+                // The material answers the press itself, in place of the
+                // sink.
+                let swells = share.is_some() && material == Material::Liquid { reacts: true };
+                filled(s, (variant, share), color).scale(press_scale(
+                    t,
+                    SCALE_ACTIVE,
+                    idle || swells,
+                ))
+            })
         });
     // Its corners and edge: by its place in a group.
-    let root = join.edged(
-        root,
-        move || {
-            t.length(match props.shape.get() {
-                ButtonShape::Square => BUTTON_RADIUS,
-                ButtonShape::Round => BUTTON_ROUND_RADIUS,
-            })
-        },
-        move || {
-            if outlined() {
-                t.length(BORDER_WIDTH)
-            } else {
-                t.length(BUTTON_SELECTED_BORDER_WIDTH)
-            }
-        },
-    );
+    let radius = move || {
+        t.length(match props.shape.get() {
+            ButtonShape::Square => BUTTON_RADIUS,
+            ButtonShape::Round => BUTTON_ROUND_RADIUS,
+        })
+    };
+    let edge_width = move || {
+        t.length(if outlined() {
+            BORDER_WIDTH
+        } else {
+            BUTTON_SELECTED_BORDER_WIDTH
+        })
+    };
+    let root = join.edged(root, radius, edge_width);
     // The popup it opens is open (a dialog's, a popover's, a menu's): lit
     // as under the pointer, until it closes. (Its own state when the
     // trigger slot's view is laid out as it, or with `has_popup`; else
@@ -625,53 +713,62 @@ pub(crate) fn draw_with(
     // is drawn here). Called through the trait: `nsh/base`'s
     // `Button` has an `expanded` prop, whose setter comes first.
     let root = Styled::expanded(root, move |s| {
-        s.bg(move || {
-            if flat() || (in_place() && !pointed()) {
-                fill()
+        s.style_with(move |s| {
+            let (variant, share) = drawn();
+            let (color, text) = if flat() || (in_place() && !pointed()) {
+                (fill(variant), foreground(variant))
             } else {
-                hover_fill(t, variant())
-            }
-        })
-        .text_color(move || {
-            if flat() || (in_place() && !pointed()) {
-                foreground()
-            } else {
-                hover_foreground(t, variant())
-            }
+                (hover_fill(t, variant), hover_foreground(t, variant))
+            };
+            filled(s, (variant, share), color).text_color(text)
         })
     })
     .focus_visible(move |s| {
         focus_ring(
             s,
             t,
-            move || ring(t, variant(), props.invalid.get()),
+            move || ring(t, drawn().0, props.invalid.get()),
             Some(BUTTON_BORDER_FOCUS),
         )
     })
     .disabled_style(move |s| {
         // Disabled by an `nsh/base` container (a `Toolbar`) as well as by
         // its own prop: the colors follow the state, not only `disabled`.
-        s.opacity(move || t.number(BUTTON_OPACITY_DISABLED))
-            .style_when(link, |s| s.no_underline())
-            .bg(move || {
-                if flat_when_disabled() {
-                    disabled_fill(t, variant())
+        // On glass only the label fades, and a main button's color goes, as
+        // the system's do: half of the material is no material.
+        s.style_when(link, |s| s.no_underline())
+            .style_with(move |s| {
+                let ((variant, share), flat) = (drawn(), flat_when_disabled());
+                let fades = share.is_some() && !flat;
+                let s = match dye {
+                    Some(dye) if fades && !quiet(variant) => dyed(s, dye.disabled(), true),
+                    _ if flat => filled(s, (variant, share), disabled_fill(t, variant)),
+                    _ => filled(s, (variant, share), fill(variant)),
+                };
+                let s = s
+                    .opacity(if fades {
+                        1.0
+                    } else {
+                        t.number(BUTTON_OPACITY_DISABLED)
+                    })
+                    .text_color(if flat {
+                        t.color(BUTTON_FOREGROUND_DISABLED)
+                    } else if fades {
+                        glass::faint()
+                    } else {
+                        foreground(variant)
+                    })
+                    .border_color(if flat && (outlined() || props.selected.get()) {
+                        t.color(BUTTON_BORDER_DISABLED)
+                    } else {
+                        edge(share.is_some())
+                    });
+                // It does not answer a press, whoever disabled it.
+                if share.is_some() {
+                    s.glass_effect(GlassEffect::Regular)
+                        .shadow(glass::cut_rim())
                 } else {
-                    fill()
-                }
-            })
-            .text_color(move || {
-                if flat_when_disabled() {
-                    t.color(BUTTON_FOREGROUND_DISABLED)
-                } else {
-                    foreground()
-                }
-            })
-            .border_color(move || {
-                if flat_when_disabled() && (outlined() || props.selected.get()) {
-                    t.color(BUTTON_BORDER_DISABLED)
-                } else {
-                    edge()
+                    s
                 }
             })
     });
@@ -703,24 +800,48 @@ pub(crate) fn draw_with(
             .inline_style(move || Style::from(props.label_style.get()))
             .style_when(props.icon_only, |s| s.hidden())
     });
-    root.child(dynamic(leading))
-        .children_each(props.children, move |child, _| {
-            content_part(
-                child,
-                props.label_class,
-                props.label_style,
-                props.icon_only,
-                move || props.loading.get() || props.icon.get().is_some(),
-            )
-        })
-        .children(words)
-        .child(dynamic(move || {
-            (!props.icon_only.get())
-                .then(|| props.icon_end.get())
-                .flatten()
-                .map(icon_part)
-        }))
-        .children(extras.hint)
+    root.when_some(row, |el, row| {
+        el.group_named(ROW_ITEM)
+            .when_some(row_frame.filter(|_| !join.placed()), |el, frame| {
+                el.on_layout(move |b: &Bounds<Points>| glass::record(frame, b))
+            })
+            .child(row.layers(move || {
+                let capsule = row.capsule(
+                    t,
+                    radius,
+                    edge_width,
+                    move || {
+                        let variant = drawn().0;
+                        (on_row(variant) && lit.get() && !flat()).then(|| lit_fill(variant))
+                    },
+                    move || {
+                        let variant = drawn().0;
+                        (on_row(variant) && !idle()).then(|| hover_fill(t, variant))
+                    },
+                );
+                let filled = move || solid(drawn().0) || (lit.get() && !flat()) || pointed();
+                let line = row_frame.map(|frame| row.line(frame, edge_width, filled));
+                std::iter::once(capsule).chain(line).collect()
+            }))
+    })
+    .child(dynamic(leading))
+    .children_each(props.children, move |child, _| {
+        content_part(
+            child,
+            props.label_class,
+            props.label_style,
+            props.icon_only,
+            move || props.loading.get() || props.icon.get().is_some(),
+        )
+    })
+    .children(words)
+    .child(dynamic(move || {
+        (!props.icon_only.get())
+            .then(|| props.icon_end.get())
+            .flatten()
+            .map(icon_part)
+    }))
+    .children(extras.hint)
 }
 
 /// A child of a button (`Button`, `InputGroupButton`): a string in the
@@ -801,6 +922,46 @@ pub(crate) fn rest_fill(t: Theme, variant: ButtonVariant) -> AdaptiveColor {
         ButtonVariant::Destructive => t.color(BUTTON_DESTRUCTIVE),
         ButtonVariant::Ghost | ButtonVariant::Link => AdaptiveColor::TRANSPARENT,
     }
+}
+
+/// How much of its fill a button on Liquid Glass keeps as the material's
+/// tint, on the page or on a glass surface (`covered`); `None` for one that
+/// stays flat. The main action and `destructive` keep all of theirs: less
+/// makes a near-black fill gray over a white page, and takes from the
+/// contrast of a white label.
+fn glass_tint_share(variant: ButtonVariant, covered: bool) -> Option<f32> {
+    match variant {
+        ButtonVariant::Default | ButtonVariant::Destructive => Some(1.0),
+        _ if quiet(variant) && !covered => Some(QUIET_TINT),
+        _ => None,
+    }
+}
+
+/// `s` with a color as [`Dye`] gives it: painted, and as the tint of the
+/// glass it is `on_glass`. In one binding, so a button that is not glass has
+/// none more for it.
+fn dyed(
+    s: StyleRefinement,
+    (painted, tint): (AdaptiveColor, Option<AdaptiveColor>),
+    on_glass: bool,
+) -> StyleRefinement {
+    let s = s.bg(painted);
+    // Also without a tint: a state's plain glass over a tinted one.
+    if on_glass {
+        s.glass_tint_color(tint)
+    } else {
+        s
+    }
+}
+
+/// The main action or a destructive one.
+fn solid(variant: ButtonVariant) -> bool {
+    matches!(variant, ButtonVariant::Default | ButtonVariant::Destructive)
+}
+
+/// A button with a fill or an edge that is not the main action.
+fn quiet(variant: ButtonVariant) -> bool {
+    matches!(variant, ButtonVariant::Secondary | ButtonVariant::Outline)
 }
 
 /// A disabled button's fill with `button-presentation-disabled` 1: a ghost or

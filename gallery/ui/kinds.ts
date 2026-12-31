@@ -40,6 +40,7 @@ export const about: Record<string, [Kind, string]> = {
   field: ["Forms", "Label, control, help and error."],
   "file-upload": ["Forms", "Pick or drop files, then list them."],
   "filter-chip": ["Actions", "A filter, its value and a clear button."],
+  glass: ["Display", "Liquid Glass over what scrolls beneath."],
   "hover-card": ["Overlays", "A preview while the pointer rests on a link."],
   input: ["Forms", "One line of text, in all its states."],
   "input-group": ["Forms", "An input with icons, text or buttons inside."],

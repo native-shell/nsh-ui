@@ -202,6 +202,7 @@ pub use crate::{
         filter_chip::{
             FilterChip, FilterChipElement, FilterChipEvent, FilterChipProps, filter_chip,
         },
+        glass::{Glass, GlassElement, GlassProps, glass},
         hover_card::{HoverCard, HoverCardElement, HoverCardEvent, HoverCardProps, hover_card},
         input::{
             AutoComplete, Input, InputApi, InputCaretEvent, InputElement, InputEvent,
@@ -441,6 +442,7 @@ macro_rules! native_module {
                 .register::<FileUploadTitle>()
                 .register::<FileUploadTrigger>()
                 .register::<FilterChip>()
+                .register::<Glass>()
                 .register::<HoverCard>()
                 .register::<Icon>()
                 .register::<Input>()

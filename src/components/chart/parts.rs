@@ -1221,6 +1221,34 @@ impl ChartContext {
         });
     }
 
+    /// The value the newest mark of `key` goes up to: its own, on what lies under
+    /// it in its stack.
+    fn newest_end(&self, key: &str) -> Option<f64> {
+        let (row, own) = self.data.values(key, |v| {
+            let row = v.iter().rposition(|v| v.is_finite())?;
+            Some((row, v[row]))
+        })?;
+        let area = self.areas.with(|all| {
+            let area = all.iter().find(|a| *a.key == *key)?;
+            area.top.get(row).copied()
+        });
+        // Beside bars that pile up, the label is a line's where there is one.
+        let line = || {
+            let drawn = |m: &MarkEntry| {
+                m.kind != MarkKind::Bar && self.data.keys(m.key).iter().any(|(k, _)| **k == *key)
+            };
+            self.data.marks.with(|all| all.iter().any(drawn))
+        };
+        let bar = || {
+            self.bars.with(|all| {
+                let bar = all.iter().find(|b| *b.item.key == *key)?;
+                bar.spans.get(row).map(|span| span[1])
+            })
+        };
+        let end = area.or_else(|| bar().filter(|v| v.is_finite() && !line()));
+        Some(end.unwrap_or(own))
+    }
+
     fn add_tag(&self, kind: TagKind, width: Memo<Option<f32>>) {
         let (id, tags) = (self.id(), self.tags);
         enter(tags, TagEntry { id, kind, width });
@@ -4119,7 +4147,7 @@ pub fn ChartEndLabel(props: ChartEndLabelProps, _cx: Scope<NoEvent>) -> impl Int
         let mut all: Vec<_> = keys()
             .into_iter()
             .filter_map(|(key, _)| {
-                let y = chart.value_at(newest(&key)?) as f32;
+                let y = chart.value_at(chart.newest_end(&key)?) as f32;
                 // A value off the app's scale: its tag at the edge.
                 Some((key, y, y.clamp(0.0, height as f32)))
             })
