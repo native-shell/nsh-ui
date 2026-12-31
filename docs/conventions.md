@@ -120,7 +120,7 @@ Building them:
 - Styles NSH cannot bind (font weight, underline, cursor) are read once when the component is made; the spec's NSH
   gaps section names them.
 - Shadows come from `foundation`'s `shadow()` as the root's inline style, or from its `box_shadows()` in a `style_with`
-  that sets more (`Button`); the app's `style` is merged after it.
+  that sets more (`Button`, `Toggle`); the app's `style` is merged after it.
 - Line heights come from `foundation`'s `line_height(size)`; components do not set their own.
 - Touch screens: controls take `control-height-touch-*`; one smaller than `touch-target` gets a hit slop, not a larger
   look. A checkbox-like control with a label is hit through its label and gets none. A field's `md` and `lg` text is

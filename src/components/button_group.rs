@@ -30,7 +30,7 @@ use super::button::{
 use crate::{
     foundation::{
         class::Classes,
-        glass::{ControlGlass, GlassRow, RowItem},
+        glass::{self, ControlGlass, GlassRow, ItemFrame},
         icon::{provide_icon_size, provide_text_color},
         shadow,
         size::Size,
@@ -165,14 +165,19 @@ impl Join {
         self.group().is_some_and(|g| g.on_glass())
     }
 
-    /// It, on its group's glass, showing a fill of its own while `filled`,
-    /// and the place its root is to record, unless it has been measured.
-    pub(crate) fn row_item(self, filled: impl Fn() -> bool + 'static) -> Option<RowItem> {
-        let frame = match self {
+    /// The row its group is, where the system draws glass.
+    pub(crate) fn row(self) -> Option<GlassRow> {
+        self.group()?.row
+    }
+
+    /// Its place in that row, where lines part the items: its root records
+    /// it, unless it is [`Self::placed`].
+    pub(crate) fn row_frame(self) -> Option<ItemFrame> {
+        self.row().filter(|_| glass::lines_part_items())?;
+        Some(match self {
             Join::Placed(place) => place.frame,
             _ => signal(None),
-        };
-        Some(self.group()?.row?.item(frame, filled))
+        })
     }
 
     /// Its group runs top to bottom.
@@ -467,11 +472,11 @@ pub fn ButtonGroupText(props: ButtonGroupTextProps, _cx: Scope<NoEvent>) -> impl
             };
             shadow::shadow(t, level)
         });
-    let item = join.row_item(|| false);
+    let line = join.row().zip(join.row_frame());
     join.edged(root, move || t.length(BUTTON_RADIUS), border)
-        .when_some(item, |el, item| {
-            el.on_layout(move |b: &Bounds<Points>| item.record(b))
-                .children(item.line(border))
+        .when_some(line, |el, (row, frame)| {
+            el.on_layout(move |b: &Bounds<Points>| glass::record(frame, b))
+                .child(row.layers(move || vec![row.line(frame, border, || false)]))
         })
         .children_each(props.children, move |child, _| {
             label_or_as_is(child, || {

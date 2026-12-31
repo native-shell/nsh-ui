@@ -75,9 +75,12 @@ A thumb is solid at rest because the system's is: `UISwitch` and `UISlider` turn
 2.25 times as wide as it is tall, around a thumb 1.55 times as wide. The shape holds on every system; the glass needs one
 that draws it.
 
-Not the system's: the sizes. `size` keeps its heights, and turning glass on resizes no control but a `Switch`, whose
-shape is wider (`md` on a touch screen: 54 x 24, not 40 x 22; `lg` is the system's 63 x 28). On macOS a
-system button is 20, 24, 28 or 36 points tall, on iOS 28, 34 or 50.
+Not the system's: the sizes. `size` keeps its heights. Turning glass on makes two shapes wider: a `Switch` (`md` on a
+touch screen: 54 x 24, not 40 x 22; `lg` is the system's 63 x 28) and the thumb of a `Slider` (1.25 times as wide as it
+is tall under a pointer, 1.55 times on a touch screen). On macOS a system button is 20, 24, 28 or 36 points tall, on iOS
+28, 34 or 50.
+
+While `glass` is 0 a row's items mount nothing for it: the capsules and the lines come and go with the token.
 
 ### macOS: a window that is not in use
 

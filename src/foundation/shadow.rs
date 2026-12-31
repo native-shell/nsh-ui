@@ -41,6 +41,9 @@ pub fn shadow(t: Theme, level: u8) -> Style {
 /// for a style that sets them itself (a part's style built in a
 /// `style_with` binding). Read it in a binding.
 pub fn box_shadows(t: Theme, level: u8) -> Vec<BoxShadow> {
+    if level == 0 {
+        return Vec::new();
+    }
     let base = color(t.color(SHADOW));
     layers(level)
         .iter()

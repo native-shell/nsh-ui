@@ -544,7 +544,7 @@ pub(crate) fn draw_with(
     // the glass itself, and their fill, once they have one, as a capsule on
     // it.
     let on_row = move |variant: ButtonVariant| joined && !solid(variant) && join.on_glass();
-    let row_item = join.row_item(move || solid(drawn().0) || (lit.get() && !flat()) || pointed());
+    let (row, row_frame) = (join.row(), join.row_frame());
     // `color` painted, and as the glass's tint: the hover fill lights glass
     // as it does a flat button. Nothing is painted over the material while
     // the system shows the tint.
@@ -800,24 +800,29 @@ pub(crate) fn draw_with(
             .inline_style(move || Style::from(props.label_style.get()))
             .style_when(props.icon_only, |s| s.hidden())
     });
-    root.when_some(row_item, |el, item| {
+    root.when_some(row, |el, row| {
         el.group_named(ROW_ITEM)
-            .when(!join.placed(), |el| {
-                el.on_layout(move |b: &Bounds<Points>| item.record(b))
+            .when_some(row_frame.filter(|_| !join.placed()), |el, frame| {
+                el.on_layout(move |b: &Bounds<Points>| glass::record(frame, b))
             })
-            .children(item.layers(
-                t,
-                radius,
-                edge_width,
-                move || {
-                    let variant = drawn().0;
-                    (on_row(variant) && lit.get() && !flat()).then(|| lit_fill(variant))
-                },
-                move || {
-                    let variant = drawn().0;
-                    (on_row(variant) && !idle()).then(|| hover_fill(t, variant))
-                },
-            ))
+            .child(row.layers(move || {
+                let capsule = row.capsule(
+                    t,
+                    radius,
+                    edge_width,
+                    move || {
+                        let variant = drawn().0;
+                        (on_row(variant) && lit.get() && !flat()).then(|| lit_fill(variant))
+                    },
+                    move || {
+                        let variant = drawn().0;
+                        (on_row(variant) && !idle()).then(|| hover_fill(t, variant))
+                    },
+                );
+                let filled = move || solid(drawn().0) || (lit.get() && !flat()) || pointed();
+                let line = row_frame.map(|frame| row.line(frame, edge_width, filled));
+                std::iter::once(capsule).chain(line).collect()
+            }))
     })
     .child(dynamic(leading))
     .children_each(props.children, move |child, _| {

@@ -17,9 +17,11 @@
 //!   too.
 //! - On iOS and macOS a gray fill is left out: the system's plain glass has
 //!   no tint, and the material draws its own rim and shadow ([`plain`]). A
-//!   fill with a hue tints it. What else a control shows (an off switch's
-//!   track, a slider's rail, an item that is on, a disabled one) takes the
-//!   system's own translucent grays in place of a gray token.
+//!   fill with a hue tints it.
+//! - What else a control shows (an off switch's track, a slider's rail, an
+//!   item that is on, a disabled one) takes the translucent grays of iOS's
+//!   and macOS's controls in place of a gray token. That is so on every
+//!   system: the others have no glass controls to take theirs from.
 //! - A popup's window on macOS, and a surface on Android, draw their own
 //!   hairline and one soft shadow, as the material alone shows no edge
 //!   there. The light line of a dark surface is inside its edge: outside,
@@ -304,13 +306,80 @@ impl GlassRow {
         self.on.get()
     }
 
-    /// The item the caller makes, which shows a fill while `filled`. `frame`
-    /// is its place in the row, which its root records.
-    pub(crate) fn item(
+    /// What an item draws on the row, as layers, so that the item keeps its
+    /// size and its presses: made while the row is glass. A flat one, which
+    /// every row is without the token, mounts none.
+    pub(crate) fn layers(self, layers: impl Fn() -> Vec<AnyElement> + 'static) -> AnyElement {
+        dynamic(move || {
+            if self.on() {
+                untracked(&layers)
+            } else {
+                Vec::new()
+            }
+        })
+    }
+
+    /// The capsule of an item, filled with `on` while it shows a fill by
+    /// itself and with `lit`, fainter, as that is no choice, under the
+    /// pointer or a press. The item has corners of `radius` and an edge of
+    /// `edge`, and is the view group [`ROW_ITEM`].
+    pub(crate) fn capsule(
         self,
-        frame: Signal<Option<Bounds<Points>>>,
+        t: Theme,
+        radius: impl Fn() -> Points + 'static,
+        edge: impl Fn() -> Points + Copy + 'static,
+        on: impl Fn() -> Option<AdaptiveColor> + Copy + 'static,
+        lit: impl Fn() -> Option<AdaptiveColor> + Copy + 'static,
+    ) -> AnyElement {
+        let inset = move || (px(SWITCH_INSET) - edge()).max(px(0.0));
+        let rest = move || on().map(chosen);
+        let pointed = move || {
+            rest()
+                .or_else(|| Some(part_of(chosen(lit()?), 0.5)))
+                .unwrap_or(AdaptiveColor::TRANSPARENT)
+        };
+        let capsule = layer()
+            .top(inset)
+            .bottom(inset)
+            .left(inset)
+            .right(inset)
+            .rounded(move || (radius() - px(SWITCH_INSET)).max(px(0.0)))
+            .bg(move || rest().unwrap_or(AdaptiveColor::TRANSPARENT))
+            .group_hover_named(ROW_ITEM, move |s| s.bg(pointed))
+            .group_active_named(ROW_ITEM, move |s| s.bg(pointed));
+        motion::transition_all(capsule, t).into_element()
+    }
+
+    /// The line before an item at `frame`, which shows a fill of its own
+    /// while `filled`, on the edge of `edge` it shares with the one before.
+    pub(crate) fn line(
+        self,
+        frame: ItemFrame,
+        edge: impl Fn() -> Points + 'static,
         filled: impl Fn() -> bool + 'static,
-    ) -> RowItem {
+    ) -> AnyElement {
+        let item = self.item(frame, filled);
+        layer()
+            .style_with(move |s| {
+                let (at, inset, width) = (px(-edge().0), relative(0.22), px(1.0));
+                let s = if self.vertical.get() {
+                    s.top(at).left(inset).right(inset).h(width)
+                } else {
+                    s.left(at).top(inset).bottom(inset).w(width)
+                };
+                s.bg(if item.parted() {
+                    // The system darkens the glass by a fixed amount (and in
+                    // dark lightens it); these come nearest to it.
+                    light_dark(0x0000003d, 0xffffff4d)
+                } else {
+                    AdaptiveColor::TRANSPARENT
+                })
+            })
+            .into_element()
+    }
+
+    /// The item at `frame`, in the row until the caller goes.
+    fn item(self, frame: ItemFrame, filled: impl Fn() -> bool + 'static) -> RowItem {
         let item = RowItem {
             row: self,
             frame,
@@ -336,14 +405,30 @@ impl GlassRow {
     }
 }
 
-/// The view group an item is to its capsule ([`RowItem::layers`]).
+/// Where an item is in its row, once its root was laid out.
+pub(crate) type ItemFrame = Signal<Option<Bounds<Points>>>;
+
+/// Whether lines part a row's items, for which each keeps its
+/// [`ItemFrame`]: on macOS alone.
+pub(crate) fn lines_part_items() -> bool {
+    os() == Os::MacOs
+}
+
+/// An item's root was laid out at `at` in its row.
+pub(crate) fn record(frame: ItemFrame, at: &Bounds<Points>) {
+    if frame.get_untracked() != Some(*at) {
+        frame.set(Some(*at));
+    }
+}
+
+/// The view group an item is to its capsule ([`GlassRow::capsule`]).
 pub(crate) const ROW_ITEM: &str = "glass-row-item";
 
-/// An item of a [`GlassRow`].
+/// An item of a [`GlassRow`] whose items are parted by lines.
 #[derive(Clone, Copy)]
 pub(crate) struct RowItem {
     row: GlassRow,
-    frame: Signal<Option<Bounds<Points>>>,
+    frame: ItemFrame,
     filled: Memo<bool>,
 }
 
@@ -354,13 +439,6 @@ impl PartialEq for RowItem {
 }
 
 impl RowItem {
-    /// Its root was laid out at `frame` in the row.
-    pub(crate) fn record(self, frame: &Bounds<Points>) {
-        if self.frame.get_untracked() != Some(*frame) {
-            self.frame.set(Some(*frame));
-        }
-    }
-
     /// Where it starts and ends along its row.
     fn span(self) -> Option<(f32, f32)> {
         let frame = self.frame.get()?;
@@ -377,7 +455,7 @@ impl RowItem {
     fn parted(self) -> bool {
         // Two items with an edge share it, so they overlap by its width.
         const TOUCHES: f32 = 1.5;
-        if !self.row.on() || self.filled.get() {
+        if self.filled.get() {
             return false;
         }
         let Some((start, _)) = self.span() else {
@@ -393,66 +471,6 @@ impl RowItem {
                 })
                 .is_some_and(|before| !before.filled.get())
         })
-    }
-
-    /// What it draws, as layers, so that the item keeps its size and its
-    /// presses: its line, and its capsule, filled with `on` while it shows a
-    /// fill by itself and with `lit`, fainter, as that is no choice, under
-    /// the pointer or a press. The item has corners of `radius` and an edge
-    /// of `edge`, and is the view group [`ROW_ITEM`].
-    pub(crate) fn layers(
-        self,
-        t: Theme,
-        radius: impl Fn() -> Points + 'static,
-        edge: impl Fn() -> Points + Copy + 'static,
-        on: impl Fn() -> Option<AdaptiveColor> + Copy + 'static,
-        lit: impl Fn() -> Option<AdaptiveColor> + Copy + 'static,
-    ) -> Vec<AnyElement> {
-        let inset = move || (px(SWITCH_INSET) - edge()).max(px(0.0));
-        let rest = move || on().filter(|_| self.row.on()).map(chosen);
-        let pointed = move || {
-            rest()
-                .or_else(|| {
-                    let fill = lit().filter(|_| self.row.on())?;
-                    Some(part_of(chosen(fill), 0.5))
-                })
-                .unwrap_or(AdaptiveColor::TRANSPARENT)
-        };
-        let capsule = layer()
-            .top(inset)
-            .bottom(inset)
-            .left(inset)
-            .right(inset)
-            .rounded(move || (radius() - px(SWITCH_INSET)).max(px(0.0)))
-            .bg(move || rest().unwrap_or(AdaptiveColor::TRANSPARENT))
-            .group_hover_named(ROW_ITEM, move |s| s.bg(pointed))
-            .group_active_named(ROW_ITEM, move |s| s.bg(pointed));
-        let mut layers = vec![motion::transition_all(capsule, t).into_element()];
-        layers.extend(self.line(edge));
-        layers
-    }
-
-    /// The line before it, on the edge the two items share: macOS's alone.
-    pub(crate) fn line(self, edge: impl Fn() -> Points + 'static) -> Option<AnyElement> {
-        if os() != Os::MacOs {
-            return None;
-        }
-        let line = layer().style_with(move |s| {
-            let (at, inset, width) = (px(-edge().0), relative(0.22), px(1.0));
-            let s = if self.row.vertical.get() {
-                s.top(at).left(inset).right(inset).h(width)
-            } else {
-                s.left(at).top(inset).bottom(inset).w(width)
-            };
-            s.bg(if self.parted() {
-                // The system darkens the glass by a fixed amount (and in
-                // dark lightens it); these come nearest to it.
-                light_dark(0x0000003d, 0xffffff4d)
-            } else {
-                AdaptiveColor::TRANSPARENT
-            })
-        });
-        Some(line.into_element())
     }
 }
 

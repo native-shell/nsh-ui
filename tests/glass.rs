@@ -746,6 +746,14 @@ fn Rows() -> impl IntoElement {
 }
 
 impl Run {
+    /// How many layers `item` holds beside its words.
+    fn layers(&self, item: &str) -> usize {
+        let screen = self.app.screen();
+        let id = screen.id(&format!("id:{item}")).unwrap();
+        let nodes = screen.layout_nodes();
+        nodes.iter().filter(|n| n.parent == id).count() - 1
+    }
+
     /// Whether a line is drawn before `item`.
     fn parted(&self, item: &str) -> bool {
         let looks = self.inside(&format!("id:{item}"));
@@ -807,7 +815,8 @@ fn a_rows_button_lights_as_an_inset_capsule() {
     assert_eq!(item.size.height.0 - capsule.size.height.0, 4.0);
 }
 
-/// An `outline` button in a theme whose glass a press turns off and on.
+/// An `outline` button and a row of two in a theme whose glass a press turns
+/// off and on.
 #[component]
 fn Switched() -> impl IntoElement {
     let on = signal(true);
@@ -827,6 +836,22 @@ fn Switched() -> impl IntoElement {
                         .test_id("outline")
                         .variant(ButtonVariant::Outline)
                         .child("Go"),
+                )
+                .child(button_group().children(["left", "right"].map(|name| {
+                    button()
+                        .test_id(name)
+                        .variant(ButtonVariant::Outline)
+                        .child(name)
+                })))
+                .child(
+                    toggle_group()
+                        .variant(ToggleVariant::Outline)
+                        .default_value(vec!["on".into()])
+                        .children(
+                            ["on", "off", "last"].map(|name| {
+                                toggle_group_item().value(name).test_id(name).child(name)
+                            }),
+                        ),
                 ),
         )
 }
@@ -846,4 +871,27 @@ fn a_button_follows_the_token() {
         assert_eq!(look.borders, expected.borders);
         assert_eq!(shadows(&look), shadows(expected));
     }
+}
+
+/// Without the token a row's items mount nothing for glass: what they draw
+/// on it comes and goes with it.
+#[test]
+fn a_flat_rows_items_hold_no_layers() {
+    let mut app = start::<Switched>(Os::MacOs, 27, ColorScheme::Light);
+    let layers = |app: &Run| ["left", "right", "on", "off"].map(|i| app.layers(i));
+    assert_eq!(layers(&app), [2; 4]);
+    assert!(app.parted("right"));
+    app.app.press("id:switch").unwrap();
+    app.app.run_for(Duration::from_millis(400)).unwrap();
+    assert_eq!(layers(&app), [0; 4]);
+    app.app.press("id:switch").unwrap();
+    app.app.run_for(Duration::from_millis(400)).unwrap();
+    assert_eq!(layers(&app), [2; 4]);
+    assert!(app.parted("right"));
+    assert!(!app.parted("off"), "beside the one that is on");
+    assert!(app.parted("last"));
+
+    // iOS parts nothing.
+    let app = start::<Switched>(Os::Ios, 26, ColorScheme::Light);
+    assert_eq!(layers(&app), [1; 4]);
 }
