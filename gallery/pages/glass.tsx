@@ -108,11 +108,11 @@ export function GlassPage() {
             </Tile>
           </Pair>
           <Pair>
-            <Tile name="Switch" note="press and hold: the thumb is glass while held" over="lagoon">
+            <Tile name="Switch" note="hold one, and its thumb turns to glass" over="lagoon">
               <Switch size="lg" checked={wifi()} onChange={(e) => wifi.set(e.checked)} accessibilityLabel="Wi-Fi" />
               <Switch size="lg" checked={bluetooth()} onChange={(e) => bluetooth.set(e.checked)} accessibilityLabel="Bluetooth" />
             </Tile>
-            <Tile name="Slider" note="drag it: the thumb is glass while dragged" over="dawn">
+            <Tile name="Slider" note="drag it, and its thumb turns to glass" over="dawn">
               <Slider class="w-[220px]" defaultValue={60} accessibilityLabel="Brightness" />
             </Tile>
           </Pair>
