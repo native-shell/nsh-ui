@@ -57,9 +57,7 @@ pub fn GlassOverview() -> impl IntoElement {
         .bg(move || theme().primary.opacity(0.1))
         .p_4()
         .child(view().gap_3().pb_4().children(NOTES.map(|note| {
-            text(note)
-                .text_sm()
-                .text_color(move || theme().foreground)
+            text(note).text_sm().text_color(move || theme().foreground)
         })))
         .child(
             glass()
