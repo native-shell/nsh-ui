@@ -63,6 +63,7 @@ mod empty;
 mod field;
 mod file_upload;
 mod filter_chip;
+mod glass;
 mod home;
 mod hover_card;
 mod icons;
@@ -122,6 +123,7 @@ pages!(
     field,
     file_upload,
     filter_chip,
+    glass,
     hover_card,
     icons,
     input,

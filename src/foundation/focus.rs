@@ -26,3 +26,12 @@ pub fn focus_ring(
         s
     }
 }
+
+/// [`focus_ring`]'s ring of `color`, for a style that is bound as a whole.
+pub(crate) fn drawn_ring(s: StyleRefinement, t: Theme, color: AdaptiveColor) -> StyleRefinement {
+    if pointer() {
+        s.ring(t.length(RING_WIDTH)).ring_color(color)
+    } else {
+        s
+    }
+}

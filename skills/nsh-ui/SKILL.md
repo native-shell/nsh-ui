@@ -88,6 +88,15 @@ most often get wrong:
   repeats what the trigger leads to.
 - **Icon-only controls need `accessibilityLabel`**: `<Button variant="ghost" iconOnly icon="plus" accessibilityLabel="Add" />`;
   so do a `Checkbox` or `Switch` without children, a `Select`, a `RadioGroup`, a `TabsList`.
+- **Liquid Glass**: `"glass": 1` in the theme file's `cssVars.theme` draws buttons, toggles, menus, popovers and the
+  selection bar on the system's glass (iOS 26, macOS 26, Android 13), with their fills as its tint: a black `primary`
+  gives a black glass main button. A gray `secondary`, `outline` or `popover` fill is left out, as the system's own glass
+  has no tint. The thumb of a `Switch` or `Slider` is glass while held.
+  `Glass` is the surface for the app's own floating parts (a composer, a bar over a map): shape it with `class`
+  (`rounded-full`), and put no `bg-…` on it or on a glass button, which hides the material. Set the color with
+  `style={{ glassTintColor }}`, at most 0.8 opaque. Not for a whole window, a pane, cards or settings groups, and no
+  `Glass` inside a `Glass`. Judge it over moving content on a device or with `simctl io … screenshot`: a headless test
+  and `app.screenshot` do not draw it.
 - **`variant` and `size`, not classes**: variants have the usual names (`default`, `secondary`, `outline`, `ghost`,
   `destructive`, `link`; each component has only those it needs); `size` is `xs`, `sm`, `md` (the default) or `lg`
   and sets height, type, icon and padding together. There is no height prop.

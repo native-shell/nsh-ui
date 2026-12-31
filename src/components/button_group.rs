@@ -24,12 +24,13 @@ use nsh_core::{
 };
 
 use super::button::{
-    BUTTON_OUTLINE_BORDER, BUTTON_OUTLINE_SHADOW, BUTTON_RADIUS, content_gap, height_token,
-    padding_token,
+    BUTTON_OUTLINE_BORDER, BUTTON_OUTLINE_SHADOW, BUTTON_RADIUS, ButtonVariant, content_gap,
+    height_token, padding_token, rest_fill,
 };
 use crate::{
     foundation::{
         class::Classes,
+        glass::{self, ControlGlass, GlassRow, ItemFrame},
         icon::{provide_icon_size, provide_text_color},
         shadow,
         size::Size,
@@ -60,9 +61,16 @@ pub(crate) struct InGroup {
     orientation: Prop<Axis>,
     /// The group's size, once laid out.
     size: Signal<Option<Extent<Points>>>,
+    /// The row of glass the items lie on, where the system draws it.
+    row: Option<GlassRow>,
 }
 
 impl InGroup {
+    /// The items lie on one piece of glass. Read it in a binding.
+    pub(crate) fn on_glass(&self) -> bool {
+        self.row.is_some_and(GlassRow::on)
+    }
+
     /// The items run top to bottom.
     pub(crate) fn vertical(&self) -> bool {
         self.orientation.get() == Axis::Vertical
@@ -151,9 +159,35 @@ impl Join {
         self.group().is_some()
     }
 
+    /// It lies on its group's glass, so a quiet item has no fill of its own
+    /// at rest. Read it in a binding.
+    pub(crate) fn on_glass(self) -> bool {
+        self.group().is_some_and(|g| g.on_glass())
+    }
+
+    /// The row its group is, where the system draws glass.
+    pub(crate) fn row(self) -> Option<GlassRow> {
+        self.group()?.row
+    }
+
+    /// Its place in that row, where lines part the items: its root records
+    /// it, unless it is [`Self::placed`].
+    pub(crate) fn row_frame(self) -> Option<ItemFrame> {
+        self.row().filter(|_| glass::lines_part_items())?;
+        Some(match self {
+            Join::Placed(place) => place.frame,
+            _ => signal(None),
+        })
+    }
+
     /// Its group runs top to bottom.
     fn vertical(self) -> bool {
         self.group().is_some_and(|g| g.vertical())
+    }
+
+    /// Its place was measured by what holds it, not by its own root.
+    pub(crate) fn placed(self) -> bool {
+        matches!(self, Join::Placed(_))
     }
 
     /// It is in a group that runs across: a field there takes the room the
@@ -307,13 +341,17 @@ pub struct ButtonGroupProps {
 /// keeps its own Tab stop.
 #[component]
 pub fn ButtonGroup(props: ButtonGroupProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let t = theme();
     let size = signal(None::<Extent<Points>>);
+    // One piece of glass behind the items: a piece each would show a seam.
+    let glass = ControlGlass::here(t);
+    let vertical = move || props.orientation.get() == Axis::Vertical;
     provide_context(Some(InGroup {
         orientation: props.orientation,
         size,
+        row: glass.map(|glass| GlassRow::new(move || glass.on(), vertical)),
     }));
     provide_context(None::<Place>);
-    let vertical = move || props.orientation.get() == Axis::Vertical;
     view()
         .role(AccessibilityRole::Group)
         .flex_row()
@@ -327,6 +365,16 @@ pub fn ButtonGroup(props: ButtonGroupProps, _cx: Scope<NoEvent>) -> impl IntoEle
             if size.get_untracked() != Some(frame.size) {
                 size.set(Some(frame.size));
             }
+        })
+        .when_some(glass, |el, glass| {
+            el.style_with(move |s| {
+                if !glass.on() {
+                    return s;
+                }
+                glass
+                    .style(s, glass.quiet(rest_fill(t, ButtonVariant::Outline)))
+                    .rounded(t.length(BUTTON_RADIUS))
+            })
         })
         .child(props.children)
 }
@@ -396,15 +444,40 @@ pub fn ButtonGroupText(props: ButtonGroupTextProps, _cx: Scope<NoEvent>) -> impl
         .gap(move || content_gap(t, size()))
         .h(move || t.length(height_token(size())))
         .px(move || t.length(padding_token(size())) - border())
-        .border_color(move || t.color(BUTTON_OUTLINE_BORDER))
-        .bg(move || t.color(BUTTON_GROUP_TEXT))
+        // On the group's glass it is words alone, as the system's bars.
+        .border_color(move || {
+            if join.on_glass() {
+                AdaptiveColor::TRANSPARENT
+            } else {
+                t.color(BUTTON_OUTLINE_BORDER)
+            }
+        })
+        .bg(move || {
+            if join.on_glass() {
+                AdaptiveColor::TRANSPARENT
+            } else {
+                t.color(BUTTON_GROUP_TEXT)
+            }
+        })
         .text_color(move || t.color(BUTTON_GROUP_TEXT_FOREGROUND))
         .text_size(font_size)
         .line_height(move || line_height(font_size()))
         .font_weight(medium(t))
         .whitespace_nowrap()
-        .inline_style(move || shadow::shadow(t, shadow::level(t.number(BUTTON_OUTLINE_SHADOW))));
+        .inline_style(move || {
+            let level = if join.on_glass() {
+                0
+            } else {
+                shadow::level(t.number(BUTTON_OUTLINE_SHADOW))
+            };
+            shadow::shadow(t, level)
+        });
+    let line = join.row().zip(join.row_frame());
     join.edged(root, move || t.length(BUTTON_RADIUS), border)
+        .when_some(line, |el, (row, frame)| {
+            el.on_layout(move |b: &Bounds<Points>| glass::record(frame, b))
+                .child(row.layers(move || vec![row.line(frame, border, || false)]))
+        })
         .children_each(props.children, move |child, _| {
             label_or_as_is(child, || {
                 text("")

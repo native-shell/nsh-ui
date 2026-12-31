@@ -60,6 +60,7 @@ import {
   Combobox,
   Command,
   DataTable,
+  Glass,
   type DataTableSort,
   DatePicker,
   DescriptionDetails,
@@ -623,6 +624,13 @@ const previews: Record<string, () => JSX.Element> = {
         </Button>
       </DialogFooter>
     </DialogContent>
+  ),
+  glass: () => (
+    <View class="w-[248px] items-center justify-center rounded-xl bg-primary/20 p-6">
+      <Glass class="rounded-full px-4 py-2">
+        <Text class="text-sm text-popover-foreground">3 new messages</Text>
+      </Glass>
+    </View>
   ),
   "hover-card": () => (
     <View class="items-center gap-2">

@@ -116,6 +116,8 @@ The items are the app's components, styled by their own props.
 
 ## Variants and sizes
 
+With the theme's `glass` 1 the row is one piece of Liquid Glass behind its items ([glass.md](glass.md)).
+
 ### Look
 
 | | |

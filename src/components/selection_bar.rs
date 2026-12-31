@@ -27,6 +27,7 @@ use super::{
 };
 use crate::{
     foundation::{
+        glass::{self, Colors, Dye, Material},
         icon::{IconName, provide_text_color},
         labels::{self, Label},
         popup,
@@ -189,6 +190,9 @@ pub enum SelectionBarEvent {
 pub fn SelectionBar(props: SelectionBarProps, cx: Scope<SelectionBarEvent>) -> impl IntoElement {
     let t = provide_over(Vec::new, move || props.appearance.get());
     provide_text_color();
+    glass::inside_bar();
+    let material = Material::here();
+    let dye = Dye::here();
     let is_open = computed(move || props.open.get().unwrap_or_else(|| props.count.get() > 0));
     // The words of the count, kept while the bar goes (it does not say
     // "0 selected" on its way out).
@@ -528,6 +532,14 @@ pub fn SelectionBar(props: SelectionBarProps, cx: Scope<SelectionBarEvent>) -> i
                     t,
                     shadow::level(t.number(SELECTION_BAR_SHADOW)),
                 ))
+            })
+            // Last: over the fill, edge and shadow above.
+            .style_with(move |s| {
+                let colors = Colors {
+                    fill: t.color(SELECTION_BAR),
+                    text: t.color(SELECTION_BAR_FOREGROUND),
+                };
+                glass::floating_surface(s, t, colors, material, dye)
             })
             .bind_opacity(&fade)
             .bind_translate_y(&slide)
