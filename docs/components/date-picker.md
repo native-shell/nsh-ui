@@ -392,12 +392,6 @@ sheet's presets Button's outline tokens. Its own tokens are what the picker alon
 | `date-picker-segment-focus-foreground` | color | `time-field-segment-focus-foreground` |  |
 | `date-picker-preset-description` | color | `muted-foreground` |  |
 | `date-picker-icon-side` | number | `0` | 0 |
-| `menu-sheet-header-visible` | number | `0` | 0 |
-| `menu-sheet-title-font-size` | length | `sheet-title-font-size` | 16 |
-| `menu-sheet-title-font-weight` | number | `font-weight-semibold` | 600 |
-| `menu-sheet-title-foreground` | color | `sheet-foreground` |  |
-| `menu-sheet-close-button-visible` | number | `0` | 0 |
-| `menu-sheet-grabber-visible` | number | `0` | 0 |
 <!-- /tokens -->
 
 - `date-picker-trigger-hover` follows Select's trigger: two fields that open a list look the same under the pointer.
@@ -406,11 +400,10 @@ sheet's presets Button's outline tokens. Its own tokens are what the picker alon
   functions; the picker's own tokens win over it here.
 - `date-picker-preset-description` is the muted text of descriptions across the library (`popover-description-foreground`,
   a field's description).
-- The `menu-sheet-*` tokens are the header of a list's sheet (The sheet's header), shared by the lists of values:
-  declared here while `DatePicker` is the only list `nsh/base` gives a place for one (`Select`'s and `Combobox`'s NSH
-  gaps), they move to `foundation::menu` with the rest of the `menu-*` tokens, under the same names. The grabber and
-  the "×" take a `SheetContent`'s tokens (`sheet-grabber*`, `sheet-close-*`, `sheet-padding`), so a host that styles
-  its sheets styles these too.
+- The `menu-sheet-*` tokens are the header of a list's sheet (The sheet's header), shared by the lists of values
+  (`Select`, `Combobox`, `DatePicker`): declared with the rest of the `menu-*` tokens
+  ([DropdownMenu](dropdown-menu.md), "Tokens"). The grabber and the "×" take a `SheetContent`'s tokens
+  (`sheet-grabber*`, `sheet-close-*`, `sheet-padding`), so a host that styles its sheets styles these too.
 - No `date-picker-radius`, `-height-*` or `-border`: the field is a field, the popup a popup, the calendar a calendar;
   a different date picker uses `triggerClass`, `contentStyle` or a scope.
 

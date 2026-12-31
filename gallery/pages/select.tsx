@@ -18,6 +18,7 @@ import {
   Select,
   type SelectItem,
   type Size,
+  ThemeScope,
 } from "nsh-ui";
 import samples from "../samples/select";
 import { Demo, Demos, Page, Row, Section } from "../ui/layout";
@@ -262,6 +263,23 @@ export function SelectPage() {
               </DialogFooter>
             </DialogContent>
           </Dialog>
+        </Demo>
+      </Section>
+
+      <Section
+        title="A phone app's sheet"
+        description="A host whose pickers start their sheet with a title and a close button sets the menu-sheet tokens; menu-list-presentation 2 shows the sheet here on any device. The title is sheetTitle, else accessibilityLabel, else the placeholder."
+      >
+        <Demo code={samples.sheet}>
+          <ThemeScope
+            tokens={{
+              "menu-list-presentation": 2,
+              "menu-sheet-header-visible": 1,
+              "menu-sheet-close-button-visible": 1,
+            }}
+          >
+            <Select class="w-full sm:w-48" items={fruits} defaultValue="blueberry" sheetTitle="Choose a fruit" accessibilityLabel="Fruit" />
+          </ThemeScope>
         </Demo>
       </Section>
 

@@ -25,14 +25,14 @@ use nsh_core::{
 use nsh_engine::EngineConfig;
 use nsh_testing::Headless;
 use nsh_ui::{
-    Combobox, ComboboxApi, SelectItem, combobox,
+    Combobox, ComboboxApi, ComboboxEvent, ScopeTokens, SelectItem, combobox,
     components::{
         button::BUTTON_GHOST_HOVER,
         combobox::{COMBOBOX_CHIP, COMBOBOX_EMPTY_FOREGROUND},
     },
     dialog, dialog_content, dialog_title, field, field_label,
     foundation::field::{INPUT_BORDER_FOCUS, INPUT_RADIUS},
-    label,
+    label, theme_scope,
 };
 
 fn frameworks() -> Vec<SelectItem> {
@@ -1667,4 +1667,53 @@ fn from_tsx_either_name_takes_the_trigger_away() {
     assert!(has_trigger(&app, "Left out"));
     assert!(!has_trigger(&app, "New name"));
     assert!(!has_trigger(&app, "Old name"));
+}
+
+/// A combobox whose list's sheet the host gives a title and a "×", writing
+/// down what it reports.
+#[component]
+fn Headed() -> impl IntoElement {
+    let log = signal(Vec::<String>::new());
+    view()
+        .child(
+            theme_scope()
+                .tokens(
+                    ScopeTokens::new()
+                        .set("menu-sheet-header-visible", 1)
+                        .set("menu-sheet-close-button-visible", 1),
+                )
+                .child(
+                    combobox()
+                        .items(frameworks())
+                        .default_open(true)
+                        .sheet_title(Some("Framework".into()))
+                        .on_cancel(move || log.update(|l| l.push("cancel".into())))
+                        .on_open_change(move |e: &ComboboxEvent| {
+                            if let ComboboxEvent::OpenChange(open, reason) = e {
+                                log.update(|l| l.push(format!("open:{open}:{reason:?}")));
+                            }
+                        }),
+                ),
+        )
+        .child(text(move || log.get().join(",")))
+}
+
+/// The sheet's header: its title above the rows and a "×" that closes it
+/// without a choice, `onCancel` first; none in a desktop's popup.
+#[test]
+fn the_sheets_header_shows_the_title_and_its_close_button_closes_it() {
+    let mut app = start::<Headed>(false);
+    app.run_for(Duration::from_millis(600)).unwrap();
+    let title = bounds(&app, "role:header[Framework]");
+    let row = bounds(&app, "role:option[Remix]");
+    assert!(title.origin.y + title.size.height <= row.origin.y);
+    app.press("role:button[Close]").unwrap();
+    app.run_for(Duration::from_millis(600)).unwrap();
+    assert!(app.shows("cancel,open:false:Cancel"));
+    assert!(!app.shows("Remix"));
+
+    let mut app = start::<Headed>(true);
+    app.run_for(Duration::from_millis(600)).unwrap();
+    assert!(app.shows("Remix"));
+    assert!(!app.screen().matches("role:header[Framework]").unwrap());
 }

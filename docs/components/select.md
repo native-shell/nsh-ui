@@ -68,9 +68,13 @@ component cannot read its children's props. So:
 
 ### Implementation
 
-- **Structure**: a `#[component] fn Select` whose root is `nsh_base::select()`, `items`, `open`, `defaultOpen`,
+- **Structure**: a `#[component] fn Select` whose root is `nsh_base::select()`, `items`,
   `placeholder`, `disabled`, `accessibilityLabel`, `placement`, `align` and `cover` passed through; `offset` is
   `popover-offset`, `margin` `popover-margin` (4) from the safe area's edges, as Popover's.
+- **The open state**: `nsh/base` always gets a controlled `open`, the library's own signal when the app gives none
+  (from `defaultOpen`), so the "×" of the sheet's header closes the list as `nsh/base`'s own ways do.
+- **The sheet's header** is `DatePicker`'s (`sheet_header`), in `nsh/base`'s `header` slot, above the search field and
+  the rows, in place while they scroll. Its "×" closes the list without a choice: `onOpenChange` with `"cancel"`.
 - **The value**: the library always passes `nsh/base` a controlled `value`, its own signal when the app gives none
   (from `defaultValue`), so the trigger's text and the rows' checks read it. `onChange` is `nsh/base`'s, forwarded;
   the own signal follows it first.
@@ -152,6 +156,7 @@ those entries' `group`; `onValueChange` is `onChange`.
 | `renderItem` | `render_item` | `(entry: SelectEntry) => element` / `Renderer<SelectEntry>` | — | A row's content in place of its title (an icon and a title, a flag); the library still draws the row and its check. `entry` is what the item is (`value`, `title`, `disabled`, `index`, `group`), never its state |
 | `renderValue` | `render_value` | `(entry: SelectEntry) => element` / `Renderer<SelectEntry>` | — | The trigger's content in place of the chosen item's title: a shorter text, words before it ("Sort: Newest"), an icon or an avatar beside it. Called for the chosen item only (the placeholder stays the library's), with what `renderItem` gets. Screen readers still hear the title. Decided when the select is made |
 | `accessibilityLabel` | `accessibility_label` | `string` | — | What screen readers call it (what the choice is about); set it even beside a `Label` (Input's G1) |
+| `sheetTitle` | `sheet_title` | `string` / `Option<SharedString>` | `accessibilityLabel`, then `placeholder` | The title of the header row of the list's sheet, shown only while the host draws one (`menu-sheet-header-visible`; [DatePicker](date-picker.md), "The sheet's header"), as `DatePicker`'s |
 | `triggerTestID` | `trigger_test_id` | `string` | — | The id UI tests find the trigger by: the `combobox`, which a press opens (`testID`, a host prop, stays on the root). Read when the select is made; none in a terminal, whose trigger `nsh/base` draws (NSH gaps 10) |
 | `searchTestID` | `search_test_id` | `string` | — | The id UI tests find the search field by (`searchable`), `nsh/base`'s |
 | `class` / `style` | `class` / `style` | | | The root, the box the trigger fills: width and layout (`w-[180px]`, `w-full`) |
@@ -578,16 +583,8 @@ same interfaces as `nsh/base`'s), so a TSX app imports them from `nsh-ui`.
     (`foundation::menu::list_presentation`), so a web page on a phone whose lists drop below their trigger (1) gets
     the popup its look is drawn for, and a host can ask for sheets on a desktop (2). Read at each opening
     (`nsh/base` applies a change at the next one).
-15. **No header in the list's sheet.** A phone app's pickers start their sheet with a title row (and often a "×"),
-    which this library draws for `DatePicker` from the `menu-sheet-*` tokens in `nsh/base`'s `header` slot
-    ([DatePicker](date-picker.md), "The sheet's header"). `nsh/base`'s `Select` has no such slot: its list
-    (`listbox.rs`, private) builds the sheet's content itself (the search field, the rows, the empty state), with no
-    place before them, so the library cannot add a header without rebuilding the list. Rebuilding it on this
-    library's `Sheet` was weighed and refused: it would lose `nsh/base`'s listbox (the highlight and its keys,
-    typeahead, the search's filtering, the virtualized rows, the `option` roles and states, the trigger's combobox
-    semantics and its focus back), which conventions.md forbids rewriting. Needs `header` and `footer` slots on
-    `nsh/base`'s `SelectProps` (shown above and below the rows, in the popup and the sheet, as `DatePicker`'s); the
-    library then takes `sheetTitle` and the `menu-sheet-*` tokens as `DatePicker` does, without other API changes.
+15. **The list's sheet follows no swipe**, as `DatePicker`'s without `confirm` (its NSH gaps 18): `nsh/base`'s
+    `Select` takes no `closeOnSwipe`, so the grabber a host asks for (`menu-sheet-grabber-visible`) only shows.
 
 ## Decisions
 

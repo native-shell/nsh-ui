@@ -50,6 +50,8 @@ tokens! {
     EMPTY_MEDIA_SIZE: Length = "empty-media-size" => |t| t.length(SPACING) * 10.0,
     /// The side of icons in the media's square (`variant="icon"`).
     EMPTY_MEDIA_ICON_SIZE: Length = "empty-media-icon-size" => |t| t.length(SPACING) * 6.0,
+    /// The height of an `EmptyImage`; its width follows the image's shape.
+    EMPTY_IMAGE_HEIGHT: Length = "empty-image-height" => |t| t.length(SPACING) * 24.0,
     /// The title's text size: Tailwind's `text-lg`.
     EMPTY_TITLE_FONT_SIZE: Length = "empty-title-font-size" => |t| t.length(TEXT_LG),
     /// The title's weight. Read when the title is made.
@@ -201,6 +203,70 @@ pub fn EmptyMedia(props: EmptyMediaProps, _cx: Scope<NoEvent>) -> impl IntoEleme
             Some(classes.build())
         })
         .children_each(props.children, |child, _| string_in_text(child))
+}
+
+/// The props of [`EmptyImage`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct EmptyImageProps {
+    /// The illustration: a URL or an `asset:/` URI.
+    pub src: Prop<SharedString>,
+    /// Shown when `src` does not load; when it does not either, nothing is
+    /// shown.
+    pub fallback_src: Prop<Option<SharedString>>,
+}
+
+/// An empty state's illustration, in an `EmptyMedia`: `empty-image-height`
+/// tall, as wide as its shape makes it. Its room is held while it loads, so
+/// the title under it does not move, and given up when nothing loads.
+#[component]
+pub fn EmptyImage(props: EmptyImageProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let t = theme();
+    let height = move || t.length(EMPTY_IMAGE_HEIGHT);
+    // The sources that did not load, by name: another `src` (another
+    // appearance's) is tried afresh.
+    let failed = signal(Vec::<SharedString>::new());
+    let shown = computed(move || {
+        [Some(props.src.get()), props.fallback_src.get()]
+            .into_iter()
+            .flatten()
+            .find(|src| failed.with(|f| !f.contains(src)))
+    });
+    let fail = move |src: &SharedString| {
+        if failed.with_untracked(|f| !f.contains(src)) {
+            failed.update(|f| f.push(src.clone()));
+        }
+    };
+    // Its shape, asked for before it is shown: an image is decoded at the
+    // size its view has as it loads, which its shape gives.
+    let shape = signal(None::<(SharedString, f32)>);
+    effect(move || {
+        let Some(src) = shown.get() else { return };
+        let size = image_size(src.to_string());
+        drop(spawn(async move {
+            match size.await {
+                Ok(size) if size.height.0 > 0 => {
+                    let ratio = size.width.0 as f32 / size.height.0 as f32;
+                    shape.set(Some((src, ratio)));
+                }
+                _ => fail(&src),
+            }
+        }));
+    });
+    dynamic(move || {
+        let src = shown.get()?;
+        let ratio = shape.with(|s| s.as_ref().filter(|(of, _)| *of == src).map(|(_, r)| *r));
+        Some(match ratio {
+            Some(ratio) => {
+                let of = src.clone();
+                image(src)
+                    .h(height)
+                    .w(move || height() * ratio)
+                    .on_error(move |_: &str| fail(&of))
+                    .into_element()
+            }
+            None => view().h(height).into_element(),
+        })
+    })
 }
 
 /// The props of [`EmptyTitle`].

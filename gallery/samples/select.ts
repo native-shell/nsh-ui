@@ -1061,6 +1061,69 @@ pub fn SelectDialog() -> impl IntoElement {
 }`,
   },
 
+  sheet: {
+    tsx: `import { Select, type SelectItem, ThemeScope } from "nsh-ui";
+
+const fruits: SelectItem[] = [
+  { value: "apple", title: "Apple" },
+  { value: "banana", title: "Banana" },
+  { value: "blueberry", title: "Blueberry" },
+  { value: "grapes", title: "Grapes", disabled: true },
+  { value: "pineapple", title: "Pineapple" },
+];
+
+export function SelectSheet() {
+  return (
+    <ThemeScope
+      tokens={{
+        "menu-list-presentation": 2,
+        "menu-sheet-header-visible": 1,
+        "menu-sheet-close-button-visible": 1,
+      }}
+    >
+      <Select
+        class="w-full sm:w-48"
+        items={fruits}
+        defaultValue="blueberry"
+        sheetTitle="Choose a fruit"
+        accessibilityLabel="Fruit"
+      />
+    </ThemeScope>
+  );
+}`,
+    rust: `use nsh_core::prelude::*;
+use nsh_ui::{ScopeTokens, SelectItem, select, theme_scope};
+
+fn fruits() -> Vec<SelectItem> {
+    vec![
+        SelectItem::new("apple", "Apple"),
+        SelectItem::new("banana", "Banana"),
+        SelectItem::new("blueberry", "Blueberry"),
+        SelectItem::new("grapes", "Grapes").disabled(true),
+        SelectItem::new("pineapple", "Pineapple"),
+    ]
+}
+
+#[component]
+pub fn SelectSheet() -> impl IntoElement {
+    theme_scope()
+        .tokens(
+            ScopeTokens::new()
+                .set("menu-list-presentation", 2)
+                .set("menu-sheet-header-visible", 1)
+                .set("menu-sheet-close-button-visible", 1),
+        )
+        .child(
+            select()
+                .w_48()
+                .items(fruits())
+                .default_value("blueberry")
+                .sheet_title("Choose a fruit")
+                .accessibility_label("Fruit"),
+        )
+}`,
+  },
+
   filters: {
     tsx: `import { signal, Text, View } from "nsh";
 import { Select, type SelectItem } from "nsh-ui";

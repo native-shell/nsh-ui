@@ -12,10 +12,7 @@ use super::ScopeTokens;
 use crate::{
     components::{
         accordion::{ACCORDION_TRIGGER_HOVER_UNDERLINE, AccordionTriggerIconSide},
-        date_picker::{
-            DatePickerIconSide, MENU_SHEET_CLOSE_BUTTON_VISIBLE, MENU_SHEET_GRABBER_VISIBLE,
-            MENU_SHEET_HEADER_VISIBLE,
-        },
+        date_picker::DatePickerIconSide,
         dialog::{
             DIALOG_CLOSE_BUTTON_VISIBLE, DIALOG_CLOSE_TOOLTIP_VISIBLE, DialogFooterLayout,
             DialogFooterOrder, DialogHeaderAlign, DialogPresentation,
@@ -36,6 +33,7 @@ use crate::{
         icon::IconLibrary,
         menu::{
             ListPresentation, MENU_GROUP_SEPARATOR_VISIBLE, MENU_ITEM_ICON_VISIBLE,
+            MENU_SHEET_CLOSE_BUTTON_VISIBLE, MENU_SHEET_GRABBER_VISIBLE, MENU_SHEET_HEADER_VISIBLE,
             MENU_SHORTCUT_VISIBLE, MenuItemCheckSide, MenuItemIconSide, MenuPresentation,
         },
     },
@@ -410,19 +408,19 @@ host_conventions! {
         /// a header row, its title and (as `menu-sheet-close-button-visible`
         /// says) a "×" (default `false`).
         menu_sheet_header_visible = false => MENU_SHEET_HEADER_VISIBLE,
-            read by ["DatePicker"],
+            read by ["Select", "Combobox", "DatePicker"],
             off "No header row in a list's sheet",
             on "A header row at the top of a list's sheet: its title, and the \"×\" if shown";
         /// `menu-sheet-close-button-visible`: whether a list's sheet's header
         /// shows a "×" (default `false`); needs `menu-sheet-header-visible`.
         menu_sheet_close_button_visible = false => MENU_SHEET_CLOSE_BUTTON_VISIBLE,
-            read by ["DatePicker"],
+            read by ["Select", "Combobox", "DatePicker"],
             off "No \"×\" in a list's sheet's header",
             on "A \"×\" at the end of a list's sheet's header, closing it without a choice";
         /// `menu-sheet-grabber-visible`: whether a list's sheet shows a
         /// grabber at its top (default `false`).
         menu_sheet_grabber_visible = false => MENU_SHEET_GRABBER_VISIBLE,
-            read by ["DatePicker"],
+            read by ["Select", "Combobox", "DatePicker"],
             off "No grabber on a list's sheet",
             on "A grabber at the top of a list's sheet";
         /// `tabs-list-fill`: whether a segmented tab list fills its parent,
