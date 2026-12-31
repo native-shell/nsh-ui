@@ -360,6 +360,7 @@ export const hostTokens: HostToken[] = [
   { name: "menu-shortcut-visible", values: ["Off", "On"] },
   { name: "link-cursor", values: ["Arrow", "Hand"] },
   { name: "link-hover-underline", values: ["Off", "On"] },
+  { name: "button-link-padding-visible", values: ["Off", "On"] },
   { name: "accordion-trigger-hover-underline", values: ["Off", "On"] },
   { name: "dialog-close-button-visible", values: ["Off", "On"] },
   { name: "dialog-close-tooltip-visible", values: ["Off", "On"] },

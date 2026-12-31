@@ -102,6 +102,7 @@
       "button-with-icon-padding-x-reduction-md": "calc(var(--spacing))",
       "button-with-icon-padding-x-reduction-lg": "calc(var(--spacing) * 2)",
       "button-outline-shadow": "1",
+      "button-link-padding-visible": "1",
       "button-font-weight": "calc(var(--font-weight-medium))",
       "button-selected-border-width": "0px",
       "button-selected-font-weight": "calc(var(--button-font-weight))",

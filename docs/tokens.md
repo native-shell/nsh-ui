@@ -185,6 +185,7 @@ it shows (`link-hover-underline`, `accordion-trigger-hover-underline`); a choice
 | `menu-shortcut-visible` | 1 | No keyboard shortcut at a row's end | A row's keyboard shortcut at its end | `DropdownMenu`, `ContextMenu`, `Command` |
 | `link-cursor` | 1 | The arrow over a link | The pointing hand over a link | `Button`, `BreadcrumbLink` |
 | `link-hover-underline` | 1 | No underline on a link under the pointer | A link underlines under the pointer | `Button` |
+| `button-link-padding-visible` | 1 | No horizontal padding in a `link` button: its content lines up with what is around it | A `link` button's horizontal padding, as the other variants' | `Button` |
 | `accordion-trigger-hover-underline` | 1 | No underline on an accordion's title under the pointer | An accordion's title underlines under the pointer | `AccordionTrigger` |
 | `dialog-close-button-visible` | 1 | No "×", whatever `closeButton` says | The "×" at the top right | `DialogContent` |
 | `sheet-close-button-visible` | 1 | No "×", whatever `closeButton` says | The "×" at the top right | `SheetContent` |
@@ -192,9 +193,9 @@ it shows (`link-hover-underline`, `accordion-trigger-hover-underline`); a choice
 | `sheet-close-tooltip-visible` | 0 | No tooltip on the "×" | "Close" in a tooltip over the "×" under the pointer | `SheetContent`, `DatePicker` |
 | `table-row-stripe-visible` | 0 | No row filled; lines divide the rows | Every other body row filled with `table-row-stripe` | `TableRow`, `DataTable` |
 | `input-clear-button-visible` | 0 | No clear button (when `cleanable` is left out) | A button at the field's end that clears its text, while it holds some | `Input` |
-| `menu-sheet-header-visible` | 0 | No header row in a list's sheet | A header row at the top of a list's sheet: its title, and the "×" if shown | `Select`, `Combobox`, `DatePicker` |
-| `menu-sheet-close-button-visible` | 0 | No "×" in a list's sheet's header | A "×" at the end of a list's sheet's header, closing it without a choice | `Select`, `Combobox`, `DatePicker` |
-| `menu-sheet-grabber-visible` | 0 | No grabber on a list's sheet | A grabber at the top of a list's sheet | `Select`, `Combobox`, `DatePicker` |
+| `menu-sheet-header-visible` | 0 | No header row in a list's sheet | A header row at the top of a list's sheet: its title, and the "×" if shown | `DropdownMenu`, `Select`, `Combobox`, `DatePicker` |
+| `menu-sheet-close-button-visible` | 0 | No "×" in a list's sheet's header | A "×" at the end of a list's sheet's header, closing it without a choice | `DropdownMenu`, `Select`, `Combobox`, `DatePicker` |
+| `menu-sheet-grabber-visible` | 0 | No grabber on a list's sheet | A grabber at the top of a list's sheet | `DropdownMenu`, `Select`, `Combobox`, `DatePicker` |
 | `tabs-list-fill` | 0 | A segmented list is as wide as its tabs | A segmented list is as wide as its parent, its tabs sharing the width equally | `TabsList` |
 | `sheet-safe-area-overlap` | 0 | A bottom sheet's bottom padding comes after the bottom safe area | A bottom sheet's bottom padding and the bottom safe area overlap: the larger is the room under its buttons | `SheetFooter`, `DialogContent`, `AlertDialogContent` |
 

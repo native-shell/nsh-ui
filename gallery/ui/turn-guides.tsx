@@ -144,19 +144,25 @@ function Guide(props: { step: GuideStep; along: "x" | "y"; box: Record<string, n
   );
 }
 
+/** The sheet's border, in points: outside its padding, and the same in every preset. */
+const BORDER = 1;
+
 const outLeft = (side: number) => Math.min(OUT.left, side - 60);
 
-/** The sheet's padding, on its four sides: after the sheet, in a view that has its box. */
+/**
+ * The sheet's padding, on its four sides: after the sheet, in a view that has its box. The outer lines go over the
+ * sheet's border, so that they are on its edge: inside it, the border would show past them.
+ */
 export function PaddingGuides(props: { step: GuideStep; side: number; from: number; now: number }) {
   const amounts = () => ({ step: props.step, from: props.from, now: props.now });
-  const across = () => ({ left: -outLeft(props.side), right: -OUT.right, height: props.now });
-  const down = () => ({ top: -OUT.top, bottom: -OUT.bottom, width: props.now });
+  const across = () => ({ left: -outLeft(props.side), right: -OUT.right, height: props.now + BORDER });
+  const down = () => ({ top: -OUT.top, bottom: -OUT.bottom, width: props.now + BORDER });
   return (
     <>
-      <Guide {...amounts()} along="y" box={{ ...down(), left: 1 }} delay={0} />
-      <Guide {...amounts()} along="y" box={{ ...down(), right: 1 }} delay={50} />
-      <Guide {...amounts()} along="x" box={{ ...across(), top: 1 }} delay={0} />
-      <Guide {...amounts()} along="x" box={{ ...across(), bottom: 1 }} delay={100} />
+      <Guide {...amounts()} along="y" box={{ ...down(), left: 0 }} delay={0} />
+      <Guide {...amounts()} along="y" box={{ ...down(), right: 0 }} delay={50} />
+      <Guide {...amounts()} along="x" box={{ ...across(), top: 0 }} delay={0} />
+      <Guide {...amounts()} along="x" box={{ ...across(), bottom: 0 }} delay={100} />
     </>
   );
 }
@@ -169,7 +175,7 @@ export function GapGuide(props: { step: GuideStep; side: number; from: number; n
       from={props.from}
       now={props.now}
       along="x"
-      box={{ left: -outLeft(props.side) - 1, right: -OUT.right - 1, top: -props.now, height: props.now }}
+      box={{ left: -outLeft(props.side) - BORDER, right: -OUT.right - BORDER, top: -props.now, height: props.now }}
       delay={50}
     />
   );

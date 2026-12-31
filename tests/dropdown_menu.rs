@@ -2974,3 +2974,117 @@ fn a_checkable_rows_check_takes_the_check_colors() {
     });
     assert!(lit, "the focused row's check takes the focus color");
 }
+
+/// A menu under a phone app's sheet tokens, titled or not, writing down what
+/// it asks for.
+fn menu_titled(title: Option<&'static str>) -> impl IntoElement {
+    let log = signal(Vec::<String>::new());
+    view()
+        .items_start()
+        .child(
+            theme_scope()
+                .tokens(
+                    ScopeTokens::new()
+                        .set("menu-sheet-header-visible", 1)
+                        .set("menu-sheet-close-button-visible", 1)
+                        .set("menu-sheet-grabber-visible", 1),
+                )
+                .child(
+                    dropdown_menu()
+                        .trigger(button().child("Open"))
+                        .sheet_title(title.map(SharedString::from))
+                        .on_open_change(move |e: &DropdownMenuEvent| {
+                            if let DropdownMenuEvent::OpenChange(open, reason) = e {
+                                log.update(|l| l.push(format!("open:{open}:{reason:?}")));
+                            }
+                        })
+                        .child(dropdown_menu_item().child("Rename")),
+                ),
+        )
+        .child(text(move || log.get().join(",")))
+}
+
+#[component]
+fn Titled() -> impl IntoElement {
+    menu_titled(Some("Project"))
+}
+
+#[component]
+fn Untitled() -> impl IntoElement {
+    menu_titled(None)
+}
+
+/// The header is only for a titled menu's sheet: a popup, and the sheet of a
+/// menu without `sheetTitle`, are as they were whatever the host's tokens.
+#[test]
+fn a_header_is_only_on_a_titled_menus_sheet() {
+    let mut popup = start::<Titled>(true);
+    let mut untitled = start::<Untitled>(false);
+    for app in [&mut popup, &mut untitled] {
+        open(app);
+        assert!(app.shows("Rename"));
+        assert!(!app.screen().matches("role:header").unwrap());
+        assert!(!app.screen().matches("role:button[Close]").unwrap());
+    }
+}
+
+#[component]
+fn TitledPlain() -> impl IntoElement {
+    dropdown_menu()
+        .trigger(button().child("Open"))
+        .sheet_title("Project")
+        .child(dropdown_menu_item().child("Rename"))
+}
+
+#[component]
+fn Plain() -> impl IntoElement {
+    dropdown_menu()
+        .trigger(button().child("Open"))
+        .child(dropdown_menu_item().child("Rename"))
+}
+
+/// Where the host draws no header, a title moves nothing.
+#[test]
+fn a_title_moves_nothing_without_the_hosts_header() {
+    let mut titled = start::<TitledPlain>(false);
+    let mut plain = start::<Plain>(false);
+    let [a, b] = [&mut titled, &mut plain].map(|app| {
+        open(app);
+        app.run_for(Duration::from_millis(400)).unwrap();
+        common::bounds(app, "role:menuitem[Rename]")
+    });
+    assert_eq!(a, b);
+    assert!(!titled.screen().matches("role:header").unwrap());
+}
+
+/// On a phone the title is at the sheet's top, `sheet-padding` from its
+/// edges as in the library's other sheets, and the "×" closes the menu
+/// without a choice.
+#[test]
+fn a_titled_menus_sheet_shows_its_header() {
+    let mut app = start::<Titled>(false);
+    open(&mut app);
+    app.run_for(Duration::from_millis(400)).unwrap();
+    let sheet = popup_of_item(&app, "role:menuitem[Rename]");
+    let panel = common::bounds(&app, &format!("view:{sheet}"));
+    let title = common::bounds(&app, "role:header[Project]");
+    let close = common::bounds(&app, "role:button[Close]");
+    let row = common::bounds(&app, "role:menuitem[Rename]");
+    assert_eq!(title.origin.x - panel.origin.x, px(16.0), "sheet-padding");
+    // The top edge, the grabber's band (16) and 8 under it.
+    let top = title.origin.y - panel.origin.y;
+    assert!((top.0 - 24.0).abs() <= 1.0, "{top:?}");
+    assert_eq!(
+        row.origin.y - (title.origin.y + title.size.height),
+        px(8.0),
+        "menu-sheet-padding"
+    );
+    assert_eq!(
+        panel.origin.x + panel.size.width - (close.origin.x + close.size.width),
+        px(16.0)
+    );
+    app.press("role:button[Close]").unwrap();
+    app.run_for(Duration::from_millis(600)).unwrap();
+    assert!(app.shows("open:true:TriggerPress,open:false:Cancel"));
+    assert!(!app.shows("Rename"));
+}
