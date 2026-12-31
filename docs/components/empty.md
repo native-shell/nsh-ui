@@ -35,6 +35,7 @@ composes `view`s and `text`s.
 Empty                     a column, centered, filling its parent's free room
 ├─ EmptyHeader            a column, centered, at most `empty-max-width` wide
 │  ├─ EmptyMedia          optional: `variant="icon"` an icon in a tinted square; `default` its content as is
+│  │  └─ EmptyImage       optional: an illustration, `empty-image-height` tall
 │  ├─ EmptyTitle
 │  └─ EmptyDescription
 └─ EmptyContent           optional: buttons, a search field, a link; a column, centered
@@ -61,6 +62,10 @@ No behavior: not focusable, no presses; the controls in `EmptyContent` work as u
   `size` of their own (`AlertDialogMedia`'s way). With `default` its content is placed as it is (an `Image`, an
   `AvatarGroup`, an icon at its own size), centered. Its margin, and with `icon` its side, corners, fill and text
   color, are generated classes: the app's `class` goes over them (`class="size-12 rounded-full bg-primary/10"`).
+- **`EmptyImage`** asks for its image's size before showing it, as an image is decoded at the size its view has as it
+  loads, then draws it `empty-image-height` tall and as wide as its shape makes it. Until then a blank as tall holds
+  its room, so the title does not move. A source that does not load gives way to `fallbackSrc`; when that does not
+  load either, nothing is drawn and no room is held. A new `src` is tried afresh.
 - **`EmptyTitle` and `EmptyDescription` are a `text` each**; their children are its content (a string child's text
   takes their styles).
 - **`EmptyContent`** is a column as wide as the header may be (`w-full max-w-sm`), its children `empty-content-gap`
@@ -76,6 +81,7 @@ No behavior: not focusable, no presses; the controls in `EmptyContent` work as u
 | `Empty` | `<Empty>` | `empty()` | `children`, `class`, `style` | The root: a centered column filling its parent's free room |
 | `EmptyHeader` | `<EmptyHeader>` | `empty_header()` | Same | The media, the title and the description |
 | `EmptyMedia` | `<EmptyMedia>` | `empty_media()` | The prop below, `children`, `class`, `style` | An icon in a tinted square, or an image or avatars as they are; decorative |
+| `EmptyImage` | `<EmptyImage>` | `empty_image()` | The props below, `class`, `style` | An illustration for `EmptyMedia`: one height, its width by its shape |
 | `EmptyTitle` | `<EmptyTitle>` | `empty_title()` | `children`, `class`, `style` | The title, a heading; string children are wrapped in a text |
 | `EmptyDescription` | `<EmptyDescription>` | `empty_description()` | Same | The description; string children are wrapped in a text |
 | `EmptyContent` | `<EmptyContent>` | `empty_content()` | Same | What to do: buttons, a search field, a link |
@@ -87,6 +93,14 @@ No behavior: not focusable, no presses; the controls in `EmptyContent` work as u
 | `variant` | `variant` | `"default"` \| `"icon"` (`EmptyMediaVariant`) | `"default"` | How the media is drawn: `default` its content as it is; `icon` an icon in a tinted square (Variants) |
 | `children` | `.child(..)` | string, elements | | An `Icon`, an `Image`, an `AvatarGroup` |
 | `class` / `style` | `class` / `style` | | | The media's box (the square with `icon`) |
+
+### `EmptyImage`'s props
+
+| TSX | Rust | Type | Default | Description |
+|---|---|---|---|---|
+| `src` | `src` | `string` / `SharedString` | — | The illustration: a URL or an `asset:/` URI |
+| `fallbackSrc` | `fallback_src` | `string` / `Option<SharedString>` | — | Shown when `src` does not load; when it does not either, nothing is shown |
+| `class` / `style` | `class` / `style` | | | The illustration |
 
 No events, no controlled values, no ref. Every part is optional; the order is the children's order.
 
@@ -172,6 +186,7 @@ Values are those of `nsh/base`'s default theme.
 | `empty-max-width` | length | `384` | 384 |
 | `empty-media-size` | length | `spacing × 10` | 40 |
 | `empty-media-icon-size` | length | `spacing × 6` | 24 |
+| `empty-image-height` | length | `spacing × 24` | 96 |
 | `empty-title-font-size` | length | `text-lg` | 18 |
 | `empty-title-font-weight` | number | `font-weight-medium` | 500 |
 | `empty-description-font-size` | length | `text-sm` | 14 |
@@ -268,3 +283,10 @@ empty()
    in a column as tall as its content share its height in equal parts and the taller one is cut below its content
    (NSH gaps 3); from its content's size (`auto`) each keeps at least its content. Two side by side in a row share
    the free width by their content rather than equally.
+7. **An illustration is a part, `EmptyImage`, with a token for its height.** An app can place an `Image` in the media
+   as it is, and still can; but then each app writes a height of its own, asks for the image's size to draw it
+   undistorted, holds its room while it loads and covers its failure, on every empty screen. One token gives an app's
+   illustrations one height, which a theme sets as it sets the icon square's (`empty-media-size`). The width is not a
+   token: illustrations differ in shape, and one of the two sides has to follow it. `fallbackSrc` is a second source,
+   not a slot as `Avatar`'s `fallback`: what stands in for an illustration is another one, drawn the same way. Which
+   illustration to show (by appearance, by brand) is the app's, in `src`.

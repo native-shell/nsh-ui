@@ -4,6 +4,7 @@ samples! {
     overview: EmptyOverview,
     icon: EmptyIcon,
     avatars: EmptyAvatars,
+    illustration: EmptyIllustration,
     noResults: EmptyNoResults,
     firstRun: EmptyFirstRun,
     missingPermission: EmptyMissingPermission,
@@ -126,6 +127,28 @@ mod avatars {
                         .child("Invite members"),
                 ),
             )
+    }
+}
+
+mod illustration {
+    use nsh_core::prelude::*;
+    use nsh_ui::{
+        empty, empty_description, empty_header, empty_image, empty_media,
+        empty_title,
+    };
+
+    #[component]
+    pub fn EmptyIllustration() -> impl IntoElement {
+        empty().child(
+            empty_header()
+                .child(empty_media().child(empty_image().src(
+                    "https://avatars.githubusercontent.com/u/348233833?s=192",
+                )))
+                .child(empty_title().child("No apps yet"))
+                .child(
+                    empty_description().child("The apps you build show up here."),
+                ),
+        )
     }
 }
 

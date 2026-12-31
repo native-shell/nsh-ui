@@ -16,7 +16,8 @@ use nsh_ui::{
     components::empty::{
         EMPTY_BORDER, EMPTY_DESCRIPTION_FOREGROUND, EMPTY_MEDIA, EMPTY_MEDIA_FOREGROUND,
     },
-    empty, empty_content, empty_description, empty_header, empty_media, empty_title, icon,
+    empty, empty_content, empty_description, empty_header, empty_image, empty_media, empty_title,
+    icon,
     theme::semantic::FOREGROUND,
     theme_scope,
 };
@@ -460,4 +461,64 @@ fn the_title_takes_its_weight_token() {
     // As before the token: `font-weight-medium`.
     assert_eq!(weight("Plain title"), 500);
     assert_eq!(weight("Bold title"), 600);
+}
+
+/// An illustration of a height of its own over a title.
+#[component]
+fn Illustrated() -> impl IntoElement {
+    theme_scope()
+        .tokens(ScopeTokens::new().set("empty-image-height", 60))
+        .child(
+            empty().child(
+                empty_header()
+                    .child(
+                        empty_media().test_id("media").child(
+                            empty_image()
+                                .src("https://example.com/a.png")
+                                .fallback_src(Some("https://example.com/b.png".into())),
+                        ),
+                    )
+                    .child(empty_title().child("Nothing here")),
+            ),
+        )
+}
+
+/// The room of an illustration is held at `empty-image-height` until it is
+/// known whether one loads, and given up once neither source does (a
+/// headless engine loads no images).
+#[test]
+fn an_illustration_holds_its_room_until_nothing_loads() {
+    let asked = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let mut app = Headless::start(EngineConfig {
+        viewport: Viewport::new(px(800.0), px(600.0)),
+        clock: nsh_engine::Clock::manual(std::time::SystemTime::now()),
+        ..EngineConfig::new(nsh_testing::windowed_root::<Illustrated>())
+    })
+    .unwrap();
+    let seen = asked.clone();
+    let heights = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let tall = heights.clone();
+    app.observe(move |_, batch| {
+        for item in &batch.items {
+            if let nsh_core::MountItem::Frame { frame, .. } = item {
+                tall.lock().unwrap().push(frame.size.height.0);
+            }
+            if let nsh_core::MountItem::Command {
+                command: nsh_core::Command::ImageInfo { uri, .. },
+                ..
+            } = item
+            {
+                seen.lock().unwrap().push(uri.to_string());
+            }
+        }
+    });
+    app.first_render().unwrap();
+    app.run_for(std::time::Duration::from_millis(100)).unwrap();
+    assert_eq!(
+        *asked.lock().unwrap(),
+        ["https://example.com/a.png", "https://example.com/b.png"],
+        "`src`, then `fallbackSrc`"
+    );
+    assert!(heights.lock().unwrap().contains(&60.0), "its room is held");
+    assert!(!app.screen().matches("id:media").unwrap(), "no room left");
 }
