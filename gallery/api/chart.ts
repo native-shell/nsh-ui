@@ -490,7 +490,7 @@ export default [
         "description": "The line: `stroke-*`"
       },
       {
-        "name": "`thumbClass` / `thumbStyle`",
+        "name": "`tagClass` / `tagStyle`",
         "type": "",
         "default": "—",
         "description": "The tag, which is the handle of a draggable line"
