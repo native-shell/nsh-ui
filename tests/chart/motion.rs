@@ -168,7 +168,7 @@ fn turn(app: &mut Headless, state: Shared, to: impl FnOnce(&mut State)) {
 /// What there is of the chart in the box `id`, as it is drawn now: each view's
 /// place with the transforms on it, how much of it shows, its text and its
 /// drawing.
-struct Shown {
+pub(super) struct Shown {
     at: [f32; 2],
     size: [f32; 2],
     alpha: f32,
@@ -177,7 +177,7 @@ struct Shown {
     drawing: Option<Arc<Drawing>>,
 }
 
-fn shown(app: &Headless, seen: &Arc<Mutex<Seen>>, id: &str) -> Vec<Shown> {
+pub(super) fn shown(app: &Headless, seen: &Arc<Mutex<Seen>>, id: &str) -> Vec<Shown> {
     let seen = seen.lock().unwrap();
     let mut from: HashMap<NodeId, ([f32; 2], f32)> = HashMap::new();
     let mut origin = [0.0; 2];
@@ -236,7 +236,8 @@ fn tenths(text: &str) -> String {
     let mut number = String::new();
     for c in text.chars().chain(['\n']) {
         let goes_on = !number.is_empty() && matches!(c, '.' | 'e');
-        if c.is_ascii_digit() || (c == '-' && number.is_empty()) || goes_on {
+        let sign = c == '-' && (number.is_empty() || number.ends_with('e'));
+        if c.is_ascii_digit() || sign || goes_on {
             number.push(c);
             continue;
         }
@@ -251,7 +252,7 @@ fn tenths(text: &str) -> String {
 }
 
 /// All that shows, the same for the same picture.
-fn picture(app: &Headless, seen: &Arc<Mutex<Seen>>, id: &str) -> Vec<String> {
+pub(super) fn picture(app: &Headless, seen: &Arc<Mutex<Seen>>, id: &str) -> Vec<String> {
     let mut all: Vec<_> = shown(app, seen, id)
         .into_iter()
         .filter(|s| s.alpha > 0.0 && (s.text.is_some() || s.drawing.is_some()))
@@ -278,7 +279,7 @@ fn picture(app: &Headless, seen: &Arc<Mutex<Seen>>, id: &str) -> Vec<String> {
 }
 
 /// Both charts of the page show the same.
-fn same(app: &Headless, seen: &Arc<Mutex<Seen>>, what: &str) {
+pub(super) fn same(app: &Headless, seen: &Arc<Mutex<Seen>>, what: &str) {
     let (a, b) = (picture(app, seen, "Moves"), picture(app, seen, "Still"));
     let less = |a: &[String], b: &[String]| -> Vec<String> {
         a.iter().filter(|x| !b.contains(x)).cloned().collect()
@@ -332,14 +333,22 @@ fn text_at(all: &[Shown], words: &str) -> Option<([f32; 2], f32)> {
     Some(([x + s.size[0] / 2.0, y + s.size[1] / 2.0], s.alpha))
 }
 
-fn wait(app: &mut Headless, ms: u64) {
+pub(super) fn wait(app: &mut Headless, ms: u64) {
     app.run_for(Duration::from_millis(ms)).unwrap();
 }
 
 /// A frame of the app; the animator's graph goes along.
-fn moment(app: &mut Headless, seen: &Arc<Mutex<Seen>>, id: &str) -> Vec<Shown> {
+pub(super) fn moment(app: &mut Headless, seen: &Arc<Mutex<Seen>>, id: &str) -> Vec<Shown> {
     frame(app, seen);
     shown(app, seen, id)
+}
+
+/// Whether there is a mark in any drawing.
+pub(super) fn draws(all: &[Shown]) -> bool {
+    use CanvasOp::{Fill, FillRect, Path};
+    let mark = |op: &CanvasOp| matches!(op, Fill(..) | FillRect(_) | Path(_));
+    let mut drawings = all.iter().filter_map(|s| s.drawing.as_ref());
+    drawings.any(|d| d.ops.iter().any(mark))
 }
 
 page_of!(EndsPage, ENDS);
@@ -400,10 +409,10 @@ fn every_change_ends_in_the_picture_of_a_chart_that_does_not_move() {
 }
 
 /// Numbers that look like any, the same in every run.
-struct Dice(u64);
+pub(super) struct Dice(pub(super) u64);
 
 impl Dice {
-    fn roll(&mut self, sides: u64) -> u64 {
+    pub(super) fn roll(&mut self, sides: u64) -> u64 {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
@@ -491,19 +500,7 @@ fn changes_in_changes<C: Component<Props = ()>>(state: Shared, seed: u64) {
         let ends = round % 4 == 3;
         for _ in 0..dice.roll(12) + 1 {
             let all = moment(&mut app, &seen, "Moves");
-            let any = all.iter().any(|s| {
-                let d = s.drawing.as_ref();
-                d.is_some_and(|d| {
-                    let draws = |op: &CanvasOp| {
-                        matches!(
-                            op,
-                            CanvasOp::Fill(..) | CanvasOp::FillRect(_) | CanvasOp::Path(_)
-                        )
-                    };
-                    d.ops.iter().filter(|op| draws(op)).count() > 0
-                })
-            });
-            assert!(any, "round {round}: nothing is drawn");
+            assert!(draws(&all), "round {round}: nothing is drawn");
         }
         if ends {
             wait(&mut app, 3_500);
@@ -669,7 +666,7 @@ fn a_name_stays_under_its_bar() {
 page_of!(QuietPage, QUIET);
 
 /// The frames of the app in the next second.
-fn busy(app: &mut Headless, seen: &Arc<Mutex<Seen>>) -> usize {
+pub(super) fn busy(app: &mut Headless, seen: &Arc<Mutex<Seen>>) -> usize {
     let before = seen.lock().unwrap().batches.len();
     wait(app, 1_000);
     seen.lock().unwrap().batches.len() - before

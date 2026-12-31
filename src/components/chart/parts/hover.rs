@@ -227,14 +227,14 @@ impl Hover {
     pub(super) fn new(
         t: Theme,
         picked: Signal<Option<Picked>>,
-        row_now: impl Fn(Picked) -> Option<usize> + Copy + 'static,
+        row_now: impl Fn(&Picked) -> Option<usize> + Copy + 'static,
         wanted: Memo<bool>,
         [along, across]: [Shown; 2],
         value: impl Fn(usize) -> Option<f64> + Copy + 'static,
     ) -> Self {
         let shown = signal(None::<Picked>);
         let this = Self {
-            row: computed(move || shown.get().and_then(row_now)),
+            row: computed(move || row_now(&shown.get()?)),
             along,
             across,
             at: animated_value(0.0),
@@ -259,11 +259,11 @@ impl Hover {
         let going = stored(false);
         effect(move || {
             let on = picked.get().filter(|_| wanted.get());
-            let on = on.and_then(|p| Some((p, row_now(p)?)));
+            let on = on.and_then(|p| Some((row_now(&p)?, p)));
             untracked(|| {
                 let ms = motion::duration(t);
                 let was = shown.get();
-                let Some((row, to)) = on.and_then(|(p, row)| Some((p, place(row)?))) else {
+                let Some((row, to)) = on.and_then(|(row, p)| Some((p, place(row)?))) else {
                     if was.is_none() || going.replace(true) {
                         return;
                     }

@@ -63,7 +63,7 @@ scales, zooming.
 |---|---|---|
 | `onHoverChange` | `{ index: number \| null }` | The pointer, a finger, the keys or a screen reader came to another row, its index in `data`; `null` when they leave |
 
-*Planned*, for "Drilldown":
+For "Drilldown":
 
 | TSX | Rust | Type | Default | Description |
 |---|---|---|---|---|
@@ -73,7 +73,7 @@ scales, zooming.
 
 | Event | Payload | When |
 |---|---|---|
-| `onDrilldownPathChange` | `{ path: string[], reason: ChartDrilldownReason }` | The user opened a row or went back. `reason`: `"press"` (a pointer, a finger, a screen reader's action), `"key"` (Return) or `"cancel"` (Escape, Android's Back, a screen reader's action for back) |
+| `onDrilldownPathChange` | `{ drilldownPath: string[], reason: ChartDrilldownReason }` | The user opened a row or went back. `reason`: `"press"` (a pointer, a finger, a screen reader's action), `"key"` (Return) or `"cancel"` (Escape, Android's Back, a screen reader's action for back) |
 
 With a row open, `onHoverChange`'s index is one of the rows shown, not of `data`; `drilldownPath` says which they are.
 

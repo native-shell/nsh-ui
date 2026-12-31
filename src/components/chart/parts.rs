@@ -35,10 +35,15 @@ use nsh_core::{
     time::{Instant, now},
 };
 
+mod drill;
 mod hover;
 mod morph;
 
-use self::morph::{At, Notch};
+pub use self::drill::{ChartDrilldown, ChartDrilldownReason};
+use self::{
+    drill::{Act, Around, Asked, By, Drill, Inside, Keys, Named, User, keep_names},
+    morph::{At, Notch},
+};
 
 use super::{
     CHART_AXIS_FOREGROUND, CHART_AXIS_GAP, CHART_BAR_GAP, CHART_BAR_RADIUS, CHART_DOT_SIZE,
@@ -757,6 +762,8 @@ fn join(a: Option<[f64; 2]>, b: Option<[f64; 2]>) -> Option<[f64; 2]> {
 /// where that needs no JS.
 #[derive(Clone, Copy)]
 struct Names {
+    /// The field that tells the rows apart; none, their names do.
+    key: Prop<Option<ChartRowKey>>,
     x: Prop<RowText>,
     rows: Memo<Rows>,
     kind: Memo<NameKind>,
@@ -775,13 +782,22 @@ enum NameKind {
     Texts,
 }
 
+/// What a JS function said the rows' names are.
+#[derive(Debug, Clone, PartialEq)]
+struct Answer {
+    run: u64,
+    rows: Rows,
+    texts: Rc<[SharedString]>,
+}
+
 impl Names {
-    /// `answered`: a JS function's texts, and the run they are of; `run`, the last
-    /// one asked.
+    /// `answered`: a JS function's texts, and the run and the rows they are of;
+    /// `run`, the last one asked.
     fn new(
+        key: Prop<Option<ChartRowKey>>,
         x: Prop<RowText>,
         rows: Memo<Rows>,
-        answered: Signal<(u64, Rc<[SharedString]>)>,
+        answered: Signal<Answer>,
         run: Signal<u64>,
     ) -> Self {
         let kind = computed(move || match x.get() {
@@ -793,7 +809,7 @@ impl Names {
             }),
         });
         let texts = computed(move || match (kind.get(), x.get()) {
-            (NameKind::Texts, RowText::Js(_)) => answered.get().1,
+            (NameKind::Texts, RowText::Js(_)) => answered.get().texts,
             (NameKind::Texts, x) => {
                 let texts = x.texts_now(&rows.get()).unwrap_or_default();
                 texts.iter().cloned().collect()
@@ -801,55 +817,37 @@ impl Names {
             _ => Rc::from([]),
         });
         Self {
+            key,
             x,
             rows,
             kind,
             texts,
             waits: computed(move || {
-                matches!(x.get(), RowText::Js(_)) && answered.with(|(of, _)| *of != run.get())
+                // By the rows too: other ones are there before their run is.
+                let old = |a: &Answer| a.run != run.get() || rows.with(|r| *r != a.rows);
+                matches!(x.get(), RowText::Js(_)) && answered.with(old)
             }),
         }
     }
 
-    /// Each row's id: what tells it from the others when the rows change, by its
-    /// field `key`, else by its name. The same twice are told apart by their
-    /// order.
-    fn ids(&self, key: Prop<Option<ChartRowKey>>) -> Rc<[u64]> {
-        let id = |of: &dyn Fn(&mut DefaultHasher)| {
-            let mut hasher = DefaultHasher::new();
-            of(&mut hasher);
-            hasher.finish()
-        };
-        let texts = |all: &[SharedString], len: usize| -> Vec<u64> {
-            let text = |i| all.get(i).map_or("", |t: &SharedString| &**t);
-            (0..len).map(|i| id(&|h| text(i).hash(h))).collect()
-        };
-        let key = key.get().map(|ChartRowKey(field)| RowText::Key(field));
-        let of = key.clone().unwrap_or_else(|| self.x.get());
-        let mut ids = self.rows.with(|rows| match (&of, key) {
-            (RowText::Key(field), key) => match rows.column(field) {
-                // Numbers tell the rows apart as they are, without a text for each.
-                Some(numbers) if !numbers.iter().any(|n| n.is_nan()) => numbers
-                    .iter()
-                    .map(|n| id(&|h| (n + 0.0).to_bits().hash(h)))
-                    .collect(),
-                _ => match key.and_then(|key| key.texts_now(rows)) {
-                    Some(all) => texts(&all, rows.len()),
-                    None => self.texts.with(|all| texts(all, rows.len())),
-                },
-            },
-            (RowText::Rust(f), _) => (0..rows.len()).map(|i| id(&|h| f(i).hash(h))).collect(),
-            (RowText::Js(_), _) => self.texts.with(|all| texts(all, rows.len())),
-        });
-        let mut seen = HashMap::with_capacity(ids.len());
-        for one in &mut ids {
-            let count = seen.entry(*one).or_insert(0_u32);
-            *count += 1;
-            if *count > 1 {
-                *one = id(&|h| (*one, *count).hash(h));
-            }
+    fn keys<R>(&self, f: impl FnOnce(&Keys, usize) -> R) -> R {
+        let (key, x) = (self.key.get(), self.x.get());
+        let said = || Some(self.texts.get());
+        self.rows
+            .with(|rows| f(&Keys::of(key, x, rows, said), rows.len()))
+    }
+
+    /// Each row's id, inside row `around`.
+    fn ids(&self, around: Option<u64>) -> Rc<[u64]> {
+        self.keys(|keys, len| keys.ids(len, around))
+    }
+
+    /// The key of row `i`; none while the app's function has not answered.
+    fn key(&self, i: usize) -> Option<SharedString> {
+        if self.waits.get() {
+            return None;
         }
-        ids.into()
+        self.keys(|keys, len| keys.text(i).filter(|_| i < len))
     }
 
     /// The name of row `i`; none where there is no such row, or while the
@@ -953,13 +951,19 @@ struct ReferenceEntry {
 struct ChartContext {
     t: Theme,
     animated: Prop<bool>,
-    row_key: Prop<Option<ChartRowKey>>,
     vertical: Memo<bool>,
+    /// The levels, of which the last one's rows are shown.
+    drill: Drill,
+    /// The row the user is on, and what is inside it.
+    hovered: Memo<Option<usize>>,
+    inside: Memo<Inside>,
     data: Data,
     series: Prop<Vec<ChartSeries>>,
     rows: Memo<Rows>,
     /// The rows' texts along their axis.
     names: Names,
+    /// Each row's id.
+    ids: Memo<Rc<[u64]>>,
     /// The rows' numbers on a `linear` scale.
     positions: Memo<Rc<[f64]>>,
     /// The areas that pile up.
@@ -1464,6 +1468,16 @@ pub struct ChartProps {
     /// The field that says which row is which when the data, the order or the
     /// marks change (default: the row's text by `x`).
     pub row_key: Prop<Option<ChartRowKey>>,
+    /// The rows inside the row at a path of keys, with the fields of `data`:
+    /// such a row opens when it is pressed. `null` while they are not loaded,
+    /// `[]` where the row does not open. Not while `live`.
+    pub drilldown: Prop<Option<ChartDrilldown>>,
+    /// The keys of the open rows, the outermost first; none shows `data`
+    /// (controlled).
+    pub drilldown_path: Prop<Option<Vec<SharedString>>>,
+    /// The rows open at first, while `drilldownPath` is left out.
+    #[prop(default)]
+    pub default_drilldown_path: Prop<Vec<SharedString>>,
     /// Whether the marks move to a change (default true); without it, and with
     /// reduced motion, each change is there at once.
     #[prop(default = true)]
@@ -1488,10 +1502,13 @@ pub struct ChartProps {
 #[derive(Debug, Clone, PartialEq, Event)]
 #[non_exhaustive]
 pub enum ChartEvent {
-    /// The user moved to another row, its index in `data`, or to none
-    /// (`null`).
+    /// The user moved to another row, its index in the rows shown (`data`, or
+    /// the open row's), or to none (`null`).
     #[args(index)]
     HoverChange(Option<u32>),
+    /// The user opened a row or went back: the keys of the rows open then.
+    #[args(drilldown_path, reason)]
+    DrilldownPathChange(Vec<SharedString>, ChartDrilldownReason),
 }
 
 /// Where the rows are on a `linear` scale: at the numbers of the field `x`
@@ -1582,15 +1599,17 @@ fn follow_stream(props: &ChartProps, held: Signal<Option<Rows>>, live: Signal<Op
 
 /// A row the user came to: its index then, and in a stream its x, as the index
 /// changes when the oldest rows leave.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 struct Picked {
     row: usize,
     x: Option<f64>,
+    /// The rows open then.
+    open: Rc<[Around]>,
 }
 
 impl Picked {
     /// Its index now; none once it is past the view's edge.
-    fn now(self, positions: Memo<Rc<[f64]>>, live: Signal<Option<Live>>) -> Option<usize> {
+    fn now(&self, positions: Memo<Rc<[f64]>>, live: Signal<Option<Live>>) -> Option<usize> {
         let (Some(x), Some(oldest)) = (self.x, live.with(|l| l.map(|l| l.domain[0]))) else {
             return Some(self.row);
         };
@@ -1616,9 +1635,27 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
     let held = signal(None::<Rows>);
     follow_stream(&props, held, live);
 
-    let rows = computed(move || held.get().unwrap_or_else(|| props.data.get()));
+    let top = computed(move || held.get().unwrap_or_else(|| props.data.get()));
+    let named = signal(Named::default());
+    let drill = Drill::new(
+        Asked {
+            drilldown: props.drilldown,
+            path: props.drilldown_path,
+            row_key: props.row_key,
+            x: props.x,
+        },
+        props.default_drilldown_path.get_untracked(),
+        top,
+        move || props.live.get() || live.with(Option::is_some),
+        named,
+    );
+    let rows = computed(move || drill.rows());
     // A JS function's names, of the last run that answered.
-    let answered = signal((0_u64, Rc::<[SharedString]>::from([])));
+    let answered = signal(Answer {
+        run: 0,
+        rows: Rows::default(),
+        texts: Rc::from([]),
+    });
     let run = signal(0_u64);
     effect(move || {
         let (x, rows) = (props.x.get(), rows.get());
@@ -1628,12 +1665,18 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
             spawn(async move {
                 let texts = x.texts(&rows).await;
                 if untracked(|| run.try_get()) == Some(this) {
-                    answered.set((this, texts.iter().cloned().collect()));
+                    let texts: Rc<[SharedString]> = texts.iter().cloned().collect();
+                    if drill.on.get_untracked() {
+                        // A path is led through this level by them.
+                        keep_names(named, x, rows.clone(), texts.clone());
+                    }
+                    let run = this;
+                    answered.set(Answer { run, rows, texts });
                 }
             });
         }
     });
-    let names = Names::new(props.x, rows, answered, run);
+    let names = Names::new(props.row_key, props.x, rows, answered, run);
     let data = Data {
         series: props.series,
         rows,
@@ -1952,8 +1995,31 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
     });
 
     let picked = signal(None::<Picked>);
-    let row_now = move |p: Picked| p.now(positions, live);
-    let hovered = computed(move || picked.get().and_then(row_now));
+    let user = User {
+        interactive: props.interactive,
+        focused: signal(false),
+        over: stored(None),
+        by: stored(By::Mouse),
+    };
+    // The row nearest to `at` in the plot.
+    let row_under = move |at: Point<Points>| {
+        let along = f64::from(if vertical.get() { at.y.0 } else { at.x.0 });
+        let (place, length) = (row_place.get(), lengths.get()[0]);
+        let off = |i: usize| {
+            let value = value_of_row(place, positions, i)?;
+            Some((i, (place.at(value, length) - along).abs()))
+        };
+        let all = (0..rows.with(Rows::len)).filter_map(off);
+        all.min_by(|a, b| a.1.total_cmp(&b.1)).map(|(i, _)| i)
+    };
+    let row_now = move |p: &Picked| match drill.on.get() {
+        true => {
+            let len = rows.with(Rows::len);
+            user.row((p.row, &p.open), drill, len, names, row_under)
+        }
+        false => p.now(positions, live),
+    };
+    let hovered = computed(move || row_now(&picked.get()?));
     let tooltips = signal(0_u32);
     let dots = signal(Vec::<hover::DotEntry>::new());
     let own_cross = move || {
@@ -1983,10 +2049,68 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
             value_of_row(row_place.get(), positions, i)
         })
     };
+    // The row the user is on is `index` now, of whichever rows are shown.
+    let land = move |index: Option<usize>| {
+        picked.set(index.map(|row| Picked {
+            row,
+            x: untracked(|| {
+                live.with(Option::is_some)
+                    .then(|| positions.with(|xs| xs.get(row).copied()))?
+            }),
+            open: drill.open.get_untracked(),
+        }));
+        // A held chart's rows are not the app's any more: its row there.
+        let index = match (index, untracked(|| held.get())) {
+            (Some(i), Some(held)) => {
+                let x = props.x.get_untracked();
+                let at = numbers_of(&x, &held).get(i).copied();
+                let now = props.data.with_untracked(|rows| numbers_of(&x, rows));
+                now.iter().position(|v| Some(*v) == at)
+            }
+            (index, _) => index,
+        };
+        cx.emit(ChartEvent::HoverChange(index.map(|i| i as u32)));
+    };
+    let to_row = move |index: Option<usize>| {
+        if hovered.get_untracked() != index {
+            land(index);
+        }
+    };
+    // With other rows under it, the pointer is on another one.
+    effect(move || {
+        let (row, open) = (hovered.get(), drill.open.get());
+        untracked(|| {
+            let Some(p) = picked.get().filter(|_| drill.on.get()) else {
+                return;
+            };
+            if Some(p.row) != row || !drill::same(&p.open, &open) {
+                land(row);
+            } else if p.open != open {
+                picked.set(Some(Picked { open, ..p }));
+            }
+        });
+    });
+    let change = move |path: Vec<SharedString>, reason: ChartDrilldownReason| {
+        cx.emit(ChartEvent::DrilldownPathChange(path, reason));
+    };
+    let inside = drill.follow(
+        move || names.key(hovered.get()?),
+        change,
+        move |row| {
+            // A finger rests on no row: the one it asked for shows until its
+            // rows come.
+            if user.by.get() == By::Finger {
+                to_row(Some(row));
+            }
+        },
+    );
     let ctx = ChartContext {
         t,
         animated: props.animated,
-        row_key: props.row_key,
+        drill,
+        hovered,
+        inside,
+        ids: computed(move || names.ids(drill.around())),
         notches: signal(Vec::new()),
         vertical,
         data,
@@ -2089,10 +2213,22 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
         s.top(top).right(right).bottom(bottom).left(left)
     };
 
-    // The app's JS `format` answers in the next JS turn: the chart shows then,
-    // rather than move when the room its texts need is known.
+    // The app's JS `drilldown` answers in the next JS turn, and its `x` for the
+    // rows that brings in the one after: the chart shows then, with the rows
+    // that are open at first.
+    let once = stored(false);
+    let led = computed(move || {
+        let named = || drill.open.with(|open| open.is_empty()) || !names.waits.get();
+        if !drill.waits.get() && named() {
+            once.replace(true);
+        }
+        once.get()
+    });
+    // So does its `format`: the chart shows then too, rather than move when the
+    // room its texts need is known.
     let seen = move || {
-        let known = axes.with(|all| all.iter().all(|a| a.ready.get()))
+        let known = led.get()
+            && axes.with(|all| all.iter().all(|a| a.ready.get()))
             && tags.with(|all| all.iter().all(|t| t.width.with(Option::is_some)));
         if known { 1.0 } else { 0.0 }
     };
@@ -2117,29 +2253,8 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
         };
         over(look, props.cross_line_style.get())
     };
-    let to_row = move |index: Option<usize>| {
-        if hovered.get_untracked() == index {
-            return;
-        }
-        picked.set(index.map(|row| Picked {
-            row,
-            x: untracked(|| {
-                live.with(Option::is_some)
-                    .then(|| positions.with(|xs| xs.get(row).copied()))?
-            }),
-        }));
-        // A held chart's rows are not the app's any more: its row there.
-        let index = match (index, untracked(|| held.get())) {
-            (Some(i), Some(held)) => {
-                let x = props.x.get_untracked();
-                let at = numbers_of(&x, &held).get(i).copied();
-                let now = props.data.with_untracked(|rows| numbers_of(&x, rows));
-                now.iter().position(|v| Some(*v) == at)
-            }
-            (index, _) => index,
-        };
-        cx.emit(ChartEvent::HoverChange(index.map(|i| i as u32)));
-    };
+    let name = props.accessibility_label;
+    let act = drill::hands(ctx, user, name, change, land);
     let base_row = stored(None::<usize>);
     // A finger on the chart, and whether the plot follows it.
     let finger = stored(None::<hover::Hand>);
@@ -2162,7 +2277,18 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
             all.min_by(|a, b| (xs[*a] - x).abs().total_cmp(&(xs[*b] - x).abs()))
         })
     };
+    let plot_ref = element_ref();
+    let act = move |what: Act| {
+        // The tooltip goes beside the row, not where the mouse was.
+        if matches!(what, Act::Step(_)) {
+            hand_at(None);
+        }
+        act(what);
+    };
+    drill::keys(ctx, user, act);
+    let traced = stored(false);
     let plot = base::plot()
+        .element_ref(&plot_ref)
         .data(move || rows.get())
         .x(move || {
             matches!(row_scale.get(), ChartScale::Linear { .. }).then(|| match props.x.get() {
@@ -2186,7 +2312,7 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
         })
         .motion(motion)
         .interactive(props.interactive)
-        .accessibility_label(props.accessibility_label)
+        .accessibility_label(move || drill::label(ctx, name))
         .accessibility_value(move || {
             let i = hovered.get()?;
             Some(PlotAccessibilityValue {
@@ -2194,8 +2320,29 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
                 ..PlotAccessibilityValue::default()
             })
         })
+        .accessibility_actions(move || drill::actions(ctx, user))
+        .on_accessibility_action(move |name: &str| {
+            if let Some(what) = drill::action(ctx, user, name) {
+                act(what);
+            }
+        })
         .on_hover_change(move |index: &Option<u32>| {
             let index = index.map(|i| i as usize);
+            // The row `nsh/base` holds may be of another level by now, so with a
+            // `drilldown` the chart finds the mouse's and the keys' row itself.
+            // A finger starts anew each time.
+            if drill.on.get_untracked() {
+                let on = index.is_some() && finger.with(|f| f.is_some());
+                if on {
+                    scrubs.replace(true);
+                    user.by.replace(By::Finger);
+                    hand_at(finger.get());
+                }
+                if traced.replace(on) || on {
+                    to_row(index);
+                }
+                return;
+            }
             // From the keys or a screen reader, which have no place, or from the
             // finger. One that leaves keeps the tooltip where it is while it
             // fades.
@@ -2216,6 +2363,8 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
             to_row(index);
         })
         .on_mouse_move(move |e: &MouseEvent| {
+            user.over.replace(Some(e.position));
+            user.by.replace(By::Mouse);
             // A drag holds the row, and the tooltip with it.
             if e.pressed_button.is_some() || !props.interactive.get_untracked() {
                 return;
@@ -2233,10 +2382,13 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
             // In a stream the row `nsh/base` holds may be another one by now.
             if live.with_untracked(Option::is_some) {
                 to_row(untracked(|| nearest(e.position)));
+            } else if drill.on.get_untracked() {
+                to_row(untracked(|| row_under(e.position)));
             }
         })
         .on_mouse_leave(move |_: &MouseEvent| {
-            if live.with_untracked(Option::is_some) {
+            user.over.replace(None);
+            if live.with_untracked(Option::is_some) || drill.on.get_untracked() {
                 to_row(None);
             }
         })
@@ -2248,6 +2400,7 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
         .absolute()
         .style_with(move |s| frame(s).opacity(seen()))
         .child(hover::cross(ctx, true, props.cross_line_class, cross))
+        .child(drill::press(ctx, user, act, row_under, plot_ref))
         .child(props.children)
         .child(hover::cross(ctx, false, props.cross_line_class, cross))
         .child(hover::dots(ctx));
@@ -2275,6 +2428,11 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
             hand_at(on);
         }
     };
+    let plot = user.focus(plot, move || {
+        if drill.on.get_untracked() {
+            to_row(None);
+        }
+    });
     view()
         .element_ref(&root)
         .relative()
@@ -2421,7 +2579,8 @@ fn extent(values: impl IntoIterator<Item = f64>) -> Option<[f64; 2]> {
         })
 }
 
-/// What a screen reader hears of row `i`: its name and each series' value.
+/// What a screen reader hears of row `i`, which the user is on: its name, each
+/// series' value, and whether it opens.
 fn row_words(ctx: ChartContext, i: usize) -> SharedString {
     let mut words = ctx.names.get(i).unwrap_or_default().to_string();
     ctx.series.with(|all| {
@@ -2435,6 +2594,9 @@ fn row_words(ctx: ChartContext, i: usize) -> SharedString {
             }
         }
     });
+    if ctx.inside.with(Inside::opens) {
+        words.push_str(&format!(", {}", labels::text(Label::ChartCanOpen)));
+    }
     words.into()
 }
 
@@ -4296,9 +4458,28 @@ pub fn ChartBrush(props: ChartBrushProps, cx: Scope<ChartBrushEvent>) -> impl In
     let t = chart.t;
     let last = move || chart.rows.with(Rows::len).saturating_sub(1) as u32;
     let moved = Moved::new(props.value, props.default_value);
+    // A range of its own is one of the rows it was set on: those of another
+    // level it covers all. Its first one is of the first level there is.
+    let level = computed(move || {
+        let open = chart.drill.open.get();
+        open.iter().map(|r| r.id).collect::<Vec<_>>()
+    });
+    let set_on = signal(None::<Vec<u64>>);
+    let began = stored(None::<Vec<u64>>);
+    let first = computed(move || {
+        let now = level.get();
+        if began.with(|b| b.is_none()) && !chart.drill.waits.get() {
+            began.replace(Some(now));
+        }
+        began.get()
+    });
     let shown = computed(move || {
         let last = last();
-        let ChartBrushValue { start, end } = moved.get().unwrap_or(ChartBrushValue::new(0, last));
+        let on = first.get();
+        let on = set_on.get().or(on);
+        let here = props.value.get().is_some() || on.is_none_or(|on| level.with(|now| *now == on));
+        let range = moved.get().filter(|_| here);
+        let ChartBrushValue { start, end } = range.unwrap_or(ChartBrushValue::new(0, last));
         ChartBrushValue::new(start.min(last), end.min(last))
     });
     let x = move |row: u32| px(row_at(chart, row as usize).unwrap_or_default() as f32);
@@ -4359,6 +4540,7 @@ pub fn ChartBrush(props: ChartBrushProps, cx: Scope<ChartBrushEvent>) -> impl In
     });
     let change = move |to: ChartBrushValue| {
         if shown.get_untracked() != to {
+            set_on.set(Some(level.get_untracked()));
             moved.change(to);
             cx.emit(ChartBrushEvent::Change(to));
         }
@@ -4615,27 +4797,29 @@ pub fn ChartBrush(props: ChartBrushProps, cx: Scope<ChartBrushEvent>) -> impl In
     // The stretch itself, which `nsh/base`'s slider does not move (NSH gaps):
     // inside the plot, so the pointer over it still hovers the rows.
     let from = stored(None::<ChartBrushValue>);
-    let claim = move || {
-        if is_desktop() {
-            TouchClaim::on_start()
-        } else {
-            // Across only: down, the scroll view around it takes the finger.
-            TouchClaim::on_pan(PanActivation::horizontal(px(10.0), px(10.0)))
-        }
+    let claim = move |opens: bool| match (is_desktop(), opens) {
+        (true, false) => TouchClaim::on_start(),
+        // A press that does not move opens the row under it.
+        (true, true) => TouchClaim::on_pan(PanActivation::default().active_offset_x(px(3.0))),
+        // Across only: down, the scroll view around it takes the finger.
+        (false, _) => TouchClaim::on_pan(PanActivation::horizontal(px(10.0), px(10.0))),
     };
-    let stretch = move || {
-        view()
+    let stretch = move |opens: bool| {
+        let stretch = view()
             .label("Range stretch")
             .accessibility_elements_hidden(true)
             .absolute()
             .top(px(0.0))
             .bottom(px(0.0))
-            .cursor(Cursor::Grab)
             .style_with(move |s| {
                 let ChartBrushValue { start, end } = shown.get();
-                s.left(edge(start, 0)).w(edge(end, 1) - edge(start, 0))
+                let s = s.left(edge(start, 0)).w(edge(end, 1) - edge(start, 0));
+                s.cursor(match opens && chart.inside.with(drill::Inside::opens) {
+                    true => Cursor::Pointer,
+                    false => Cursor::Grab,
+                })
             })
-            .claim_touches(claim())
+            .claim_touches(claim(opens))
             .keep_touches(true)
             .on_responder_grant(move |_: &ResponderEvent| {
                 from.replace(Some(shown.get_untracked()));
@@ -4662,9 +4846,21 @@ pub fn ChartBrush(props: ChartBrushProps, cx: Scope<ChartBrushEvent>) -> impl In
                 if from.replace(None).is_some() {
                     end();
                 }
-            })
+            });
+        if !opens {
+            return any(stretch);
+        }
+        any(stretch.focusable(false).on_press(move |e: &PressEvent| {
+            let Point { x, y } = e.position;
+            let left = edge(shown.get_untracked().start, 0);
+            chart.drill.pressed(point(left + x, y));
+        }))
     };
-    layer().child(when(move || fits.get(), stretch))
+    let opens = chart.drill.on;
+    layer().child(when(
+        move || fits.get(),
+        move || dynamic(move || stretch(opens.get())),
+    ))
 }
 
 /// The props of [`ChartReferenceLine`].

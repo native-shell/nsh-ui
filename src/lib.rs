@@ -30,14 +30,15 @@ pub use crate::components::chart::{
     Chart, ChartArea, ChartAreaElement, ChartAreaProps, ChartAreaVariant, ChartAxis,
     ChartAxisElement, ChartAxisProps, ChartBar, ChartBarElement, ChartBarProps, ChartBarVariant,
     ChartBrush, ChartBrushElement, ChartBrushEvent, ChartBrushProps, ChartBrushValue, ChartCurve,
-    ChartElement, ChartEndLabel, ChartEndLabelElement, ChartEndLabelProps, ChartEvent, ChartFormat,
-    ChartGrid, ChartGridElement, ChartGridProps, ChartLegend, ChartLegendElement,
-    ChartLegendPlacement, ChartLegendProps, ChartLine, ChartLineElement, ChartLineProps,
-    ChartLineVariant, ChartProps, ChartReferenceLine, ChartReferenceLineElement,
-    ChartReferenceLineEvent, ChartReferenceLineProps, ChartRowKey, ChartScale, ChartSeries,
-    ChartTickFormat, ChartTooltip, ChartTooltipElement, ChartTooltipPlacement, ChartTooltipProps,
-    chart, chart_area, chart_axis, chart_bar, chart_brush, chart_end_label, chart_grid,
-    chart_legend, chart_line, chart_reference_line, chart_tooltip,
+    ChartDrilldown, ChartDrilldownReason, ChartElement, ChartEndLabel, ChartEndLabelElement,
+    ChartEndLabelProps, ChartEvent, ChartFormat, ChartGrid, ChartGridElement, ChartGridProps,
+    ChartLegend, ChartLegendElement, ChartLegendPlacement, ChartLegendProps, ChartLine,
+    ChartLineElement, ChartLineProps, ChartLineVariant, ChartProps, ChartReferenceLine,
+    ChartReferenceLineElement, ChartReferenceLineEvent, ChartReferenceLineProps, ChartRowKey,
+    ChartScale, ChartSeries, ChartTickFormat, ChartTooltip, ChartTooltipElement,
+    ChartTooltipPlacement, ChartTooltipProps, chart, chart_area, chart_axis, chart_bar,
+    chart_brush, chart_end_label, chart_grid, chart_legend, chart_line, chart_reference_line,
+    chart_tooltip,
 };
 
 pub use crate::{

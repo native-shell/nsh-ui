@@ -13,11 +13,14 @@ use std::collections::HashMap;
 use nsh_base::terminal::is_terminal;
 use nsh_core::{
     Corners,
+    canvas::FillRule,
     element::{CanvasView, after_render},
     platform::Lifecycle,
 };
 
-use self::scene::{A, Face, Goal, H, Line, Look, Mark, Piece, R, Scene, Shape, Spot, W, X, Y};
+use self::scene::{
+    A, Face, Goal, H, Line, Look, Mark, Piece, R, Scene, Shape, Spot, W, X, Y, cracks,
+};
 pub(super) use self::scene::{At, Notch};
 use super::*;
 
@@ -83,7 +86,7 @@ impl Morph {
                 && chart.live.with(Option::is_none)
                 && back.get().is_some()
         });
-        let ids = computed(move || chart.names.ids(chart.row_key));
+        let ids = chart.ids;
         // The chart's own size: the plot's, with the room it had when it was laid
         // out. Other labels give the plot other room, which is no other size.
         let outer = signal([0.0; 2]);
@@ -116,14 +119,28 @@ impl Morph {
 
         let scene = stored(Scene::default());
         let layers = stored(Rc::from([]));
+        let told = stored(HashSet::new());
         let take = move |aim: &Aim, still: bool| {
             let from = matched(&layers.get(), &aim.layers);
             layers.replace(aim.layers.clone());
-            scene.with(|scene| {
+            let uneven = scene.with(|scene| {
                 scene.renumber(&from, &aim.goal.shapes);
                 scene.look(aim.look.clone(), still);
                 scene.go(aim.goal.clone(), still);
+                std::mem::take(&mut scene.uneven)
             });
+            for one in uneven {
+                if cfg!(debug_assertions) && told.with(|all| all.insert((one.row, one.series))) {
+                    log::warn!(
+                        "a `Chart`'s row \"{}\" opens without a crack: in `{}` its parts add up \
+                         to {}, and it is {}",
+                        untracked(|| chart.drill.name()),
+                        aim.layers[one.series].key,
+                        one.sum,
+                        one.value,
+                    );
+                }
+            }
         };
         // Texts of the app's that are on their way: a change comes with its own.
         let waits = computed(move || {
@@ -135,8 +152,9 @@ impl Morph {
             if still.get() || scene.with(|s| s.takes(&aim.goal, &aim.look)) {
                 let first = scene.with(|s| !s.began);
                 take(&aim, true);
-                if first && waits.get() {
-                    // The first rows are not all there without their texts.
+                if first && (waits.get() || chart.drill.waits.get()) {
+                    // The first rows are not all there without their texts, nor
+                    // are they the ones while the way to those is not known.
                     scene.with(|s| s.began = false);
                 }
                 count.replace(count.get() + 1);
@@ -147,7 +165,8 @@ impl Morph {
         let moving = signal(false);
         effect(move || {
             aim.with(|_| ());
-            if still.get() || waits.get() {
+            let first = scene.with(|s| !s.began);
+            if still.get() || waits.get() || first && chart.drill.waits.get() {
                 return;
             }
             // Once the views of the change are all there: the rows, the marks,
@@ -188,6 +207,36 @@ impl Morph {
                 moving.set(false);
             });
         });
+        // Where the user's row would crack: a line does not, nor does a bar that is
+        // no sum of what is in it.
+        let crack = computed(move || {
+            let Inside::Rows(rows) = chart.inside.get() else {
+                return None;
+            };
+            let id = ids.with(|all| all.get(chart.hovered.get()?).copied())?;
+            aim.with(|aim| {
+                let columns = || aim.layers.iter().map(|l| rows.column(&l.key));
+                let part = |i: usize| {
+                    let value = |all: Option<&[f64]>| Some(*all?.get(i)?);
+                    columns().map(|c| value(c).unwrap_or(f64::NAN)).collect()
+                };
+                let parts: Vec<Vec<f64>> = (0..rows.len()).map(part).collect();
+                let values = &aim.goal.spot(id)?.values;
+                let each = parts.iter().map(|p| &p[..]);
+                cracks(values, each, |s| aim.goal.bars(s)).then(|| (id, Rc::from(parts)))
+            })
+        });
+        effect(move || {
+            let (row, still) = (crack.get(), still.get());
+            let was = scene.with(|s| s.shows_seams());
+            if row.is_none() && !was {
+                return;
+            }
+            untracked(|| match scene.with(|s| s.hover(row, still)) {
+                true => moving.set(true),
+                false => frame.update(|n| *n += 1),
+            });
+        });
         let this = Self {
             scene,
             layers,
@@ -199,6 +248,12 @@ impl Morph {
         effect(move || {
             shown.get();
             let row = chart.hover.row.get().filter(|_| !layers.get().is_empty());
+            // Until the scene has the rows shown, it keeps the one of before.
+            let open = |all: &Rc<[Around]>| all.iter().map(|r| r.id).collect::<Vec<_>>();
+            let open = chart.drill.open.with(open);
+            if scene.with(|s| s.goal.as_ref().is_some_and(|g| g.path != open)) {
+                return;
+            }
             scene.with(|s| s.stand(row));
             if let Some(row) = row {
                 chart.hover.carry(off_row(chart, this, row));
@@ -451,7 +506,10 @@ fn goal_of(
     let (rows, values) = (chart.row_place.get(), chart.value_place.get());
     let turned = |[lo, hi]: [f64; 2], place: Place| if place.reverse { [hi, lo] } else { [lo, hi] };
     let mut goal = Goal {
-        path: Vec::new(),
+        path: chart
+            .drill
+            .open
+            .with(|all| all.iter().map(|r| r.id).collect()),
         shapes: layers.iter().map(|l| l.shape).collect(),
         spots: Vec::new(),
         band: rows.step(along),
@@ -624,7 +682,20 @@ fn bars(morph: Morph, chart: ChartContext, s: usize, cut: bool, p: Painter) -> P
                 Some(round) => p.round_rect_corners(rect, round),
                 None => p.rect(rect),
             };
-            p = p.fill();
+            let Some((shows, seams)) = scene.seams(mark) else {
+                p = p.fill();
+                continue;
+            };
+            // Holes, so that whatever is behind the chart shows in them.
+            let (pixel, wide) = (
+                f64::from(pixel_ratio()).max(1.0),
+                w * (shows * 1.1).min(1.0),
+            );
+            for at in seams {
+                let top = ((y + at - 0.5) * pixel).round() / pixel;
+                p = p.rect(lie.area([x, top, wide, shows]));
+            }
+            p = p.fill_with(FillRule::EvenOdd);
         }
         p
     })
@@ -1169,8 +1240,14 @@ pub(super) fn off_end(
         let [_, top] = lie(chart, scene).from;
         let y = match scene.shape(s)[0] > 0.0 {
             true => {
+                // The end of it that shows: while a row opens or closes it goes
+                // on past the plot.
                 let line = scene.line(s);
-                line.at(line.ends()?[1])
+                let ([first, last], [left, _, right, _]) = (line.ends()?, scene.plot());
+                line.at(match scene.goal.as_ref()?.back {
+                    true => first.max(left),
+                    false => last.min(right),
+                })
             }
             false => scene.mark(id, s)?.end()[0][1],
         };

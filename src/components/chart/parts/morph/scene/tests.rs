@@ -191,6 +191,49 @@ fn it_turns_around_at_any_moment() {
     }
 }
 
+/// How far from the middle of row 2, which opens, each bar is; those of the
+/// rows beside it and those of its parts.
+fn spread(scene: &Scene, parts: bool) -> Vec<((u64, usize), f64)> {
+    let open = months(Shape::Bar).spot(2).unwrap().center;
+    let all = scene.marks.iter().filter(|m| (m.row >= 100) == parts);
+    let far = |m: &Mark| ((m.row, m.series), (m.body.center() - open).abs());
+    all.map(far).collect()
+}
+
+/// Whoever turns back on the way sees it turn: no bar goes on where it no longer
+/// belongs until its turn comes.
+#[test]
+fn a_change_of_mind_turns_what_is_on_its_way_at_once() {
+    for ms in [180.0, 220.0, 280.0, 350.0] {
+        let mut scene = Scene::default();
+        scene.go(months(Shape::Bar), true);
+        scene.go(days(Shape::Bar), false);
+        run(&mut scene, ms);
+        let turned = |scene: &mut Scene, parts: bool, out: bool| {
+            // What it has of speed takes it on a bit.
+            run(scene, 90.0);
+            let before = spread(scene, parts);
+            run(scene, 50.0);
+            for (id, now) in spread(scene, parts) {
+                let Some((_, was)) = before.iter().find(|(of, _)| *of == id) else {
+                    continue;
+                };
+                let on = if out {
+                    now >= was - 0.5
+                } else {
+                    now <= was + 0.5
+                };
+                assert!(on, "{id:?} goes on after {ms} ms: {was} to {now}");
+            }
+        };
+        scene.go(months(Shape::Bar), false);
+        turned(&mut scene, true, false);
+        scene.go(days(Shape::Bar), false);
+        turned(&mut scene, true, true);
+        rests(&mut scene, &days(Shape::Bar));
+    }
+}
+
 #[test]
 fn it_changes_shape_on_the_way() {
     let mut scene = opened(Shape::Bar);
@@ -841,6 +884,39 @@ fn a_lines_ends_do_not_jump() {
         }
     }
     rests(&mut scene, &months(Shape::Line));
+}
+
+/// The rows beside an open one come back from beyond the plot with speed. The
+/// line does not swing off the plot's edges then, where its labels are.
+#[test]
+fn a_line_that_closes_goes_from_edge_to_edge() {
+    // As a chart lays its rows out where it has no bars.
+    let wide = |mut goal: Goal| {
+        let [left, _, right, _] = goal.plot;
+        let step = (right - left) / (goal.spots.len() - 1) as f64;
+        for (i, spot) in goal.spots.iter_mut().enumerate() {
+            spot.center = left + step * i as f64;
+            spot.rects.iter_mut().for_each(|r| r[X] = spot.center);
+        }
+        goal
+    };
+    let year = wide(laid(&[], &YEAR, Shape::Line));
+    let days: Vec<_> = (0..12).map(|i| (100 + i, [8.0, 5.0])).collect();
+    let days = wide(laid(&[2], &days, Shape::Line));
+    for ms in [150.0, 400.0, 2_000.0] {
+        let mut scene = Scene::default();
+        scene.go(year.clone(), true);
+        for (goal, ms) in [(&days, ms), (&year, 2_000.0)] {
+            scene.go(goal.clone(), false);
+            for at in 0..(ms * 0.12) as usize {
+                scene.step(1.0 / 120.0);
+                let [first, last] = scene.line(0).ends().expect("a line");
+                let there = first <= goal.plot[0] + 0.01 && last >= goal.plot[2] - 0.01;
+                assert!(there, "{ms} ms, frame {at}: {first} to {last}");
+            }
+        }
+        rests(&mut scene, &year);
+    }
 }
 
 /// The same, of its heights.

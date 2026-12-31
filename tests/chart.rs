@@ -8,11 +8,13 @@
 #![cfg(feature = "chart")]
 
 mod common;
+#[path = "chart/drill.rs"]
+mod drill;
 #[path = "chart/motion.rs"]
 mod motion;
 
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     sync::{Arc, Mutex},
     time::Duration,
 };
@@ -48,6 +50,15 @@ struct Seen {
     looks: HashMap<NodeId, Transform>,
     alphas: HashMap<NodeId, f32>,
     texts: HashMap<NodeId, String>,
+    /// The views that hear presses.
+    presses: HashSet<NodeId>,
+    /// What screen readers were told, and what each view lets them do: the
+    /// name and the words.
+    said: Vec<String>,
+    actions: HashMap<NodeId, Vec<String>>,
+    cursors: HashMap<NodeId, Cursor>,
+    /// The texts in the first batch that hides nothing.
+    first: Option<Vec<String>>,
     bound: HashMap<NodeId, Vec<(AnimationProp, u32)>>,
     /// The graph's clock, in seconds ([`Seen::frame`]).
     clock: f64,
@@ -72,6 +83,7 @@ fn watch(app: &mut Headless) -> Arc<Mutex<Seen>> {
                 MountItem::ViewStyle { id, style } => {
                     seen.looks.insert(*id, style.transform);
                     seen.alphas.insert(*id, style.opacity);
+                    seen.cursors.insert(*id, style.cursor);
                     let masks = style.effects.as_deref().map_or(&[][..], |e| &e.mask_images);
                     let stops = masks.iter().flat_map(|m| &m.stops);
                     let stops: Vec<_> = stops
@@ -89,6 +101,27 @@ fn watch(app: &mut Headless) -> Arc<Mutex<Seen>> {
                 MountItem::Text { id, text, .. } => {
                     seen.texts.insert(*id, text.text.clone());
                 }
+                MountItem::Delete { id } => drop(seen.texts.remove(id)),
+                MountItem::Command { command, .. } => {
+                    let words = format!("{command:?}");
+                    let words = words.strip_prefix("Announce(\"");
+                    let words = words.and_then(|w| w.strip_suffix("\")"));
+                    seen.said.extend(words.map(str::to_owned));
+                }
+                MountItem::ViewProps { id, props } => {
+                    let words = |a: &nsh_core::AccessibilityActionDef| {
+                        let label = a.label.as_deref().unwrap_or_default();
+                        format!("{} {label}", a.name).trim_end().to_owned()
+                    };
+                    let all = props.accessibility.actions.iter().map(words);
+                    seen.actions.insert(*id, all.collect());
+                }
+                MountItem::Events { id, events } => {
+                    match events.contains(nsh_core::EventKind::Press) {
+                        true => seen.presses.insert(*id),
+                        false => seen.presses.remove(id),
+                    };
+                }
                 MountItem::Canvas { id, drawing } => {
                     seen.drawings.insert(*id, drawing.clone());
                 }
@@ -98,6 +131,10 @@ fn watch(app: &mut Headless) -> Arc<Mutex<Seen>> {
                 }
                 _ => {}
             }
+        }
+        if seen.first.is_none() && !seen.texts.is_empty() && seen.alphas.values().all(|a| *a > 0.0)
+        {
+            seen.first = Some(seen.texts.values().cloned().collect());
         }
         seen.batches.push(frames);
     });
@@ -280,16 +317,20 @@ fn watched_in<C: Component<Props = ()>>(
     desktop: bool,
     height: f32,
 ) -> (Headless, Arc<Mutex<Seen>>) {
+    use nsh_core::platform::Os;
+    watched_on::<C>(if desktop { Os::MacOs } else { Os::Ios }, height)
+}
+
+fn watched_on<C: Component<Props = ()>>(
+    os: nsh_core::platform::Os,
+    height: f32,
+) -> (Headless, Arc<Mutex<Seen>>) {
     let mut config = nsh_engine::EngineConfig {
         viewport: nsh_core::Size::new(px(800.0), px(height)),
         clock: nsh_engine::Clock::manual(std::time::SystemTime::now()),
         ..nsh_engine::EngineConfig::new(nsh_testing::windowed_root::<C>())
     };
-    config.environment.os = if desktop {
-        nsh_core::platform::Os::MacOs
-    } else {
-        nsh_core::platform::Os::Ios
-    };
+    config.environment.os = os;
     let mut app = Headless::start(config).unwrap();
     let seen = watch(&mut app);
     app.first_render().unwrap();

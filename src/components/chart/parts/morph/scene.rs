@@ -7,10 +7,10 @@
 //! The springs are solved, not integrated: where a mark is depends on the
 //! time that went by, not on how many frames showed it.
 
-// What opens a row into the rows inside it has no caller yet.
-#![allow(dead_code)]
-
-use std::collections::{HashMap, HashSet};
+use std::{
+    collections::{HashMap, HashSet},
+    rc::Rc,
+};
 
 #[cfg(test)]
 mod tests;
@@ -32,6 +32,9 @@ const ALONG: [f64; 2] = [195.0, 24.0];
 const FADE: [f64; 2] = [210.0, 30.0];
 /// The way from bars to a curve.
 const SHAPE: [f64; 2] = [150.0, 23.0];
+
+/// The closest two seams of a bar show, in points.
+const SEAM: f64 = 3.2;
 
 /// How long after a slice leaves the pile it starts to fall, in milliseconds.
 const LAG: f64 = 170.0;
@@ -151,6 +154,12 @@ impl Body {
         for (t, new) in self.t.iter_mut().zip(change) {
             *t = new.unwrap_or(*t);
         }
+    }
+
+    /// It is on its way along `all`. Turned back there it goes at once: what
+    /// waits for its turn would go on where it no longer belongs.
+    fn off<const N: usize>(&self, all: [usize; N]) -> bool {
+        all.iter().any(|i| (self.p[*i] - self.t[*i]).abs() > 2.0)
     }
 
     /// Where it will be once nothing is to come.
@@ -290,6 +299,19 @@ impl Mark {
         }
     }
 
+    /// The point at the left or the right end of a line, one of `ends`, stops
+    /// where it belongs when it comes there from beyond it; along the rows it
+    /// was at `was`. Swinging on, it would take the line's end off the plot's
+    /// edge, and off the label that is there.
+    fn stop(&mut self, was: f64, ends: [Option<u64>; 2]) {
+        let [left, right] = ends.map(|row| row == Some(self.row));
+        let b = &mut self.body;
+        let (is, to) = (b.p[X], b.t[X]);
+        if b.queue.is_empty() && (left && was < to && is > to || right && was > to && is < to) {
+            (b.p[X], b.v[X]) = (to, 0.0);
+        }
+    }
+
     /// It leaves into the base line at `zero`.
     fn sink(&mut self, zero: f64) {
         (self.gone, self.folds) = (true, false);
@@ -420,6 +442,20 @@ impl Spot {
     }
 }
 
+/// The sums of what is above 0 and of what is below it in series `s` of `parts`.
+fn sums<'a>(parts: impl Iterator<Item = &'a [f64]>, s: usize) -> [f64; 2] {
+    let (mut up, mut down) = (0.0, 0.0);
+    let each = parts.filter_map(|p| p.get(s).copied());
+    for v in each.filter(|v| v.is_finite()) {
+        *(if v > 0.0 { &mut up } else { &mut down }) += v;
+    }
+    [up, down]
+}
+
+fn adds_up(value: f64, sum: f64) -> bool {
+    (sum - value).abs() <= value.abs() * ROUNDED
+}
+
 /// Whether the bars of a row with `values` can be drawn as made up of
 /// `parts`, the values of the rows inside it: only a sum can, of parts that
 /// all go the way it does. A mean or a maximum drawn as shares would lie.
@@ -432,17 +468,12 @@ pub(super) fn cracks<'a>(
     let parts = parts.into_iter();
     let mut any = false;
     for (s, value) in values.iter().enumerate().filter(|(s, _)| bars(*s)) {
-        let each = parts.clone().filter_map(|p| p.get(s).copied());
-        let (mut up, mut down) = (0.0, 0.0);
-        for v in each.filter(|v| v.is_finite()) {
-            *(if v > 0.0 { &mut up } else { &mut down }) += v;
-        }
+        let [up, down] = sums(parts.clone(), s);
         if up == 0.0 && down == 0.0 && (*value == 0.0 || !value.is_finite()) {
             // Nothing of this series, neither in the row nor inside it.
             continue;
         }
-        let adds_up = (up + down - value).abs() <= value.abs() * ROUNDED;
-        if (up > 0.0 && down < 0.0) || !adds_up {
+        if (up > 0.0 && down < 0.0) || !adds_up(*value, up + down) {
             return false;
         }
         any = true;
@@ -611,7 +642,7 @@ impl Goal {
         self.plot[2] - self.plot[0]
     }
 
-    fn spot(&self, id: u64) -> Option<&Spot> {
+    pub(super) fn spot(&self, id: u64) -> Option<&Spot> {
         self.spots.iter().find(|s| s.id == id)
     }
 
@@ -623,7 +654,7 @@ impl Goal {
         self.shapes.get(series).is_some_and(|s| *s != Shape::Bar)
     }
 
-    fn bars(&self, series: usize) -> bool {
+    pub(super) fn bars(&self, series: usize) -> bool {
         self.shapes.get(series) == Some(&Shape::Bar)
     }
 
@@ -1070,20 +1101,44 @@ impl Default for Body {
     }
 }
 
+/// What is in a row, part by part: the values of each series.
+pub(super) type Parts = Rc<[Vec<f64>]>;
+
+/// The seams of a row's bars, where they would crack into their parts.
+#[derive(Debug, Clone, PartialEq)]
+pub(super) struct Seams {
+    row: u64,
+    parts: Parts,
+    /// How far they show, from 0 to 1.
+    shows: f64,
+}
+
+/// A series of a row whose parts do not add up to its value.
+#[derive(Debug, Clone, PartialEq)]
+pub(super) struct Uneven {
+    pub(super) row: u64,
+    pub(super) series: usize,
+    pub(super) value: f64,
+    pub(super) sum: f64,
+}
+
 #[derive(Default)]
 pub(super) struct Scene {
     pub(super) goal: Option<Goal>,
-    /// The goals of the rows around the open one, by depth.
-    levels: Vec<Goal>,
+    /// The goals of the rows around the open one, by depth; none of a level
+    /// that was never shown.
+    levels: Vec<Option<Goal>>,
     pub(super) marks: Vec<Mark>,
     pub(super) names: Vec<Tag>,
     pub(super) ticks: Vec<Tag>,
     folds: Vec<Fold>,
     /// By series.
     turns: Vec<Shift>,
-    /// The seams that show, by row, from 0 to 1.
-    pub(super) seams: Vec<(u64, f64)>,
-    hover: Option<u64>,
+    seams: Vec<Seams>,
+    /// The row that shows where it would crack.
+    hover: Option<(u64, Parts)>,
+    /// What kept the row that opened last from cracking.
+    pub(super) uneven: Vec<Uneven>,
     now: f64,
     look: Look,
     /// How far each series' line is from the curve through its marks, and
@@ -1107,6 +1162,8 @@ pub(super) struct Scene {
 struct Cursor {
     index: usize,
     row: u64,
+    /// How many rows were open.
+    depth: usize,
     rides: bool,
     x: Turn,
 }
@@ -1128,8 +1185,40 @@ impl Scene {
         self.turns.get(series).copied().unwrap_or_default()
     }
 
-    pub(super) fn hover(&mut self, row: Option<u64>) {
+    /// The bars of `row` show where they would crack into the parts it is with.
+    /// `still`: at once. Whether they are on their way to it.
+    pub(super) fn hover(&mut self, row: Option<(u64, Parts)>, still: bool) -> bool {
+        if still {
+            let shown = |(row, parts): &(u64, Parts)| Seams {
+                row: *row,
+                parts: parts.clone(),
+                shows: 1.0,
+            };
+            self.seams = row.iter().map(shown).collect();
+        }
         self.hover = row;
+        !still && self.shows_seams()
+    }
+
+    pub(super) fn shows_seams(&self) -> bool {
+        self.hover.is_some() || !self.seams.is_empty()
+    }
+
+    /// The seams across `mark`, a bar: where each is from its top, and how far
+    /// they show.
+    pub(super) fn seams(&self, mark: &Mark) -> Option<(f64, Vec<f64>)> {
+        let seams = self.seams.iter().find(|s| s.row == mark.row)?;
+        let of = |part: &Vec<f64>| part.get(mark.series).copied().unwrap_or(0.0);
+        let shares: Vec<f64> = seams.parts.iter().map(of).collect();
+        let [_, _, w, h, _] = [X, Y, W, H, R].map(|i| mark.body.p[i]);
+        // So many parts that their seams would be a grid show some of them.
+        let each = h / shares.len().max(1) as f64;
+        let every = (SEAM / each.max(0.01)).ceil() as usize;
+        let cuts = slices([0.0, 0.0, w, h, 0.0], &shares, 0.0, mark.falls);
+        let cuts = cuts.iter().skip(every).step_by(every);
+        let at = cuts.map(|c| if mark.falls { c[1] } else { c[1] + c[3] });
+        let within = at.filter(|y| *y > 1.0 && *y < h - 1.0);
+        Some((seams.shows, within.collect()))
     }
 
     /// Whether anything is on its way.
@@ -1153,16 +1242,18 @@ impl Scene {
         if self.cursor.as_ref().map(|c| c.index) == index {
             return;
         }
-        let spot = |i: usize| self.goal.as_ref()?.spots.get(i).map(|s| (s.id, s.center));
         self.cursor = index.and_then(|index| {
-            let (row, center) = spot(index)?;
+            let goal = self.goal.as_ref()?;
+            let spot = goal.spots.get(index)?;
             Some(Cursor {
                 index,
-                row,
+                row: spot.id,
+                depth: goal.path.len(),
                 rides: true,
-                x: Turn::at(center),
+                x: Turn::at(spot.center),
             })
         });
+        self.point(false);
     }
 
     /// Where the row the user is on is now.
@@ -1179,7 +1270,10 @@ impl Scene {
             return;
         };
         if turned && spot.id != cursor.row {
-            (cursor.row, cursor.rides) = (spot.id, false);
+            // On another level no row takes over from one of this.
+            let depth = goal.path.len();
+            (cursor.row, cursor.rides) = (spot.id, cursor.depth != depth);
+            cursor.depth = depth;
         }
         cursor.x.t = spot.center;
         if cursor.rides {
@@ -1254,7 +1348,7 @@ impl Scene {
                 (spot.values, spot.rects) = (values.collect(), rects.collect());
             }
         };
-        for goal in self.goal.iter_mut().chain(&mut self.levels) {
+        for goal in self.goal.iter_mut().chain(self.levels.iter_mut().flatten()) {
             let shape = |(old, new): (&Option<usize>, &Shape)| {
                 old.and_then(|old| goal.shapes.get(old).copied())
                     .unwrap_or(*new)
@@ -1269,6 +1363,7 @@ impl Scene {
             spots(&mut goal.spots);
         }
         self.folds.iter_mut().for_each(|f| spots(&mut f.kids));
+        self.seams.clear();
     }
 
     pub(super) fn mark(&self, row: u64, series: usize) -> Option<&Mark> {
@@ -1473,11 +1568,8 @@ impl Scene {
             Some(old) => self.turn(old, &new),
         }
         if let Some(old) = old {
-            let depth = old.path.len();
-            self.levels.truncate(depth);
-            if self.levels.len() == depth {
-                self.levels.push(old);
-            }
+            self.levels.resize(old.path.len(), None);
+            self.levels.push(Some(old));
         }
         self.reached(new, still);
     }
@@ -1490,7 +1582,7 @@ impl Scene {
         } else if into < from
             && old.path.starts_with(&new.path)
             && new.spot(old.path[into]).is_some()
-            && self.levels.len() >= from
+            && (into + 1..from).all(|at| self.levels.get(at).is_some_and(Option::is_some))
         {
             self.close(old, new);
         } else {
@@ -1784,7 +1876,19 @@ impl Scene {
         self.folds.retain(|f| kids.contains(&f.parent));
 
         let parts = new.spots.iter().map(|s| &s.values[..]);
-        let sums = cracks(&it.values, parts, |s| old.bars(s));
+        let sums = cracks(&it.values, parts.clone(), |s| old.bars(s));
+        self.uneven.clear();
+        for (series, value) in it.values.iter().enumerate().filter(|(s, _)| old.bars(*s)) {
+            let sum = self::sums(parts.clone(), series).iter().sum::<f64>();
+            if value.is_finite() && !adds_up(*value, sum) {
+                self.uneven.push(Uneven {
+                    row: id,
+                    series,
+                    value: *value,
+                    sum,
+                });
+            }
+        }
         let n = new.spots.len() as f64;
         // Where each part comes from, and how it cracks out of the bar.
         let mut born: HashMap<(u64, usize), (Rect, Option<Rect>, Bricks)> = HashMap::new();
@@ -1844,7 +1948,14 @@ impl Scene {
                 (x + outer * 0.55).max(outer + 20.0)
             };
             let alpha = if curved { 1.0 } else { 0.0 };
-            let wait = (!curved).then_some(now + 110.0 + far * 14.0);
+            // Without a crack to see first, they leave as the row itself does.
+            let first = if sums { 110.0 } else { 0.0 };
+            let wait = if m.body.off([X, W]) {
+                0.0
+            } else {
+                first + far * 14.0
+            };
+            let wait = (!curved).then_some(now + wait);
             m.gone = true;
             m.body
                 .halt()
@@ -1863,6 +1974,7 @@ impl Scene {
                     Some((from, ..)) => Body::at(from, 1.0),
                     None => Body::at([rect[0], zero, rect[2], 0.0, rect[4]], 1.0),
                 });
+                let (off, lifts) = (mark.body.off([X, W]), mark.body.off([Y, H]));
                 mark.body.halt();
                 if curved(s) {
                     mark.body.aim(to(rect, Some(1.0)));
@@ -1883,12 +1995,16 @@ impl Scene {
                     mark.body.aim(to(cracked, Some(1.0)));
                 }
                 let base = if there { 0.0 } else { 130.0 };
-                let wait = now + base + (kid.center - it.center).abs() / width * 150.0;
+                let wait = match there && (off || lifts) {
+                    true => now,
+                    false => now + base + (kid.center - it.center).abs() / width * 150.0,
+                };
+                let lag = if there && lifts { 0.0 } else { LAG };
                 let [x, y, w, h, r] = rect.map(Some);
                 let out = Some((cracked[3] / 2.0).min(2.0));
                 mark.body
                     .go([x, None, w, None, out, None], Some(wait))
-                    .go([None, y, None, h, r, Some(1.0)], Some(wait + LAG));
+                    .go([None, y, None, h, r, Some(1.0)], Some(wait + lag));
             }
         }
         self.refold(new);
@@ -1909,7 +2025,8 @@ impl Scene {
         // The outermost pile first: each one between is a slice of the last.
         let mut shut: Vec<Fold> = Vec::new();
         for (at, parent) in old.path.iter().enumerate().skip(depth) {
-            let level = self.levels.get(at + 1).unwrap_or(old);
+            let level = self.levels.get(at + 1).and_then(Option::as_ref);
+            let level = level.filter(|_| at + 1 < old.path.len()).unwrap_or(old);
             shut.push(Fold {
                 parent: *parent,
                 kids: level.spots.clone(),
@@ -1971,6 +2088,7 @@ impl Scene {
                         continue;
                     };
                     (m.folds, m.gone) = (true, false);
+                    let (off, lifts) = (m.body.off([X, W]), m.body.off([Y, H]));
                     m.body.halt();
                     if curved(m.series) {
                         m.body.aim(to(*rect, Some(1.0)));
@@ -1978,12 +2096,14 @@ impl Scene {
                     }
                     let [x, y, w, h, r] = rect.map(Some);
                     let thin = Some((rect[3] / 2.0).min(1.5));
+                    let first = if off || lifts { 0.0 } else { o * 60.0 };
+                    let then = match off {
+                        true => first,
+                        false => LAG * 0.8 + (1.0 - o) * 110.0,
+                    };
                     m.body
-                        .go([None, y, None, h, thin, Some(1.0)], Some(now + o * 60.0))
-                        .go(
-                            [x, None, w, None, r, None],
-                            Some(now + LAG * 0.8 + (1.0 - o) * 110.0),
-                        );
+                        .go([None, y, None, h, thin, Some(1.0)], Some(now + first))
+                        .go([x, None, w, None, r, None], Some(now + then));
                 }
             }
         }
@@ -2001,7 +2121,12 @@ impl Scene {
                 };
                 let alpha = if curved { 1.0 } else { 0.0 };
                 let mark = self.take(spot.id, series, place, || Body::at(from, alpha));
-                let wait = (!curved).then_some(now + 90.0 + far * 16.0);
+                let wait = if mark.body.off([X, W]) {
+                    0.0
+                } else {
+                    90.0 + far * 16.0
+                };
+                let wait = (!curved).then_some(now + wait);
                 let rect = match curved {
                     true => to(rect, Some(1.0)),
                     false => mark.goes(rect, new.falls(spot, series)),
@@ -2397,15 +2522,32 @@ impl Scene {
         any || self.left.p > 0.0
     }
 
+    /// The rows at the left and at the right end of each series' line; of one that
+    /// is not a line, none.
+    fn outer(&self) -> Vec<[Option<u64>; 2]> {
+        let spots = self.goal.iter().flat_map(|g| &g.spots);
+        let least = spots.clone().min_by(|a, b| a.center.total_cmp(&b.center));
+        let most = spots.max_by(|a, b| a.center.total_cmp(&b.center));
+        let ends = [least, most].map(|s| s.map(|s| s.id));
+        let curved = |s: usize| self.goal.as_ref().is_some_and(|g| g.curved(s));
+        let of = |s: usize| if curved(s) { ends } else { [None; 2] };
+        (0..self.count()).map(of).collect()
+    }
+
     /// Moves on by `dt` seconds. Whether anything still moves.
     pub(super) fn step(&mut self, dt: f64) -> bool {
         let dt = dt.clamp(0.0, LONGEST);
         self.now += dt * 1_000.0;
         let (now, steps) = (self.now, Steps::new(dt));
         let mut moves = false;
+        let outer = self.outer();
         for m in &mut self.marks {
+            let was = m.body.p[X];
             moves |= m.body.step(now, dt, &steps);
             m.right();
+            if let Some(ends) = outer.get(m.series) {
+                m.stop(was, *ends);
+            }
         }
         for t in self.names.iter_mut().chain(&mut self.ticks) {
             moves |= t.body.step(now, dt, &steps);
@@ -2435,24 +2577,30 @@ impl Scene {
 
         // The seams come and go with the pointer, by the clock too.
         let share = 1.0 - (-13.0 * dt).exp();
-        let hover = self
-            .hover
-            .filter(|_| self.folds.is_empty() && self.turns.iter().any(|t| t.curve.t == 0.0));
-        if let Some(row) = hover
-            && !self.seams.iter().any(|(r, _)| *r == row)
-        {
-            self.seams.push((row, 0.0));
+        let hover = self.hover.as_ref().filter(|_| self.folds.is_empty());
+        if let Some((row, parts)) = hover {
+            match self.seams.iter_mut().find(|s| s.row == *row) {
+                Some(seams) => seams.parts = parts.clone(),
+                // Bars that are on their way show no more than that.
+                None if moves => {}
+                None => self.seams.push(Seams {
+                    row: *row,
+                    parts: parts.clone(),
+                    shows: 0.0,
+                }),
+            }
         }
-        for (row, x) in &mut self.seams {
-            let to = f64::from(u8::from(hover == Some(*row)));
-            *x += (to - *x) * share;
-            if (to - *x).abs() < 0.01 {
-                *x = to;
+        let on = hover.map(|(row, _)| *row);
+        for seams in &mut self.seams {
+            let to = f64::from(u8::from(on == Some(seams.row)));
+            seams.shows += (to - seams.shows) * share;
+            if (to - seams.shows).abs() < 0.01 {
+                seams.shows = to;
             } else {
                 moves = true;
             }
         }
-        self.seams.retain(|(_, x)| *x > 0.0);
+        self.seams.retain(|s| s.shows > 0.0);
         self.moves = moves;
         self.seat();
         self.point(false);
