@@ -114,6 +114,12 @@ be followed from one drawing to the next ("Implementation").
   it, and nothing in the app runs per frame. They are made when a row is first reached and gone after the fade.
 - **The tooltip under a pointer** has two animated values for the pointer's place: a move sets them, and nothing is laid
   out or built again until the row changes.
+- **A change moves on the engine's own frames**, not on the platform's animator: marks keep their speed when another
+  change comes, which the animator's values do not tell (NSH gaps 21). Each number of a mark is on a spring, and the
+  labels, the grid and the reference lines take their places from the same springs in the same frame. The springs are
+  solved, so the way is the same at any frame rate. The loop runs only while something moves, and asks for no frame at
+  rest. On the way a line is drawn as short straight pieces, and as its curve again once nothing moves, all lines in the
+  same frame.
 - **Many rows**: a change of the rows costs each part one pass over them. For five series, in an optimized build on a
   desktop and without the drawing itself, live lines take about 0.7 ms at 1,000 rows and 2.5 ms at 10,000, live stacked
   areas 3 ms and 9 ms, stacked bars 1 ms and 10 ms. Up to 10,000 rows of lines, or 2,000 of stacked areas, are
@@ -134,6 +140,8 @@ be followed from one drawing to the next ("Implementation").
 | `format` | `format` | `((value: number) => string) \| null` / `ChartFormat` | the number | The text of a value, on the axis, in the tooltip, on a bar, in `ChartEndLabel` and on a reference line. Without it, the number as it is, its thousands grouped; an axis's own values have the decimals its steps need |
 | `live` | `live` | `boolean` | `false` | The rows are a stream on a numeric `x`: the view follows the newest. Turned off again, it holds the rows it shows |
 | `window` | `window` | `number \| null` | — | How much of `x` a live chart shows, in `x`'s units; the value scale then holds the rows in view. Without it, every row but the oldest, which leaves past the edge |
+| `rowKey` | `row_key` | `keyof T \| null` | the row's text by `x` | The field that says which row is which when the data, the order or the marks change: its text, or its number ("Morphing") |
+| `animated` | `animated` | `boolean` | `true` | Whether the marks move to a change; `false` shows it at once ("Morphing") |
 | `interactive` | `interactive` | `boolean` | `true` | Whether the pointer, a finger and the keys show a row |
 | `accessibilityLabel` | `accessibility_label` | `string \| null` | — | What screen readers call the chart |
 | `crossLineClass` / `crossLineStyle` | `cross_line_class` / `cross_line_style` | | — | The line, or on bars the band, at the row |
@@ -144,15 +152,13 @@ be followed from one drawing to the next ("Implementation").
 |---|---|---|
 | `onHoverChange` | `{ index: number \| null }` | The pointer, a finger, the keys or a screen reader came to another row, its index in `data`; `null` when they leave |
 
-*Planned*, for "Drilldown" and "Morphing":
+*Planned*, for "Drilldown":
 
 | TSX | Rust | Type | Default | Description |
 |---|---|---|---|---|
 | `drilldown` | `drilldown` | `((path: string[]) => T[] \| null) \| null` / `ChartDrilldown` | — | The rows inside the row at `path`, with the fields of `data`. `null`: not loaded yet. `[]`: nothing inside, the row does not open |
 | `drilldownPath` | `drilldown_path` | `string[] \| null` | — | The keys of the open rows, the outermost first; `[]` shows `data` (controlled) |
 | `defaultDrilldownPath` | `default_drilldown_path` | `string[]` | `[]` | The rows open at first, while `drilldownPath` is left out |
-| `rowKey` | `row_key` | `keyof T \| null` | the row's text by `x` | The field that says which row is which when the data, the order or the marks change |
-| `animated` | `animated` | `boolean` | `true` | Whether the marks move to a change; `false` shows it at once |
 
 | Event | Payload | When |
 |---|---|---|
@@ -407,20 +413,33 @@ With every row at hand it is a plain function: `drilldown={([month, day]) => (da
 
 ## Morphing
 
-*Planned.* A mark is known by its row's key and its series. It keeps that identity, moves from wherever it is, and
-another change may come at any moment on its way.
+A mark is known by its row's key and its series. It keeps that identity, moves from wherever it is with the speed it has,
+and another change may come at any moment on its way. All that an app changes in one turn is one change.
 
 | Change | What is seen |
 |---|---|
-| A row opens, bars | Its bar cracks into the parts, which spread along the axis; its neighbors move out |
-| A row closes | The parts gather into the bar they came from |
-| Other values, another order, rows that come and go | Each bar goes to its place; a new one grows from the base line, one that leaves goes back to it. One that changes its sign goes through 0 |
+| *Planned.* A row opens, bars | Its bar cracks into the parts, which spread along the axis; its neighbors move out |
+| *Planned.* A row closes | The parts gather into the bar they came from |
+| Other values, another order, rows that come and go | Each bar goes to its place, one after the other from the first row on; a new one grows from the base line, one that leaves goes back to it. One that changes its sign goes through 0 |
 | The same, on a line | The line bends to its new values. Its points never pass each other: in another order each place takes the value of the row that is there now. A new point starts on the line, one that leaves ends on it |
 | Another `curve` | The line bends over to it |
 | `ChartBar`, `ChartLine` and `ChartArea` in place of each other | Bars become the points of the line, and back |
 | `stack` set or left out | The bars pile up, or stand side by side |
-| The value scale | Its lines and labels, the reference lines and the end labels move with the marks |
+| A series that comes or goes | A new one's bars grow from the base line, its line comes with the picture. One that goes is gone at once, and the bars beside it close the gap |
+| The value scale | Its lines and labels, the reference lines, the end labels and the bars' labels move with the marks: what stands at a value is there in every frame, and a line breaks off where a bar's label is by now |
+| The rows' names | Each stays under its row; one without room fades |
 | Another size of the chart, `live` | None: the marks are in place at once, or scroll as they do |
+| `variant`, `dot`, a class, a color, `ChartBrush`'s ends | None: they are looks, or the user's |
+
+- **The first rows** are there at once, also when they come after the chart.
+- **The row the user is on** keeps its index. Its line, its dots and its tooltip go with its marks, the dots along the
+  line; with another row at the same index they go from where they are to that one's place.
+- **Under a drag** a reference line is where the hand is.
+- **Out of sight**, in the background, scrolled out of the window or without a size, a change is there at once.
+- **A line with more than four rows to a pixel's column**, and one that goes back and forth along a `linear` scale, change
+  at once: no point of the one can be told from the next, and the other has no one height at a place.
+
+*Planned*, with "Drilldown", up to "With reduced motion":
 
 **What cracks and what does not.** The parts are drawn as shares of the bar, so a bar cracks only where they are:
 
@@ -437,6 +456,8 @@ One series that does not add up keeps the whole row from cracking. The seams und
 will crack, so they never promise what does not come.
 
 **With reduced motion**, and with `animated={false}`, every change is there at once and ends in the same picture.
+
+*Planned*, with "Drilldown":
 
 | State | Look |
 |---|---|
@@ -635,6 +656,10 @@ chart()
 20. **A canvas takes no text style, border or size from its view.** Labels and dots stay views, which the library moves.
 21. **A spring has no delay, and an animated value cannot be read at once.** With both, a recording could be driven by
     the platform instead of again in each frame of a change.
+22. **A long curve that jumps up and down is slow to stroke on macOS**: Core Graphics takes the longer over one path the
+    more often its curves cross the same height, so a line of 500 rows that go from one end of the scale to the other
+    each time holds up the frame that draws it, with or without motion. The same rows in a steady line take about a
+    millisecond. Stroking such a path in parts, or as straight pieces, would replace that.
 
 ## Decisions
 

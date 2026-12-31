@@ -34,10 +34,10 @@ pub use crate::components::chart::{
     ChartGrid, ChartGridElement, ChartGridProps, ChartLegend, ChartLegendElement,
     ChartLegendPlacement, ChartLegendProps, ChartLine, ChartLineElement, ChartLineProps,
     ChartLineVariant, ChartProps, ChartReferenceLine, ChartReferenceLineElement,
-    ChartReferenceLineEvent, ChartReferenceLineProps, ChartScale, ChartSeries, ChartTickFormat,
-    ChartTooltip, ChartTooltipElement, ChartTooltipPlacement, ChartTooltipProps, chart, chart_area,
-    chart_axis, chart_bar, chart_brush, chart_end_label, chart_grid, chart_legend, chart_line,
-    chart_reference_line, chart_tooltip,
+    ChartReferenceLineEvent, ChartReferenceLineProps, ChartRowKey, ChartScale, ChartSeries,
+    ChartTickFormat, ChartTooltip, ChartTooltipElement, ChartTooltipPlacement, ChartTooltipProps,
+    chart, chart_area, chart_axis, chart_bar, chart_brush, chart_end_label, chart_grid,
+    chart_legend, chart_line, chart_reference_line, chart_tooltip,
 };
 
 pub use crate::{

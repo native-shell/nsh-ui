@@ -13,6 +13,7 @@ use std::{
     cell::RefCell,
     collections::{HashMap, HashSet},
     fmt,
+    hash::{DefaultHasher, Hash, Hasher},
     rc::Rc,
 };
 
@@ -36,6 +37,8 @@ use nsh_core::{
 
 mod hover;
 mod morph;
+
+use self::morph::{At, Notch};
 
 use super::{
     CHART_AXIS_FOREGROUND, CHART_AXIS_GAP, CHART_BAR_GAP, CHART_BAR_RADIUS, CHART_DOT_SIZE,
@@ -195,6 +198,34 @@ impl JsValue for ChartFormat {
     fn to_js<'a>(&self, host: &'a dyn JsHost) -> Result<JsOwned<'a>, PropError> {
         // A function stays the app's: it is not handed back.
         Ok(JsOwned::new(host, host.undefined()))
+    }
+}
+
+/// The field that says which row is which (TS `Extract<keyof T, string>`): its
+/// text, or its number.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChartRowKey(SharedString);
+
+impl<S: Into<SharedString>> From<S> for ChartRowKey {
+    fn from(field: S) -> Self {
+        Self(field.into())
+    }
+}
+
+impl JsValue for ChartRowKey {
+    fn ts_type(_types: &mut TsTypes) -> String {
+        "Extract<keyof T, string>".into()
+    }
+
+    fn from_js(value: JsIn<'_>) -> Result<Self, PropError> {
+        match value.kind() {
+            JsKind::String => <SharedString as JsValue>::from_js(value).map(Self),
+            _ => Err(value.expected("a field of the rows")),
+        }
+    }
+
+    fn to_js<'a>(&self, host: &'a dyn JsHost) -> Result<JsOwned<'a>, PropError> {
+        self.0.clone().to_js(host)
     }
 }
 
@@ -731,6 +762,8 @@ struct Names {
     kind: Memo<NameKind>,
     /// The texts of a field of texts, or a JS function's answers.
     texts: Memo<Rc<[SharedString]>>,
+    /// The app's function has not answered for these rows.
+    waits: Memo<bool>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -743,7 +776,14 @@ enum NameKind {
 }
 
 impl Names {
-    fn new(x: Prop<RowText>, rows: Memo<Rows>, answered: Signal<Rc<[SharedString]>>) -> Self {
+    /// `answered`: a JS function's texts, and the run they are of; `run`, the last
+    /// one asked.
+    fn new(
+        x: Prop<RowText>,
+        rows: Memo<Rows>,
+        answered: Signal<(u64, Rc<[SharedString]>)>,
+        run: Signal<u64>,
+    ) -> Self {
         let kind = computed(move || match x.get() {
             RowText::Rust(_) => NameKind::Calls,
             RowText::Js(_) => NameKind::Texts,
@@ -753,7 +793,7 @@ impl Names {
             }),
         });
         let texts = computed(move || match (kind.get(), x.get()) {
-            (NameKind::Texts, RowText::Js(_)) => answered.get(),
+            (NameKind::Texts, RowText::Js(_)) => answered.get().1,
             (NameKind::Texts, x) => {
                 let texts = x.texts_now(&rows.get()).unwrap_or_default();
                 texts.iter().cloned().collect()
@@ -765,7 +805,51 @@ impl Names {
             rows,
             kind,
             texts,
+            waits: computed(move || {
+                matches!(x.get(), RowText::Js(_)) && answered.with(|(of, _)| *of != run.get())
+            }),
         }
+    }
+
+    /// Each row's id: what tells it from the others when the rows change, by its
+    /// field `key`, else by its name. The same twice are told apart by their
+    /// order.
+    fn ids(&self, key: Prop<Option<ChartRowKey>>) -> Rc<[u64]> {
+        let id = |of: &dyn Fn(&mut DefaultHasher)| {
+            let mut hasher = DefaultHasher::new();
+            of(&mut hasher);
+            hasher.finish()
+        };
+        let texts = |all: &[SharedString], len: usize| -> Vec<u64> {
+            let text = |i| all.get(i).map_or("", |t: &SharedString| &**t);
+            (0..len).map(|i| id(&|h| text(i).hash(h))).collect()
+        };
+        let key = key.get().map(|ChartRowKey(field)| RowText::Key(field));
+        let of = key.clone().unwrap_or_else(|| self.x.get());
+        let mut ids = self.rows.with(|rows| match (&of, key) {
+            (RowText::Key(field), key) => match rows.column(field) {
+                // Numbers tell the rows apart as they are, without a text for each.
+                Some(numbers) if !numbers.iter().any(|n| n.is_nan()) => numbers
+                    .iter()
+                    .map(|n| id(&|h| (n + 0.0).to_bits().hash(h)))
+                    .collect(),
+                _ => match key.and_then(|key| key.texts_now(rows)) {
+                    Some(all) => texts(&all, rows.len()),
+                    None => self.texts.with(|all| texts(all, rows.len())),
+                },
+            },
+            (RowText::Rust(f), _) => (0..rows.len()).map(|i| id(&|h| f(i).hash(h))).collect(),
+            (RowText::Js(_), _) => self.texts.with(|all| texts(all, rows.len())),
+        });
+        let mut seen = HashMap::with_capacity(ids.len());
+        for one in &mut ids {
+            let count = seen.entry(*one).or_insert(0_u32);
+            *count += 1;
+            if *count > 1 {
+                *one = id(&|h| (*one, *count).hash(h));
+            }
+        }
+        ids.into()
     }
 
     /// The name of row `i`; none where there is no such row, or while the
@@ -841,6 +925,22 @@ struct BrushEntry {
     ends: Memo<Option<[f64; 2]>>,
 }
 
+/// The labels and the lines a part has at the ticks of a scale, or at places of
+/// its own, for the scene to move.
+#[derive(Clone, Copy)]
+struct NotchEntry {
+    id: u64,
+    all: Memo<Rc<Vec<Notch>>>,
+    /// They are those of the scale as it is: none waits for its text.
+    known: Memo<bool>,
+}
+
+impl PartialEq for NotchEntry {
+    fn eq(&self, other: &Self) -> bool {
+        self.id == other.id
+    }
+}
+
 /// A reference line the automatic value scale has to hold.
 #[derive(Clone, Copy, PartialEq)]
 struct ReferenceEntry {
@@ -852,6 +952,8 @@ struct ReferenceEntry {
 #[derive(Clone, Copy)]
 struct ChartContext {
     t: Theme,
+    animated: Prop<bool>,
+    row_key: Prop<Option<ChartRowKey>>,
     vertical: Memo<bool>,
     data: Data,
     series: Prop<Vec<ChartSeries>>,
@@ -868,6 +970,7 @@ struct ChartContext {
     /// The brushes: the marks outside the first one are dimmed.
     brushes: Signal<Vec<BrushEntry>>,
     beside: Memo<Beside>,
+    notches: Signal<Vec<NotchEntry>>,
     axes: Signal<Vec<AxisEntry>>,
     legends: Signal<Vec<Outside>>,
     overlays: Signal<Vec<Outside>>,
@@ -979,6 +1082,7 @@ impl ChartContext {
         values: impl Fn() -> Rc<[f64]> + 'static,
         curve: Prop<ChartCurve>,
         (class, style): (Prop<Option<SharedString>>, Prop<Style>),
+        line: (u64, Rc<dyn Fn() -> SharedString>),
     ) {
         let (id, dots) = (self.id(), self.dots);
         let entry = hover::DotEntry {
@@ -988,6 +1092,7 @@ impl ChartContext {
             curve,
             class,
             style,
+            line,
         };
         enter(dots, entry);
         cleanup(move || {
@@ -1097,6 +1202,19 @@ impl ChartContext {
     /// The height of a tag.
     fn tag(&self) -> f32 {
         self.line() + 4.0
+    }
+
+    /// What part `id` has for the scene to move.
+    fn add_notches(&self, id: u64, known: Memo<bool>, all: impl Fn() -> Vec<Notch> + 'static) {
+        let list = self.notches;
+        let all = computed(move || Rc::new(all()));
+        enter(list, NotchEntry { id, all, known });
+        cleanup(move || {
+            if let Some(mut all) = list.try_get() {
+                all.retain(|n| n.id != id);
+                list.try_set(all);
+            }
+        });
     }
 
     fn add_tag(&self, kind: TagKind, width: Memo<Option<f32>>) {
@@ -1343,6 +1461,13 @@ pub struct ChartProps {
     /// it, all the rows but the oldest, which leaves past the edge. The value
     /// scale then holds the rows in view.
     pub window: Prop<Option<f64>>,
+    /// The field that says which row is which when the data, the order or the
+    /// marks change (default: the row's text by `x`).
+    pub row_key: Prop<Option<ChartRowKey>>,
+    /// Whether the marks move to a change (default true); without it, and with
+    /// reduced motion, each change is there at once.
+    #[prop(default = true)]
+    pub animated: Prop<bool>,
     /// Whether the pointer, a finger and the keys show a row (default true).
     #[prop(default = true)]
     pub interactive: Prop<bool>,
@@ -1493,7 +1618,7 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
 
     let rows = computed(move || held.get().unwrap_or_else(|| props.data.get()));
     // A JS function's names, of the last run that answered.
-    let answered = signal(Rc::<[SharedString]>::from([]));
+    let answered = signal((0_u64, Rc::<[SharedString]>::from([])));
     let run = signal(0_u64);
     effect(move || {
         let (x, rows) = (props.x.get(), rows.get());
@@ -1503,12 +1628,12 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
             spawn(async move {
                 let texts = x.texts(&rows).await;
                 if untracked(|| run.try_get()) == Some(this) {
-                    answered.set(texts.iter().cloned().collect());
+                    answered.set((this, texts.iter().cloned().collect()));
                 }
             });
         }
     });
-    let names = Names::new(props.x, rows, answered);
+    let names = Names::new(props.x, rows, answered, run);
     let data = Data {
         series: props.series,
         rows,
@@ -1860,6 +1985,9 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
     };
     let ctx = ChartContext {
         t,
+        animated: props.animated,
+        row_key: props.row_key,
+        notches: signal(Vec::new()),
         vertical,
         data,
         series: props.series,
@@ -1894,7 +2022,8 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
     };
     provide_context(ctx);
     provide_context(BarLabels(computed(move || bar_labels(ctx))));
-    morph::Morph::provide(ctx);
+    let root = element_ref();
+    morph::Morph::provide(ctx, root);
     // The row the user is on: for the tooltip, and for screen readers without
     // one.
     texts.ask(ctx.id(), move || {
@@ -2147,6 +2276,7 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
         }
     };
     view()
+        .element_ref(&root)
         .relative()
         .app_class(root_class)
         .when(!is_desktop(), |root| root.on_touch(follow))
@@ -2338,6 +2468,17 @@ pub fn ChartGrid(props: ChartGridProps, _cx: Scope<NoEvent>) -> impl IntoElement
             None => chart.ticks.get().to_vec(),
         }
     });
+    let Some(morph) = morph::Morph::of() else {
+        return view();
+    };
+    let id = chart.id();
+    chart.add_notches(id, computed(|| true), move || {
+        lines.with(|all| all.iter().map(|v| notch(id, At::Value(*v))).collect())
+    });
+    let look = move || {
+        let look = chart.line_look(chart.t.color(CHART_GRID), px(1.0));
+        over(look, props.line_style.get())
+    };
     let along = move |x: bool| {
         Some(if x == chart.vertical.get() {
             lines.get()
@@ -2345,16 +2486,38 @@ pub fn ChartGrid(props: ChartGridProps, _cx: Scope<NoEvent>) -> impl IntoElement
             vec![]
         })
     };
-    layer().child(
+    // A stream's move with its scale on the platform's animator.
+    let live = move || chart.live.with(Option::is_some);
+    let streams = move || {
         base::grid()
             .x(move || along(true))
             .y(move || along(false))
             .app_class(props.line_class)
-            .inline_style(move || {
-                let look = chart.line_look(chart.t.color(CHART_GRID), px(1.0));
-                over(look, props.line_style.get())
-            }),
-    )
+            .inline_style(look)
+    };
+    layer().child(when(live, streams).otherwise(move || {
+        layer()
+            .app_class(props.line_class)
+            .inline_style(look)
+            .child(morph::ticks::grid(chart, morph, id))
+    }))
+}
+
+/// A line at `at`, or a label once it has its text.
+fn notch(of: u64, at: At) -> Notch {
+    let key = match at {
+        // -0 is 0.
+        At::Value(v) | At::Number(v) => (v + 0.0).to_bits(),
+        At::Row(row) => row,
+        At::Level { .. } | At::Height(_) => 0,
+    };
+    Notch {
+        of,
+        key,
+        at,
+        text: SharedString::default(),
+        width: 0.0,
+    }
 }
 
 /// A part's own box over the whole plot.
@@ -2434,7 +2597,7 @@ pub struct ChartAxisProps {
 /// The chart keeps the room they need.
 #[component]
 pub fn ChartAxis(props: ChartAxisProps, _cx: Scope<NoEvent>) -> impl IntoElement {
-    let Some(chart) = ChartContext::of("ChartAxis") else {
+    let (Some(chart), Some(morph)) = (ChartContext::of("ChartAxis"), morph::Morph::of()) else {
         return view();
     };
     let t = chart.t;
@@ -2582,6 +2745,29 @@ pub fn ChartAxis(props: ChartAxisProps, _cx: Scope<NoEvent>) -> impl IntoElement
             untracked(|| show(texts));
         }
     });
+    // The labels change with the scale: until their texts are here, the marks
+    // wait too.
+    let known = computed(move || {
+        shown.with(|shown| {
+            let shown = shown.as_ref().map(|all| all.iter().map(|(v, _)| *v));
+            ticks.with(|ticks| shown.is_some_and(|all| all.eq(ticks.iter().map(|(v, _)| *v))))
+        })
+    });
+    chart.add_notches(id, known, move || {
+        let place = chart.row_place.get();
+        let at = |v: f64| match (of_values.get(), place.is_linear()) {
+            (true, _) => At::Value(v),
+            (false, true) => At::Number(v),
+            (false, false) => At::Row(v as u64),
+        };
+        let all = shown.get().unwrap_or_default();
+        let label = |(v, text): &(f64, SharedString)| Notch {
+            text: text.clone(),
+            width: f64::from(chart.width(text)),
+            ..notch(id, at(*v))
+        };
+        all.iter().map(label).collect()
+    });
     let gap = move || t.length(CHART_AXIS_GAP);
     let room = computed(move || {
         let across = if along_x() {
@@ -2672,12 +2858,19 @@ pub fn ChartAxis(props: ChartAxisProps, _cx: Scope<NoEvent>) -> impl IntoElement
         axis.__element().__props_mut().label_style = Prop::bind(move || style().into());
         axis
     };
-    layer().pointer_events(PointerEvents::None).child(
+    // A stream's scale moves on the platform's animator, and its labels with it.
+    let live = move || {
         when(
             move || streams.get(),
             move || scrolling(chart, shown, props.placement, props.label_class, style),
         )
-        .otherwise(still),
+        .otherwise(still)
+    };
+    layer().pointer_events(PointerEvents::None).child(
+        when(move || chart.live.with(Option::is_some), live).otherwise(move || {
+            let (placement, class) = (props.placement, props.label_class);
+            morph::ticks::labels(chart, morph, id, placement, class, style)
+        }),
     )
 }
 
@@ -2900,8 +3093,9 @@ pub fn ChartLine(props: ChartLineProps, _cx: Scope<NoEvent>) -> impl IntoElement
                 });
                 let values = move || chart.data.values(&item.get().0, |v| Rc::<[f64]>::from(v));
                 let look = (props.hover_dot_class, props.hover_dot_style);
-                chart.add_dot(color, values, props.curve, look);
-                chart.mark_box(line)
+                chart.add_dot(color, values, props.curve, look, (mark, Rc::new(key)));
+                let turning = morph::turning(chart, morph, mark, key, color, MarkKind::Line);
+                layer().child(turning).child(chart.mark_box(line))
             },
         ),
     )
@@ -2985,10 +3179,7 @@ pub fn ChartArea(props: ChartAreaProps, _cx: Scope<NoEvent>) -> impl IntoElement
                 let background_style = move || {
                     let (s, color) = (StyleRefinement::default(), chart.color(color()));
                     let look = match props.variant.get() {
-                        ChartAreaVariant::Default => s
-                            .bg_linear_to_b()
-                            .gradient_from(faded(color, 0.4, 0.4))
-                            .gradient_to(faded(color, 0.05, 0.05)),
+                        ChartAreaVariant::Default => fading(s, color),
                         // More on a dark page, where 40 % is dull.
                         ChartAreaVariant::Solid => s.bg(faded(color, 0.4, 0.55)),
                     };
@@ -3046,8 +3237,16 @@ pub fn ChartArea(props: ChartAreaProps, _cx: Scope<NoEvent>) -> impl IntoElement
                     None => chart.data.values(&item.get().0, |v| Rc::<[f64]>::from(v)),
                 };
                 let look = (props.hover_dot_class, props.hover_dot_style);
-                chart.add_dot(color, values, props.curve, look);
+                chart.add_dot(color, values, props.curve, look, (mark, Rc::new(key)));
                 layer()
+                    .child(morph::turning(
+                        chart,
+                        morph,
+                        mark,
+                        key,
+                        color,
+                        MarkKind::Area,
+                    ))
                     .child(chart.fill_box(area))
                     .child(chart.mark_box(line))
             },
@@ -3060,6 +3259,13 @@ pub fn ChartArea(props: ChartAreaProps, _cx: Scope<NoEvent>) -> impl IntoElement
 /// a look given as classes would hide the style a Rust app gives the part.
 fn over(own: StyleRefinement, style: impl Into<Style>) -> Style {
     Style::from(own).then(&style.into())
+}
+
+/// An area's background, fading toward the bottom.
+fn fading(s: StyleRefinement, color: AdaptiveColor) -> StyleRefinement {
+    s.bg_linear_to_b()
+        .gradient_from(faded(color, 0.4, 0.4))
+        .gradient_to(faded(color, 0.05, 0.05))
 }
 
 fn faded(color: AdaptiveColor, light: f32, dark: f32) -> AdaptiveColor {
@@ -3197,8 +3403,8 @@ struct BarLabels(Memo<Rc<Labels>>);
 struct Labels {
     /// By the bars' place in `ChartContext::bars`, then by row.
     texts: Vec<Rc<[SharedString]>>,
-    /// Where they are.
-    boxes: Vec<Box4>,
+    /// Where they are, by the same two.
+    boxes: Vec<([usize; 2], Box4)>,
 }
 
 /// A line across the plot in pieces, each from one place along it to another:
@@ -3206,16 +3412,30 @@ struct Labels {
 /// reads whatever is behind the chart. The line runs down where `down`, and is
 /// `at` across.
 fn line_pieces(
+    chart: ChartContext,
     down: impl Fn() -> bool + 'static,
     at: impl Fn() -> f64 + 'static,
 ) -> Memo<Vec<[f64; 2]>> {
     let labels = use_context::<BarLabels>();
+    let morph = morph::Morph::of();
+    // A label goes with its bar.
+    let now = move |[bar, row]: [usize; 2], b: &Box4| {
+        let off = morph.and_then(|morph| {
+            chart.bars.with(|bars| {
+                let bar = &bars.get(bar)?.item;
+                morph::off_bar(chart, morph, (bar.mark.id, &bar.key), row)
+            })
+        });
+        let [x, y] = off.unwrap_or_default();
+        [b[0] + x, b[1] + y, b[2] + x, b[3] + y]
+    };
     computed(move || {
         let (down, at) = (down(), at());
         let mut gaps: Vec<[f64; 2]> = labels.map_or(Vec::new(), |BarLabels(all)| {
             all.with(|all| {
                 all.boxes
                     .iter()
+                    .map(|(of, b)| now(*of, b))
                     .map(|b| match down {
                         true => ([b[0], b[2]], [b[1], b[3]]),
                         false => ([b[1], b[3]], [b[0], b[2]]),
@@ -3341,11 +3561,12 @@ fn bar_labels(chart: ChartContext) -> Rc<Labels> {
                 {
                     kept.push(label);
                     // Without the gap to an upright bar.
-                    placed.push(match (vertical, ahead) {
+                    let own = match (vertical, ahead) {
                         (true, _) => label,
                         (false, true) => [label[0], label[1], label[2], label[3] - away],
                         (false, false) => [label[0], label[1] + away, label[2], label[3]],
-                    });
+                    };
+                    placed.push(([i, row], own));
                     longest = longest.max(long);
                     out[i][row] = text;
                 }
@@ -3694,7 +3915,7 @@ fn tag_colors(t: Theme, color: AdaptiveColor) -> [AdaptiveColor; 2] {
 /// its line.
 #[component]
 pub fn ChartEndLabel(props: ChartEndLabelProps, _cx: Scope<NoEvent>) -> impl IntoElement {
-    let Some(chart) = ChartContext::of("ChartEndLabel") else {
+    let (Some(chart), Some(morph)) = (ChartContext::of("ChartEndLabel"), morph::Morph::of()) else {
         return view();
     };
     let t = chart.t;
@@ -3754,6 +3975,23 @@ pub fn ChartEndLabel(props: ChartEndLabelProps, _cx: Scope<NoEvent>) -> impl Int
         }
         all.into()
     });
+    // The point of each goes with its mark, or where it has none, by itself; its
+    // tag goes with it, as far from it as the tags beside it leave it.
+    let id = chart.id();
+    let key_of = |key: &str, tag: bool| {
+        let mut hasher = DefaultHasher::new();
+        (key, tag).hash(&mut hasher);
+        hasher.finish()
+    };
+    chart.add_notches(id, computed(|| true), move || {
+        let of = |(key, dot, tag): &(SharedString, f32, f32)| {
+            [(false, *dot), (true, tag - dot)].map(|(is_tag, y)| Notch {
+                key: key_of(key, is_tag),
+                ..notch(id, At::Height(f64::from(y)))
+            })
+        };
+        places.with(|all| all.iter().flat_map(of).collect())
+    });
     layer()
         .pointer_events(PointerEvents::None)
         .z_index(10)
@@ -3783,8 +4021,20 @@ pub fn ChartEndLabel(props: ChartEndLabelProps, _cx: Scope<NoEvent>) -> impl Int
                         drop(dot.timing_with(to, timing));
                         drop(tag.timing_with(tag_to, timing));
                     } else {
-                        dot.set(to);
-                        tag.set(tag_to);
+                        let key = item.get().0;
+                        let own = |is_tag, to: f32| {
+                            let of = (id, key_of(&key, is_tag));
+                            morph::off(chart, morph, of, f64::from(to))
+                        };
+                        let row = chart
+                            .data
+                            .values(&key, |v| v.iter().rposition(|v| v.is_finite()));
+                        let end = row.and_then(|row| {
+                            morph::off_end(chart, morph, (&key, row), f64::from(to))
+                        });
+                        let off = end.unwrap_or_else(|| own(false, to));
+                        dot.set(to + off as f32);
+                        tag.set(tag_to + (off + own(true, tag_to - to)) as f32);
                     }
                 });
                 let color = move || chart.color(item.get().1);
@@ -3809,6 +4059,13 @@ pub fn ChartEndLabel(props: ChartEndLabelProps, _cx: Scope<NoEvent>) -> impl Int
                     move || place.with(Option::is_some),
                     move || {
                         layer()
+                            // At the plot's edge, which other labels move.
+                            .style_with(move |s| {
+                                match morph::ticks::edge(chart, morph, Placement::Right) {
+                                    0.0 => s,
+                                    off => s.translate_x(px(off)),
+                                }
+                            })
                             .child(
                                 at().bind_translate_y(&dot)
                                     .style_with(move |s| if on() { s } else { s.opacity(0.0) })
@@ -4195,6 +4452,7 @@ pub fn ChartBrush(props: ChartBrushProps, cx: Scope<ChartBrushEvent>) -> impl In
     // The line at each end, in pieces: a label may be wider than its bar.
     let broken = [0, 1].map(|which| {
         line_pieces(
+            chart,
             || true,
             move || {
                 let ChartBrushValue { start, end } = shown.get();
@@ -4463,7 +4721,8 @@ pub fn ChartReferenceLine(
     props: ChartReferenceLineProps,
     cx: Scope<ChartReferenceLineEvent>,
 ) -> impl IntoElement {
-    let Some(chart) = ChartContext::of("ChartReferenceLine") else {
+    let (Some(chart), Some(morph)) = (ChartContext::of("ChartReferenceLine"), morph::Morph::of())
+    else {
         return view();
     };
     let t = chart.t;
@@ -4508,6 +4767,17 @@ pub fn ChartReferenceLine(
             lines.try_set(all);
         }
     });
+
+    // With the scale it goes as the marks do, and to another value of the app's;
+    // under the hand it is where that is.
+    chart.add_notches(id, computed(|| true), move || {
+        let (value, held) = (held.get(), moved.pending.with(Option::is_some));
+        match shows.get() {
+            true => vec![notch(id, At::Level { value, held })],
+            false => Vec::new(),
+        }
+    });
+    let off = move || morph::off(chart, morph, (id, 0), chart.value_at(held.get()));
 
     let text_of = move |v: f64| chart.value_text(v);
     let step = move || {
@@ -4718,8 +4988,13 @@ pub fn ChartReferenceLine(
             drop(ride.timing_with(0.0, Timing::new(ms, Easing::Linear)));
         }
     });
+    let aside = move |s: StyleRefinement| match (off(), chart.vertical.get()) {
+        (0.0, _) => s,
+        (off, true) => s.translate_x(px(off as f32)),
+        (off, false) => s.translate_y(px(off as f32)),
+    };
     chart.add_outside(chart.overlays, move || {
-        any(layer().bind_translate_y(&ride).child(dynamic(move || {
+        let tag = dynamic(move || {
             moved.ends_with_owner();
             let vertical = chart.vertical.get();
             match (props.draggable.get(), tagged.get()) {
@@ -4727,7 +5002,10 @@ pub fn ChartReferenceLine(
                 (false, true) => any(still(vertical)),
                 (false, false) => any(view().hidden()),
             }
-        })))
+        });
+        any(layer()
+            .bind_translate_y(&ride)
+            .child(layer().style_with(aside).child(tag)))
     });
     let along = move |x: bool| {
         Some(if x == chart.vertical.get() {
@@ -4739,8 +5017,9 @@ pub fn ChartReferenceLine(
     // Each of its pieces is a box over the plot that shows the whole line's part
     // there.
     let pieces = line_pieces(
+        chart,
         move || chart.vertical.get(),
-        move || chart.value_at(held.get()),
+        move || chart.value_at(held.get()) + off(),
     );
     layer().child(each(
         move || match shows.get() {
@@ -4773,7 +5052,7 @@ pub fn ChartReferenceLine(
                                 true => (room, -from),
                                 false => (-from, room),
                             };
-                            s.left(px(x)).top(px(y)).w(size.width).h(size.height)
+                            aside(s.left(px(x)).top(px(y)).w(size.width).h(size.height))
                         })
                         .child(
                             base::grid()

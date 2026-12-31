@@ -147,6 +147,8 @@ pub(super) struct DotEntry {
     pub(super) curve: Prop<ChartCurve>,
     pub(super) class: Prop<Option<SharedString>>,
     pub(super) style: Prop<Style>,
+    /// The mark that draws the line, and its series.
+    pub(super) line: (u64, Rc<dyn Fn() -> SharedString>),
 }
 
 impl PartialEq for DotEntry {
@@ -166,6 +168,59 @@ pub(super) struct Hover {
     at: AnimatedValue,
     fade: AnimatedValue,
     grow: AnimatedValue,
+    /// How far the row's marks are from their places, along the rows and along
+    /// the values: with these the parts go with the marks on their way.
+    off: AnimatedValue,
+    rise: AnimatedValue,
+    /// What is left of how far they were from the last row's place. On the
+    /// animator with `at`: the marks may be at rest before it is there.
+    left: AnimatedValue,
+    way: Stored<Way>,
+}
+
+/// The way of `Hover::at` from one row to the next, for what must be where it is
+/// before the animator says.
+#[derive(Clone, Copy)]
+struct Way {
+    from: f32,
+    to: f32,
+    since: Instant,
+    ms: f32,
+    /// How far from the row's place the parts were as it began, and how far the
+    /// marks of the row they go to are from theirs now.
+    left: f32,
+    along: f32,
+}
+
+impl Way {
+    /// How much of it is behind.
+    fn done(&self) -> f32 {
+        let gone = now().duration_since(self.since).as_secs_f32() * 1_000.0;
+        if gone >= self.ms {
+            return 1.0;
+        }
+        // `Easing::EaseOut`: a cubic from (0, 0) by (0, 0) and (0.58, 1) to
+        // (1, 1).
+        let share = gone / self.ms;
+        let (mut lo, mut hi) = (0.0_f32, 1.0_f32);
+        for _ in 0..12 {
+            let t = f32::midpoint(lo, hi);
+            let x = t * t * (1.74 * (1.0 - t) + t);
+            *(if x < share { &mut lo } else { &mut hi }) = t;
+        }
+        let t = f32::midpoint(lo, hi);
+        t * t * (3.0 - 2.0 * t)
+    }
+
+    /// The place, and how far from it: from how far the one row was to how far
+    /// the other is.
+    fn stands(&self) -> [f32; 2] {
+        let done = self.done();
+        [
+            self.from + (self.to - self.from) * done,
+            self.left * (1.0 - done) + self.along * done,
+        ]
+    }
 }
 
 impl Hover {
@@ -185,6 +240,17 @@ impl Hover {
             at: animated_value(0.0),
             fade: animated_value(0.0),
             grow: animated_value(1.0),
+            off: animated_value(0.0),
+            rise: animated_value(0.0),
+            left: animated_value(0.0),
+            way: stored(Way {
+                from: 0.0,
+                to: 0.0,
+                since: now(),
+                ms: 0.0,
+                left: 0.0,
+                along: 0.0,
+            }),
         };
         let place = move |row: usize| value(row).map(|v| along.of(v) as f32);
         // Where the row was last seen to be: a place that changes with the row
@@ -219,14 +285,14 @@ impl Hover {
                 };
                 match was {
                     None => {
-                        this.at.set(to);
+                        this.goes(to, 0.0);
                         this.grow.set(if ms > 0.0 { SMALL } else { 1.0 });
                         go(this.grow, 1.0, ms * COMES);
                         go(this.fade, 1.0, ms * COMES);
                     }
                     Some(_) => {
                         if last.get() != Some(to) {
-                            go(this.at, to, ms);
+                            this.goes(to, ms);
                         }
                         if going.get() {
                             go(this.fade, 1.0, ms * COMES);
@@ -242,10 +308,41 @@ impl Hover {
         effect(move || {
             let Some(to) = target.get() else { return };
             if last.replace(Some(to)) != Some(to) {
-                this.at.set(to);
+                this.goes(to, 0.0);
             }
         });
         this
+    }
+
+    fn goes(&self, to: f32, ms: f32) {
+        let left = self.way.with(|way| {
+            [way.from, way.left] = way.stands();
+            (way.to, way.since, way.ms) = (to, now(), ms);
+            way.left
+        });
+        go(self.at, to, ms);
+        self.left.set(left);
+        if left != 0.0 {
+            go(self.left, 0.0, ms);
+        }
+        self.keeps();
+    }
+
+    /// The row's marks are `along` and `across` from their places.
+    pub(super) fn carry(&self, [along, across]: [f64; 2]) {
+        self.way.with(|way| way.along = along as f32);
+        self.keeps();
+        self.rise.set(across as f32);
+    }
+
+    /// The share of the marks' distance that the parts have taken over by now.
+    fn keeps(&self) {
+        self.off.set(self.way.with(|way| way.along * way.done()));
+    }
+
+    /// Where along the rows the parts are now: the place, and how far from it.
+    fn stands(&self) -> [f32; 2] {
+        self.way.with(|way| way.stands())
     }
 
     fn shows(&self) -> bool {
@@ -254,7 +351,7 @@ impl Hover {
 
     /// Where the row is now, in points along the plot.
     fn points(&self) -> AnimatedNode {
-        self.along.points(&self.at)
+        self.along.points(&self.at).add(&self.off).add(&self.left)
     }
 }
 
@@ -308,6 +405,18 @@ fn track(points: &[[f64; 2]], curve: ChartCurve, long: f64) -> Track {
         .unzip()
 }
 
+/// How high a track is at `at`.
+fn height((xs, ys): &Track, at: f32) -> f32 {
+    let after = xs.partition_point(|x| *x <= at);
+    let (Some(a), b) = (after.checked_sub(1), after) else {
+        return ys.first().copied().unwrap_or_default();
+    };
+    match (xs.get(b), ys.get(b)) {
+        (Some(x), Some(y)) => ys[a] + (y - ys[a]) * (at - xs[a]) / (x - xs[a]),
+        _ => ys[a],
+    }
+}
+
 fn dot(chart: ChartContext, entry: DotEntry) -> impl IntoElement {
     let (hover, values) = (chart.hover, entry.values.clone());
     let along = computed(move || values());
@@ -334,6 +443,22 @@ fn dot(chart: ChartContext, entry: DotEntry) -> impl IntoElement {
     let class = computed(move || entry.class.get().filter(|_| chart.tooltips.get() > 0));
     let color = computed(move || (entry.color)());
     let style = move || super::over(chart.hover_dot_look(color.get()), entry.style.get());
+    // On its way the line is not yet where its dots are taken from.
+    let rise = animated_value(0.0);
+    if let Some(morph) = morph::Morph::of() {
+        let was = stored(0.0_f32);
+        effect(move || {
+            let [at, off] = hover.stands();
+            let [long, tall] = chart.lengths();
+            let to = || line.with(|line| tall * (1.0 - f64::from(height(line, at))));
+            let x = f64::from(at) * long + f64::from(off);
+            let key = entry.line.1();
+            let is = morph::off_line(chart, morph, (entry.line.0, &key), x, to) as f32;
+            if was.replace(is) != is {
+                rise.set(is);
+            }
+        });
+    }
     // Another line, another node: only new rows or another size make one.
     dynamic(move || {
         let y = line.with(|line| hover.at.interpolate(&line.0, &line.1));
@@ -345,7 +470,7 @@ fn dot(chart: ChartContext, entry: DotEntry) -> impl IntoElement {
             .translate_x(relative(-0.5))
             .translate_y(relative(-0.5))
             .bind_translate_x(&hover.points())
-            .bind_translate_y(&hover.across.points(&y))
+            .bind_translate_y(&hover.across.points(&y).add(&rise))
             .bind_opacity(&hover.fade)
             .child(
                 view()
@@ -365,7 +490,7 @@ pub(super) fn cross(
     class: Prop<Option<SharedString>>,
     style: impl Fn() -> Style + Copy + 'static,
 ) -> impl IntoElement {
-    let hover = chart.hover;
+    let (hover, morph) = (chart.hover, morph::Morph::of());
     let banded = move || matches!(chart.row_place.get().scale, Lay::Band { .. });
     let shows = computed(move || hover.shows() && banded() == behind);
     when(
@@ -373,7 +498,11 @@ pub(super) fn cross(
         move || {
             dynamic(move || {
                 let vertical = chart.vertical.get();
-                let band = move || px(chart.row_place.get().band(chart.lengths()[0]) as f32);
+                let band = move || {
+                    let (place, long) = (chart.row_place.get(), chart.lengths()[0]);
+                    let share = morph.map_or(1.0, |morph| morph.band(place.step(long)));
+                    px((place.band(long) * share) as f32)
+                };
                 let line = view().app_class(class).inline_style(style);
                 let at = view()
                     .absolute()
@@ -542,7 +671,7 @@ impl TooltipPlace {
         let held = animated_value(0.0);
         // Laid out unseen first, for its size.
         let known = animated_value(0.0);
-        let (row, value) = (hover.points(), across.animated_node());
+        let (row, value) = (hover.points(), across.add(&hover.rise));
         let before = signal([false; 2]);
         let sized = stored(None::<[f32; 4]>);
         let came = stored(None::<usize>);
@@ -725,7 +854,7 @@ impl TooltipPlace {
 
 /// The first series' point in row `i` along the values, else their middle:
 /// where the tooltip goes without a pointer.
-fn value_near(chart: ChartContext, i: usize) -> f32 {
+pub(super) fn value_near(chart: ChartContext, i: usize) -> f32 {
     let first = chart.all_keys().into_iter().find_map(|(key, _)| {
         let v = chart.data.values(&key, |v| v.get(i).copied())?;
         v.is_finite().then_some(v)

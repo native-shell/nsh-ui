@@ -8,6 +8,8 @@
 #![cfg(feature = "chart")]
 
 mod common;
+#[path = "chart/motion.rs"]
+mod motion;
 
 use std::{
     collections::HashMap,
@@ -44,6 +46,8 @@ struct Seen {
     graph: Graph,
     /// Each view's transforms, and what the animator moves of them.
     looks: HashMap<NodeId, Transform>,
+    alphas: HashMap<NodeId, f32>,
+    texts: HashMap<NodeId, String>,
     bound: HashMap<NodeId, Vec<(AnimationProp, u32)>>,
     /// The graph's clock, in seconds ([`Seen::frame`]).
     clock: f64,
@@ -67,6 +71,7 @@ fn watch(app: &mut Headless) -> Arc<Mutex<Seen>> {
                 }
                 MountItem::ViewStyle { id, style } => {
                     seen.looks.insert(*id, style.transform);
+                    seen.alphas.insert(*id, style.opacity);
                     let masks = style.effects.as_deref().map_or(&[][..], |e| &e.mask_images);
                     let stops = masks.iter().flat_map(|m| &m.stops);
                     let stops: Vec<_> = stops
@@ -80,6 +85,9 @@ fn watch(app: &mut Headless) -> Arc<Mutex<Seen>> {
                         true => drop(seen.masks.remove(id)),
                         false => drop(seen.masks.insert(*id, stops)),
                     }
+                }
+                MountItem::Text { id, text, .. } => {
+                    seen.texts.insert(*id, text.text.clone());
                 }
                 MountItem::Canvas { id, drawing } => {
                     seen.drawings.insert(*id, drawing.clone());

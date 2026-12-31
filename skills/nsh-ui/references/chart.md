@@ -51,6 +51,8 @@ scales, zooming.
 | `format` | `format` | `((value: number) => string) \| null` / `ChartFormat` | the number | The text of a value, on the axis, in the tooltip, on a bar, in `ChartEndLabel` and on a reference line. Without it, the number as it is, its thousands grouped; an axis's own values have the decimals its steps need |
 | `live` | `live` | `boolean` | `false` | The rows are a stream on a numeric `x`: the view follows the newest. Turned off again, it holds the rows it shows |
 | `window` | `window` | `number \| null` | — | How much of `x` a live chart shows, in `x`'s units; the value scale then holds the rows in view. Without it, every row but the oldest, which leaves past the edge |
+| `rowKey` | `row_key` | `keyof T \| null` | the row's text by `x` | The field that says which row is which when the data, the order or the marks change: its text, or its number ("Morphing") |
+| `animated` | `animated` | `boolean` | `true` | Whether the marks move to a change; `false` shows it at once ("Morphing") |
 | `interactive` | `interactive` | `boolean` | `true` | Whether the pointer, a finger and the keys show a row |
 | `accessibilityLabel` | `accessibility_label` | `string \| null` | — | What screen readers call the chart |
 | `crossLineClass` / `crossLineStyle` | `cross_line_class` / `cross_line_style` | | — | The line, or on bars the band, at the row |
@@ -61,15 +63,13 @@ scales, zooming.
 |---|---|---|
 | `onHoverChange` | `{ index: number \| null }` | The pointer, a finger, the keys or a screen reader came to another row, its index in `data`; `null` when they leave |
 
-*Planned*, for "Drilldown" and "Morphing":
+*Planned*, for "Drilldown":
 
 | TSX | Rust | Type | Default | Description |
 |---|---|---|---|---|
 | `drilldown` | `drilldown` | `((path: string[]) => T[] \| null) \| null` / `ChartDrilldown` | — | The rows inside the row at `path`, with the fields of `data`. `null`: not loaded yet. `[]`: nothing inside, the row does not open |
 | `drilldownPath` | `drilldown_path` | `string[] \| null` | — | The keys of the open rows, the outermost first; `[]` shows `data` (controlled) |
 | `defaultDrilldownPath` | `default_drilldown_path` | `string[]` | `[]` | The rows open at first, while `drilldownPath` is left out |
-| `rowKey` | `row_key` | `keyof T \| null` | the row's text by `x` | The field that says which row is which when the data, the order or the marks change |
-| `animated` | `animated` | `boolean` | `true` | Whether the marks move to a change; `false` shows it at once |
 
 | Event | Payload | When |
 |---|---|---|

@@ -4,6 +4,28 @@ use super::*;
 
 const SIZE: [f64; 2] = [800.0, 400.0];
 
+/// The two ends of a scale.
+fn ends(least: f64, most: f64) -> Vec<Notch> {
+    let tick = |v: f64| Notch {
+        of: 1,
+        key: v.to_bits(),
+        at: At::Value(v),
+        text: v.to_string().into(),
+        width: 0.0,
+    };
+    [least, most].map(tick).to_vec()
+}
+
+fn name(row: u64) -> Notch {
+    Notch {
+        of: 2,
+        key: row,
+        at: At::Row(row),
+        text: row.to_string().into(),
+        width: 14.0,
+    }
+}
+
 /// Rows of two series piled up over a plot 750 by 370.
 fn goal(path: &[u64], first: u64, rows: &[[f64; 2]], shape: Shape) -> Goal {
     let plot = [50.0, 0.0, 800.0, 370.0];
@@ -17,19 +39,20 @@ fn goal(path: &[u64], first: u64, rows: &[[f64; 2]], shape: Shape) -> Goal {
         plot,
         outer: SIZE,
         domain: [0.0, most],
-        ticks: vec![(0.0, "0".into()), (most, "most".into())],
+        numbers: None,
+        ticks: ends(0.0, most),
+        names: Vec::new(),
         under: vec![None, Some(0)],
+        base: vec![370.0; 2],
         back: false,
     };
     for (i, v) in rows.iter().enumerate() {
         let center = 50.0 + band * (i as f64 + 0.5);
         let (low, high) = (goal.y(v[0]), goal.y(v[0] + v[1]));
         let (x, w) = (center - band * 0.35, band * 0.7);
+        goal.names.push(name(first + i as u64));
         goal.spots.push(Spot {
             id: first + i as u64,
-            name: format!("{i}").into(),
-            width: 14.0,
-            named: true,
             center,
             values: v.to_vec(),
             rects: vec![[x, low, w, 370.0 - low, 0.0], [x, high, w, low - high, 4.0]],
@@ -391,8 +414,11 @@ fn laid(path: &[u64], rows: &[(u64, [f64; 2])], shape: Shape) -> Goal {
         plot,
         outer: SIZE,
         domain: [least, most],
-        ticks: vec![(0.0, "0".into()), (most, "most".into())],
+        numbers: None,
+        ticks: ends(0.0, most),
+        names: Vec::new(),
         under: vec![None, Some(0)],
+        base: vec![370.0; 2],
         back: false,
     };
     for (i, (id, v)) in rows.iter().enumerate() {
@@ -403,7 +429,7 @@ fn laid(path: &[u64], rows: &[(u64, [f64; 2])], shape: Shape) -> Goal {
                 return [f64::NAN; 5];
             }
             if shape != Shape::Bar {
-                return [center - 3.5, goal.y(*v) - 3.5, 7.0, 7.0, 3.5];
+                return [center, goal.y(*v), 0.0, 0.0, 0.0];
             }
             let side = &mut from[usize::from(*v > 0.0)];
             let (a, b) = (goal.y(*side), goal.y(*side + v));
@@ -417,11 +443,9 @@ fn laid(path: &[u64], rows: &[(u64, [f64; 2])], shape: Shape) -> Goal {
             ]
         });
         let rects = rects.collect();
+        goal.names.push(name(*id));
         goal.spots.push(Spot {
             id: *id,
-            name: format!("{id}").into(),
-            width: 14.0,
-            named: true,
             center,
             values: v.to_vec(),
             rects,
@@ -632,6 +656,28 @@ fn a_bar_changes_sign_through_0() {
         assert!(across < 0.1, "{across} on both sides");
     }
     rests(&mut scene, &down);
+}
+
+/// Bars about to be a line, and the bars a line becomes, have it along their
+/// values' ends, upright or hanging: over the same scale no value moves.
+#[test]
+fn a_line_runs_along_the_ends_of_its_bars() {
+    let rows = [(1, [70.0, NONE]), (2, [-40.0, NONE]), (3, [-80.0, NONE])];
+    let all = [Shape::Line, Shape::Bar].map(|shape| laid(&[], &rows, shape));
+    let mut scene = Scene::default();
+    scene.go(all[1].clone(), true);
+    for goal in &all {
+        scene.go(goal.clone(), false);
+        for i in 0..200 {
+            scene.step(0.004);
+            let line = scene.line(0);
+            for spot in &goal.spots {
+                let (is, to) = (line.at(spot.center), goal.y(spot.values[0]));
+                assert!((is - to).abs() < 1.0, "{i}: {is} for {to}");
+            }
+        }
+        rests(&mut scene, goal);
+    }
 }
 
 #[test]

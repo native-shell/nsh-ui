@@ -7,7 +7,7 @@
 //! The springs are solved, not integrated: where a mark is depends on the
 //! time that went by, not on how many frames showed it.
 
-// What moves the marks has no caller yet: a chart shows each change at once.
+// What opens a row into the rows inside it has no caller yet.
 #![allow(dead_code)]
 
 use std::collections::{HashMap, HashSet};
@@ -42,6 +42,8 @@ const CRACK: f64 = 2.4;
 const ROUNDED: f64 = 0.005;
 /// How long a segment of a segmented bar is, about.
 const SEGMENT: f64 = 6.0;
+/// How far apart the points a line on its way is drawn by are, at most.
+const PIECE: f64 = 2.0;
 /// How far apart a line's heights are taken to see whether it jumps: a step's
 /// upright has every height within that.
 const LOOK: f64 = 1.0;
@@ -151,6 +153,13 @@ impl Body {
         }
     }
 
+    /// Where it will be once nothing is to come.
+    fn last(&self) -> [f64; 6] {
+        self.queue.iter().fold(self.t, |to, (_, change)| {
+            std::array::from_fn(|i| change[i].unwrap_or(to[i]))
+        })
+    }
+
     /// Ends at `change` rather than where it was going, when it was going.
     fn amend(&mut self, change: Change) {
         for (i, new) in change.into_iter().enumerate() {
@@ -200,10 +209,6 @@ impl Body {
             self.aim(change);
         }
         (self.p, self.v) = (self.t, [0.0; 6]);
-    }
-
-    fn rests(&self) -> bool {
-        self.queue.is_empty() && self.p == self.t
     }
 
     pub(super) fn center(&self) -> f64 {
@@ -260,6 +265,14 @@ impl Mark {
         } else {
             flipped(change)
         }
+    }
+
+    /// Its value's end, or its point on a line, and where that will be.
+    pub(super) fn end(&self) -> [[f64; 2]; 2] {
+        [self.body.p, self.body.last()].map(|b| {
+            let end = if self.falls { b[Y] + b[H] } else { b[Y] };
+            [b[X] + b[W] / 2.0, end]
+        })
     }
 
     /// Once past its base it is a bar of the other side.
@@ -323,19 +336,59 @@ fn pitch(length: f64, gap: f64) -> f64 {
     (length + gap) / ((length + gap) / (SEGMENT + gap)).round().max(1.0)
 }
 
-/// A label: of a value, or a row's name.
+/// What a label, or a line across the plot, stands at.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(in super::super) enum At {
+    /// A value: it goes where the values' scale goes, comes from it and leaves
+    /// with it.
+    Value(f64),
+    /// A number on the rows' scale, where that is one of numbers.
+    Number(f64),
+    /// A value of something that is there whatever the scale is; `held` by the
+    /// user's hand, it is there at once.
+    Level { value: f64, held: bool },
+    /// A height of its own.
+    Height(f64),
+    /// A row: its index as the chart has them, its id in the scene.
+    Row(u64),
+}
+
+/// A label, or a line across the plot, where it belongs.
+#[derive(Debug, Clone, PartialEq)]
+pub(in super::super) struct Notch {
+    /// The part it is of.
+    pub(in super::super) of: u64,
+    /// Which of the part's it is.
+    pub(in super::super) key: u64,
+    pub(in super::super) at: At,
+    pub(in super::super) text: SharedString,
+    /// Its text's width.
+    pub(in super::super) width: f64,
+}
+
+/// A label, or a line across the plot, as it is now.
 #[derive(Clone)]
 pub(super) struct Tag {
-    /// The value, or the row.
+    pub(super) of: u64,
     pub(super) key: u64,
-    pub(super) value: f64,
+    pub(super) at: At,
     pub(super) text: SharedString,
     pub(super) body: Body,
-    /// Its text's width.
     width: f64,
+    /// How far a row's name is from the middle of the row's marks, which need
+    /// not be the row's: one series may have no value there.
+    off: Turn,
     /// How much of it shows for the room it has, from 0 to 1.
     pub(super) room: f64,
     gone: bool,
+}
+
+impl Tag {
+    /// Where it will be.
+    pub(super) fn aim(&self) -> [f64; 2] {
+        let to = self.body.last();
+        [to[X], to[Y]]
+    }
 }
 
 /// How the marks of a series are drawn.
@@ -351,10 +404,6 @@ pub(super) enum Shape {
 #[derive(Debug, Clone, PartialEq)]
 pub(super) struct Spot {
     pub(super) id: u64,
-    pub(super) name: SharedString,
-    /// The name's width.
-    pub(super) width: f64,
-    pub(super) named: bool,
     pub(super) center: f64,
     pub(super) values: Vec<f64>,
     pub(super) rects: Vec<Rect>,
@@ -472,9 +521,17 @@ pub(super) struct Goal {
     /// The values at the plot's bottom and top; the larger one at the bottom
     /// where the scale is reversed.
     pub(super) domain: [f64; 2],
-    pub(super) ticks: Vec<(f64, SharedString)>,
+    /// The numbers at the plot's left and right, where the rows' scale is one
+    /// of numbers.
+    pub(super) numbers: Option<[f64; 2]>,
+    /// What stands at values, and at numbers of the rows' scale.
+    pub(super) ticks: Vec<Notch>,
+    /// The rows' names.
+    pub(super) names: Vec<Notch>,
     /// The series each one piles up on.
     pub(super) under: Vec<Option<usize>>,
+    /// How far down the area of each goes where it piles up on none.
+    pub(super) base: Vec<f64>,
     /// The rows go from right to left: so does a line through them.
     pub(super) back: bool,
 }
@@ -490,6 +547,64 @@ impl Goal {
     pub(super) fn zero(&self) -> f64 {
         let [lo, hi] = self.domain;
         self.y(0.0_f64.clamp(lo.min(hi), lo.max(hi)))
+    }
+
+    /// Where what stands at `at` is.
+    fn stand(&self, at: At) -> Change {
+        let mut to = [None; 6];
+        match at {
+            At::Value(v) | At::Level { value: v, .. } => to[Y] = Some(self.y(v)),
+            At::Height(y) => to[Y] = Some(y),
+            At::Number(v) => {
+                to[X] = self.numbers.map(|[lo, hi]| {
+                    let long = if hi == lo { 1.0 } else { hi - lo };
+                    self.plot[0] + (v - lo) / long * self.width()
+                });
+            }
+            At::Row(_) => {}
+        }
+        to
+    }
+
+    /// It shows what `other` does, if of another size or with other room
+    /// around it.
+    fn shows_as(&self, other: &Self) -> bool {
+        // A value that is not there is NaN in both.
+        let same = |a: &[f64], b: &[f64]| {
+            a.len() == b.len()
+                && a.iter()
+                    .zip(b)
+                    .all(|(a, b)| a == b || a.is_nan() && b.is_nan())
+        };
+        let mut spots = self.spots.iter().zip(&other.spots);
+        let mut ticks = self.ticks.iter().zip(&other.ticks);
+        self.path == other.path
+            && self.shapes == other.shapes
+            && self.under == other.under
+            && self.back == other.back
+            && self.domain == other.domain
+            && self.numbers == other.numbers
+            && self.spots.len() == other.spots.len()
+            && spots.all(|(a, b)| a.id == b.id && same(&a.values, &b.values))
+            && self.ticks.len() == other.ticks.len()
+            && ticks.all(|(a, b)| match (a.at, b.at) {
+                _ if (a.of, a.key) != (b.of, b.key) => false,
+                (At::Height(_), At::Height(_)) => true,
+                // Under the hand it is there at once anyway.
+                (At::Level { value: a, .. }, At::Level { value: b, held }) => held || a == b,
+                (one, other) => one == other,
+            })
+    }
+
+    /// The middle of a row's marks, of its bars where it has some: its name is
+    /// under those.
+    fn middle(&self, spot: &Spot) -> Option<f64> {
+        let barred = spot.has().any(|(s, _)| !self.curved(s));
+        let marks = spot.has().filter(|(s, _)| !barred || !self.curved(*s));
+        let ends = marks.fold([f64::MAX, f64::MIN], |[from, to], (_, [x, _, w, ..])| {
+            [from.min(x), to.max(x + w)]
+        });
+        (ends[0] <= ends[1]).then(|| f64::midpoint(ends[0], ends[1]))
     }
 
     fn width(&self) -> f64 {
@@ -612,6 +727,65 @@ impl Curve {
         ]
     }
 
+    /// [`Self::controls`] on a line on its way: points far apart beside two
+    /// close ones pull a control past the other point, and the curve would
+    /// turn back there.
+    fn held(&self, i: usize) -> [[f64; 2]; 2] {
+        let (a, b) = (self.points[i], self.points[i + 1]);
+        let long = b[0] - a[0];
+        let [c1, c2] = self.controls(i);
+        [(c1, a), (c2, b)].map(|(c, p)| {
+            let over = (c[0] - p[0]).abs() / long;
+            match over > 1.0 {
+                true => [0, 1].map(|n| p[n] + (c[n] - p[n]) / over),
+                false => c,
+            }
+        })
+    }
+
+    /// Points along it: where it bends, no two farther apart than [`PIECE`];
+    /// `close`, nor where it is straight, for what is added to it to show.
+    fn trail(&self, close: bool) -> impl Iterator<Item = [f64; 2]> {
+        let first = self.points.first().copied();
+        let after = (1..self.points.len()).flat_map(move |i| {
+            let (a, b) = (self.points[i - 1], self.points[i]);
+            let long = b[0] - a[0];
+            // Where a step turns, at the start of the piece or at its end.
+            let step = self.kind == ChartCurve::StepAfter;
+            let [start, end] = match (step, self.back) {
+                (true, true) => [Some([a[0], b[1]]), None],
+                (true, false) => [None, Some([b[0], a[1]])],
+                _ => [None, None],
+            };
+            let bends = self.kind == ChartCurve::Natural && long > 0.0;
+            let count = match bends || close {
+                true => (long / PIECE).ceil().max(1.0),
+                false => 1.0,
+            };
+            let [c1, c2] = if bends { self.held(i - 1) } else { [a, b] };
+            let on = move |k: usize| {
+                let t = k as f64 / count;
+                let u = 1.0 - t;
+                if !bends {
+                    let y = match step {
+                        true => start.or(end).map_or(a[1], |corner| corner[1]),
+                        false => a[1] * u + b[1] * t,
+                    };
+                    return [a[0] + long * t, y];
+                }
+                [0, 1].map(|n| {
+                    u * u * u * a[n]
+                        + 3.0 * u * u * t * c1[n]
+                        + 3.0 * u * t * t * c2[n]
+                        + t * t * t * b[n]
+                })
+            };
+            let between = (1..count as usize).map(on);
+            start.into_iter().chain(between).chain(end).chain([b])
+        });
+        first.into_iter().chain(after)
+    }
+
     /// Where it starts, and its pieces: what `nsh/base` draws. `around`: from
     /// its other end, along the same line.
     pub(super) fn pieces(&self, around: bool) -> Option<([f64; 2], Vec<Piece>)> {
@@ -672,16 +846,7 @@ impl Curve {
             }
             ChartCurve::Linear => a[1] + (b[1] - a[1]) * t,
             ChartCurve::Natural => {
-                let [mut c1, mut c2] = self.controls(i);
-                // Points far apart beside two close ones, as on the way they
-                // are, pull a control past the other point: the curve would
-                // turn back there.
-                for (c, p) in [(&mut c1, a), (&mut c2, b)] {
-                    let over = (c[0] - p[0]).abs() / long;
-                    if over > 1.0 {
-                        *c = [0, 1].map(|n| p[n] + (c[n] - p[n]) / over);
-                    }
-                }
+                let [c1, c2] = self.held(i);
                 let on = |t: f64, n: usize| {
                     let u = 1.0 - t;
                     u * u * u * a[n]
@@ -717,6 +882,8 @@ pub(super) struct Line<'a> {
     curve: Curve,
     /// How far it is from its curve, and how much of that is left.
     slack: Option<(&'a Trace, f64)>,
+    /// Nothing in the scene moves. Not only this line: it changes to its pieces
+    /// once, with all the others, as macOS takes long over curves of many rows.
     still: bool,
 }
 
@@ -729,16 +896,44 @@ impl Line<'_> {
     }
 
     pub(super) fn at(&self, x: f64) -> f64 {
-        let slack = self.slack.map_or(0.0, |(off, left)| {
+        self.curve.at(x) + self.off(x)
+    }
+
+    /// How far it is from its curve at `x`.
+    fn off(&self, x: f64) -> f64 {
+        self.slack.map_or(0.0, |(off, left)| {
             let at = (x / LOOK).max(0.0);
             let i = at as usize;
             let of = |i: usize| off.heights.get(i).copied().unwrap_or(0.0);
             (of(i) + (of(i + 1) - of(i)) * at.fract()) * left
-        });
-        self.curve.at(x) + slack
+        })
     }
 
-    /// Its pieces, once it is at rest; on the way it is drawn by [`Self::at`].
+    /// Points along it on its way, within `from` and `to`; `around` from its
+    /// other end.
+    pub(super) fn trail(&self, [from, to]: [f64; 2], around: bool) -> Vec<[f64; 2]> {
+        let Some([first, last]) = self.ends() else {
+            return Vec::new();
+        };
+        let (first, last) = (first.max(from), last.min(to));
+        if last <= first {
+            return Vec::new();
+        }
+        let inner = self
+            .curve
+            .trail(self.slack.is_some())
+            .filter(|p| p[0] > first && p[0] < last);
+        let mut out = vec![[first, self.at(first)]];
+        out.extend(inner.map(|[x, y]| [x, y + self.off(x)]));
+        out.push([last, self.at(last)]);
+        if self.curve.back != around {
+            out.reverse();
+        }
+        out
+    }
+
+    /// Its pieces, once it is at rest; on the way it is drawn by its
+    /// [`Self::trail`].
     pub(super) fn pieces(&self, around: bool) -> Option<([f64; 2], Vec<Piece>)> {
         self.curve.pieces(around).filter(|_| self.still)
     }
@@ -843,6 +1038,10 @@ impl Turn {
     fn jump(&mut self) {
         (self.p, self.v) = (self.t, 0.0);
     }
+
+    fn at(p: f64) -> Self {
+        Self { p, v: 0.0, t: p }
+    }
 }
 
 /// How far a series' marks are a curve, and how far it is filled.
@@ -850,6 +1049,25 @@ impl Turn {
 struct Shift {
     curve: Turn,
     area: Turn,
+    /// How far down its area goes ([`Goal::base`]).
+    base: Turn,
+}
+
+impl Shift {
+    fn of(shape: Shape) -> Self {
+        let on = |yes: bool| Turn::at(f64::from(u8::from(yes)));
+        Self {
+            curve: on(shape != Shape::Bar),
+            area: on(shape == Shape::Area),
+            base: Turn::default(),
+        }
+    }
+}
+
+impl Default for Body {
+    fn default() -> Self {
+        Self::at([0.0; 5], 1.0)
+    }
 }
 
 #[derive(Default)]
@@ -875,6 +1093,22 @@ pub(super) struct Scene {
     left: Turn,
     /// How many names were let go of.
     loose: u64,
+    /// The plot's left, top, right and bottom, and how wide a row is.
+    ground: Body,
+    cursor: Option<Cursor>,
+    /// Something is on its way.
+    moves: bool,
+    /// It has had rows: the first ones do not come, they are there.
+    pub(super) began: bool,
+}
+
+/// The row the user is on. It goes with the row's marks; where another row
+/// takes over at the same index, it goes from where it is to that one's place.
+struct Cursor {
+    index: usize,
+    row: u64,
+    rides: bool,
+    x: Turn,
 }
 
 impl Scene {
@@ -884,12 +1118,157 @@ impl Scene {
         [shift.curve.p, shift.area.p]
     }
 
+    /// How many series it has.
+    fn count(&self) -> usize {
+        let goal = self.goal.as_ref().map_or(0, Goal::series);
+        goal.max(self.look.curves.len())
+    }
+
     fn shift(&self, series: usize) -> Shift {
         self.turns.get(series).copied().unwrap_or_default()
     }
 
     pub(super) fn hover(&mut self, row: Option<u64>) {
         self.hover = row;
+    }
+
+    /// Whether anything is on its way.
+    pub(super) fn moves(&self) -> bool {
+        self.moves
+    }
+
+    /// The plot now, on its way to the goal's: left, top, right, bottom.
+    pub(super) fn plot(&self) -> [f64; 4] {
+        let [left, top, right, bottom, ..] = self.ground.p;
+        [left, top, right, bottom]
+    }
+
+    /// How wide a row is now.
+    pub(super) fn band(&self) -> f64 {
+        self.ground.p[R]
+    }
+
+    /// The user is on the row at `index`, or on none.
+    pub(super) fn stand(&mut self, index: Option<usize>) {
+        if self.cursor.as_ref().map(|c| c.index) == index {
+            return;
+        }
+        let spot = |i: usize| self.goal.as_ref()?.spots.get(i).map(|s| (s.id, s.center));
+        self.cursor = index.and_then(|index| {
+            let (row, center) = spot(index)?;
+            Some(Cursor {
+                index,
+                row,
+                rides: true,
+                x: Turn::at(center),
+            })
+        });
+    }
+
+    /// Where the row the user is on is now.
+    pub(super) fn cursor(&self) -> Option<f64> {
+        self.cursor.as_ref().map(|c| c.x.p)
+    }
+
+    /// The cursor where its row is now; `turned`: another change came.
+    fn point(&mut self, turned: bool) {
+        let (Some(goal), Some(mut cursor)) = (&self.goal, self.cursor.take()) else {
+            return;
+        };
+        let Some(spot) = goal.spots.get(cursor.index) else {
+            return;
+        };
+        if turned && spot.id != cursor.row {
+            (cursor.row, cursor.rides) = (spot.id, false);
+        }
+        cursor.x.t = spot.center;
+        if cursor.rides {
+            let curved = |m: &Mark| self.shift(m.series).curve.t > 0.0;
+            let here = self.marks.iter().filter(|m| m.row == spot.id && !m.gone);
+            let barred = here.clone().any(|m| !curved(m));
+            let ends = here.filter(|m| !barred || !curved(m)).fold(
+                [f64::MAX, f64::MIN],
+                |[from, to], m| {
+                    // A spring takes a width that ends at none below it.
+                    let half = m.body.p[W].max(0.0) / 2.0;
+                    let x = m.body.center();
+                    [from.min(x - half), to.max(x + half)]
+                },
+            );
+            if let Some(middle) = goal.middle(spot).filter(|_| ends[0] <= ends[1]) {
+                let x = f64::midpoint(ends[0], ends[1]) + spot.center - middle;
+                (cursor.x.p, cursor.x.v) = (x, 0.0);
+            }
+        }
+        self.cursor = Some(cursor);
+    }
+
+    /// The series are others now: the one at `i` was the one at `from[i]`, or
+    /// is new. What there is of one that is no more goes with it.
+    pub(super) fn renumber(&mut self, from: &[Option<usize>], shapes: &[Shape]) {
+        let count = self.count();
+        if from.len() == count && from.iter().enumerate().all(|(i, f)| *f == Some(i)) {
+            return;
+        }
+        let mut into = vec![None; count.max(self.turns.len())];
+        for (new, old) in from.iter().enumerate() {
+            if let Some(at) = old.and_then(|old| into.get_mut(old)) {
+                *at = Some(new);
+            }
+        }
+        let is = |s: usize| into.get(s).copied().flatten();
+        self.marks.retain_mut(|m| match is(m.series) {
+            Some(new) => {
+                m.series = new;
+                true
+            }
+            None => false,
+        });
+        self.turns = from
+            .iter()
+            .zip(shapes)
+            .map(
+                |(old, shape)| match old.and_then(|old| self.turns.get(old)) {
+                    Some(shift) => *shift,
+                    None => Shift::of(*shape),
+                },
+            )
+            .collect();
+        let mut slack = std::mem::take(&mut self.slack);
+        self.slack = [0, count]
+            .into_iter()
+            .flat_map(|past| from.iter().map(move |old| Some((*old)? + past)))
+            .map(|old| slack.get_mut(old?).and_then(Option::take))
+            .collect();
+        let curves = |old: &Option<usize>| old.and_then(|old| self.look.curves.get(old).copied());
+        self.look.curves = from
+            .iter()
+            .map(|old| curves(old).unwrap_or_default())
+            .collect();
+        let spots = |spots: &mut Vec<Spot>| {
+            for spot in spots {
+                let value = |old: &Option<usize>| Some(*spot.values.get((*old)?)?);
+                let values = from.iter().map(|old| value(old).unwrap_or(f64::NAN));
+                let rect = |old: &Option<usize>| Some(*spot.rects.get((*old)?)?);
+                let rects = from.iter().map(|old| rect(old).unwrap_or([f64::NAN; 5]));
+                (spot.values, spot.rects) = (values.collect(), rects.collect());
+            }
+        };
+        for goal in self.goal.iter_mut().chain(&mut self.levels) {
+            let shape = |(old, new): (&Option<usize>, &Shape)| {
+                old.and_then(|old| goal.shapes.get(old).copied())
+                    .unwrap_or(*new)
+            };
+            let shapes: Vec<_> = from.iter().zip(shapes).map(shape).collect();
+            let under = |old: &Option<usize>| is(goal.under.get((*old)?).copied().flatten()?);
+            goal.under = from.iter().map(under).collect();
+            let zero = goal.zero();
+            let base = |old: &Option<usize>| goal.base.get((*old)?).copied();
+            goal.base = from.iter().map(|old| base(old).unwrap_or(zero)).collect();
+            goal.shapes = shapes;
+            spots(&mut goal.spots);
+        }
+        self.folds.iter_mut().for_each(|f| spots(&mut f.kids));
     }
 
     pub(super) fn mark(&self, row: u64, series: usize) -> Option<&Mark> {
@@ -912,6 +1291,7 @@ impl Scene {
         self.look = look;
         self.lay();
         self.ease(was);
+        self.moves |= !still && self.began;
         if still {
             self.marks.iter_mut().for_each(|m| m.bricks.jump());
         }
@@ -922,53 +1302,73 @@ impl Scene {
         self.through(series, self.look.curve(series))
     }
 
-    /// The lower edge of the area of `series`, where it piles up on another:
-    /// that one's points, connected as its own are.
-    pub(super) fn floor(&self, series: usize) -> Option<Line<'_>> {
-        let under = (*self.goal.as_ref()?.under.get(series)?)?;
-        Some(self.through(under, self.look.curve(series)))
+    /// The lower edge of the area of `series`: where it piles up on another,
+    /// that one's points, connected as its own are; else one height.
+    pub(super) fn floor(&self, series: usize) -> Line<'_> {
+        let under = self.goal.as_ref().and_then(|g| *g.under.get(series)?);
+        let mut line = match under {
+            Some(under) => self.through(under, self.look.curve(series)),
+            None => {
+                let base = self.shift(series).base;
+                let [left, _, right, _] = self.plot();
+                Line {
+                    curve: Curve::of(
+                        ChartCurve::Linear,
+                        self.goal.as_ref().is_some_and(|g| g.back),
+                        [[left, base.p], [right, base.p]],
+                    ),
+                    slack: None,
+                    still: !self.moves,
+                }
+            }
+        };
+        line.slack = self.slack(self.count() + series);
+        line
+    }
+
+    /// How far the line that is `at` in [`Self::traces`] is from its curve.
+    fn slack(&self, at: usize) -> Option<(&Trace, f64)> {
+        let off = self.slack.get(at).and_then(Option::as_ref);
+        off.map(|off| (off, self.left.p)).filter(|s| s.1 != 0.0)
     }
 
     fn through(&self, series: usize, kind: ChartCurve) -> Line<'_> {
-        let zero = self.goal.as_ref().map_or(0.0, Goal::zero);
         let back = self.goal.as_ref().is_some_and(|g| g.back);
-        let turn = self.shift(series).curve;
-        let half = turn.p / 2.0;
-        let mut still = turn.p == turn.t && self.left.p == 0.0;
+        // At the bars' values also while they are still bars: a line through
+        // their middles would dip, and take the end label with it.
         let marks = self.marks.iter().filter(|m| m.series == series);
-        let points = marks.map(|m| {
-            still &= m.body.rests();
-            let [_, y, _, h, ..] = m.body.p;
-            let end = if y + h / 2.0 > zero { 1.0 - half } else { half };
-            [m.body.center(), y + h * end]
-        });
-        let curve = Curve::of(kind, back, points);
-        let slack = self.slack.get(series).and_then(Option::as_ref);
+        let curve = Curve::of(kind, back, marks.map(|m| m.end()[0]));
         Line {
             curve,
-            slack: slack.map(|off| (off, self.left.p)).filter(|s| s.1 != 0.0),
-            still,
+            slack: self.slack(series),
+            still: !self.moves,
         }
     }
 
-    /// Where the lines are on the plot; none for a series that is not one.
+    /// Where the lines are on the plot, and after them the areas' lower edges;
+    /// none for a series that is not one.
     fn traces(&self) -> Vec<Option<Trace>> {
         let Some(goal) = &self.goal else {
             return Vec::new();
         };
         let count = (goal.outer[0] / LOOK).ceil() as usize + 1;
-        let trace = |s| {
-            if self.shift(s).curve.p <= 0.01 {
-                return None;
-            }
-            let line = self.line(s);
+        let trace = |line: Line| {
             Some(Trace {
                 // What is beside the plot is not seen.
                 ends: line.ends()?.map(|x| x.clamp(goal.plot[0], goal.plot[2])),
                 heights: (0..count).map(|i| line.at(i as f64 * LOOK)).collect(),
             })
         };
-        (0..goal.series()).map(trace).collect()
+        let series = 0..self.count();
+        let lines = series.clone().map(|s| {
+            let is = self.shift(s).curve.p > 0.01;
+            trace(self.line(s)).filter(|_| is)
+        });
+        let floors = series.map(|s| {
+            let is = self.shift(s).area.p > 0.01;
+            trace(self.floor(s)).filter(|_| is)
+        });
+        lines.chain(floors).collect()
     }
 
     /// The lines are still where they `were`, and go from there.
@@ -1028,20 +1428,40 @@ impl Scene {
         }
     }
 
+    /// Whether `new` is there at once: the first rows, another size of the
+    /// chart, and more or less room for the plot around the same marks, unless
+    /// they are on their way.
+    pub(super) fn takes(&self, new: &Goal, look: &Look) -> bool {
+        let Some(old) = self.goal.as_ref().filter(|_| self.began) else {
+            return true;
+        };
+        let resized = (0..2).any(|i| (old.outer[i] - new.outer[i]).abs() > 0.5);
+        resized || (!self.moves && self.look == *look && old.shows_as(new))
+    }
+
     /// Everything belongs to `new` now. `still`: without a move.
     pub(super) fn go(&mut self, new: Goal, still: bool) {
-        let resized = self.goal.as_ref().is_some_and(|g| g.outer != new.outer);
         if self.goal.as_ref() == Some(&new) {
+            if still && self.moves {
+                self.finish();
+            }
             return;
         }
-        // Another size of the chart is not a change of what it shows.
-        let still = still || resized;
+        let still = still || self.takes(&new, &self.look);
+        self.began |= new.spots.iter().any(|s| s.has().next().is_some());
         let was = if still { Vec::new() } else { self.traces() };
         self.change(new, still);
         self.lay();
         self.ease(was);
         if still {
             self.marks.iter_mut().for_each(|m| m.bricks.jump());
+        }
+    }
+
+    /// Everything where it belongs, now.
+    pub(super) fn finish(&mut self) {
+        if let Some(goal) = self.goal.take() {
+            self.go(goal, true);
         }
     }
 
@@ -1087,15 +1507,25 @@ impl Scene {
         for (s, shift) in self.turns.iter_mut().enumerate() {
             shift.curve.t = on(new.curved(s));
             shift.area.t = on(new.shapes.get(s) == Some(&Shape::Area));
+            shift.base.t = new.base.get(s).copied().unwrap_or_else(|| new.zero());
             if still {
                 shift.curve.jump();
                 shift.area.jump();
+                shift.base.jump();
             }
         }
         self.marks
             .sort_by(|a, b| a.order.total_cmp(&b.order).then(a.series.cmp(&b.series)));
+        let [left, top, right, bottom] = new.plot;
+        self.ground
+            .aim(to([left, top, right, bottom, new.band], None));
+        if still {
+            self.ground.jump();
+        }
         self.goal = Some(new);
+        self.moves = !still;
         self.seat();
+        self.point(true);
     }
 
     /// Everything of `new` where it belongs, whatever was there: one pass over
@@ -1139,13 +1569,21 @@ impl Scene {
             self.swap(old, new, bends);
         }
         let ids = |g: &Goal| g.spots.iter().map(|s| s.id).collect::<Vec<_>>();
+        let known: HashMap<(u64, usize), usize> = self
+            .marks
+            .iter()
+            .enumerate()
+            .map(|(i, m)| ((m.row, m.series), i))
+            .collect();
         // The same rows in the same places with other values change together;
         // so do the points of a line, which is one thing.
+        let same = |old: &Goal| old.shapes == new.shapes && old.under == new.under;
         let together = old.is_some_and(|old| {
-            old.path == new.path
-                && old.shapes == new.shapes
-                && old.under == new.under
-                && ids(old) == ids(new)
+            let rows = old.path == new.path && ids(old) == ids(new);
+            let scale = old.domain == new.domain && old.plot == new.plot;
+            // Into another shape one after the other, unless the scale moves too:
+            // none may be off it meanwhile.
+            if same(old) { rows } else { !(rows && scale) }
         });
         // Before anything changes: where the lines are, and which way what
         // stays on them goes.
@@ -1155,8 +1593,9 @@ impl Scene {
         let mut moves = Vec::new();
         if bent.contains(&true) {
             for spot in &new.spots {
-                let here = |m: &&Mark| m.row == spot.id && !m.gone && bends(m.series);
-                if let Some(m) = self.marks.iter().find(here) {
+                let of = |s: usize| Some(&self.marks[*known.get(&(spot.id, s))?]);
+                let mut lines = (0..new.series()).filter(|s| bends(*s)).filter_map(of);
+                if let Some(m) = lines.find(|m| !m.gone) {
                     moves.push((m.body.center(), spot.center));
                 }
             }
@@ -1188,7 +1627,8 @@ impl Scene {
                 let wait = (!together && !bends(series)).then_some(later);
                 have.insert((spot.id, series));
                 let [x, _, w, _, r] = rect;
-                let mark = self.take(spot.id, series, place, || {
+                let there = known.get(&(spot.id, series)).copied();
+                let mark = self.take_at(there, (spot.id, series), place, || {
                     match made.get(&(spot.id, series)) {
                         Some(from) => Body::at(*from, 0.0),
                         None => Body::at([x, zero, w, 0.0, r], 1.0),
@@ -1202,7 +1642,15 @@ impl Scene {
                     mark.goes(rect, falls)
                 };
                 if mark.body.queue.is_empty() {
-                    mark.body.go(rect, wait);
+                    let mut waits = rect;
+                    if there.is_some() && old.is_some_and(same) {
+                        // Its value goes with the scale; its place waits for its
+                        // turn.
+                        let [x, y, w, h, r, a] = rect;
+                        mark.body.aim([None, y, None, h, r, a]);
+                        waits = [x, None, w, None, None, None];
+                    }
+                    mark.body.go(waits, wait);
                 } else {
                     // It still waits for its last move: that one ends here. A
                     // new wait each time would keep it from ever going.
@@ -1287,10 +1735,19 @@ impl Scene {
         order: f64,
         made: impl FnOnce() -> Body,
     ) -> &mut Mark {
-        let at = self
-            .marks
-            .iter()
-            .position(|m| m.row == row && m.series == series);
+        let is = |m: &Mark| m.row == row && m.series == series;
+        let at = self.marks.iter().position(is);
+        self.take_at(at, (row, series), order, made)
+    }
+
+    /// [`Self::take`] of the mark at `at` among all, if it is there.
+    fn take_at(
+        &mut self,
+        at: Option<usize>,
+        (row, series): (u64, usize),
+        order: f64,
+        made: impl FnOnce() -> Body,
+    ) -> &mut Mark {
         let at = at.unwrap_or_else(|| {
             self.marks.push(Mark {
                 row,
@@ -1687,82 +2144,140 @@ impl Scene {
     /// The value axis zooms: its labels belong to the values, so the old ones
     /// go where `new` puts them and the new ones come from where `old` did.
     fn scale(&mut self, old: &Goal, new: &Goal, wait: Option<f64>) {
-        let key = |v: f64| if v == 0.0 { 0 } else { v.to_bits() };
-        let at = |y: f64, a: f64| [None, Some(y), None, None, None, Some(a)];
-        let want: HashSet<u64> = new.ticks.iter().map(|(v, _)| key(*v)).collect();
-        for t in self.ticks.iter_mut().filter(|t| !want.contains(&t.key)) {
-            t.gone = true;
+        let known: HashMap<(u64, u64), usize> = self
+            .ticks
+            .iter()
+            .enumerate()
+            .map(|(i, t)| ((t.of, t.key), i))
+            .collect();
+        self.ticks.iter_mut().for_each(|t| t.gone = true);
+        for tick in &new.ticks {
+            let mut to = new.stand(tick.at);
+            to[A] = Some(1.0);
+            if let Some(at) = known.get(&(tick.of, tick.key)) {
+                let t = &mut self.ticks[*at];
+                (t.gone, t.at, t.text) = (false, tick.at, tick.text.clone());
+                match t.body.queue.is_empty() {
+                    true => t.body.aim(to),
+                    false => t.body.amend(to),
+                }
+                if matches!(tick.at, At::Level { held: true, .. }) {
+                    t.body.jump();
+                }
+                continue;
+            }
+            // Of a scale, it comes from where that had it; else it is there.
+            let scaled = matches!(tick.at, At::Value(_) | At::Number(_));
+            let from = if scaled { old } else { new }.stand(tick.at);
+            let [x, y] = [X, Y].map(|i| from[i].or(to[i]).unwrap_or_default());
+            let alpha = if scaled { 0.0 } else { 1.0 };
+            let mut body = Body::at([x, y, 0.0, 0.0, 0.0], alpha);
+            body.go(to, wait);
+            self.ticks.push(Tag {
+                of: tick.of,
+                key: tick.key,
+                at: tick.at,
+                text: tick.text.clone(),
+                body,
+                width: tick.width,
+                off: Turn::default(),
+                room: 1.0,
+                gone: false,
+            });
+        }
+        // One that is not of a scale goes with what it belongs to.
+        let stays = |t: &Tag| !t.gone || matches!(t.at, At::Value(_) | At::Number(_));
+        self.ticks.retain(stays);
+        for t in self.ticks.iter_mut().filter(|t| t.gone) {
             // No farther than out of sight: how fast it goes must not depend
             // on how much the scale grows.
-            let y = new.y(t.value).clamp(-60.0, new.outer[1] + 60.0);
-            t.body.halt().aim(at(y, 0.0));
-        }
-        for (value, text) in &new.ticks {
-            let y = new.y(*value);
-            match self.ticks.iter_mut().find(|t| t.key == key(*value)) {
-                Some(t) => {
-                    (t.gone, t.text) = (false, text.clone());
-                    match t.body.queue.is_empty() {
-                        true => t.body.aim(at(y, 1.0)),
-                        false => t.body.amend(at(y, 1.0)),
-                    }
-                }
-                None => {
-                    let mut body = Body::at([0.0, old.y(*value), 0.0, 0.0, 0.0], 0.0);
-                    body.go(at(y, 1.0), wait);
-                    self.ticks.push(Tag {
-                        key: key(*value),
-                        value: *value,
-                        text: text.clone(),
-                        body,
-                        width: 0.0,
-                        room: 1.0,
-                        gone: false,
-                    });
-                }
-            }
+            let [x, y, ..] = new.stand(t.at);
+            let within = |v: f64, long: f64| v.clamp(-60.0, long + 60.0);
+            let mut to = [None; 6];
+            to[X] = x.map(|x| within(x, new.outer[0]));
+            to[Y] = y.map(|y| within(y, new.outer[1]));
+            to[A] = Some(0.0);
+            t.body.halt().aim(to);
         }
     }
 
     /// The rows' names come and go here; where they are is where their marks
     /// are ([`Self::seat`]).
     fn name(&mut self, new: &Goal) {
-        let mut known: HashMap<u64, usize> = HashMap::new();
+        let mut known: HashMap<(u64, u64), usize> = HashMap::new();
         for (i, t) in self.names.iter_mut().enumerate() {
             t.gone = true;
-            known.insert(t.key, i);
+            t.body.t[A] = 0.0;
+            known.insert((t.of, t.key), i);
         }
-        for spot in &new.spots {
-            let at = known.get(&spot.id).copied();
-            // Hundreds of rows have a few names: the others are not here.
-            if at.is_none() && !spot.named {
+        if new.names.is_empty() {
+            return;
+        }
+        let rows: HashMap<u64, &Spot> = new.spots.iter().map(|s| (s.id, s)).collect();
+        let middles = self.middles();
+        for name in &new.names {
+            let Some(spot) = rows.get(&name.key) else {
                 continue;
-            }
+            };
+            let off = new.middle(spot).map_or(0.0, |middle| spot.center - middle);
+            let at = known.get(&(name.of, name.key)).copied();
+            let there = at.is_some();
             let at = at.unwrap_or_else(|| {
                 self.names.push(Tag {
-                    key: spot.id,
-                    value: 0.0,
-                    text: spot.name.clone(),
+                    of: name.of,
+                    key: name.key,
+                    at: At::Row(name.key),
+                    text: name.text.clone(),
                     body: Body::at([spot.center, 0.0, 0.0, 0.0, 0.0], 0.0),
-                    width: spot.width,
+                    width: name.width,
+                    off: Turn::at(off),
                     room: 0.0,
                     gone: false,
                 });
                 self.names.len() - 1
             });
             let t = &mut self.names[at];
-            (t.gone, t.text, t.width) = (false, spot.name.clone(), spot.width);
-            t.body.t[X] = spot.center;
-            t.body.t[A] = f64::from(u8::from(spot.named));
+            (t.gone, t.text, t.width) = (false, name.text.clone(), name.width);
+            (t.body.t[X], t.body.t[A]) = (spot.center, 1.0);
+            // A mark that came or went moved the middle, not the name.
+            if let Some([from, to, _]) = middles.get(&name.key).filter(|_| there) {
+                t.off.p = t.body.p[X] - f64::midpoint(*from, *to);
+            }
+            t.off.t = off;
         }
-        for t in self.names.iter_mut().filter(|t| t.gone) {
-            t.body.t[A] = 0.0;
+    }
+
+    /// From where to where each row's marks are now, and how much they show:
+    /// its bars where it has some, as its point on a line may be on the way
+    /// elsewhere.
+    fn middles(&self) -> HashMap<u64, [f64; 3]> {
+        let curved = |m: &Mark| self.shift(m.series).curve.t > 0.0;
+        let bars = self.marks.iter().filter(|m| !curved(m));
+        let barred: HashSet<u64> = bars.map(|m| m.row).collect();
+        let mut at: HashMap<u64, [f64; 3]> = HashMap::new();
+        for m in &self.marks {
+            if curved(m) && barred.contains(&m.row) {
+                continue;
+            }
+            let p = m.body.p;
+            let on = at.entry(m.row).or_insert([f64::MAX, f64::MIN, 0.0]);
+            *on = [on[0].min(p[X]), on[1].max(p[X] + p[W]), on[2].max(p[A])];
         }
+        at
     }
 
     /// Each name under its own row's marks, and only as much of it as there
     /// is room for: two names never touch, and none is under another row.
     fn seat(&mut self) {
+        if self.names.is_empty() {
+            return;
+        }
+        if !self.moves {
+            for t in &mut self.names {
+                (t.body.p[X], t.room) = (t.body.t[X], 1.0);
+            }
+            return;
+        }
         // A pile that closes has its row's name once it is one bar wide.
         let mut top: HashMap<u64, u64> = HashMap::new();
         for fold in &self.folds {
@@ -1771,28 +2286,12 @@ impl Scene {
                 top.insert(kid.id, over);
             }
         }
-        let mut at: HashMap<u64, [f64; 3]> = HashMap::new();
+        let at = self.middles();
         let mut piles: HashMap<u64, [f64; 2]> = HashMap::new();
-        // Where a row has a bar, its name is under that: its point on a line may
-        // be on the way elsewhere.
-        let curved = |m: &Mark| self.shift(m.series).curve.t > 0.0;
-        let barred: HashSet<u64> = self
-            .marks
-            .iter()
-            .filter(|m| !curved(m))
-            .map(|m| m.row)
-            .collect();
-        for m in &self.marks {
-            if curved(m) && barred.contains(&m.row) {
-                continue;
-            }
-            let p = m.body.p;
-            let (from, to) = (p[X], p[X] + p[W]);
-            let on = at.entry(m.row).or_insert([f64::MAX, f64::MIN, 0.0]);
-            *on = [on[0].min(from), on[1].max(to), on[2].max(p[A])];
-            if let Some(over) = top.get(&m.row) {
+        for (row, over) in &top {
+            if let Some([from, to, _]) = at.get(row) {
                 let pile = piles.entry(*over).or_insert([f64::MAX, f64::MIN]);
-                *pile = [pile[0].min(from), pile[1].max(to)];
+                *pile = [pile[0].min(*from), pile[1].max(*to)];
             }
         }
         let band = self.goal.as_ref().map_or(1.0, |g| g.band);
@@ -1800,8 +2299,7 @@ impl Scene {
         for t in &mut self.names {
             let mut shown = 1.0;
             if let Some([from, to, alpha]) = at.get(&t.key) {
-                let x = f64::midpoint(*from, *to);
-                (t.body.p[X], t.body.v[X], t.body.t[X]) = (x, 0.0, x);
+                (t.body.p[X], t.body.v[X]) = (f64::midpoint(*from, *to) + t.off.p, 0.0);
                 shown = *alpha;
             } else if let Some([from, to]) = piles.get(&t.key) {
                 shown = (2.0 - (to - from) / band).clamp(0.0, 1.0);
@@ -1809,7 +2307,7 @@ impl Scene {
             t.room = shown;
             // One that stays keeps its place free while it is still faint.
             let takes = if t.body.t[A] > 0.0 { 1.0 } else { t.body.p[A] };
-            seats.push([t.body.p[X], t.width, takes * shown]);
+            seats.push((t.of, [t.body.p[X], t.width, takes * shown]));
         }
         // Those that stay first: one that leaves fades by itself, and gives
         // way only to what shows of them, not to names still without room.
@@ -1818,9 +2316,9 @@ impl Scene {
                 if t.gone != gone {
                     continue;
                 }
-                let [x, width, _] = seats[i];
-                for (j, [other, wide, takes]) in seats.iter().enumerate() {
-                    if i != j {
+                let (of, [x, width, _]) = seats[i];
+                for (j, (its, [other, wide, takes])) in seats.iter().enumerate() {
+                    if i != j && of == *its {
                         let free = (x - other).abs() - f64::midpoint(width, *wide) - 2.0;
                         t.room = t
                             .room
@@ -1830,7 +2328,7 @@ impl Scene {
             }
             if !gone {
                 for (t, seat) in self.names.iter().zip(&mut seats).filter(|(t, _)| !t.gone) {
-                    seat[2] = t.room * t.body.p[A];
+                    seat.1[2] = t.room * t.body.p[A];
                 }
             }
         }
@@ -1911,11 +2409,17 @@ impl Scene {
         }
         for t in self.names.iter_mut().chain(&mut self.ticks) {
             moves |= t.body.step(now, dt, &steps);
+            moves |= t.off.step(steps.of(X), 0.04);
+        }
+        moves |= self.ground.step(now, dt, &steps);
+        if let Some(cursor) = &mut self.cursor {
+            moves |= cursor.x.step(steps.of(X), 0.04);
         }
         let shape = Step::new(SHAPE, dt);
         for turn in &mut self.turns {
             moves |= turn.curve.step(shape, 0.002);
             moves |= turn.area.step(shape, 0.002);
+            moves |= turn.base.step(steps.of(Y), 0.04);
         }
         moves |= self.left.step(steps.of(A), 0.002);
         if self.look.gap > 0.0 {
@@ -1949,7 +2453,9 @@ impl Scene {
             }
         }
         self.seams.retain(|(_, x)| *x > 0.0);
+        self.moves = moves;
         self.seat();
+        self.point(false);
         moves
     }
 }

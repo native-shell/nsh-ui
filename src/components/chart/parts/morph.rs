@@ -2,16 +2,23 @@
 //! of the chart to the next ([`scene`]). Here the chart's rows become the
 //! scene's goal, and what the scene has becomes canvases, one per mark and
 //! series, so that a part's classes reach what they are for: a canvas takes its
-//! fill, stroke and background from its view.
+//! fill, stroke and background from its view. What stands beside the marks
+//! takes its place from the scene too, so it is with them in every frame.
 
 mod scene;
+pub(super) mod ticks;
 
 use std::collections::HashMap;
 
 use nsh_base::terminal::is_terminal;
-use nsh_core::{Corners, element::CanvasView};
+use nsh_core::{
+    Corners,
+    element::{CanvasView, after_render},
+    platform::Lifecycle,
+};
 
-use self::scene::{Face, Goal, H, Look, Mark, Piece, R, Scene, Shape, Spot, W, X, Y};
+use self::scene::{A, Face, Goal, H, Line, Look, Mark, Piece, R, Scene, Shape, Spot, W, X, Y};
+pub(super) use self::scene::{At, Notch};
 use super::*;
 
 /// The room around a mark's canvas for what it draws past the plot.
@@ -21,6 +28,11 @@ const STROKE_ROOM: f32 = 8.0;
 /// more stays `nsh/base`'s, which leaves out what no pixel shows, and a point
 /// nobody can tell from the next has no way to follow.
 const DENSE: f64 = 4.0;
+
+/// With more marks than this the dots move by their place. A transform puts them
+/// between two pixels, which a slow end needs, but a browser gives each one a
+/// layer of its own, and a thousand of those miss every other frame.
+const MANY: usize = 250;
 
 /// What the scene has as one series: a mark's bars, line or area in a series of
 /// the chart.
@@ -33,13 +45,25 @@ struct Layer {
     stack: Option<SharedString>,
 }
 
+/// What the chart shows, as the scene takes it.
+#[derive(PartialEq)]
+struct Aim {
+    layers: Rc<[Layer]>,
+    look: Look,
+    goal: Goal,
+}
+
 /// The chart's scene, for the parts that draw it.
 #[derive(Clone, Copy)]
 pub(super) struct Morph {
-    layers: Memo<Rc<Vec<Layer>>>,
     scene: Stored<Scene>,
-    /// Counts how often the scene took what the chart shows.
+    /// The layers of the scene as it is: a change is taken at the end of its
+    /// turn.
+    layers: Stored<Rc<[Layer]>>,
+    /// Another number for each picture the scene has to show.
     shown: Memo<u64>,
+    /// Each row's id, by its index.
+    ids: Memo<Rc<[u64]>>,
     /// The scene has the lines and the areas; else they are `nsh/base`'s: a
     /// stream scrolls on the platform's animator, and a line that goes back and
     /// forth along the rows' axis has no one height at a place.
@@ -47,8 +71,9 @@ pub(super) struct Morph {
 }
 
 impl Morph {
-    /// The scene of `chart`, which follows it.
-    pub(super) fn provide(chart: ChartContext) {
+    /// The scene of `chart`, whose view is `root`. It follows the chart: at once,
+    /// or with a frame after the other while something is on its way.
+    pub(super) fn provide(chart: ChartContext, root: ElementRef) {
         let back = computed(move || goes_back(chart));
         let lines = computed(move || {
             let columns = chart.lengths()[0] * f64::from(pixel_ratio());
@@ -58,26 +83,128 @@ impl Morph {
                 && chart.live.with(Option::is_none)
                 && back.get().is_some()
         });
+        let ids = computed(move || chart.names.ids(chart.row_key));
+        // The chart's own size: the plot's, with the room it had when it was laid
+        // out. Other labels give the plot other room, which is no other size.
+        let outer = signal([0.0; 2]);
+        effect(move || {
+            let size = chart.plot.get();
+            untracked(|| {
+                let [top, right, bottom, left] = chart.room.get();
+                // Without a size it is out of sight: back in it, everything is
+                // where it belongs, as at any other size.
+                let all = match size.width.0 > 0.0 && size.height.0 > 0.0 {
+                    true => [size.width.0 + left + right, size.height.0 + top + bottom],
+                    false => [0.0; 2],
+                };
+                outer.set(all.map(f64::from));
+            });
+        });
+        let aim = computed(move || {
+            let layers = layers(chart, lines.get());
+            let back = back.get().unwrap_or_default();
+            Rc::new(Aim {
+                look: look_of(chart, &layers),
+                goal: goal_of(chart, &layers, &ids.get(), outer.get(), back),
+                layers: layers.into(),
+            })
+        });
+        let still = computed(move || {
+            let live = chart.live.with(Option::is_some);
+            live || !chart.animated.get() || reduce_motion() || is_terminal()
+        });
+
         let scene = stored(Scene::default());
-        let layers = computed(move || Rc::new(layers(chart, lines.get())));
-        let count = stored(0);
-        let shown = computed(move || {
-            let (look, goal) = layers.with(|layers| {
-                let back = back.get().unwrap_or_default();
-                (look_of(chart, layers), goal_of(chart, layers, back))
-            });
+        let layers = stored(Rc::from([]));
+        let take = move |aim: &Aim, still: bool| {
+            let from = matched(&layers.get(), &aim.layers);
+            layers.replace(aim.layers.clone());
             scene.with(|scene| {
-                scene.look(look, true);
-                scene.go(goal, true);
+                scene.renumber(&from, &aim.goal.shapes);
+                scene.look(aim.look.clone(), still);
+                scene.go(aim.goal.clone(), still);
             });
-            count.replace(count.get() + 1) + 1
+        };
+        // Texts of the app's that are on their way: a change comes with its own.
+        let waits = computed(move || {
+            chart.names.waits.get() || chart.notches.with(|all| all.iter().any(|n| !n.known.get()))
         });
-        provide_context(Self {
-            layers,
+        let (frame, count) = (signal(0_u64), stored(0_u64));
+        let shown = computed(move || {
+            let (aim, frame) = (aim.get(), frame.get());
+            if still.get() || scene.with(|s| s.takes(&aim.goal, &aim.look)) {
+                let first = scene.with(|s| !s.began);
+                take(&aim, true);
+                if first && waits.get() {
+                    // The first rows are not all there without their texts.
+                    scene.with(|s| s.began = false);
+                }
+                count.replace(count.get() + 1);
+            }
+            frame + count.get()
+        });
+
+        let moving = signal(false);
+        effect(move || {
+            aim.with(|_| ());
+            if still.get() || waits.get() {
+                return;
+            }
+            // Once the views of the change are all there: the rows, the marks,
+            // of which one goes before the other comes, and the scales that
+            // follow them are one change.
+            after_render(move || {
+                // It has no owner: the chart may be gone by then.
+                let Some(aim) = aim.try_get() else {
+                    return;
+                };
+                take(&aim, untracked(|| still.get()));
+                frame.update(|n| *n += 1);
+                if scene.with(|s| s.moves()) {
+                    moving.set(true);
+                }
+            });
+        });
+        effect(move || {
+            if !moving.get() {
+                return;
+            }
+            spawn(async move {
+                if on_screen(root).await {
+                    let mut last = None::<Instant>;
+                    loop {
+                        let at = next_frame().await;
+                        let dt = last.replace(at).map(|l| at.duration_since(l).as_secs_f64());
+                        let moves = scene.with(|s| s.step(dt.unwrap_or(1.0 / 120.0)));
+                        frame.update(|n| *n += 1);
+                        if !moves {
+                            break;
+                        }
+                    }
+                } else {
+                    scene.with(Scene::finish);
+                    frame.update(|n| *n += 1);
+                }
+                moving.set(false);
+            });
+        });
+        let this = Self {
             scene,
+            layers,
             shown,
+            ids,
             lines,
+        };
+        // What is at the user's row goes with its marks.
+        effect(move || {
+            shown.get();
+            let row = chart.hover.row.get().filter(|_| !layers.get().is_empty());
+            scene.with(|s| s.stand(row));
+            if let Some(row) = row {
+                chart.hover.carry(off_row(chart, this, row));
+            }
         });
+        provide_context(this);
     }
 
     pub(super) fn of() -> Option<Self> {
@@ -90,11 +217,59 @@ impl Morph {
         self.scene.with(|scene| f(scene))
     }
 
+    /// How wide a row is now, of how wide it will be: `step`.
+    pub(super) fn band(self, step: f64) -> f64 {
+        self.with(|scene| match scene.moves() && step > 0.0 {
+            true => scene.band() / step,
+            false => 1.0,
+        })
+    }
+
     /// The scene's series that `mark` draws the chart's series `key` as.
     fn series(self, mark: u64, key: &str) -> Option<usize> {
-        self.layers
-            .with(|all| all.iter().position(|l| l.mark == mark && l.key == key))
+        self.shown.get();
+        self.layers.with(|all| {
+            let is = |l: &Layer| l.mark == mark && l.key == key;
+            // Until the scene takes this mark, it draws what the scene has of the
+            // series: so none is gone while the change waits for a text.
+            let at = all.iter().position(is);
+            at.or_else(|| all.iter().position(|l| l.key == key))
+        })
     }
+}
+
+/// Whether the user sees the chart: its app and its view are not hidden, and it
+/// is not scrolled out of the window.
+async fn on_screen(root: ElementRef) -> bool {
+    if untracked(lifecycle) == Lifecycle::Background {
+        return false;
+    }
+    let Some(is) = root.measure().await else {
+        return false;
+    };
+    let (size, all) = (is.frame.size, untracked(window));
+    let within = |from: Points, long: Points, all: Points| {
+        long.0 > 0.0 && from.0 < all.0 && from.0 + long.0 > 0.0
+    };
+    within(is.page.x, size.width, all.width) && within(is.page.y, size.height, all.height)
+}
+
+/// Which of the layers that `were` each of `new` is: that of the same mark and
+/// key, else one whose mark is no more, as with a `ChartLine` in place of a
+/// `ChartBar`.
+fn matched(were: &[Layer], new: &[Layer]) -> Vec<Option<usize>> {
+    let same = |l: &Layer| {
+        let is = |w: &Layer| w.mark == l.mark && w.key == l.key;
+        were.iter().position(is)
+    };
+    let mut from: Vec<_> = new.iter().map(same).collect();
+    for i in 0..new.len() {
+        if from[i].is_none() {
+            let free = |(at, w): (usize, &Layer)| w.key == new[i].key && !from.contains(&Some(at));
+            from[i] = were.iter().enumerate().position(free);
+        }
+    }
+    from
 }
 
 /// Whether the rows go from right to left; `None` where they do both.
@@ -172,10 +347,6 @@ fn look_of(chart: ChartContext, layers: &[Layer]) -> Look {
 #[derive(Clone, Copy)]
 struct Lie {
     face: Face,
-    /// The plot (left, top, right, bottom) and the chart's size, as the scene
-    /// has them.
-    plot: [f64; 4],
-    outer: [f64; 2],
     /// The plot's left and top in the chart: the marks draw from there.
     from: [f64; 2],
 }
@@ -196,24 +367,44 @@ impl Lie {
     }
 }
 
-fn lie(chart: ChartContext) -> Lie {
+/// The plot's length along the rows and along the values: the chart's size
+/// `outer`, less the room around the plot. The plot itself has it a layout later.
+fn lengths(chart: ChartContext, outer: [f64; 2]) -> [f64; 2] {
     let [top, right, bottom, left] = chart.room.get().map(f64::from);
-    let [along, across] = chart.lengths();
+    let is = chart.lengths();
+    if outer[0] <= 0.0 {
+        return is;
+    }
+    let (w, h) = (outer[0] - left - right, outer[1] - top - bottom);
+    let will = if chart.vertical.get() { [h, w] } else { [w, h] };
+    // As laid out, to the last digit.
+    let same = (0..2).all(|i| (is[i] - will[i]).abs() < 0.01);
+    if same { is } else { will.map(|v| v.max(0.0)) }
+}
+
+/// The plot and the chart's size as the scene has them.
+fn laid(chart: ChartContext, [along, across]: [f64; 2]) -> ([f64; 4], [f64; 2]) {
+    let [top, right, bottom, left] = chart.room.get().map(f64::from);
     if chart.vertical.get() {
         let face = Face::Side(left + across + right);
-        Lie {
-            face,
-            plot: face.plot([left, top, left + across, top + along]),
-            outer: [top + along + bottom, left + across + right],
-            from: [left, top],
-        }
+        let plot = face.plot([left, top, left + across, top + along]);
+        (plot, [top + along + bottom, left + across + right])
     } else {
-        Lie {
-            face: Face::Upright,
-            plot: [left, top, left + along, top + across],
-            outer: [left + along + right, top + across + bottom],
-            from: [left, top],
-        }
+        let plot = [left, top, left + along, top + across];
+        (plot, [left + along + right, top + across + bottom])
+    }
+}
+
+/// How `scene` lies on the chart as that is laid out now.
+fn lie(chart: ChartContext, scene: &Scene) -> Lie {
+    let [top, _, _, left] = chart.room.get().map(f64::from);
+    let width = scene.goal.as_ref().map_or(0.0, |g| g.outer[1]);
+    Lie {
+        face: match chart.vertical.get() {
+            true => Face::Side(width),
+            false => Face::Upright,
+        },
+        from: [left, top],
     }
 }
 
@@ -248,11 +439,17 @@ fn below(chart: ChartContext, layers: &[Layer], layer: &Layer) -> Option<usize> 
 }
 
 /// Where everything belongs; no rows before the plot's first layout.
-fn goal_of(chart: ChartContext, layers: &[Layer], back: bool) -> Goal {
-    let Lie { plot, outer, .. } = lie(chart);
-    let [along, across] = chart.lengths();
+fn goal_of(
+    chart: ChartContext,
+    layers: &[Layer],
+    ids: &[u64],
+    outer: [f64; 2],
+    back: bool,
+) -> Goal {
+    let [along, across] = lengths(chart, outer);
+    let (plot, outer) = laid(chart, [along, across]);
     let (rows, values) = (chart.row_place.get(), chart.value_place.get());
-    let [lo, hi] = values.ends().unwrap_or([0.0, 1.0]);
+    let turned = |[lo, hi]: [f64; 2], place: Place| if place.reverse { [hi, lo] } else { [lo, hi] };
     let mut goal = Goal {
         path: Vec::new(),
         shapes: layers.iter().map(|l| l.shape).collect(),
@@ -260,13 +457,48 @@ fn goal_of(chart: ChartContext, layers: &[Layer], back: bool) -> Goal {
         band: rows.step(along),
         plot,
         outer,
-        domain: if values.reverse { [hi, lo] } else { [lo, hi] },
+        domain: turned(values.ends().unwrap_or([0.0, 1.0]), values),
+        numbers: rows.ends().map(|ends| turned(ends, rows)),
         ticks: Vec::new(),
+        names: Vec::new(),
         under: layers.iter().map(|l| below(chart, layers, l)).collect(),
+        base: Vec::new(),
         back,
     };
-    if along <= 0.0 || across <= 0.0 {
+    // A pile starts at 0 wherever that is; an area by itself ends at the
+    // scale's end.
+    let base = |l: &Layer| {
+        if l.stack.is_some() {
+            goal.y(0.0)
+        } else {
+            goal.zero()
+        }
+    };
+    goal.base = layers.iter().map(base).collect();
+    // A stream's labels and lines are `nsh/base`'s, as its marks are.
+    if along <= 0.0 || across <= 0.0 || chart.live.with(Option::is_some) {
         return goal;
+    }
+    for part in chart.notches.get() {
+        for notch in part.all.get().iter() {
+            let (key, at) = match notch.at {
+                At::Row(row) => match ids.get(row as usize) {
+                    Some(id) => (*id, At::Row(*id)),
+                    None => continue,
+                },
+                At::Height(y) => (notch.key, At::Height(plot[1] + y)),
+                at => (notch.key, at),
+            };
+            let all = match at {
+                At::Row(_) => &mut goal.names,
+                _ => &mut goal.ticks,
+            };
+            all.push(Notch {
+                key,
+                at,
+                ..notch.clone()
+            });
+        }
     }
     let radius = f64::from(chart.t.length(CHART_BAR_RADIUS).0);
     // Up from the base line, as the scene has it.
@@ -292,8 +524,13 @@ fn goal_of(chart: ChartContext, layers: &[Layer], back: bool) -> Goal {
         let r = if round { radius } else { 0.0 };
         Some([plot[0] + start, a.min(b), thick, (a - b).abs(), r])
     };
-    goal.spots = (0..chart.rows.with(Rows::len))
-        .map(|row| {
+    let named: HashSet<u64> = goal.names.iter().map(|n| n.key).collect();
+    goal.spots = ids
+        .iter()
+        .enumerate()
+        // Without marks of the scene, the rows are there for their names.
+        .filter(|(_, id)| !layers.is_empty() || named.contains(id))
+        .map(|(row, id)| {
             let at = row_value(chart, rows, row);
             let center = at.map_or(f64::NAN, |v| plot[0] + rows.at(v, along));
             let rect = |(s, layer): (usize, &Layer)| match layer.shape {
@@ -305,10 +542,7 @@ fn goal_of(chart: ChartContext, layers: &[Layer], back: bool) -> Goal {
                 },
             };
             Spot {
-                id: row as u64,
-                name: SharedString::default(),
-                width: 0.0,
-                named: false,
+                id: *id,
                 center,
                 values: own
                     .iter()
@@ -338,13 +572,44 @@ fn mark_canvas(
         })
 }
 
+/// `past` as the room of a canvas on its way: in steps, so that it is not another
+/// size in every frame.
+fn stepped(past: f64) -> f32 {
+    const STEP: f64 = 32.0;
+    ((past / STEP).ceil() * STEP) as f32
+}
+
+/// The room bars need around the plot: while other labels move it, they are
+/// still where it was.
+fn around(morph: Morph) -> f32 {
+    morph.with(|scene| {
+        let goal = scene.goal.as_ref().filter(|_| scene.moves());
+        let off = goal.map_or(0.0, |goal| {
+            let sides = goal.plot.iter().zip(scene.plot());
+            sides.map(|(to, is)| (to - is).abs()).fold(0.0, f64::max)
+        });
+        match off > 0.5 {
+            true => stepped(off + f64::from(STROKE_ROOM)),
+            false => STROKE_ROOM,
+        }
+    })
+}
+
 /// The bars of the scene's series `s`, each filled by itself.
 fn bars(morph: Morph, chart: ChartContext, s: usize, cut: bool, p: Painter) -> Painter {
-    let lie = lie(chart);
     morph.with(|scene| {
+        let lie = lie(chart, scene);
         let mut p = p.fill_style_from_view(SvgPaint::CurrentColor);
+        let mut alpha = 1.0;
         for mark in scene.marks.iter().filter(|m| m.series == s) {
-            let [x, y, w, h] = [X, Y, W, H].map(|i| mark.body.p[i]);
+            let [x, y, w, h, a] = [X, Y, W, H, A].map(|i| mark.body.p[i]);
+            if scene.moves() && (w <= 0.05 || h <= 0.02 || a <= 0.01) {
+                continue;
+            }
+            if a != alpha {
+                alpha = a;
+                p = p.global_alpha(shows(a));
+            }
             if cut {
                 for [from, to] in scene.segments(mark) {
                     let at = if mark.falls { y + from } else { y + h - to };
@@ -363,6 +628,67 @@ fn bars(morph: Morph, chart: ChartContext, s: usize, cut: bool, p: Painter) -> P
         }
         p
     })
+}
+
+/// `alpha` on its spring, which may swing past its ends.
+fn shows(alpha: f64) -> f32 {
+    alpha.clamp(0.0, 1.0) as f32
+}
+
+/// How much of a line shows, of one that is so far one: bars about to be one
+/// are nearly points by then.
+fn drawn_as_line(curved: f64) -> f64 {
+    (curved * 1.6 - 0.4).clamp(0.0, 1.0)
+}
+
+/// What a series still is, or no longer, besides what its mark draws as `own`:
+/// bars that become a line, a line that becomes bars, the area under it. The
+/// part that had the look of those is gone, so they are in the series' color.
+pub(super) fn turning(
+    chart: ChartContext,
+    morph: Morph,
+    mark: u64,
+    key: impl Fn() -> SharedString + Copy + 'static,
+    color: impl Fn() -> usize + Copy + 'static,
+    own: MarkKind,
+) -> impl IntoElement {
+    let series = move || morph.series(mark, &key());
+    let is = computed(move || {
+        let Some(s) = series() else {
+            return [false; 3];
+        };
+        morph.with(|scene| {
+            let [curved, filled] = scene.shape(s);
+            [
+                own != MarkKind::Bar && curved < 1.0 && scene.moves(),
+                own == MarkKind::Bar && curved > 0.0,
+                own != MarkKind::Area && filled > 0.0,
+            ]
+        })
+    });
+    let whole = drawn(chart, morph, mark, key);
+    let bar = move || {
+        mark_canvas(
+            move || around(morph),
+            move |p| match series() {
+                Some(s) => bars(morph, chart, s, false, p),
+                None => p,
+            },
+        )
+        .style_with(move |s| s.fill_color(chart.color(color())))
+    };
+    let stroke = move || {
+        line_canvas(chart, whole).style_with(move |s| {
+            s.stroke_color(chart.color(color()))
+                .stroke_width(chart.t.length(CHART_LINE_WIDTH))
+        })
+    };
+    let fill =
+        move || area_canvas(chart, whole).style_with(move |s| fading(s, chart.color(color())));
+    layer()
+        .child(when(move || is.get()[2], fill))
+        .child(when(move || is.get()[0], bar))
+        .child(when(move || is.get()[1], stroke))
 }
 
 /// The corners at a bar's value end; none that are round where it has a square
@@ -396,12 +722,21 @@ pub(super) fn series_bars(
     let Some(look) = item.with_untracked(|(_, item)| item.mark.look) else {
         return layer();
     };
-    let at = move || item.with(|(at, _)| *at);
-    let texts = move || {
-        labels
-            .with(|all| all.texts.get(at()).cloned())
-            .unwrap_or_default()
-    };
+    let look_id = item.with_untracked(|(_, item)| item.mark.id);
+    let series = move || item.with(|(_, item)| morph.series(item.mark.id, &item.key));
+    // The bars' texts, by their rows' ids.
+    let texts = computed(move || {
+        let at = item.with(|(at, _)| *at);
+        let all = labels.with(|all| all.texts.get(at).cloned());
+        let all = all.unwrap_or_default();
+        let ids = morph.ids.get();
+        let said = ids.iter().zip(all.iter()).filter(|(_, t)| !t.is_empty());
+        Rc::new(
+            said.map(|(id, t)| (*id, t.clone()))
+                .collect::<HashMap<_, _>>(),
+        )
+    });
+    let said = stored(HashSet::<u64>::new());
     layer()
         .app_class(look.bar_class)
         .inline_style(move || {
@@ -411,28 +746,55 @@ pub(super) fn series_bars(
                 look.bar_style.get(),
             )
         })
+        .child(turning(
+            chart,
+            morph,
+            look_id,
+            move || item.with(|(_, item)| item.key.clone()),
+            move || item.with(|(_, item)| item.index),
+            MarkKind::Bar,
+        ))
         .child(mark_canvas(
-            || STROKE_ROOM,
-            move |p| bars(morph, chart, at(), segmented(look), p),
+            move || around(morph),
+            move |p| match series() {
+                Some(s) => bars(morph, chart, s, segmented(look), p),
+                None => p,
+            },
         ))
         .child(each(
             move || {
-                let (texts, at) = (texts(), at());
+                let texts = texts.get();
+                let Some(s) = series() else { return Vec::new() };
                 // A bar that lies past the scale's ends is not there, nor is
-                // its label.
-                morph.with(|scene| {
-                    let bars = scene.marks.iter().filter(|m| m.series == at);
-                    let said = |row: &usize| texts.get(*row).is_some_and(|t| !t.is_empty());
-                    bars.map(|m| m.row as usize)
-                        .filter(said)
-                        .collect::<Vec<_>>()
+                // its label. One that leaves goes with the one it had.
+                said.with(|said| {
+                    if texts.is_empty() && said.is_empty() {
+                        return Vec::new();
+                    }
+                    *said = morph.with(|scene| {
+                        let bars = scene.marks.iter().filter(|m| m.series == s);
+                        let has = |m: &&Mark| match m.gone {
+                            true => said.contains(&m.row),
+                            false => texts.contains_key(&m.row),
+                        };
+                        bars.filter(has).map(|m| m.row).collect()
+                    });
+                    let mut rows: Vec<_> = said.iter().copied().collect();
+                    rows.sort_unstable();
+                    rows
                 })
             },
             |row| *row,
             move |row, _| {
                 let row = row.get_untracked();
-                let text = move || texts().get(row).cloned().unwrap_or_default();
-                bar_label(chart, morph, look, text, move || (row as u64, at()))
+                let words = last_known(move || texts.with(|t| t.get(&row).cloned()));
+                bar_label(
+                    chart,
+                    morph,
+                    look,
+                    move || words.get(),
+                    move || Some((row, series()?)),
+                )
             },
         ))
 }
@@ -444,20 +806,21 @@ fn bar_label(
     morph: Morph,
     look: BarLook,
     words: impl Fn() -> SharedString + 'static,
-    mark: impl Fn() -> (u64, usize) + 'static,
+    mark: impl Fn() -> Option<(u64, usize)> + 'static,
 ) -> impl IntoElement {
-    // Where the bar ends in the plot, and whether it hangs down there.
+    // Where the bar will end in the plot, how far it is from there, whether it
+    // hangs down, and how much of it shows.
     let end = computed(move || {
-        let (row, series) = mark();
-        let lie = lie(chart);
+        let (row, series) = mark()?;
         morph.with(|scene| {
             let mark = scene.mark(row, series)?;
-            let [x, y, w, h] = [X, Y, W, H].map(|i| mark.body.p[i]);
-            let end = if mark.falls { y + h } else { y };
-            Some((lie.point([x + w / 2.0, end]), mark.falls))
+            let lie = lie(chart, scene);
+            let [is, to] = mark.end().map(|p| lie.point(p));
+            let alpha = mark.body.p[A] * (1.0 - scene.shape(series)[0]);
+            Some((to, [is[0] - to[0], is[1] - to[1]], mark.falls, shows(alpha)))
         })
     });
-    let falls = move || end.get().is_some_and(|(_, falls)| falls);
+    let falls = move || end.get().is_some_and(|(_, _, falls, _)| falls);
     view()
         .absolute()
         .w(px(0.0))
@@ -465,10 +828,10 @@ fn bar_label(
         .flex_row()
         .pointer_events(PointerEvents::None)
         .style_with(move |s| {
-            let Some(([x, y], falls)) = end.get() else {
+            let Some(([x, y], off, falls, alpha)) = end.get() else {
                 return s;
             };
-            let s = s.left(px(x as f32)).top(px(y as f32));
+            let s = off_by(s.left(px(x as f32)).top(px(y as f32)), off, alpha);
             match (chart.vertical.get(), falls) {
                 (false, false) => s.justify_center().items_end(),
                 (false, true) => s.justify_center().items_start(),
@@ -494,6 +857,16 @@ fn bar_label(
         )
 }
 
+/// A view on its way: laid out where it will be, and moved from there, so that
+/// no frame lays anything out again.
+fn off_by(s: StyleRefinement, [x, y]: [f64; 2], alpha: f32) -> StyleRefinement {
+    let s = match [x, y] == [0.0; 2] {
+        true => s,
+        false => s.translate_x(px(x as f32)).translate_y(px(y as f32)),
+    };
+    if alpha < 1.0 { s.opacity(alpha) } else { s }
+}
+
 /// A line in the plot: where it starts, and its pieces.
 type Path = ([f64; 2], Vec<Piece>);
 
@@ -511,9 +884,12 @@ enum Floor {
 struct Drawn {
     line: Path,
     floor: Option<Floor>,
+    /// How much of the line and of the area shows.
+    alpha: [f32; 2],
+    moves: bool,
 }
 
-/// The line, and the area, `mark` draws the chart's series `key` as.
+/// The line, and the area, `mark` has of the chart's series `key`.
 fn drawn(
     chart: ChartContext,
     morph: Morph,
@@ -522,31 +898,52 @@ fn drawn(
 ) -> Memo<Option<Rc<Drawn>>> {
     computed(move || {
         let s = morph.series(mark, &key())?;
-        let piled = morph.layers.with(|all| all[s].stack.is_some());
-        let lie = lie(chart);
-        let place = |(from, pieces): Path| {
-            let of = |piece| match piece {
-                Piece::To(to) => Piece::To(lie.point(to)),
-                Piece::Bend(all) => Piece::Bend(all.map(|p| lie.point(p))),
-            };
-            (lie.point(from), pieces.into_iter().map(of).collect())
-        };
         morph.with(|scene| {
             let goal = scene.goal.as_ref()?;
-            let line = place(scene.line(s).pieces(false)?);
-            let floor = (goal.shapes[s] == Shape::Area).then(|| {
-                let along = scene.floor(s).and_then(|l| l.pieces(true));
-                match along {
-                    Some(along) => Floor::Along(place(along)),
-                    None => {
-                        // A pile starts at 0 wherever that is; an area by
-                        // itself ends at the scale's end.
-                        let y = if piled { goal.y(0.0) } else { goal.zero() };
-                        Floor::Flat(lie.point([0.0, y])[1])
-                    }
+            let [curved, filled] = scene.shape(s);
+            if curved <= 0.0 && filled <= 0.0 {
+                return None;
+            }
+            let lie = lie(chart, scene);
+            let place = |(from, pieces): Path| -> Path {
+                let of = |piece| match piece {
+                    Piece::To(to) => Piece::To(lie.point(to)),
+                    Piece::Bend(all) => Piece::Bend(all.map(|p| lie.point(p))),
+                };
+                (lie.point(from), pieces.into_iter().map(of).collect())
+            };
+            let trail = |line: &Line, within: [f64; 2], around: bool| {
+                let mut trail = line.trail(within, around).into_iter();
+                Some(place((trail.next()?, trail.map(Piece::To).collect())))
+            };
+            let path = |line: &Line, within: [f64; 2], around: bool| {
+                let whole = line.pieces(around).map(place);
+                whole.or_else(|| trail(line, within, around))
+            };
+            // What other labels moved the plot from is not beside it.
+            let [left, _, right, _] = scene.plot();
+            let plot = [left.min(goal.plot[0]), right.max(goal.plot[2])];
+            let whole = scene.line(s);
+            let line = path(&whole, plot, false)?;
+            let floor = (filled > 0.0).then(|| {
+                let alone = goal.under.get(s).copied().flatten().is_none();
+                if alone && !scene.moves() {
+                    return Some(Floor::Flat(lie.point([0.0, *goal.base.get(s)?])[1]));
                 }
+                let floor = scene.floor(s);
+                let floor = match whole.ends().filter(|_| alone) {
+                    // Under the line alone, however far that goes by now.
+                    Some([a, b]) => trail(&floor, [a.max(plot[0]), b.min(plot[1])], true),
+                    None => path(&floor, plot, true),
+                };
+                floor.map(Floor::Along)
             });
-            Some(Rc::new(Drawn { line, floor }))
+            Some(Rc::new(Drawn {
+                line,
+                floor: floor.flatten(),
+                alpha: [shows(drawn_as_line(curved)), shows(filled)],
+                moves: scene.moves(),
+            }))
         })
     })
 }
@@ -572,8 +969,18 @@ impl Drawn {
     /// How far it reaches past the top and the bottom of a plot `height` high,
     /// and the room its strokes need: a smooth curve swings past its points,
     /// never past its controls.
-    fn past(&self, height: f64) -> f32 {
+    fn past(&self, [width, height]: [f64; 2]) -> f32 {
         let over = |y: f64| (-y).max(y - height);
+        if self.moves {
+            // Its points alone, and beside the plot too.
+            let floor = match &self.floor {
+                Some(Floor::Along(path)) => Some(ends_of(path)),
+                _ => None,
+            };
+            let all = ends_of(&self.line).chain(floor.into_iter().flatten());
+            let most = all.map(|[x, y]| over(y).max(-x).max(x - width));
+            return stepped(f64::from(STROKE_ROOM) + most.fold(0.0, f64::max));
+        }
         let line = all_of(&self.line).map(|p| over(p[1]));
         let floor = match &self.floor {
             None => 0.0,
@@ -614,8 +1021,62 @@ fn trace(p: Painter, pieces: &[Piece]) -> Painter {
 }
 
 fn past(chart: ChartContext, drawn: Memo<Option<Rc<Drawn>>>) -> f32 {
-    let height = f64::from(chart.plot.get().height.0);
-    drawn.with(|d| d.as_ref().map_or(STROKE_ROOM, |d| d.past(height)))
+    let size = chart.plot.get();
+    let size = [size.width, size.height].map(|v| f64::from(v.0));
+    drawn.with(|d| d.as_ref().map_or(STROKE_ROOM, |d| d.past(size)))
+}
+
+/// A line, stroked as its view is.
+fn line_canvas(chart: ChartContext, drawn: Memo<Option<Rc<Drawn>>>) -> CanvasView {
+    mark_canvas(
+        move || past(chart, drawn),
+        move |p| {
+            let p = p
+                .stroke_style_from_view(SvgPaint::CurrentColor)
+                .line_width_from_view()
+                .line_dash_from_view();
+            let Some(drawn) = drawn.get() else { return p };
+            let p = faded_by(p, drawn.alpha[0]);
+            let ([x, y], pieces) = &drawn.line;
+            trace(p.begin_path().move_to(*x as f32, *y as f32), pieces).stroke()
+        },
+    )
+}
+
+fn faded_by(p: Painter, alpha: f32) -> Painter {
+    if alpha < 1.0 {
+        p.global_alpha(alpha)
+    } else {
+        p
+    }
+}
+
+/// The area under a line: a canvas that shows the background of its view inside
+/// it.
+fn area_canvas(chart: ChartContext, drawn: Memo<Option<Rc<Drawn>>>) -> CanvasView {
+    mark_canvas(
+        move || past(chart, drawn),
+        move |p| {
+            let drawn = drawn.get();
+            let Some((drawn, floor)) = drawn.as_ref().and_then(|d| Some((d, d.floor.as_ref()?)))
+            else {
+                // Of nothing: else the view would show it as a box.
+                return p.begin_path().fill_background_from_view(Bounds::default());
+            };
+            let p = faded_by(p, drawn.alpha[1]);
+            let ([x, y], pieces) = &drawn.line;
+            let p = trace(p.begin_path().move_to(*x as f32, *y as f32), pieces);
+            let p = match floor {
+                Floor::Flat(floor) => {
+                    let floor = *floor as f32;
+                    p.line_to(drawn.end()[0] as f32, floor)
+                        .line_to(*x as f32, floor)
+                }
+                Floor::Along(([x, y], pieces)) => trace(p.line_to(*x as f32, *y as f32), pieces),
+            };
+            p.close_path().fill_background_from_view(drawn.area())
+        },
+    )
 }
 
 /// The dots on a line's points: whether it has them, and their look.
@@ -623,6 +1084,128 @@ pub(super) struct Dots<O, S> {
     pub(super) on: O,
     pub(super) class: Prop<Option<SharedString>>,
     pub(super) style: S,
+}
+
+/// How far what a part has as `key` is from `to`, its place along the values in
+/// the plot.
+pub(super) fn off(chart: ChartContext, morph: Morph, (of, key): (u64, u64), to: f64) -> f64 {
+    morph.with(|scene| {
+        let is = |t: &&scene::Tag| t.of == of && t.key == key;
+        let tag = scene.ticks.iter().find(is);
+        tag.map_or(0.0, |tag| {
+            let at = lie(chart, scene).point([0.0, tag.body.p[Y]]);
+            settled(at[usize::from(!chart.vertical.get())] - to)
+        })
+    })
+}
+
+/// How far something is from its place; none for what adding up left.
+fn settled(off: f64) -> f64 {
+    if off.abs() < 1e-3 { 0.0 } else { off }
+}
+
+/// How far the line `mark` draws the chart's series `key` as is from `to(x)`,
+/// its place, at `x` along the rows in the plot.
+pub(super) fn off_line(
+    chart: ChartContext,
+    morph: Morph,
+    (mark, key): (u64, &str),
+    x: f64,
+    to: impl FnOnce() -> f64,
+) -> f64 {
+    // A line that is `nsh/base`'s is where its values are.
+    let Some(s) = morph.series(mark, key).filter(|_| morph.lines.get()) else {
+        return 0.0;
+    };
+    morph.with(|scene| {
+        if !scene.moves() {
+            return 0.0;
+        }
+        let [left, top] = lie(chart, scene).from;
+        scene.line(s).at(x + left) - top - to()
+    })
+}
+
+/// How far the value end of row `row`'s bar, as `mark` draws the chart's series
+/// `key`, is from its place. `None` where there is no such bar.
+pub(super) fn off_bar(
+    chart: ChartContext,
+    morph: Morph,
+    (mark, key): (u64, &str),
+    row: usize,
+) -> Option<[f64; 2]> {
+    let s = morph.series(mark, key)?;
+    let id = *morph.ids.get().get(row)?;
+    morph.with(|scene| {
+        if !scene.moves() {
+            return None;
+        }
+        let lie = lie(chart, scene);
+        let [is, to] = scene.mark(id, s)?.end().map(|p| lie.point(p));
+        Some([is[0] - to[0], is[1] - to[1]])
+    })
+}
+
+/// How far the last value of the chart's series `key` is from `to`, its place
+/// along the values in the plot: the end of its line, or of row `row`'s bar.
+/// `None` where no mark has it.
+pub(super) fn off_end(
+    chart: ChartContext,
+    morph: Morph,
+    (key, row): (&str, usize),
+    to: f64,
+) -> Option<f64> {
+    morph.shown.get();
+    let s = morph.layers.with(|all| {
+        let line = |l: &Layer| l.key == key && l.shape != Shape::Bar;
+        let at = all.iter().position(line);
+        at.or_else(|| all.iter().position(|l| l.key == key))
+    })?;
+    let id = *morph.ids.get().get(row)?;
+    morph.with(|scene| {
+        if !scene.moves() {
+            return Some(0.0);
+        }
+        let [_, top] = lie(chart, scene).from;
+        let y = match scene.shape(s)[0] > 0.0 {
+            true => {
+                let line = scene.line(s);
+                line.at(line.ends()?[1])
+            }
+            false => scene.mark(id, s)?.end()[0][1],
+        };
+        Some(settled(y - top - to))
+    })
+}
+
+/// How far the row the user is on is from its place, along the rows and then,
+/// for its first value, along the values.
+fn off_row(chart: ChartContext, morph: Morph, row: usize) -> [f64; 2] {
+    morph.with(|scene| {
+        let lie = lie(chart, scene);
+        let down = usize::from(chart.vertical.get());
+        let along = scene.cursor().zip(row_at(chart, row)).map(|(x, to)| {
+            let is = lie.point([x, 0.0])[down];
+            settled(is - to)
+        });
+        let across = || {
+            if !scene.moves() {
+                return None;
+            }
+            let id = *morph.ids.get().get(row)?;
+            let first = chart.all_keys().into_iter().find(|(key, _)| {
+                let value = chart.data.values(key, |v| v.get(row).copied());
+                value.is_some_and(f64::is_finite)
+            })?;
+            let s = morph
+                .layers
+                .with(|all| all.iter().position(|l| l.key == first.0))?;
+            let [is, _] = scene.mark(id, s)?.end();
+            let is = lie.point(is)[1 - down];
+            Some(settled(is - f64::from(hover::value_near(chart, row))))
+        };
+        [along.unwrap_or(0.0), across().unwrap_or(0.0)]
+    })
 }
 
 /// The line `mark` draws the chart's series `key` as, with its dots. Its look
@@ -634,29 +1217,24 @@ pub(super) fn line(
     key: impl Fn() -> SharedString + Copy + 'static,
     dots: Dots<impl Fn() -> bool + 'static, impl Fn() -> Style + Copy + 'static>,
 ) -> View {
-    let drawn = drawn(chart, morph, mark, key);
-    let canvas = mark_canvas(
-        move || past(chart, drawn),
-        move |p| {
-            let p = p
-                .stroke_style_from_view(SvgPaint::CurrentColor)
-                .line_width_from_view()
-                .line_dash_from_view();
-            let Some(drawn) = drawn.get() else { return p };
-            let ([x, y], pieces) = &drawn.line;
-            trace(p.begin_path().move_to(*x as f32, *y as f32), pieces).stroke()
-        },
-    );
+    let canvas = line_canvas(chart, drawn(chart, morph, mark, key));
     let Dots { on, class, style } = dots;
     layer().child(canvas).child(when(on, move || {
-        // All in one pass over the marks.
+        // All in one pass over the marks: where each will be, how far it is from
+        // there, and how much of it shows.
         let points = computed(move || {
-            let lie = lie(chart);
-            let at = |m: &Mark| (m.row, lie.point([m.body.center(), m.body.p[Y]]));
             Rc::new(match morph.series(mark, &key()) {
                 Some(s) => morph.with(|scene| {
+                    let (lie, curved) = (lie(chart, scene), drawn_as_line(scene.shape(s)[0]));
+                    let many = scene.marks.len() > MANY;
+                    let at = |m: &Mark| {
+                        let [is, to] = m.end().map(|p| lie.point(p));
+                        let to = if many { is } else { to };
+                        let alpha = shows(m.body.p[A] * curved);
+                        (m.row, (to, [is[0] - to[0], is[1] - to[1]], alpha))
+                    };
                     let marks = scene.marks.iter().filter(|m| m.series == s);
-                    marks.map(at).collect()
+                    marks.map(at).collect::<HashMap<_, _>>()
                 }),
                 None => HashMap::new(),
             })
@@ -678,7 +1256,9 @@ pub(super) fn line(
                     .justify_center()
                     .pointer_events(PointerEvents::None)
                     .style_with(move |s| match at.get() {
-                        Some([x, y]) => s.left(px(x as f32)).top(px(y as f32)),
+                        Some(([x, y], off, alpha)) => {
+                            off_by(s.left(px(x as f32)).top(px(y as f32)), off, alpha)
+                        }
                         None => s,
                     })
                     .child(view().flex_none().app_class(class).inline_style(style))
@@ -687,35 +1267,12 @@ pub(super) fn line(
     }))
 }
 
-/// The area under the line `mark` draws the chart's series `key` as: a canvas
-/// that shows the background of its view inside it.
+/// The area under the line `mark` draws the chart's series `key` as.
 pub(super) fn area(
     chart: ChartContext,
     morph: Morph,
     mark: u64,
     key: impl Fn() -> SharedString + 'static,
 ) -> CanvasView {
-    let drawn = drawn(chart, morph, mark, key);
-    mark_canvas(
-        move || past(chart, drawn),
-        move |p| {
-            let drawn = drawn.get();
-            let Some((drawn, floor)) = drawn.as_ref().and_then(|d| Some((d, d.floor.as_ref()?)))
-            else {
-                // Of nothing: else the view would show it as a box.
-                return p.begin_path().fill_background_from_view(Bounds::default());
-            };
-            let ([x, y], pieces) = &drawn.line;
-            let p = trace(p.begin_path().move_to(*x as f32, *y as f32), pieces);
-            let p = match floor {
-                Floor::Flat(floor) => {
-                    let floor = *floor as f32;
-                    p.line_to(drawn.end()[0] as f32, floor)
-                        .line_to(*x as f32, floor)
-                }
-                Floor::Along(([x, y], pieces)) => trace(p.line_to(*x as f32, *y as f32), pieces),
-            };
-            p.close_path().fill_background_from_view(drawn.area())
-        },
-    )
+    area_canvas(chart, drawn(chart, morph, mark, key))
 }
