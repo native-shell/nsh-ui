@@ -195,13 +195,11 @@ fn surface_tint(fill: AdaptiveColor) -> AdaptiveColor {
     }
 }
 
-/// A button's fill as its glass's tint, no more than `most` of it: a
-/// nearly solid tint is a flat button again.
-pub(crate) fn button_tint(fill: AdaptiveColor, most: f32) -> AdaptiveColor {
-    let part = |c: Hsla| Hsla {
-        a: c.a.min(most),
-        ..c
-    };
+/// A button's fill as its glass's tint, `share` of it: a nearly solid tint
+/// is a flat button again. A share, not a cap: a hover fill is the fill at
+/// less opacity, which a cap would make the same.
+pub(crate) fn button_tint(fill: AdaptiveColor, share: f32) -> AdaptiveColor {
+    let part = |c: Hsla| c.opacity(share);
     AdaptiveColor {
         light: part(fill.light),
         dark: part(fill.dark),

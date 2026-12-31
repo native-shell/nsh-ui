@@ -505,7 +505,7 @@ pub(crate) fn draw_with(
         matches!(material, Material::Liquid { .. })
             && !joined
             && glass::enabled(t)
-            && glass_tint_most(variant(), covered()).is_some()
+            && glass_tint_share(variant(), covered()).is_some()
     };
     // The material answers the press itself, in place of the sink.
     let swells = move || on_glass() && material == Material::Liquid { reacts: true };
@@ -519,9 +519,9 @@ pub(crate) fn draw_with(
     // `color` as the glass's tint: the hover fill lights glass as it does a
     // flat button.
     let tinted = move |color: AdaptiveColor| {
-        glass_tint_most(variant(), covered())
+        glass_tint_share(variant(), covered())
             .filter(|_| on_glass())
-            .map(|most| glass::button_tint(color, most))
+            .map(|share| glass::button_tint(color, share))
     };
     let liquid = matches!(material, Material::Liquid { .. });
     // The other variants' edge is `button-selected-border-width` wide (0
@@ -882,7 +882,7 @@ pub(crate) fn rest_fill(t: Theme, variant: ButtonVariant) -> AdaptiveColor {
 /// stays flat. The main action's label is the page's color, so its tint is
 /// firm; `destructive` with a white label is close to the least contrast
 /// already, so its tint is firmer.
-fn glass_tint_most(variant: ButtonVariant, covered: bool) -> Option<f32> {
+fn glass_tint_share(variant: ButtonVariant, covered: bool) -> Option<f32> {
     match variant {
         ButtonVariant::Default => Some(0.8),
         ButtonVariant::Destructive => Some(0.9),
