@@ -148,6 +148,10 @@ States).
   `md` and `lg` (gpui-kit's Design Guides), shared with Toggle, a tab and Pagination's Previous and Next. With an icon (`icon`, `iconEnd` or loading) both sides shrink
   (`has-[>svg]`) by `button-with-icon-padding-x-reduction-<size>` (2 / 2 / 4 / 8), so the icon and the text sit balanced. A
   design system whose buttons have one padding with and without an icon sets the four to 0.
+- With `button-link-padding-visible` 0 a `link` button has no horizontal padding, with or without an icon, so its
+  text lines up with the content above and below it. Its height and its automatic `hitSlop` do not change, so presses
+  count in an area narrower by the padding; the other variants are as they were ([tokens.md](../tokens.md), "Host
+  conventions").
 - Type is `font-size-*`, its line height from foundation's `line_height`; weight `button-font-weight`
   (`font-weight-medium`, 500).
 - Icons are `icon-size-*` (12 / 14 / 16 / 16), paired with the type. The button puts its `size` in context, so an
@@ -299,6 +303,7 @@ Values are those of `nsh/base`'s default theme.
 | `button-destructive-hover` | color | `destructive × 90%` |  |
 | `button-destructive-ring` | color | `light_dark(destructive × 20%, destructive × 40%)` |  |
 | `button-link-foreground` | color | `primary` |  |
+| `button-link-padding-visible` | number | `1` | 1 |
 | `button-border-focus` | color | `ring` |  |
 | `button-border-invalid` | color | `destructive` |  |
 | `button-ring` | color | `ring × ring-opacity` |  |
@@ -318,6 +323,9 @@ Values are those of `nsh/base`'s default theme.
 Other tokens it reads: `spacing` (gaps), `font-size-*`, `icon-size-*`,
 `border-width`, `ring-width`, `touch-target`, `shadow`, and for `link`
 `link-cursor` and `link-hover-underline`.
+
+`button-link-padding-visible` is a host convention, a switch ([tokens.md](../tokens.md), "Host conventions"): 1 (the
+default) keeps the `link` variant's horizontal padding, 0 takes it away (Decisions).
 
 ## Examples
 
@@ -470,6 +478,12 @@ button()
   on, so the name has no side. "With an icon" is a form the button is in, so it goes where a variant goes
   ([tokens.md](../tokens.md), "Component tokens"), as `with-icon` and not `icon`: `icon` is the name of a part, and
   `button-icon-<property>` is left for that part's own tokens, as `<component>-icon-*` is everywhere else.
+- **Whether a `link` button keeps its padding is a host's convention, `button-link-padding-visible`.** Platforms
+  differ: SwiftUI's borderless button adds no padding, so its words start where the text above them does, while
+  Material 3's text button and shadcn/ui's `link` keep theirs. It is one switch and not a padding per size: the
+  convention is whether there is any, and the sizes already have their paddings. An app that pulls one button back by
+  a negative margin has to know the padding of its size, with and without an icon. On by default, the look before the
+  token.
 - **`loading` replaces the leading icon and does not dim.** With an `icon` the width stays the same; dimming would read
   as disabled.
 - **The cursor is an arrow** except for `link`, as desktop apps do.

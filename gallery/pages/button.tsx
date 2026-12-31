@@ -158,6 +158,12 @@ export function ButtonPage() {
               <Button shape="round">Continue</Button>
             </ThemeScope>
           </Demo>
+          <Demo code={samples.linkPadding} label="A link in line with the text above it (button-link-padding-visible 0)">
+            <ThemeScope class="w-full items-start gap-1" tokens={{ "button-link-padding-visible": 0 }}>
+              <Text class="text-sm text-foreground">Your trial ends in 3 days.</Text>
+              <Button variant="link" iconEnd="arrow-right">Compare plans</Button>
+            </ThemeScope>
+          </Demo>
           <SelectedDemo />
           <SaveDemo />
           <Demo code={samples.invalid} row label="Invalid, beside the field it belongs to">

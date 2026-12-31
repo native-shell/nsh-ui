@@ -57,6 +57,17 @@
       "read_by": ["Button"]
     },
     {
+      "name": "button-link-padding-visible",
+      "kind": "switch",
+      "doc": "Whether the link variant keeps its horizontal padding (1) or has none (0), for a host whose text buttons line up with the content around them.",
+      "values": [
+        { "value": 0, "name": "Off", "doc": "No horizontal padding in a `link` button: its content lines up with what is around it" },
+        { "value": 1, "name": "On", "doc": "A `link` button's horizontal padding, as the other variants'" }
+      ],
+      "default": 1,
+      "read_by": ["Button"]
+    },
+    {
       "name": "accordion-trigger-hover-underline",
       "kind": "switch",
       "doc": "Whether a trigger's title underlines under the pointer (1) or not (0), for a host whose disclosures do not underline.",
