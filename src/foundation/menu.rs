@@ -153,7 +153,8 @@ tokens! {
     /// at the end while `menu-sheet-close-button-visible` is 1, as a phone
     /// app's pickers do. 0 (the default) draws none. Only in a sheet
     /// (`menu-list-presentation`, a touch screen), never in a popup. A
-    /// host's convention: `Select`, `Combobox`, `DatePicker`.
+    /// host's convention: `Select`, `Combobox`, `DatePicker`, and a
+    /// `DropdownMenu` with a `sheetTitle` (`menu-presentation`).
     MENU_SHEET_HEADER_VISIBLE: Number = "menu-sheet-header-visible" => |t| t.value(0.0),
     /// The size of a list's sheet's title: a `SheetTitle`'s.
     MENU_SHEET_TITLE_FONT_SIZE: Length = "menu-sheet-title-font-size" => |t| t.length(SHEET_TITLE_FONT_SIZE),

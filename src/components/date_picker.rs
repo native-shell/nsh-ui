@@ -1869,7 +1869,12 @@ pub(crate) fn sheet_title(
 
 /// Whether a list's sheet shows its grabber here (tracked).
 fn grabber_drawn(t: Theme) -> bool {
-    list_as_sheet() && t.number(MENU_SHEET_GRABBER_VISIBLE) != 0.0
+    grabber_drawn_in(t, list_as_sheet)
+}
+
+/// Whether what `as_sheet` says is a sheet shows its grabber (tracked).
+fn grabber_drawn_in(t: Theme, as_sheet: fn() -> bool) -> bool {
+    as_sheet() && t.number(MENU_SHEET_GRABBER_VISIBLE) != 0.0
 }
 
 /// What a list's sheet shows above its content, as a host's convention
@@ -1889,11 +1894,22 @@ pub(crate) fn sheet_header(
     title: impl Fn() -> Option<SharedString> + Copy + 'static,
     close: Rc<dyn Fn()>,
 ) -> View {
-    let header = move || list_as_sheet() && t.number(MENU_SHEET_HEADER_VISIBLE) != 0.0;
+    sheet_header_in(t, list_as_sheet, title, close)
+}
+
+/// [`sheet_header`] for a sheet of another kind than a list's (a menu's),
+/// shown while `as_sheet` says it is one (tracked).
+pub(crate) fn sheet_header_in(
+    t: Theme,
+    as_sheet: fn() -> bool,
+    title: impl Fn() -> Option<SharedString> + Copy + 'static,
+    close: Rc<dyn Fn()>,
+) -> View {
+    let header = move || as_sheet() && t.number(MENU_SHEET_HEADER_VISIBLE) != 0.0;
     let closable = move || header() && t.number(MENU_SHEET_CLOSE_BUTTON_VISIBLE) != 0.0;
     let pad = move || t.length(SHEET_PADDING);
     let top = move || {
-        if grabber_drawn(t) {
+        if grabber_drawn_in(t, as_sheet) {
             sheet::below_grabber(t)
         } else {
             pad()
@@ -1954,7 +1970,7 @@ pub(crate) fn sheet_header(
     view()
         .flex_col()
         .child(when(
-            move || grabber_drawn(t),
+            move || grabber_drawn_in(t, as_sheet),
             move || sheet::grabber_band(t, move || t.length(SHEET_PADDING), || Points::ZERO),
         ))
         .child(when(
