@@ -119,7 +119,8 @@ Building them:
   its width and pushes the row past its field.
 - Styles NSH cannot bind (font weight, underline, cursor) are read once when the component is made; the spec's NSH
   gaps section names them.
-- Shadows come from `foundation`'s `shadow()` as the root's inline style; the app's `style` is merged after it.
+- Shadows come from `foundation`'s `shadow()` as the root's inline style, or from its `box_shadows()` in a `style_with`
+  that sets more (`Button`, `Toggle`); the app's `style` is merged after it.
 - Line heights come from `foundation`'s `line_height(size)`; components do not set their own.
 - Touch screens: controls take `control-height-touch-*`; one smaller than `touch-target` gets a hit slop, not a larger
   look. A checkbox-like control with a label is hit through its label and gets none. A field's `md` and `lg` text is
@@ -174,6 +175,10 @@ Every overlay follows these rules; [dialog.md](components/dialog.md) has the ful
   tokens for their rows. A list of options is drawn by `menu::list_look!`, its group headings by the `menu-label-*`
   tokens; a list adds no `<component>-label-*` tokens of its own. A surface is built when it opens, so a theme change
   while it is open shows at the next open.
+- **Glass**: with the theme's `glass` 1, `foundation::glass` draws the popup surface, a `SelectionBar` and the controls
+  on Liquid Glass ([glass.md](components/glass.md) lists them). A color is the material's tint, not a fill over it; a
+  gray is left out on iOS and macOS, as the system's own. A thumb is glass only while held. Modal panels,
+  sheets, toasts and fields keep their fills.
 - **Motion**: popups fade and zoom from 95% and slide 8 from the trigger's side over `duration` (a `Tooltip`, whose
   final side `nsh/base` does not report, fades and zooms from its center without a slide: its spec's "Motion"); only
   their look moves: their place, which the core sets as they follow the trigger (a scroll, a resize), is no style and

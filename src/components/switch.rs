@@ -19,6 +19,7 @@ use crate::{
         field::{self, Joined, Kind},
         field_ref::{FieldRef, focus_as_pressed},
         focus::focus_ring,
+        glass::{self, Material, SWITCH_ASPECT, SWITCH_INSET, THUMB_ASPECT, THUMB_GROWTH},
         icon::provide_text_color,
         motion, shadow,
         size::Size,
@@ -184,31 +185,69 @@ pub fn Switch(props: SwitchProps, cx: Scope<SwitchEvent>) -> impl IntoElement {
     });
     let labelled = move || !props.children.get().is_empty();
     let thumb = move || t.length(thumb_token(size()));
-    let border = move || t.length(BORDER_WIDTH);
-    let track_w = move || thumb() * 2.0;
+    // In the style of glass the thumb is a capsule, not a circle.
+    let capsule = move || glass::enabled(t);
+    let border = move || {
+        if capsule() {
+            px(SWITCH_INSET)
+        } else {
+            t.length(BORDER_WIDTH)
+        }
+    };
+    let thumb_w = move || {
+        if capsule() {
+            glass::stretched(thumb(), THUMB_ASPECT)
+        } else {
+            thumb()
+        }
+    };
     let track_h = move || thumb() + border() * 2.0;
+    let track_w = move || {
+        if capsule() {
+            glass::stretched(track_h(), SWITCH_ASPECT)
+        } else {
+            thumb() * 2.0
+        }
+    };
     let track_radius = move || t.length(SWITCH_RADIUS).min(track_h() / 2.0).max(px(0.0));
     // Toward the end while on: right, left right to left.
     let travel = move || {
         if !checked.get() {
             return px(0.0);
         }
-        let d = thumb() - border() * 2.0;
+        let d = track_w() - border() * 2.0 - thumb_w();
         if layout_rtl() { -d } else { d }
     };
     // It stretches from the end it rests at.
     let from_right = move || checked.get() != layout_rtl();
 
+    let thumb_fill = move || {
+        let fill = if checked.get() {
+            t.color(SWITCH_CHECKED_THUMB)
+        } else {
+            t.color(SWITCH_THUMB)
+        };
+        if capsule() {
+            glass::thumb_fill(fill)
+        } else {
+            fill
+        }
+    };
+    // Held, the thumb is Liquid Glass and grows over the track's edge
+    // (`glass`), as the system's own switch.
+    let liquid = Material::here().is_liquid();
+    let lifts = move || liquid && glass::enabled(t) && !disabled();
     let thumb_view = view()
-        .w(thumb)
+        .w(thumb_w)
         .h(thumb)
         .flex_shrink_0()
         .rounded(move || (track_radius() - border()).max(px(0.0)))
-        .bg(move || {
-            if checked.get() {
-                t.color(SWITCH_CHECKED_THUMB)
+        .bg(thumb_fill)
+        .style_with(move |s| {
+            if capsule() && glass::switch_thumb_lifts() {
+                s.shadow(glass::thumb_shadow(t))
             } else {
-                t.color(SWITCH_THUMB)
+                s
             }
         })
         .translate_x(move || DefiniteLength::from(travel()))
@@ -218,15 +257,29 @@ pub fn Switch(props: SwitchProps, cx: Scope<SwitchEvent>) -> impl IntoElement {
         // a tap that presses and toggles at once) would make the thumb jump
         // rather than slide.
         .scale_x(1.0)
+        .style_when(liquid, |s| s.scale_y(1.0))
         .origin_left()
         .style_when(from_right, |s| s.origin_right())
+        .style_when(lifts, |s| s.origin_center())
         .group_active_named(GROUP, move |s| {
             s.scale_x(move || {
                 if disabled() || reduce_motion() {
                     1.0_f32
+                } else if lifts() {
+                    THUMB_GROWTH
                 } else {
                     STRETCH
                 }
+            })
+            .style_when(liquid, move |s| {
+                s.scale_y(move || {
+                    if lifts() && !reduce_motion() {
+                        THUMB_GROWTH
+                    } else {
+                        1.0_f32
+                    }
+                })
+                .style_with(move |s| if lifts() { glass::held_thumb(s) } else { s })
             })
         })
         .transition_transform()
@@ -249,6 +302,8 @@ pub fn Switch(props: SwitchProps, cx: Scope<SwitchEvent>) -> impl IntoElement {
         .bg(move || {
             if checked.get() {
                 t.color(SWITCH_CHECKED)
+            } else if capsule() {
+                glass::off_track(t.color(SWITCH))
             } else {
                 t.color(SWITCH)
             }
@@ -263,7 +318,13 @@ pub fn Switch(props: SwitchProps, cx: Scope<SwitchEvent>) -> impl IntoElement {
         })
         .app_class(props.track_class)
         .inline_style(move || {
-            shadow::shadow(t, shadow::level(t.number(SWITCH_SHADOW))).then(&props.track_style.get())
+            // A shadow under a translucent track would darken it.
+            let level = if capsule() {
+                0
+            } else {
+                shadow::level(t.number(SWITCH_SHADOW))
+            };
+            shadow::shadow(t, level).then(&props.track_style.get())
         })
         .child(thumb_view);
     let track = motion::transition_all(track, t);

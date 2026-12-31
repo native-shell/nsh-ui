@@ -11,6 +11,7 @@ pub(crate) mod debug;
 pub mod field;
 pub mod field_ref;
 pub mod focus;
+pub mod glass;
 pub mod icon;
 pub mod labels;
 pub mod menu;

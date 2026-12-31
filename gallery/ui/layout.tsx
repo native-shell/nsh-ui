@@ -15,7 +15,7 @@ import { ViewportSwitch } from "./phone";
 import { ExampleCode, type Source } from "./example-code";
 import { DISPLAY, site } from "./site";
 import { Kicker } from "./site-ui";
-import { Ground } from "./ground";
+import { Ground, type Landscape, Scenery } from "./ground";
 import { arrive, GLIDE, shared, switchKey } from "./viewport-motion";
 import { numberOf } from "../theme";
 
@@ -189,8 +189,9 @@ export function Demo(props: {
   /**
    * The scene's ground: plain (the default), or the phone's stage's, tinted with faint dots (`Ground`). Only for a lone
    * floating element (a tooltip, a popover, one control): anything with rows or edges of its own stays on the plain one.
+   * A landscape (`dawn` …) is for what is glass, which shows on nothing plain.
    */
-  texture?: "dots";
+  texture?: "dots" | Landscape;
   /**
    * Told whether the scene's top is in the window (below the header), as the page scrolls: a scene holding a layer
    * open shows it only then, so the layer never stays at the window's edge or over the header.
@@ -198,6 +199,7 @@ export function Demo(props: {
   inView?: (shown: boolean) => void;
 }) {
   let sceneRef: ViewRef | undefined;
+  const landscape = () => (props.texture === "dots" ? undefined : props.texture);
   if (props.inView) {
     const report = props.inView;
     effect(() => {
@@ -221,6 +223,9 @@ export function Demo(props: {
       >
         <If when={props.texture === "dots"}>
           <Ground />
+        </If>
+        <If when={landscape()}>
+          <Scenery name={landscape()!} />
         </If>
         {props.children}
       </View>
@@ -261,6 +266,9 @@ export function Demo(props: {
       >
         <If when={props.texture === "dots"}>
           <Ground radius={inner} bottom={foot() ? 0 : inner} />
+        </If>
+        <If when={landscape()}>
+          <Scenery name={landscape()!} radius={inner} bottom={foot() ? 0 : inner} />
         </If>
         {props.children}
       </View>

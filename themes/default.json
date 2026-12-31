@@ -223,6 +223,7 @@
       "tooltip-offset": "calc(var(--spacing))",
       "tooltip-delay": "500",
       "tooltip-animate": "1",
+      "glass": "0",
       "popover-radius": "calc(var(--radius-md))",
       "popover-shadow": "3",
       "popover-offset": "calc(var(--spacing))",

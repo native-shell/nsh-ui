@@ -5,22 +5,26 @@
 //! items share. API: `docs/components/toggle.md`.
 
 use nsh_base::{button as base_button, radio as base_radio, toggle as base_toggle};
-use nsh_core::{AccessibilityState, Checked, element::Style, element::TextPartStyle, prelude::*};
+use nsh_core::{
+    AccessibilityState, Checked, element::Style, element::TextPartStyle, geometry::Bounds,
+    prelude::*,
+};
 
 use crate::{
-    components::button::content_gap,
+    components::button::{ButtonVariant, content_gap, rest_fill as button_fill},
     foundation::{
-        focus::focus_ring,
+        focus::drawn_ring,
+        glass::{self, ControlGlass, GlassRow, ROW_ITEM},
         icon::{provide_icon_size, provide_text_color},
         motion,
-        press::{PressEvent, Reports, press_by},
+        press::{PressEvent, Reports, press_scale},
         shadow,
         size::{Size, hit_slop},
         trigger::{self, Trigger},
         typography::{font_size_token, label_or_as_is, line_height, medium},
     },
     theme::{
-        TRANSPARENT, Token, kind,
+        TRANSPARENT, Theme, Token, kind,
         seeds::SPACING,
         semantic::{
             ACCENT, ACCENT_FOREGROUND, BORDER_WIDTH, CONTROL_HEIGHT_LG, CONTROL_HEIGHT_MD,
@@ -188,6 +192,16 @@ pub fn Toggle(props: ToggleProps, cx: Scope<ToggleEvent>) -> impl IntoElement {
     })
 }
 
+/// What tints an `outline` toggle's glass: `toggle-outline`, or an `outline`
+/// button's fill where that is transparent (the default): bare glass is
+/// darker than the page, so an item that is on would look off.
+pub(super) fn glass_fill(t: Theme) -> AdaptiveColor {
+    match t.color(TOGGLE_OUTLINE) {
+        fill if fill == AdaptiveColor::TRANSPARENT => button_fill(t, ButtonVariant::Outline),
+        fill => fill,
+    }
+}
+
 /// What a [`ToggleGroup`](super::toggle_group::ToggleGroup)'s item draws
 /// apart from a lone toggle.
 #[derive(Clone, Copy)]
@@ -198,6 +212,8 @@ pub(crate) struct ItemLook {
     pub gap: Memo<Points>,
     /// The group is invalid: the edge and the ring say so.
     pub invalid: Memo<bool>,
+    /// The glass behind a joined `outline` row, where the system draws it.
+    pub glass: Option<GlassRow>,
 }
 
 /// The `nsh/base` control a toggle is drawn on.
@@ -238,7 +254,9 @@ pub(crate) fn draw(
         Root::Trigger(trigger) => Some(trigger.clone()),
         _ => None,
     };
-    let open = computed(move || trigger.as_ref().is_some_and(|t| t.open()));
+    // A memo only for a trigger: a row's items are many, and open nothing.
+    let open = trigger.map(|trigger| computed(move || trigger.open()));
+    let open = move || open.is_some_and(|open| open.get());
     provide_icon_size(size);
     provide_text_color();
 
@@ -260,7 +278,7 @@ pub(crate) fn draw(
     let rest_fill = move || {
         if pressed.get() {
             t.color(TOGGLE_PRESSED)
-        } else if open.get() {
+        } else if open() {
             under_pointer_fill()
         } else if outline() {
             t.color(TOGGLE_OUTLINE)
@@ -271,7 +289,7 @@ pub(crate) fn draw(
     let rest_foreground = move || {
         if pressed.get() {
             t.color(TOGGLE_PRESSED_FOREGROUND)
-        } else if open.get() {
+        } else if open() {
             under_pointer_foreground()
         } else {
             t.color(TOGGLE_FOREGROUND)
@@ -292,13 +310,49 @@ pub(crate) fn draw(
             under_pointer_foreground()
         }
     };
+    // On Liquid Glass (`glass`), as a quiet `Button`: an `outline` toggle
+    // alone has a piece of its own, a joined one lies on its row's.
+    let glass = ControlGlass::here(t);
+    let on_glass = move || outline() && !joined() && glass.is_some_and(ControlGlass::on);
+    let on_row = move || item.and_then(|i| i.glass).is_some_and(GlassRow::on);
+    // On, it tints its glass; on a row's, a layer draws its fill.
+    let colored = move |color: AdaptiveColor| {
+        let rest = color == t.color(TOGGLE_OUTLINE);
+        match glass {
+            Some(glass) if on_glass() && rest => glass.quiet(glass_fill(t)),
+            Some(glass) if on_glass() && pressed.get() => glass.color(glass::chosen(color)),
+            _ if on_row() => (AdaptiveColor::TRANSPARENT, None),
+            _ => (color, None),
+        }
+    };
     let border = move || {
-        if outline() {
+        // The material has a rim of its own; an invalid one keeps its edge.
+        if on_glass() && !invalid() {
+            px(0.0)
+        } else if outline() {
             t.length(BORDER_WIDTH)
         } else {
             px(0.0)
         }
     };
+    let edge = move || {
+        if invalid() {
+            t.color(TOGGLE_BORDER_INVALID)
+        } else if on_row() {
+            // It keeps its width: the item does not move.
+            AdaptiveColor::TRANSPARENT
+        } else if pressed.get() {
+            t.color(TOGGLE_PRESSED_BORDER)
+        } else {
+            t.color(TOGGLE_OUTLINE_BORDER)
+        }
+    };
+    let row = item.and_then(|i| i.glass);
+    // Where it is in the row, and whether the pointer is over it: what the
+    // lines beside it depend on.
+    let beside = row
+        .filter(|_| glass::lines_part_items())
+        .map(|_| (signal(None), signal(false)));
     // Counted from the outer edge: an outline toggle's edge takes its width
     // off the padding, so an icon alone is as square in `outline` as in
     // `default` (24 / 28 / 32 / 36 at any size). A joined item counts from
@@ -363,86 +417,122 @@ pub(crate) fn draw(
                 .items_center()
                 .justify_center()
                 .flex_shrink_0()
-                .gap(move || content_gap(t, size()))
-                .h(height)
-                // A joined item's is its class's.
-                .style_when(move || !joined(), move |s| s.min_w(height))
-                .px(padding_x)
-                .rounded(move || {
+                // One binding for its size and shape, one for its state, and
+                // one for each state below: a list may hold one per row.
+                .style_with(move |s| {
+                    let (height, font_size, border) = (height(), font_size(), border());
+                    let s = s
+                        .gap(content_gap(t, size()))
+                        .h(height)
+                        .px(padding_x())
+                        .text_size(font_size)
+                        .line_height(line_height(font_size))
+                        .border_t(border)
+                        .border_b(border)
+                        .border_e(border);
+                    // A joined item's corners, start edge and least width
+                    // are its class's.
+                    // Its ring is drawn inside its edge: outside, the next
+                    // item would cover part of it. It is not raised over its
+                    // neighbors: a `zIndex` that comes with the focus moves
+                    // it last in the order of Tab and screen readers.
                     if joined() {
-                        px(0.0)
+                        s.rounded(px(0.0)).ring_inset()
                     } else {
-                        t.length(TOGGLE_RADIUS)
+                        s.rounded(t.length(TOGGLE_RADIUS))
+                            .min_w(height)
+                            .border_s(border)
                     }
                 })
-                .border_t(border)
-                .border_b(border)
-                .border_e(border)
-                // The start edge of a joined item is its class's.
-                .style_when(move || !joined(), move |s| s.border_s(border))
-                .border_color(move || {
-                    if invalid() {
-                        t.color(TOGGLE_BORDER_INVALID)
-                    } else if pressed.get() {
-                        t.color(TOGGLE_PRESSED_BORDER)
-                    } else {
-                        t.color(TOGGLE_OUTLINE_BORDER)
+                .style_with(move |s| {
+                    let s = s.text_color(rest_foreground()).border_color(edge());
+                    let look = colored(rest_fill());
+                    match glass {
+                        Some(glass) if on_glass() => glass.style(s, look),
+                        _ => {
+                            // A joined row carries the shadow; its items none.
+                            let level = if outline() && !joined() {
+                                shadow::level(t.number(TOGGLE_OUTLINE_SHADOW))
+                            } else {
+                                0
+                            };
+                            s.bg(look.0).shadow(shadow::box_shadows(t, level))
+                        }
                     }
                 })
-                .bg(rest_fill)
-                .text_color(rest_foreground)
-                .text_size(font_size)
-                .line_height(move || line_height(font_size()))
                 .font_weight(medium(t))
                 .whitespace_nowrap()
                 .cursor(Cursor::Default)
-                .inline_style(move || {
-                    // A joined row carries the shadow; its items none.
-                    let level = if outline() && !joined() {
-                        shadow::level(t.number(TOGGLE_OUTLINE_SHADOW))
-                    } else {
-                        0
-                    };
-                    shadow::shadow(t, level)
-                })
-                .hover(move |s| s.bg(hover_fill).text_color(hover_foreground))
-                .active(move |s| {
-                    press_by(
-                        s.bg(hover_fill).text_color(hover_foreground),
-                        t,
-                        SCALE_ACTIVE,
-                        move || disabled.get(),
-                    )
-                })
-                .focus_visible(move |s| {
-                    let ring = move || {
-                        if invalid() {
-                            t.color(TOGGLE_RING_INVALID)
+                .hover(move |s| {
+                    s.style_with(move |s| {
+                        let (painted, tint) = colored(hover_fill());
+                        let s = s.bg(painted).text_color(hover_foreground());
+                        if on_glass() {
+                            s.glass_tint_color(tint)
                         } else {
-                            t.color(TOGGLE_RING)
-                        }
-                    };
-                    let s = focus_ring(s, t, ring, None);
-                    // The edge, where there is one.
-                    s.border_color(move || {
-                        if !outline() {
-                            AdaptiveColor::TRANSPARENT
-                        } else if invalid() {
-                            t.color(TOGGLE_BORDER_INVALID)
-                        } else {
-                            t.color(TOGGLE_BORDER_FOCUS)
+                            s
                         }
                     })
                 })
-                // A joined item's ring is drawn inside its edge: outside, the
-                // next item would cover part of it. It is not raised over
-                // its neighbors: a `zIndex` that comes with the focus moves
-                // it last in the order of Tab and screen readers.
-                .style_when(joined, |s| s.ring_inset())
-                .disabled_style(move |s| s.opacity(move || t.number(OPACITY_DISABLED)))
+                .active(move |s| {
+                    s.style_with(move |s| {
+                        s.bg(colored(hover_fill()).0)
+                            .text_color(hover_foreground())
+                            .scale(press_scale(t, SCALE_ACTIVE, disabled.get()))
+                    })
+                })
+                .focus_visible(move |s| {
+                    s.style_with(move |s| {
+                        // The edge, where there is one.
+                        let (ring, edge) = if invalid() {
+                            (TOGGLE_RING_INVALID, TOGGLE_BORDER_INVALID)
+                        } else {
+                            (TOGGLE_RING, TOGGLE_BORDER_FOCUS)
+                        };
+                        drawn_ring(s, t, t.color(ring)).border_color(if outline() {
+                            t.color(edge)
+                        } else {
+                            AdaptiveColor::TRANSPARENT
+                        })
+                    })
+                })
+                .disabled_style(move |s| {
+                    // As a `Button`'s: on glass of its own only the label
+                    // fades.
+                    s.style_with(move |s| {
+                        if on_glass() {
+                            s.text_color(glass::faint())
+                        } else {
+                            s.opacity(t.number(OPACITY_DISABLED))
+                        }
+                    })
+                })
                 .app_class(place_class);
             let root = reports.listen(root, || false);
             motion::transition_all(root, t)
+                .when_some(row, |el, row| {
+                    el.group_named(ROW_ITEM)
+                        .when_some(beside, |el, (frame, hovered)| {
+                            el.on_layout(move |b: &Bounds<Points>| glass::record(frame, b))
+                                .on_mouse_enter(move |_: &MouseEvent| hovered.set(true))
+                                .on_mouse_leave(move |_: &MouseEvent| hovered.set(false))
+                        })
+                        .child(row.layers(move || {
+                            let capsule = row.capsule(
+                                t,
+                                move || t.length(TOGGLE_RADIUS),
+                                border,
+                                move || (pressed.get() || open()).then(rest_fill),
+                                move || (!disabled.get()).then(hover_fill),
+                            );
+                            let line = beside.map(|(frame, hovered)| {
+                                row.line(frame, border, move || {
+                                    pressed.get() || open() || (hovered.get() && !disabled.get())
+                                })
+                            });
+                            std::iter::once(capsule).chain(line).collect()
+                        }))
+                })
                 .children_each(props.children, move |child, _| {
                     label_or_as_is(child, || {
                         text("")
@@ -473,7 +563,7 @@ pub(crate) fn draw(
                         Checked::False
                     }),
                     has_popup: true,
-                    expanded: Some(open.get()),
+                    expanded: Some(open()),
                     ..AccessibilityState::default()
                 })
                 .disabled(disabled)

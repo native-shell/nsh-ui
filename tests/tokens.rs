@@ -303,6 +303,15 @@ fn the_tooltip_token_table_is_current() {
 }
 
 #[test]
+fn the_glass_token_table_is_current() {
+    check_block(
+        &root().join("docs/components/glass.md"),
+        "glass",
+        &token_table(nsh_ui::foundation::glass::TOKENS),
+    );
+}
+
+#[test]
 fn the_popover_token_table_is_current() {
     check_block(
         &root().join("docs/components/popover.md"),

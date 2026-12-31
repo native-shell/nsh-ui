@@ -930,6 +930,50 @@ pub fn DatePickerPeriod() -> impl IntoElement {
 }`,
   },
 
+  presetsUnder: {
+    tsx: `import { DatePicker } from "nsh-ui";
+
+function isoDate(d: Date): string {
+  return \`\${d.getFullYear()}-\${String(d.getMonth() + 1).padStart(2, "0")}-\${String(d.getDate()).padStart(2, "0")}\`;
+}
+
+export function DatePickerPresetsUnder() {
+  const today = isoDate(new Date());
+  return (
+    <DatePicker
+      class="w-full sm:w-64"
+      presets={[{ label: "Today", value: today }]}
+      presetsPlacement="bottom"
+      accessibilityLabel="Invoice date"
+    />
+  );
+}`,
+    rust: `use nsh_core::{element::Placement, prelude::*};
+use nsh_ui::{
+    DateRangePreset,
+    chrono::{self, NaiveDate},
+    date_picker,
+};
+
+fn today() -> NaiveDate {
+    let ms = nsh_core::time::unix_ms() as i64;
+    let now = chrono::DateTime::from_timestamp_millis(ms).unwrap_or_default();
+    // \`chrono\` has no local time on the web: today is UTC's there.
+    #[cfg(not(target_arch = "wasm32"))]
+    let now = now.with_timezone(&chrono::Local);
+    now.date_naive()
+}
+
+#[component]
+pub fn DatePickerPresetsUnder() -> impl IntoElement {
+    date_picker()
+        .w_64()
+        .presets(vec![DateRangePreset::single("Today", today())])
+        .presets_placement(Placement::Bottom)
+        .accessibility_label("Invoice date")
+}`,
+  },
+
   analytics: {
     tsx: `import { signal, Text, View } from "nsh";
 import { DatePicker, type DatePickerValue, type DateRangePreset } from "nsh-ui";
