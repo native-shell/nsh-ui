@@ -36,7 +36,7 @@ trigger and every part on its behavior, which is not rewritten:
 | Presentation | `Select`'s popup (`popup::dropdown`): desktops, a popup at the trigger, at least the trigger's width, growing with the calendar; touch screens, a sheet at the bottom over a backdrop |
 | Opening and closing | A press on the trigger or Return opens and closes it; a press outside, the backdrop, Escape and back close it (`onCancel`) |
 | Picking | A complete date (a day, a range's end) is the value and closes it. With `timePrecision` (a single date): on desktops the popup stays open for the time, every change is reported, a press on the selected day again closes it (and the library's Done, in `nsh/base`'s `footer`); on touch screens a tap on a day picks it at its time and closes the sheet |
-| Presets | `presets` (`{ label, value }`): buttons beside the calendar; a press sets the value and closes it; one stop of Tab before the calendar (after the popup's `header` slot), entered at the preset the focus last left (else the first), Up / Down and Home / End moving between them, Return / Space choosing one as a press does |
+| Presets | `presets` (`{ label, value }`): buttons beside the calendar, or over or under it (`presetsPlacement`); a press sets the value and closes it; one stop of Tab before the calendar (after the popup's `header` slot), entered at the preset the focus last left (else the first), Up / Down and Home / End moving between them, Return / Space choosing one as a press does |
 | Clearing | With `cleanable`, its clear button and Delete / Backspace on the closed trigger clear the value (`onChange({ value: null })`); without it nothing does |
 | Value | `value` (controlled) / `defaultValue`, `onChange({ value })`: ISO dates, `[start, end]`, with `timePrecision` dates and times; `defaultTime` for a date picked before any time |
 | Focus | Opened on a desktop, the keyboard focus goes to the calendar's stop day; closing gives it back to the trigger (opened by a pointer on macOS and iOS: back where it was), except after a press outside |
@@ -59,7 +59,7 @@ sheet on touch screens, where a popover would not be the habit) and the keys bet
 | The trigger's text: `format(date, "PPP")`, `<span>Pick a date</span>` muted | `dateFormat` (`chrono`'s) and `placeholder`, drawn by the library in the field |
 | `<CalendarIcon />` before the text | The `calendar` icon, drawn by the library |
 | `Calendar`'s props (`mode`, `numberOfMonths`, `disabled`) | The same props on `DatePicker` (`range`, `numberOfMonths`, `disabledMatcher`), passed to its calendar |
-| A `Select` of presets above the calendar | `presets` (`nsh/base`'s): buttons beside the calendar |
+| A `Select` of presets above the calendar | `presets` (`nsh/base`'s): buttons beside the calendar, or over or under it (`presetsPlacement`) |
 | A separate `<Input type="time">` beside the picker | `timePrecision`: `nsh/base`'s time field in the popup, under the calendar |
 | `PopoverContent align="start"` | `align` (default `"start"`) |
 | `open` / `onOpenChange={setOpen}` | `open` / `onOpenChange({ open, reason })` |
@@ -121,7 +121,7 @@ allows, and keeps every behavior it can from them:
 | Terminal | `nsh/base`'s terminal picker | The default path: `confirm` does not apply in a terminal |
 
 The library writes only what has no `nsh/base` counterpart: the pending value and Apply / Cancel, the typed fields'
-parsing, the presets' column (buttons with their dates) and the footer. It does not reimplement the calendar.
+parsing, the presets (buttons with their dates) and the footer. It does not reimplement the calendar.
 
 ## API
 
@@ -150,7 +150,8 @@ parsing, the presets' column (buttons with their dates) and the footer. It does 
 | `timePrecision` | `time_precision` | `"minute"` \| `"second"` / `Option<TimePrecision>` | — | Edit the time of day too (a single date only): a time row under the calendar |
 | `hourCycle` | `hour_cycle` | `"h23"` \| `"h12"` / `Option<HourCycle>` | the user's | How the time field counts the hours; unset, `localeSettings()`'s (12-hour where the user's is) |
 | `defaultTime` | `default_time` | `string` / `Option<TimeOfDay>` | `"00:00"` | The time a date gets before the user sets one |
-| `presets` | `presets` | `DateRangePreset[]` / `Vec<DateRangePreset>` | `[]` | Buttons beside the calendar that set the value: `{ label, value }` ("Today", "Last 7 days"); with `confirm` they fill the calendar instead, and on desktops show the dates they stand for under the label |
+| `presets` | `presets` | `DateRangePreset[]` / `Vec<DateRangePreset>` | `[]` | Buttons with the calendar (on desktops beside it, or where `presetsPlacement` names) that set the value: `{ label, value }` ("Today", "Last 7 days"); with `confirm` they fill the calendar instead, and on desktops show the dates they stand for under the label |
+| `presetsPlacement` | `presets_placement` | `Placement` | `"left"` | Desktops: the side of the calendar the presets go on: a column (`"left"`, `"right"`, which mirror in a right-to-left layout), or a row that wraps (`"top"`, `"bottom"`, a lone "Today"). The sheet keeps them above |
 | `numberOfMonths` | `number_of_months` | `number` | `1` | As Calendar's (one below `md`) |
 | `firstDayOfWeek` | `first_day_of_week` | `number` / `Option<u32>` | the user's | As Calendar's |
 | `disabledMatcher` | `disabled_matcher` | `DateMatcher` / `Matcher` | — | As Calendar's |
@@ -171,7 +172,7 @@ parsing, the presets' column (buttons with their dates) and the footer. It does 
 | `contentClass` / `contentStyle` | `content_class` / `content_style` | | | The popup or sheet surface, as Select's: `contentStyle` wins over the library's look, `contentClass` only adds to it; a width in either is the popup's, not the sheet's |
 | `calendarClass` / `calendarStyle` | `calendar_class` / `calendar_style` | | | The calendar's box in the popup |
 | `itemClass` / `itemStyle` | `item_class` / `item_style` | | | The calendar's items, as Calendar's |
-| `presetsClass` / `presetsStyle` | `presets_class` / `presets_style` | | | The presets' column (row in a sheet) |
+| `presetsClass` / `presetsStyle` | `presets_class` / `presets_style` | | | The presets' column or row (`presetsPlacement`; a row in a sheet) |
 | `presetClass` / `presetStyle` | `preset_class` / `preset_style` | | | Each preset button |
 | `presetDescriptionClass` / `presetDescriptionStyle` | `preset_description_class` / `preset_description_style` | | | `confirm`, desktops: each preset's dates line (`hidden` hides it) |
 | `fieldsClass` / `fieldsStyle` | `fields_class` / `fields_style` | | | `confirm`, desktops: the row of typed fields above the calendar |
@@ -225,7 +226,7 @@ TSX: `ref={due}` gives a `DatePickerRef`, into a variable or a signal (`const du
 | clear button | With `cleanable`, the clear button at the field's end (`input-clear-button-foreground`, `field-button-*`) | `clearButtonClass` / `clearButtonStyle` |
 | content | The popup or the sheet | `contentClass` / `contentStyle` |
 | calendar | The calendar in it | `calendarClass` / `calendarStyle`, `itemClass` / `itemStyle`, `renderItem` |
-| presets, preset | The presets' column and each button | `presetsClass` / `presetsStyle`, `presetClass` / `presetStyle` |
+| presets, preset | The presets' column or row, and each button | `presetsClass` / `presetsStyle`, `presetClass` / `presetStyle` |
 | time, time field, segment | The time row, its field, each segment | `timeClass` / `timeStyle`, `timeFieldClass` / `timeFieldStyle`, `segmentClass` / `segmentStyle` |
 | preset description | `confirm`, desktops: the dates under a preset's label | `presetDescriptionClass` / `presetDescriptionStyle` |
 | fields | `confirm`, desktops: the typed fields' row, each a label over an [Input](input.md) | `fieldsClass` / `fieldsStyle` |
@@ -265,7 +266,8 @@ and the open state:
 | Surface | The popup surface (`popover`, `popover-border`, `popover-radius`, shadow tier `popover-shadow` 3), no padding; at least the field's width, otherwise the calendar's |
 | Distance | `popover-offset` (4) from the field, `popover-margin` (4) from the safe area |
 | Calendar | The calendar look at the picker's `size`, transparent, padding `calendar-padding` (12); each month as tall as six weeks, whatever its own count (Decisions 20) |
-| Presets (desktops) | A column before the calendar, a menu's list: padding `menu-padding` (4), the presets touching, at least `menu-min-width` (128) wide, an edge of `border-width` in `border` between it and the calendar; each preset a row `button-height-sm` tall with a menu row's corners (`menu-item-radius`, so the first one is concentric with the popup's corner) and padding (`menu-item-padding-x`, 8), text 14 (`text-control-sm`) start-aligned in `popover-foreground`, hover a menu row's highlight (`menu-item-focus`, `menu-item-focus-foreground`), so it matches Select's and DropdownMenu's rows in both appearances. Beside the calendar is `nsh/base`'s place (a desktop range picker's habit) |
+| Presets (desktops) | A column before the calendar (the default, `presetsPlacement` `"left"`), a menu's list: padding `menu-padding` (4), the presets touching, at least `menu-min-width` (128) wide, an edge of `border-width` in `border` between it and the calendar; each preset a row `button-height-sm` tall with a menu row's corners (`menu-item-radius`, so the first one is concentric with the popup's corner) and padding (`menu-item-padding-x`, 8), text 14 (`text-control-sm`) start-aligned in `popover-foreground`, hover a menu row's highlight (`menu-item-focus`, `menu-item-focus-foreground`), so it matches Select's and DropdownMenu's rows in both appearances. Beside the calendar is `nsh/base`'s place (a desktop range picker's habit) |
+| Presets with `presetsPlacement` | `"right"`: the same column after the calendar. A column's edge is on the calendar's side, and `"left"` and `"right"` mirror in a right-to-left layout (Decisions 30). `"top"` / `"bottom"`: a wrapping row over or under the calendar (with `confirm`, over or under the fields and the calendar, above the footer), padding `menu-padding`, its edge towards the calendar. The row has no width of its own: it is as wide as what it is under and wraps there, and a preset longer than the row is cut at its edge (NSH gaps 20). With `confirm`, the row in a popup wider than the calendar keeps the calendar's width. Tab still reaches the presets before the calendar (Decisions 31) |
 | Time row | Under the calendar: an edge of `border-width` in `border` above, padding `calendar-padding`, a row with "Time" at the start (`text-sm` / 20, `font-weight-medium`, as `Label`) and the time field at the end, gap 8 |
 | Done (a time, desktops) | Without `confirm`, with `timePrecision`: under the time row, `nsh/base`'s `footer`, the same edge and padding as `confirm`'s footer (an edge of `border-width` in `border` above, padding `calendar-padding`), Done (`default`, `sm`) at the end |
 | Time field | A [TimeField](time-field.md)'s look: the field look (as Input) at the picker's `size`, as wide as its segments plus `input-padding-x-<size>`; its look is generated classes before `timeFieldClass` (the app's classes override any of it; its shadow alone is inline), the focus edge and (with a pointer) ring on `focus-within:` while the native field inside has the focus |
@@ -275,7 +277,7 @@ With `confirm`, the popup's parts are the same, and:
 
 | Part | Look |
 |---|---|
-| Presets (desktops) | The same column and buttons, each two lines when it has a value: the label, and under it its dates in the field's format (`dateFormat`, a range's ends joined by `value-range`'s ` – `, a range of one day as that day) at `text-control-xs` in `date-picker-preset-description`; the button grows to fit (padding 6 above and below, at least `button-height-sm`). The column is as wide as its widest preset, each line cut with an ellipsis if the app narrows it. The preset whose value is the pending one is lit: a menu row's highlight (`menu-item-focus` and its text), `selected` for screen readers |
+| Presets (desktops) | The same column or row and buttons, each two lines when it has a value: the label, and under it its dates in the field's format (`dateFormat`, a range's ends joined by `value-range`'s ` – `, a range of one day as that day) at `text-control-xs` in `date-picker-preset-description`; the button grows to fit (padding 6 above and below, at least `button-height-sm`). The column is as wide as its widest preset, each line cut with an ellipsis if the app narrows it; in a row a preset is at most as wide as the row, its lines cut the same way. The preset whose value is the pending one is lit: a menu row's highlight (`menu-item-focus` and its text), `selected` for screen readers |
 | Fields (desktops) | A row above the calendar, padding `calendar-padding` and none under it (the calendar's follows), gap 8; each field a column: its name ("Start date", "End date"; "Date") at `text-sm` / 20 medium, as `Label`, gap 6, then an [Input](input.md) at the picker's `size`, the two sharing the row |
 | Footer (desktops) | Under the calendar (and the time row): an edge of `border-width` in `border` above, padding `calendar-padding`, Cancel (`outline`) and Apply (`default`) at the end, `sm`, gap 8 |
 | Footer (sheet) | The sheet's `footer`: an edge above, padding `calendar-padding` and the bottom safe area; the pending value at the start in `text-sm`, muted while there is none ("Pick a date"), then Cancel and Apply sharing the width, `md` (40 tall on touch) |
@@ -332,7 +334,7 @@ The field takes the field look's states (Input's table): rest, focus-visible (`i
 | Open (`expanded:`) | Edge `input-border-focus`, no ring, even while focus-visible (Select's Decisions 2) |
 | A half range | The calendar shows its start and the preview (Calendar's states); closing drops it, the value unchanged |
 | Preset hover / press | A menu row's highlight, `menu-item-focus` (outline hover in the sheet); touch: the press as hover |
-| Preset focus-visible | Beside the calendar, the focus ring inside it (`button-ring`, `ring-inset`), as its neighbours touch it; in the sheet, its edge in `ring` |
+| Preset focus-visible | On desktops, the focus ring inside it (`button-ring`, `ring-inset`), as its neighbours touch it; in the sheet, its edge in `ring` |
 | Segment edited | `date-picker-segment-focus` fill and its foreground |
 | Pending (`confirm`) | The calendar, the fields and the lit preset show the pending value; the field still shows the committed one |
 | Nothing to apply (`confirm`) | Apply disabled (`opacity-disabled`): no date, a range without its end, or a field shown invalid |
@@ -349,7 +351,7 @@ picker is not text).
 | Focus | The edge and the ring | The edge only |
 | Form | A popup at the field (`placement`, `align`) | A sheet at the bottom, the menu's sheet look (`menu-sheet-radius`, a top edge, the bottom safe area), the `overlay` backdrop; the calendar spans the sheet, its cells sharing the width (44 tall at `md`) |
 | Months | `numberOfMonths` side by side (one below `md`, Calendar's rule) | One in the sheet |
-| Presets | A column before the calendar | A wrapping row above the calendar: outline buttons `button-height-sm` (36 on touch), gap 8, padding `calendar-padding` (none under it: the calendar's own padding follows) |
+| Presets | A column beside the calendar or a row over or under it (`presetsPlacement`; by default a column before it) | A wrapping row above the calendar: outline buttons `button-height-sm` (36 on touch), gap 8, padding `calendar-padding` (none under it: the calendar's own padding follows) |
 | Picking with a time | The popup stays for the time; the selected day again closes it | A tap on a day picks it at its time and closes the sheet; opening it again edits the time (`nsh/base`) |
 | Time field | Typed on the keyboard | The numeric keypad (`nsh/base`'s native field) |
 | `confirm` | A popup with typed fields above the calendar, presets with their dates, Cancel / Apply at its foot | A sheet with presets (labels only) above one month, the time row, and a footer: the pending value, then Cancel / Apply sharing the width. No typed fields: a phone's keyboard would cover the calendar, and a tap is the faster way to a day |
@@ -372,9 +374,10 @@ and Apply are buttons, Apply `disabled` while there is nothing to apply. Tab goe
 day and its arrows, then Cancel and Apply. The presets are one stop of Tab before the fields (the lit preset, else
 the first): Up and Down (Left and Right, mirrored right to left) move the focus to the one before or after, Home and
 End to the first or last, Return and Space press it; leaving and coming back returns to the lit preset. Without
-`confirm` the presets are `nsh/base`'s, also one stop of Tab before the calendar (Built on). In the sheet, the pending
-value line is read before the buttons. The field's combobox is the library's there, so its value is the range as the
-field shows it (`value-range`).
+`confirm` the presets are `nsh/base`'s, also one stop of Tab before the calendar (Built on), moved between with Up /
+Down and Home / End, without Left and Right (NSH gaps 19). On every side of `presetsPlacement` the presets come before
+the calendar in the Tab order (Decisions 31). In the sheet, the pending value line is read before the buttons. The
+field's combobox is the library's there, so its value is the range as the field shows it (`value-range`).
 
 ## Tokens
 
@@ -605,6 +608,15 @@ date_picker()
     `nsh/base`'s `Sheet` and follows the swipe. A `closeOnSwipe` (and `grabber`) on `nsh/base`'s `DatePicker`,
     `Select` and `Combobox` would close it.
 
+19. **A row of presets does not take Left and Right without `confirm`.** `nsh/base`'s `DatePicker` makes its presets a
+    vertical toolbar whatever their layout, so with `presetsPlacement` `"top"` or `"bottom"` Right and Left do nothing
+    and Down and Up move to the preset beside the focused one. With `confirm` all four arrows work. Needs the presets'
+    orientation from `nsh/base` (a prop, or the toolbar following their layout); not worked around here.
+20. **A long preset is cut without an ellipsis without `confirm`.** `nsh/base` draws a preset's label as a text with no
+    class or style of its own, so a label longer than a row of presets is clipped at the preset's edge. With `confirm`
+    the library draws the label and it ends in an ellipsis. Needs a part for the label (a class and a style) on
+    `nsh/base`'s `DatePicker`, or the label cut there.
+
 ## Decisions
 
 Settled in review:
@@ -620,8 +632,8 @@ Settled in review:
 4. **The calendar takes the picker's `size`**, as Select's rows take its `size`.
 5. **`hourCycle` and `firstDayOfWeek` default to the user's** (`localeSettings()`), where `nsh/base` defaults to 24-hour
    and Sunday.
-6. **Presets beside the calendar on desktops, a row above it in a sheet** (`nsh/base`'s place; the look of the common
-   preset buttons).
+6. **Presets beside the calendar on desktops by default, a row above it in a sheet** (`nsh/base`'s place; the look of
+   the common preset buttons).
 7. **`cleanable` matches `Input`'s and `Select`'s clear button**: a `field-button-*` square inset 4 at the field's
    end with the cross in `input-clear-button-foreground`. When `date-picker-icon-side` is `Start` (the default), the
    trigger's end padding reserves the button plus a 4-point gap so text never collides with it; when `End`, the button
@@ -727,3 +739,16 @@ Settled in implementation (the sheet's header):
 28. **The sheet's look and `nsh/base`'s presentation agree.** `nsh/base`'s `DatePicker` takes `menu-list-presentation`
     as its `presentation`, so a host that keeps lists in popups on a touch screen (1) or in sheets on a desktop (2)
     gets the popup or sheet that the look (`list_as_sheet`) is drawn for.
+
+Settled for `presetsPlacement`:
+
+29. **The side of the presets is a prop.** A single preset such as "Today" gave a column at least `menu-min-width` wide
+    beside the calendar, mostly empty. `presetsClass` and `presetsStyle` style that column but cannot move it: the box
+    that holds it and the calendar has no class or style of its own, and no token reaches it. `presetsPlacement` is
+    typed by NSH's `Placement` (N7), and its default `"left"` keeps the look as it was.
+30. **`"left"` and `"right"` mirror in a right-to-left layout**, unlike a `Sheet`'s sides ([sheet.md](sheet.md),
+    Decisions 9): the default column always did, and physical sides would move the presets of right-to-left apps. The
+    column's edge is logical too, so it stays on the calendar's side.
+31. **Tab reaches the presets before the calendar on every side**, also where they are drawn after it. Without
+    `confirm` the popup's order is `nsh/base`'s (header, presets, calendar, footer), and `presetsPlacement` changes only
+    the layout; `confirm` keeps the same order, so both paths answer the keyboard alike.
