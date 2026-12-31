@@ -16,7 +16,9 @@ use nsh_core::{NodeId, platform::ColorScheme, prelude::*, tailwind::state};
 use nsh_testing::Headless;
 use nsh_ui::{
     ScopeTokens, Size, ThemeAppearance,
-    components::button::{BUTTON_BORDER_FOCUS, BUTTON_GHOST_FOREGROUND, BUTTON_OUTLINE},
+    components::button::{
+        BUTTON_BORDER_FOCUS, BUTTON_GHOST_FOREGROUND, BUTTON_OUTLINE, BUTTON_OUTLINE_BORDER,
+    },
     pagination,
     theme::semantic::FOREGROUND,
     theme_scope,
@@ -112,6 +114,26 @@ fn the_current_page_is_outlined_and_the_ends_dimmed() {
     );
     let dark = fill(&app, "role:navigation[Dark pages] >> role:button[2]");
     assert_eq!(dark, Some(common::dark(BUTTON_OUTLINE).0));
+}
+
+/// The border grows from zero width. An opaque starting color would
+/// show through as the new page takes the outline.
+#[test]
+fn the_page_border_fades_from_transparent_to_the_outline_color() {
+    let mut app = start::<Pages>(true);
+    let page = "role:navigation[Pagination] >> role:button[2]";
+    let border = |app: &Headless| {
+        app.screen()
+            .view_style(page)
+            .unwrap()
+            .unwrap()
+            .border_colors[0]
+    };
+    assert_eq!(border(&app) & 0xff, 0);
+    app.press(page).unwrap();
+    app.wait_for("text:page:2").unwrap();
+    app.run_for(Duration::from_millis(300)).unwrap();
+    assert_eq!(Some(border(&app)), light(BUTTON_OUTLINE_BORDER));
 }
 
 /// Pages whose items' class sets their text, one forced to dark.
