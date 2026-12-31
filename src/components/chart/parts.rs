@@ -35,6 +35,7 @@ use nsh_core::{
 };
 
 mod hover;
+mod morph;
 
 use super::{
     CHART_AXIS_FOREGROUND, CHART_AXIS_GAP, CHART_BAR_GAP, CHART_BAR_RADIUS, CHART_DOT_SIZE,
