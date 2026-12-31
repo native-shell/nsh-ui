@@ -10,6 +10,7 @@ samples! {
     disabled: ButtonDisabled,
     disabledColors: ButtonDisabledColors,
     round: ButtonRound,
+    linkPadding: ButtonLinkPadding,
     invalid: ButtonInvalid,
     card: ButtonCard,
     loading: ButtonLoading,
@@ -268,6 +269,32 @@ mod round {
             .tokens(ScopeTokens::new().set("button-round-radius", "9999px"))
             .child(button().variant(ButtonVariant::Outline).child("Cancel"))
             .child(button().shape(ButtonShape::Round).child("Continue"))
+    }
+}
+
+mod linkPadding {
+    use nsh_base::theme;
+    use nsh_core::prelude::*;
+    use nsh_ui::{ButtonVariant, IconName, ScopeTokens, button, theme_scope};
+
+    #[component]
+    pub fn ButtonLinkPadding() -> impl IntoElement {
+        theme_scope()
+            .w_full()
+            .items_start()
+            .gap_1()
+            .tokens(ScopeTokens::new().set("button-link-padding-visible", 0))
+            .child(
+                text("Your trial ends in 3 days.")
+                    .text_sm()
+                    .text_color(move || theme().foreground),
+            )
+            .child(
+                button()
+                    .variant(ButtonVariant::Link)
+                    .icon_end(IconName::ArrowRight)
+                    .child("Compare plans"),
+            )
     }
 }
 

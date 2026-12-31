@@ -451,6 +451,48 @@ pub fn ButtonRound() -> impl IntoElement {
 }`,
   },
 
+  linkPadding: {
+    tsx: `import { Text } from "nsh";
+import { Button, ThemeScope } from "nsh-ui";
+
+export function ButtonLinkPadding() {
+  return (
+    <ThemeScope
+      class="w-full items-start gap-1"
+      tokens={{ "button-link-padding-visible": 0 }}
+    >
+      <Text class="text-sm text-foreground">Your trial ends in 3 days.</Text>
+      <Button variant="link" iconEnd="arrow-right">
+        Compare plans
+      </Button>
+    </ThemeScope>
+  );
+}`,
+    rust: `use nsh_base::theme;
+use nsh_core::prelude::*;
+use nsh_ui::{ButtonVariant, IconName, ScopeTokens, button, theme_scope};
+
+#[component]
+pub fn ButtonLinkPadding() -> impl IntoElement {
+    theme_scope()
+        .w_full()
+        .items_start()
+        .gap_1()
+        .tokens(ScopeTokens::new().set("button-link-padding-visible", 0))
+        .child(
+            text("Your trial ends in 3 days.")
+                .text_sm()
+                .text_color(move || theme().foreground),
+        )
+        .child(
+            button()
+                .variant(ButtonVariant::Link)
+                .icon_end(IconName::ArrowRight)
+                .child("Compare plans"),
+        )
+}`,
+  },
+
   invalid: {
     tsx: `import { Text, View } from "nsh";
 import { Button } from "nsh-ui";

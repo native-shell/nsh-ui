@@ -185,6 +185,7 @@ it shows (`link-hover-underline`, `accordion-trigger-hover-underline`); a choice
 | `menu-shortcut-visible` | 1 | No keyboard shortcut at a row's end | A row's keyboard shortcut at its end | `DropdownMenu`, `ContextMenu`, `Command` |
 | `link-cursor` | 1 | The arrow over a link | The pointing hand over a link | `Button`, `BreadcrumbLink` |
 | `link-hover-underline` | 1 | No underline on a link under the pointer | A link underlines under the pointer | `Button` |
+| `button-link-padding-visible` | 1 | No horizontal padding in a `link` button: its content lines up with what is around it | A `link` button's horizontal padding, as the other variants' | `Button` |
 | `accordion-trigger-hover-underline` | 1 | No underline on an accordion's title under the pointer | An accordion's title underlines under the pointer | `AccordionTrigger` |
 | `dialog-close-button-visible` | 1 | No "×", whatever `closeButton` says | The "×" at the top right | `DialogContent` |
 | `sheet-close-button-visible` | 1 | No "×", whatever `closeButton` says | The "×" at the top right | `SheetContent` |
