@@ -699,3 +699,44 @@ fn a_main_button_is_gray_while_the_window_is_not_in_use() {
         );
     }
 }
+
+/// An `outline` button in a theme whose glass a press turns off and on.
+#[component]
+fn Switched() -> impl IntoElement {
+    let on = signal(true);
+    view()
+        .items_start()
+        .child(
+            view()
+                .test_id("switch")
+                .size(px(20.0))
+                .on_press(move |_: &PressEvent| on.set(!on.get_untracked())),
+        )
+        .child(
+            theme_scope()
+                .tokens(move || ScopeTokens::new().set("glass", i32::from(on.get())))
+                .child(
+                    button()
+                        .test_id("outline")
+                        .variant(ButtonVariant::Outline)
+                        .child("Go"),
+                ),
+        )
+}
+
+#[test]
+fn a_button_follows_the_token() {
+    let flat = start::<Flat>(Os::MacOs, 27, ColorScheme::Light).style("id:page-outline");
+    let mut app = start::<Switched>(Os::MacOs, 27, ColorScheme::Light);
+    let glass = app.style("id:outline");
+    assert_eq!(glass.glass_effect, GlassEffect::Regular);
+    for expected in [&flat, &glass] {
+        app.app.press("id:switch").unwrap();
+        app.app.run_for(Duration::from_millis(400)).unwrap();
+        let look = app.style("id:outline");
+        assert_eq!(look.glass_effect, expected.glass_effect);
+        assert_eq!(look.background_color, expected.background_color);
+        assert_eq!(look.borders, expected.borders);
+        assert_eq!(shadows(&look), shadows(expected));
+    }
+}

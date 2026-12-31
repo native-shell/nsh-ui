@@ -44,13 +44,16 @@ pub fn press_by(
     scale: Token<kind::Number>,
     idle: impl Fn() -> bool + Copy + 'static,
 ) -> StyleRefinement {
-    s.scale(move || {
-        if idle() || reduce_motion() {
-            1.0_f32
-        } else {
-            t.number(scale)
-        }
-    })
+    s.scale(move || press_scale(t, scale, idle()))
+}
+
+/// [`press_by`]'s scale, for a style that is bound as a whole.
+pub(crate) fn press_scale(t: Theme, scale: Token<kind::Number>, idle: bool) -> f32 {
+    if idle || reduce_motion() {
+        1.0
+    } else {
+        t.number(scale)
+    }
 }
 
 /// The kind of pointer that made a press (TS `PointerType`): NSH's

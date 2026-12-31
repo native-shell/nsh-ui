@@ -399,9 +399,9 @@ button()
   is a binding and applies at once. The underline and the cursor take no binding either (`underline()`, `cursor()`):
   each is a layer the `variant` and `link-cursor` / `link-hover-underline` switch (`style_when`), so a `variant`
   changed to or from `link`, or a theme that changes either token, changes them at once.
-- **G3: the shadow is an inline style.** A `BoxShadow`'s color is fixed and `.shadow()` is not bindable. The library
-  computes the layers in a binding, from the current appearance and the `shadow` token, and sets them as the root's
-  inline `Style`. The app's `style` still merges after it.
+- **G3: the shadow is set in a style binding.** A `BoxShadow`'s color is fixed and `.shadow()` is not bindable. The
+  library computes the layers from the current appearance and the `shadow` token, in the `style_with` that sets the
+  button's fill, edge and text. The app's `style` still merges after it.
 - **G4: `nsh/base`'s `Button` reports a press without its data, and no focus events.** Its `onPress` drops the
   host's `PressEvent`, and it has no `onFocus` / `onBlur`. The library hears them on the button's root through
   `ComponentBuilder::__listen`, the `#[doc(hidden)]` hook NSH's own component listeners (`on_mouse_enter`, ..) are
