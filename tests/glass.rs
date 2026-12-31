@@ -15,36 +15,44 @@ use nsh_core::{
 };
 use nsh_engine::EngineConfig;
 use nsh_testing::Headless;
-use nsh_ui::{
-    ButtonVariant, ScopeTokens, button, button_group, glass, popover, theme_scope, toolbar,
-};
+use nsh_ui::{ButtonVariant, ScopeTokens, button, button_group, glass, popover, theme_scope};
 
 /// A surface, the buttons on the page and on the surface, and an open
 /// popover, in a theme with glass.
 #[component]
 fn Surfaces() -> impl IntoElement {
-    let buttons = |prefix: &'static str| {
-        [
-            ("default", ButtonVariant::Default),
-            ("secondary", ButtonVariant::Secondary),
-            ("outline", ButtonVariant::Outline),
-            ("destructive", ButtonVariant::Destructive),
-            ("ghost", ButtonVariant::Ghost),
-        ]
-        .map(|(name, variant)| {
-            button()
-                .test_id(format!("{prefix}-{name}"))
-                .variant(variant)
-                .child("Go")
-        })
+    let variants = [
+        ButtonVariant::Default,
+        ButtonVariant::Secondary,
+        ButtonVariant::Outline,
+        ButtonVariant::Destructive,
+        ButtonVariant::Ghost,
+    ];
+    let buttons = |ids: [&'static str; 5]| {
+        ids.into_iter()
+            .zip(variants)
+            .map(|(id, variant)| button().test_id(id).variant(variant).child("Go"))
+            .collect::<Vec<_>>()
     };
     theme_scope()
         .tokens(ScopeTokens::new().set("glass", 1))
         .child(
             view()
                 .items_start()
-                .children(buttons("page"))
-                .child(glass().test_id("glass").p(px(8.0)).children(buttons("on")))
+                .children(buttons([
+                    "page-default",
+                    "page-secondary",
+                    "page-outline",
+                    "page-destructive",
+                    "page-ghost",
+                ]))
+                .child(glass().test_id("glass").p(px(8.0)).children(buttons([
+                    "on-default",
+                    "on-secondary",
+                    "on-outline",
+                    "on-destructive",
+                    "on-ghost",
+                ])))
                 .child(button().test_id("off").disabled(true).child("Go"))
                 .child(
                     nsh_base::toolbar()
@@ -160,6 +168,21 @@ fn tint(style: &ViewStyle) -> f32 {
     alpha(style.glass_tint_color.expect("a tint"))
 }
 
+fn shadows(style: &ViewStyle) -> Vec<BoxShadow> {
+    style
+        .effects
+        .as_ref()
+        .map(|e| e.box_shadows.clone())
+        .unwrap_or_default()
+}
+
+fn blurred(style: &ViewStyle) -> bool {
+    style
+        .effects
+        .as_ref()
+        .is_some_and(|e| !e.backdrop_filters.is_empty())
+}
+
 const LIQUID: [(Os, u16); 3] = [(Os::Ios, 26), (Os::MacOs, 27), (Os::Android, 33)];
 const SCHEMES: [ColorScheme; 2] = [ColorScheme::Light, ColorScheme::Dark];
 
@@ -177,8 +200,8 @@ fn a_surface_shows_the_material_through_a_tint() {
                 // A hairline and a lift; the light line of the dark
                 // appearance inside the edge, never outside it.
                 let dark = scheme == ColorScheme::Dark;
-                assert_eq!(surface.box_shadow.len(), if dark { 3 } else { 2 });
-                assert_eq!(surface.box_shadow.iter().any(|l| l.inset), dark);
+                assert_eq!(shadows(&surface).len(), if dark { 3 } else { 2 });
+                assert_eq!(shadows(&surface).iter().any(|l| l.inset), dark);
             }
         }
     }
@@ -189,12 +212,12 @@ fn a_blur_or_the_flat_surface_stands_in_for_glass() {
     let blur = start::<Surfaces>(Os::MacOs, 15, ColorScheme::Light);
     for surface in [blur.style("id:glass"), blur.panel()] {
         assert_eq!(surface.glass_effect, GlassEffect::None);
-        assert!(!surface.backdrop_filter.is_empty());
+        assert!(blurred(&surface));
         assert!((0.7..0.9).contains(&alpha(surface.background_color)));
     }
     let none = start::<Surfaces>(Os::Linux, 6, ColorScheme::Light);
     for surface in [none.style("id:glass"), none.panel()] {
-        assert!(surface.backdrop_filter.is_empty());
+        assert!(!blurred(&surface));
         assert_eq!(alpha(surface.background_color), 1.0);
     }
     // A popup's window on Windows blurs nothing behind it.
@@ -213,7 +236,7 @@ fn a_button_is_glass_in_its_own_color() {
                 assert_eq!(look.glass_effect, GlassEffect::Regular, "{id}");
                 assert!(look.glass_interactive, "{id}");
                 assert_eq!(alpha(look.background_color), 0.0, "{id}");
-                assert!(look.box_shadow.is_empty(), "{id}");
+                assert!(shadows(&look).is_empty(), "{id}");
                 assert!(tint(&look) <= 0.91, "{id}: {}", tint(&look));
             }
             let main = tint(&app.style("id:page-default"));
@@ -272,13 +295,13 @@ fn without_the_token_nothing_changes() {
     let app = start::<Flat>(Os::MacOs, 27, ColorScheme::Light);
     for look in [app.style("id:page-default"), app.panel()] {
         assert_eq!(look.glass_effect, GlassEffect::None);
-        assert!(look.backdrop_filter.is_empty());
+        assert!(!blurred(&look));
         assert_eq!(alpha(look.background_color), 1.0);
     }
     // The edges and the lift of the flat look.
     for look in [app.style("id:page-outline"), app.panel()] {
         assert!(look.borders.widths.top > px(0.0));
-        assert!(!look.box_shadow.is_empty());
+        assert!(!shadows(&look).is_empty());
     }
 }
 

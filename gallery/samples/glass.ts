@@ -28,7 +28,7 @@ export function GlassOverview() {
           shape="round"
           size="sm"
           iconOnly
-          icon="arrow-up"
+          icon="arrow-right"
           accessibilityLabel="Send"
         />
       </Glass>
@@ -80,7 +80,7 @@ pub fn GlassOverview() -> impl IntoElement {
                         .shape(ButtonShape::Round)
                         .size(Size::Sm)
                         .icon_only(true)
-                        .icon(IconName::ArrowUp)
+                        .icon(IconName::ArrowRight)
                         .accessibility_label("Send"),
                 ),
         )

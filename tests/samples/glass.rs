@@ -49,7 +49,7 @@ mod overview {
                             .shape(ButtonShape::Round)
                             .size(Size::Sm)
                             .icon_only(true)
-                            .icon(IconName::ArrowUp)
+                            .icon(IconName::ArrowRight)
                             .accessibility_label("Send"),
                     ),
             )

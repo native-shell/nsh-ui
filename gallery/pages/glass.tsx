@@ -32,7 +32,7 @@ export function GlassPage() {
           </View>
           <Glass class="absolute inset-x-3 bottom-3 rounded-full flex-row items-center justify-between py-1.5 pl-4 pr-1.5">
             <Text class="text-sm">Write a message</Text>
-            <Button shape="round" size="sm" iconOnly icon="arrow-up" accessibilityLabel="Send" />
+            <Button shape="round" size="sm" iconOnly icon="arrow-right" accessibilityLabel="Send" />
           </Glass>
         </View>
       </Demo>

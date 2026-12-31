@@ -98,7 +98,7 @@ import { Button, Glass } from "nsh-ui";
 
 <Glass class="absolute inset-x-4 bottom-4 rounded-full flex-row items-center justify-between py-1.5 pl-4 pr-1.5">
   Write a message
-  <Button shape="round" size="sm" iconOnly icon="arrow-up" accessibilityLabel="Send" />
+  <Button shape="round" size="sm" iconOnly icon="arrow-right" accessibilityLabel="Send" />
 </Glass>
 ```
 
@@ -109,7 +109,7 @@ glass().absolute().left_4().right_4().bottom_4().rounded_full().flex_row().items
     .py(px(6.0)).pl_4().pr(px(6.0))
     .child("Write a message")
     .child(button().shape(ButtonShape::Round).size(Size::Sm).icon_only(true)
-        .icon(IconName::ArrowUp).accessibility_label("Send"))
+        .icon(IconName::ArrowRight).accessibility_label("Send"))
 ```
 
 An app's theme file, in the Liquid Glass style:
