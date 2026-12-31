@@ -462,6 +462,12 @@ a test keeps it current.
 | `menu-shortcut-font-size` | length | `12` | 12 |
 | `menu-sheet-radius` | length | `radius-lg` | 10 |
 | `menu-sheet-padding` | length | `spacing × 2` | 8 |
+| `menu-sheet-header-visible` | number | `0` | 0 |
+| `menu-sheet-title-font-size` | length | `sheet-title-font-size` | 16 |
+| `menu-sheet-title-font-weight` | number | `font-weight-semibold` | 600 |
+| `menu-sheet-title-foreground` | color | `sheet-foreground` |  |
+| `menu-sheet-close-button-visible` | number | `0` | 0 |
+| `menu-sheet-grabber-visible` | number | `0` | 0 |
 | `menu-label-foreground` | color | `menu-muted-foreground` |  |
 | `menu-label-font-size` | length | `12` | 12 |
 | `menu-item-match-font-weight` | number | `font-weight-semibold` | 600 |
