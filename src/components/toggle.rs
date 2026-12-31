@@ -8,9 +8,10 @@ use nsh_base::{button as base_button, radio as base_radio, toggle as base_toggle
 use nsh_core::{AccessibilityState, Checked, element::Style, element::TextPartStyle, prelude::*};
 
 use crate::{
-    components::button::content_gap,
+    components::button::{ButtonVariant, content_gap, rest_fill as button_fill},
     foundation::{
         focus::focus_ring,
+        glass::{ControlGlass, QUIET_TINT},
         icon::{provide_icon_size, provide_text_color},
         motion,
         press::{PressEvent, Reports, press_by},
@@ -20,7 +21,7 @@ use crate::{
         typography::{font_size_token, label_or_as_is, line_height, medium},
     },
     theme::{
-        TRANSPARENT, Token, kind,
+        TRANSPARENT, Theme, Token, kind,
         seeds::SPACING,
         semantic::{
             ACCENT, ACCENT_FOREGROUND, BORDER_WIDTH, CONTROL_HEIGHT_LG, CONTROL_HEIGHT_MD,
@@ -188,6 +189,16 @@ pub fn Toggle(props: ToggleProps, cx: Scope<ToggleEvent>) -> impl IntoElement {
     })
 }
 
+/// What tints an `outline` toggle's glass: `toggle-outline`, or an `outline`
+/// button's fill where that is transparent (the default): bare glass is
+/// darker than the page, so an item that is on would look off.
+pub(super) fn glass_fill(t: Theme) -> AdaptiveColor {
+    match t.color(TOGGLE_OUTLINE) {
+        fill if fill == AdaptiveColor::TRANSPARENT => button_fill(t, ButtonVariant::Outline),
+        fill => fill,
+    }
+}
+
 /// What a [`ToggleGroup`](super::toggle_group::ToggleGroup)'s item draws
 /// apart from a lone toggle.
 #[derive(Clone, Copy)]
@@ -198,6 +209,8 @@ pub(crate) struct ItemLook {
     pub gap: Memo<Points>,
     /// The group is invalid: the edge and the ring say so.
     pub invalid: Memo<bool>,
+    /// The glass behind a joined `outline` row, where the system draws it.
+    pub glass: Option<ControlGlass>,
 }
 
 /// The `nsh/base` control a toggle is drawn on.
@@ -292,8 +305,28 @@ pub(crate) fn draw(
             under_pointer_foreground()
         }
     };
+    // On Liquid Glass (`glass`), as a quiet `Button`: an `outline` toggle
+    // alone has a piece of its own, a joined one lies on its row's.
+    let glass = ControlGlass::here(t);
+    let on_glass = move || outline() && !joined() && glass.is_some_and(ControlGlass::on);
+    let on_row = move || {
+        item.and_then(|i| i.glass)
+            .is_some_and(|row| outline() && joined() && row.on())
+    };
+    // On or under the pointer its own fill lies over the glass.
+    let colored = move |color: AdaptiveColor| {
+        let rest = color == t.color(TOGGLE_OUTLINE);
+        match glass {
+            Some(glass) if on_glass() && rest => glass.color(glass_fill(t), QUIET_TINT),
+            _ if on_row() && rest => (AdaptiveColor::TRANSPARENT, None),
+            _ => (color, None),
+        }
+    };
     let border = move || {
-        if outline() {
+        // The material has a rim of its own; an invalid one keeps its edge.
+        if on_glass() && !invalid() {
+            px(0.0)
+        } else if outline() {
             t.length(BORDER_WIDTH)
         } else {
             px(0.0)
@@ -389,7 +422,7 @@ pub(crate) fn draw(
                         t.color(TOGGLE_OUTLINE_BORDER)
                     }
                 })
-                .bg(rest_fill)
+                .bg(move || colored(rest_fill()).0)
                 .text_color(rest_foreground)
                 .text_size(font_size)
                 .line_height(move || line_height(font_size()))
@@ -398,17 +431,33 @@ pub(crate) fn draw(
                 .cursor(Cursor::Default)
                 .inline_style(move || {
                     // A joined row carries the shadow; its items none.
-                    let level = if outline() && !joined() {
+                    let level = if outline() && !joined() && !on_glass() {
                         shadow::level(t.number(TOGGLE_OUTLINE_SHADOW))
                     } else {
                         0
                     };
                     shadow::shadow(t, level)
                 })
-                .hover(move |s| s.bg(hover_fill).text_color(hover_foreground))
+                .when_some(glass, |el, glass| {
+                    el.style_with(move |s| {
+                        if on_glass() {
+                            glass.style(s, colored(rest_fill()))
+                        } else {
+                            s
+                        }
+                    })
+                })
+                .hover(move |s| {
+                    s.bg(move || colored(hover_fill()).0)
+                        .text_color(hover_foreground)
+                        .style_when(glass.is_some(), move |s| {
+                            s.glass_tint_color(move || colored(hover_fill()).1)
+                        })
+                })
                 .active(move |s| {
                     press_by(
-                        s.bg(hover_fill).text_color(hover_foreground),
+                        s.bg(move || colored(hover_fill()).0)
+                            .text_color(hover_foreground),
                         t,
                         SCALE_ACTIVE,
                         move || disabled.get(),

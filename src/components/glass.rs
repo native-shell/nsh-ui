@@ -7,7 +7,7 @@ use nsh_core::prelude::*;
 use crate::{
     foundation::{
         class::Classes,
-        glass::{self, Colors, Material},
+        glass::{self, Colors, Dye, Material},
         icon::provide_text_color,
         popup::POPOVER_BORDER,
         shadow,
@@ -36,6 +36,7 @@ pub fn Glass(props: GlassProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     glass::inside();
     let t = theme();
     let material = Material::here();
+    let dye = Dye::here();
     view()
         .bg(move || t.color(POPOVER))
         .text_color(move || t.color(POPOVER_FOREGROUND))
@@ -47,7 +48,7 @@ pub fn Glass(props: GlassProps, _cx: Scope<NoEvent>) -> impl IntoElement {
                 fill: t.color(POPOVER),
                 text: t.color(POPOVER_FOREGROUND),
             };
-            glass::surface(s, t, colors, material)
+            glass::surface(s, t, colors, material, dye)
         })
         // A class, so that the app's `rounded-full` wins over it.
         .app_class(move || {

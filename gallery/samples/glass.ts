@@ -5,28 +5,13 @@ export default {
     tsx: `import { Text, View } from "nsh";
 import { Button, Glass } from "nsh-ui";
 
-const notes = [
-  "The harbor closes at nine tonight.",
-  "Bring the blue folder, not the green one.",
-  "Two of the crates are still in customs.",
-  "Ada has the keys to the north gate.",
-  "The last ferry leaves from pier four.",
-  "Someone left a bicycle by the office.",
-];
-
 export function GlassOverview() {
   return (
-    <View class="w-full sm:max-w-[360px] rounded-xl bg-primary/10 p-4">
-      <View class="gap-3 pb-4">
-        {notes.map((note) => (
-          <Text class="text-sm text-foreground">{note}</Text>
-        ))}
-      </View>
-      <Glass class="absolute inset-x-3 bottom-3 rounded-full flex-row items-center justify-between py-1.5 pl-4 pr-1.5">
+    <View class="h-[220px] w-full items-center justify-end">
+      <Glass class="w-full sm:max-w-[400px] flex-row items-center justify-between rounded-full py-1.5 pl-5 pr-1.5">
         <Text class="text-sm">Write a message</Text>
         <Button
-          shape="round"
-          size="sm"
+          class="rounded-full"
           iconOnly
           icon="arrow-right"
           accessibilityLabel="Send"
@@ -35,48 +20,31 @@ export function GlassOverview() {
     </View>
   );
 }`,
-    rust: `use nsh_base::theme;
-use nsh_core::prelude::*;
-use nsh_ui::{ButtonShape, IconName, Size, button, glass};
-
-const NOTES: [&str; 6] = [
-    "The harbor closes at nine tonight.",
-    "Bring the blue folder, not the green one.",
-    "Two of the crates are still in customs.",
-    "Ada has the keys to the north gate.",
-    "The last ferry leaves from pier four.",
-    "Someone left a bicycle by the office.",
-];
+    rust: `use nsh_core::prelude::*;
+use nsh_ui::{IconName, button, glass};
 
 #[component]
 pub fn GlassOverview() -> impl IntoElement {
     view()
+        .h(px(220.0))
         .w_full()
-        .max_w(px(360.0))
-        .rounded_xl()
-        .bg(move || theme().primary.opacity(0.1))
-        .p_4()
-        .child(view().gap_3().pb_4().children(NOTES.map(|note| {
-            text(note).text_sm().text_color(move || theme().foreground)
-        })))
+        .items_center()
+        .justify_end()
         .child(
             glass()
-                .absolute()
-                .left_3()
-                .right_3()
-                .bottom_3()
-                .rounded_full()
+                .w_full()
+                .max_w(px(400.0))
                 .flex_row()
                 .items_center()
                 .justify_between()
+                .rounded_full()
                 .py(px(6.0))
-                .pl_4()
+                .pl(px(20.0))
                 .pr(px(6.0))
                 .child(text("Write a message").text_sm())
                 .child(
                     button()
-                        .shape(ButtonShape::Round)
-                        .size(Size::Sm)
+                        .rounded_full()
                         .icon_only(true)
                         .icon(IconName::ArrowRight)
                         .accessibility_label("Send"),

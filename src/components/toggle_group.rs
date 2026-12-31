@@ -10,10 +10,12 @@ use nsh_core::{element::TextPartStyle, prelude::*};
 
 use super::toggle::{
     ItemLook, Root, TOGGLE_OUTLINE_SHADOW, TOGGLE_RADIUS, ToggleProps, ToggleVariant, draw,
+    glass_fill,
 };
 use crate::{
     foundation::{
         field::{self, Kind},
+        glass::{ControlGlass, QUIET_TINT},
         press::Reports,
         shadow,
         size::Size,
@@ -127,6 +129,10 @@ pub fn ToggleGroup(props: ToggleGroupProps, cx: Scope<ToggleGroupEvent>) -> impl
         );
     }
     let radio = radio && !multiple;
+    // One piece of glass behind a joined `outline` row: a piece per item
+    // would show a seam.
+    let glass = ControlGlass::here(t);
+    let on_glass = move || joined.get() && outline() && glass.is_some_and(ControlGlass::on);
     provide_context(GroupContext {
         radio,
         value,
@@ -139,6 +145,7 @@ pub fn ToggleGroup(props: ToggleGroupProps, cx: Scope<ToggleGroupEvent>) -> impl
             joined,
             gap,
             invalid,
+            glass,
         },
     });
     let label = props.accessibility_label;
@@ -179,12 +186,21 @@ pub fn ToggleGroup(props: ToggleGroupProps, cx: Scope<ToggleGroupEvent>) -> impl
             }
         })
         .inline_style(move || {
-            let level = if joined.get() && outline() {
+            let level = if joined.get() && outline() && !on_glass() {
                 shadow::level(t.number(TOGGLE_OUTLINE_SHADOW))
             } else {
                 0
             };
             shadow::shadow(t, level)
+        })
+        .when_some(glass, |el, glass| {
+            el.style_with(move |s| {
+                if on_glass() {
+                    glass.style(s, glass.color(glass_fill(t), QUIET_TINT))
+                } else {
+                    s
+                }
+            })
         })
         .app_class(Some(SharedString::from("w-fit")))
         .child(if radio {

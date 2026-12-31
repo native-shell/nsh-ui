@@ -6,8 +6,8 @@
 
 - What floats over content that moves beneath it: a message composer over a conversation, a toolbar over a map or a
   photo, a notice over a list.
-- An app in the Liquid Glass style: set `glass` to 1 in its theme file. Buttons, menus, popovers and the lists of
-  `Select` and `Combobox` follow, with nothing to change where they are used.
+- An app in the Liquid Glass style: set `glass` to 1 in its theme file. The components of "What `glass` draws" follow,
+  with nothing to change where they are used.
 - Search terms: liquid glass, frosted glass, translucent panel, blur, vibrancy, floating bar.
 
 ## When not to use

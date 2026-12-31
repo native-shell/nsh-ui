@@ -107,6 +107,8 @@ as the press already asks the overlay to open:
 
 ## Variants and sizes
 
+With the theme's `glass` 1 an `outline` toggle is Liquid Glass ([glass.md](glass.md)).
+
 A row, centered, its content on one line at `font-weight-medium`, corners `toggle-radius`. Under the pointer it takes
 `muted` at half strength; on, the full `accent` fill; the keyboard focus draws a ring; disabled, it is dimmed.
 

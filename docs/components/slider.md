@@ -167,6 +167,9 @@ the same function, and shows a value's last answer until a new one comes (NSH ga
 
 ## Variants and sizes
 
+With the theme's `glass` 1 a thumb is a capsule without an edge, which turns to Liquid Glass while it is dragged
+([glass.md](glass.md)).
+
 No variants, no `size` (Decisions 1).
 
 | Part | |

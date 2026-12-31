@@ -23,6 +23,7 @@ use crate::{
     components::separator::SEPARATOR_THICKNESS,
     foundation::{
         field,
+        glass::{self, Colors},
         icon::{IconName, icon_size_token, icon_view, provide_icon_size, provide_text_color},
         labels::{self, Label},
         menu::{
@@ -280,6 +281,14 @@ fn sheet_edges(t: Theme, paint: &'static Paint) -> StyleRefinement {
         .rounded_t(move || t.length(MENU_SHEET_RADIUS))
         .border_t(move || t.length(BORDER_WIDTH))
         .border_color(move || t.color(paint.edge))
+        // Last: over the fill and the edge above.
+        .style_with(move |s| {
+            let colors = Colors {
+                fill: t.color(paint.fill),
+                text: t.color(paint.text),
+            };
+            glass::sheet_surface(s, t, colors)
+        })
 }
 
 /// A sheet's `look` with the app's `contentStyle` over it, across the

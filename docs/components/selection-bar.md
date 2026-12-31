@@ -145,6 +145,8 @@ No props but `class` / `style`: a vertical line between runs of actions, `nsh/ba
 
 ## Variants and sizes
 
+With the theme's `glass` 1 the bar is a surface of Liquid Glass ([glass.md](glass.md)).
+
 ### Look
 
 | | |

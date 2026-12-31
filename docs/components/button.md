@@ -119,6 +119,9 @@ set; the library's `Icon` takes the button's icon size and color by itself, anot
 
 ## Variants and sizes
 
+With the theme's `glass` 1 its fill tints Liquid Glass ([glass.md](glass.md)); in a macOS window that is not in use
+`default` and `destructive` are drawn as `secondary`.
+
 ### Variants
 
 | `variant` | At rest | Hover / pressed | Dark | Classes |

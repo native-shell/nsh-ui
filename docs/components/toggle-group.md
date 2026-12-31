@@ -114,6 +114,8 @@ the items of a row always match.
 
 ## Variants and sizes
 
+With the theme's `glass` 1 a joined `outline` row is one piece of Liquid Glass ([glass.md](glass.md)).
+
 | | |
 |---|---|
 | Group | A row, items centered, as wide as its items (`w-fit`); gap `spacing × spacing-prop` |

@@ -11,7 +11,7 @@ use crate::{
     components::{button_group, spinner, table},
     foundation::{
         focus::focus_ring,
-        glass::{self, Material},
+        glass::{self, Dye, Material, QUIET_TINT},
         icon::{IconName, icon_size_token, icon_view, provide_icon_size, provide_text_color},
         labels::{self, Label},
         motion,
@@ -380,7 +380,19 @@ pub(crate) fn draw_with(
     extras: Extras,
 ) -> impl IntoElement {
     let t = theme();
-    let variant = move || props.variant.get();
+    let material = Material::here();
+    let liquid = material.is_liquid();
+    let dye = liquid.then(Dye::here);
+    // On Liquid Glass (`glass`) in a window that is not in use, the main
+    // action and a destructive one lose their color, as the system's do.
+    let variant = move || match props.variant.get() {
+        ButtonVariant::Default | ButtonVariant::Destructive
+            if dye.is_some_and(|dye| glass::enabled(t) && dye.away()) =>
+        {
+            ButtonVariant::Secondary
+        }
+        variant => variant,
+    };
     let size = move || props.size.get();
     let idle = move || props.disabled.get() || props.loading.get();
     let height = move || t.length(height_token(size()));
@@ -495,39 +507,38 @@ pub(crate) fn draw_with(
         }
     };
     let outlined = move || variant() == ButtonVariant::Outline;
-    // On Liquid Glass (`glass`), alone rather than joined in a group: its
-    // fill is the material's tint, with nothing painted over it. Only the
-    // main action and a destructive one stay glass on a glass surface.
-    let material = Material::here();
-    let covered = glass::covered(t);
+    // On Liquid Glass (`glass`): its fill is the material's tint, with
+    // nothing painted over it while the system shows the tint. Only the main
+    // action and a destructive one stay glass on a glass surface. Joined in a
+    // group, it lies on the group's glass and has none of its own.
     let joined = join.joined();
-    let on_glass = move || {
-        matches!(material, Material::Liquid { .. })
-            && !joined
-            && glass::enabled(t)
-            && glass_tint_share(variant(), covered()).is_some()
-    };
-    // The material answers the press itself, in place of the sink.
-    let swells = move || on_glass() && material == Material::Liquid { reacts: true };
-    let painted = move |color: AdaptiveColor| {
-        if on_glass() {
-            AdaptiveColor::TRANSPARENT
-        } else {
-            color
+    let covered = liquid.then(|| glass::covered(t));
+    let glass_share = move || {
+        if joined || !liquid || !glass::enabled(t) {
+            return None;
         }
+        glass_tint_share(variant(), covered.is_some_and(|covered| covered()))
     };
-    // `color` as the glass's tint: the hover fill lights glass as it does a
-    // flat button.
-    let tinted = move |color: AdaptiveColor| {
-        glass_tint_share(variant(), covered())
-            .filter(|_| on_glass())
-            .map(|share| glass::button_tint(color, share))
+    let on_glass = move || glass_share().is_some();
+    // The material answers the press itself, in place of the sink.
+    let swells = move || material == Material::Liquid { reacts: true } && on_glass();
+    // `color` painted, and as the glass's tint: the hover fill lights glass
+    // as it does a flat button.
+    let colored = move |color: AdaptiveColor| match (dye, glass_share()) {
+        (Some(dye), Some(share)) => dye.on_glass(color, share),
+        _ if join.on_glass() && color == rest_fill(t, variant()) && quiet(variant()) => {
+            (AdaptiveColor::TRANSPARENT, None)
+        }
+        _ => (color, None),
     };
-    let liquid = matches!(material, Material::Liquid { .. });
+    let painted = move |color: AdaptiveColor| colored(color).0;
+    let tinted = move |color: AdaptiveColor| colored(color).1;
     // The other variants' edge is `button-selected-border-width` wide (0
     // by default): drawn while selected, transparent otherwise.
+    // Glass has a rim of its own, so an outline button's edge is drawn only
+    // for a state; it keeps its width, and the button its size.
     let edge = move || {
-        let drawn = outlined() || props.selected.get();
+        let drawn = props.selected.get() || (outlined() && (props.invalid.get() || !on_glass()));
         if !drawn {
             AdaptiveColor::TRANSPARENT
         } else if flat() {
@@ -634,15 +645,15 @@ pub(crate) fn draw_with(
         });
     let root = root.when(liquid, |el| {
         el.style_with(move |s| {
-            let Some(tint) = tinted(fill()) else {
+            if !on_glass() {
                 return s;
-            };
+            }
             let glass = if idle() {
                 GlassEffect::Regular.into()
             } else {
                 GlassEffect::Regular.interactive()
             };
-            s.glass_effect(glass).glass_tint_color(Some(tint))
+            s.glass_effect(glass).glass_tint_color(tinted(fill()))
         })
     });
     // Its corners and edge: by its place in a group.
@@ -655,10 +666,7 @@ pub(crate) fn draw_with(
             })
         },
         move || {
-            // The material has a rim of its own; a state's edge is drawn.
-            if on_glass() && !props.invalid.get() && !props.selected.get() {
-                px(0.0)
-            } else if outlined() {
+            if outlined() {
                 t.length(BORDER_WIDTH)
             } else {
                 t.length(BUTTON_SELECTED_BORDER_WIDTH)
@@ -735,17 +743,16 @@ pub(crate) fn draw_with(
             // It does not answer a press, whoever disabled it.
             .style_when(liquid, |s| {
                 s.style_with(move |s| {
+                    if !on_glass() {
+                        return s;
+                    }
                     let color = if flat_when_disabled() {
                         disabled_fill(t, variant())
                     } else {
                         fill()
                     };
-                    match tinted(color) {
-                        Some(tint) => s
-                            .glass_effect(GlassEffect::Regular)
-                            .glass_tint_color(Some(tint)),
-                        None => s,
-                    }
+                    s.glass_effect(GlassEffect::Regular)
+                        .glass_tint_color(tinted(color))
                 })
             })
     });
@@ -879,16 +886,20 @@ pub(crate) fn rest_fill(t: Theme, variant: ButtonVariant) -> AdaptiveColor {
 
 /// How much of its fill a button on Liquid Glass keeps as the material's
 /// tint, on the page or on a glass surface (`covered`); `None` for one that
-/// stays flat. The main action's tint is firm: at 0.8 a near-black fill over
-/// a white page reads as gray. `destructive` with a white label is close to
-/// the least contrast already, so its tint is firmer.
+/// stays flat. The main action and `destructive` keep all of theirs: less
+/// makes a near-black fill gray over a white page, and takes from the
+/// contrast of a white label.
 fn glass_tint_share(variant: ButtonVariant, covered: bool) -> Option<f32> {
     match variant {
-        ButtonVariant::Default => Some(0.88),
-        ButtonVariant::Destructive => Some(0.9),
-        ButtonVariant::Secondary | ButtonVariant::Outline if !covered => Some(0.56),
+        ButtonVariant::Default | ButtonVariant::Destructive => Some(1.0),
+        _ if quiet(variant) && !covered => Some(QUIET_TINT),
         _ => None,
     }
+}
+
+/// A button with a fill or an edge that is not the main action.
+fn quiet(variant: ButtonVariant) -> bool {
+    matches!(variant, ButtonVariant::Secondary | ButtonVariant::Outline)
 }
 
 /// A disabled button's fill with `button-presentation-disabled` 1: a ghost or

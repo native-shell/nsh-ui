@@ -33,6 +33,7 @@ use crate::{
         class::Classes,
         debug,
         field::{self, Kind},
+        glass::{self, Material, SLIDER_THUMB_ASPECT, THUMB_ASPECT, THUMB_GROWTH},
         labels, motion, shadow,
         size::pointer,
         typography::{line_height, reset_inherited},
@@ -566,6 +567,14 @@ pub fn Slider(props: SliderProps, cx: Scope<SliderEvent>) -> impl IntoElement {
     let rail = move || t.length(SLIDER_TRACK_THICKNESS);
     // The thumb never outgrows the press area.
     let thumb = move || t.length(SLIDER_THUMB_SIZE).clamp(px(0.0), thickness());
+    // Along the track: in the style of glass the thumb is a capsule with no
+    // edge, not a circle with one.
+    let capsule = move || glass::enabled(t);
+    let thumb_length = move || match (capsule(), pointer()) {
+        (false, _) => thumb(),
+        (true, true) => glass::stretched(thumb(), SLIDER_THUMB_ASPECT),
+        (true, false) => glass::stretched(thumb(), THUMB_ASPECT),
+    };
 
     // The value the library's parts show: a drag's from its first change,
     // heard here in the same frame, until the app has answered its last
@@ -694,11 +703,22 @@ pub fn Slider(props: SliderProps, cx: Scope<SliderEvent>) -> impl IntoElement {
         Style::from(s).then(&props.range_style.get())
     };
     let thumb_style = move || {
+        let (across, along) = (thumb(), thumb_length());
+        let (w, h) = if vertical {
+            (across, along)
+        } else {
+            (along, across)
+        };
         let s = StyleRefinement::default()
-            .size(thumb())
+            .w(w)
+            .h(h)
             .rounded_full()
             .bg(t.color(SLIDER_THUMB))
-            .border(t.length(BORDER_WIDTH))
+            .border(if capsule() {
+                px(0.0)
+            } else {
+                t.length(BORDER_WIDTH)
+            })
             .border_color(t.color(SLIDER_THUMB_BORDER))
             .shadow(shadow::box_shadows(
                 t,
@@ -708,9 +728,11 @@ pub fn Slider(props: SliderProps, cx: Scope<SliderEvent>) -> impl IntoElement {
         let s = motion::timing(s, t);
         Style::from(s).then(&props.thumb_style.get())
     };
+    let liquid = Material::here().is_liquid();
     let thumb_class = move || {
         let ring = (pointer() && !disabled.get()).then(|| ring_class(t));
-        join_classes(ring, props.thumb_class.get())
+        let held = (liquid && glass::enabled(t)).then(|| held_class(reduce_motion()));
+        join_classes(held, join_classes(ring, props.thumb_class.get()))
     };
 
     let mut slider = base_slider()
@@ -786,6 +808,7 @@ pub fn Slider(props: SliderProps, cx: Scope<SliderEvent>) -> impl IntoElement {
     // (drawn over the start's).
     let hit = move |at: Point<Points>| {
         let size = f64::from(thumb().0);
+        let length = f64::from(thumb_length().0);
         let w = f64::from(ctl.width.get_untracked());
         let middle = f64::from(thickness().0) / 2.0;
         let (x, y) = (f64::from(at.x.0), f64::from(at.y.0));
@@ -795,7 +818,7 @@ pub fn Slider(props: SliderProps, cx: Scope<SliderEvent>) -> impl IntoElement {
         untracked(|| {
             ctl.thumbs().iter().rev().copied().find(|&which| {
                 let cx = f64::from(ctl.left(ctl.fraction(which))) * w;
-                (x - cx).abs() <= size / 2.0
+                (x - cx).abs() <= length / 2.0
             })
         })
     };
@@ -1455,6 +1478,20 @@ fn ring_class(t: Theme) -> String {
         .fold(Classes::new(), |c, state| {
             c.length(state, "ring", width).color(state, "ring", color)
         })
+        .build()
+        .to_string()
+}
+
+/// A held thumb on Liquid Glass (`glass`), from the press on: clear, over
+/// the track, and grown, as the system's own slider. By classes, as the ring.
+fn held_class(still: bool) -> String {
+    let grown = (THUMB_GROWTH * 100.0).round();
+    ["glass", "bg-transparent"]
+        .into_iter()
+        .fold(Classes::new(), |c, class| {
+            c.push(&format!("data-dragging:{class}"))
+        })
+        .push_if(!still, &format!("data-dragging:scale-{grown}"))
         .build()
         .to_string()
 }

@@ -24,12 +24,13 @@ use nsh_core::{
 };
 
 use super::button::{
-    BUTTON_OUTLINE_BORDER, BUTTON_OUTLINE_SHADOW, BUTTON_RADIUS, content_gap, height_token,
-    padding_token,
+    BUTTON_OUTLINE_BORDER, BUTTON_OUTLINE_SHADOW, BUTTON_RADIUS, ButtonVariant, content_gap,
+    height_token, padding_token, rest_fill,
 };
 use crate::{
     foundation::{
         class::Classes,
+        glass::{self, ControlGlass, QUIET_TINT},
         icon::{provide_icon_size, provide_text_color},
         shadow,
         size::Size,
@@ -60,9 +61,16 @@ pub(crate) struct InGroup {
     orientation: Prop<Axis>,
     /// The group's size, once laid out.
     size: Signal<Option<Extent<Points>>>,
+    /// The glass behind the items, where the system draws it.
+    glass: Option<ControlGlass>,
 }
 
 impl InGroup {
+    /// The items lie on one piece of glass. Read it in a binding.
+    pub(crate) fn on_glass(&self) -> bool {
+        self.glass.is_some_and(ControlGlass::on)
+    }
+
     /// The items run top to bottom.
     pub(crate) fn vertical(&self) -> bool {
         self.orientation.get() == Axis::Vertical
@@ -149,6 +157,12 @@ impl Join {
     /// It is in a group.
     pub(crate) fn joined(self) -> bool {
         self.group().is_some()
+    }
+
+    /// It lies on its group's glass, so a quiet item has no fill of its own
+    /// at rest. Read it in a binding.
+    pub(crate) fn on_glass(self) -> bool {
+        self.group().is_some_and(|g| g.on_glass())
     }
 
     /// Its group runs top to bottom.
@@ -307,10 +321,14 @@ pub struct ButtonGroupProps {
 /// keeps its own Tab stop.
 #[component]
 pub fn ButtonGroup(props: ButtonGroupProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let t = theme();
     let size = signal(None::<Extent<Points>>);
+    // One piece of glass behind the items: a piece each would show a seam.
+    let glass = ControlGlass::here(t);
     provide_context(Some(InGroup {
         orientation: props.orientation,
         size,
+        glass,
     }));
     provide_context(None::<Place>);
     let vertical = move || props.orientation.get() == Axis::Vertical;
@@ -327,6 +345,19 @@ pub fn ButtonGroup(props: ButtonGroupProps, _cx: Scope<NoEvent>) -> impl IntoEle
             if size.get_untracked() != Some(frame.size) {
                 size.set(Some(frame.size));
             }
+        })
+        .when_some(glass, |el, glass| {
+            el.style_with(move |s| {
+                if !glass.on() {
+                    return s;
+                }
+                glass
+                    .style(
+                        s,
+                        glass.color(rest_fill(t, ButtonVariant::Outline), QUIET_TINT),
+                    )
+                    .rounded(t.length(BUTTON_RADIUS))
+            })
         })
         .child(props.children)
 }
@@ -397,7 +428,14 @@ pub fn ButtonGroupText(props: ButtonGroupTextProps, _cx: Scope<NoEvent>) -> impl
         .h(move || t.length(height_token(size())))
         .px(move || t.length(padding_token(size())) - border())
         .border_color(move || t.color(BUTTON_OUTLINE_BORDER))
-        .bg(move || t.color(BUTTON_GROUP_TEXT))
+        .bg(move || {
+            let fill = t.color(BUTTON_GROUP_TEXT);
+            if join.on_glass() {
+                glass::part_of(fill, QUIET_TINT)
+            } else {
+                fill
+            }
+        })
         .text_color(move || t.color(BUTTON_GROUP_TEXT_FOREGROUND))
         .text_size(font_size)
         .line_height(move || line_height(font_size()))

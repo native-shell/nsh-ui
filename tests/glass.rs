@@ -9,13 +9,17 @@ use std::{
 };
 
 use nsh_core::{
-    Color, GlassEffect, MountItem, NodeId, Size as Viewport, ViewStyle,
+    Color, GlassEffect, MountItem, NodeId, Size as Viewport, TransformKind, ViewStyle,
     platform::{ColorScheme, Os},
     prelude::*,
 };
 use nsh_engine::EngineConfig;
 use nsh_testing::Headless;
-use nsh_ui::{ButtonVariant, ScopeTokens, button, button_group, glass, popover, theme_scope};
+use nsh_ui::{
+    ButtonVariant, ScopeTokens, Size, ToggleVariant, button, button_group, glass, popover,
+    selection_bar, slider, switch, tabs, tabs_list, tabs_trigger, theme_scope, toggle,
+    toggle_group, toggle_group_item,
+};
 
 /// A surface, the buttons on the page and on the surface, and an open
 /// popover, in a theme with glass.
@@ -191,12 +195,18 @@ fn a_surface_shows_the_material_through_a_tint() {
     for (os, version) in LIQUID {
         for scheme in SCHEMES {
             let app = start::<Surfaces>(os, version, scheme);
-            for surface in [app.style("id:glass"), app.panel()] {
+            for (surface, popup) in [(app.style("id:glass"), false), (app.panel(), true)] {
                 assert_eq!(surface.glass_effect, GlassEffect::Regular);
                 assert!(!surface.glass_interactive);
-                assert_eq!(alpha(surface.background_color), 0.0, "{os:?} {scheme:?}");
-                let tint = tint(&surface);
-                assert!((0.2..=0.6).contains(&tint), "{os:?} {scheme:?}: {tint}");
+                // macOS drops the tint in a popup's panel: painted there.
+                let (color, other) = if popup && os == Os::MacOs {
+                    assert_eq!(surface.glass_tint_color, None);
+                    (alpha(surface.background_color), 0.0)
+                } else {
+                    (tint(&surface), alpha(surface.background_color))
+                };
+                assert_eq!(other, 0.0, "{os:?} {scheme:?}");
+                assert!((0.2..=0.6).contains(&color), "{os:?} {scheme:?}: {color}");
                 // A hairline and a lift; the light line of the dark
                 // appearance inside the edge, never outside it.
                 let dark = scheme == ColorScheme::Dark;
@@ -237,10 +247,10 @@ fn a_button_is_glass_in_its_own_color() {
                 assert!(look.glass_interactive, "{id}");
                 assert_eq!(alpha(look.background_color), 0.0, "{id}");
                 assert!(shadows(&look).is_empty(), "{id}");
-                assert!(tint(&look) <= 0.91, "{id}: {}", tint(&look));
+                // A light tint covers the material's rim.
+                let full = matches!(id, "default" | "destructive");
+                assert_eq!(tint(&look) > 0.5, full, "{id}: {}", tint(&look));
             }
-            let main = tint(&app.style("id:page-default"));
-            assert!((0.85..=0.9).contains(&main), "{main}");
             assert_eq!(app.style("id:page-ghost").glass_effect, GlassEffect::None);
         }
     }
@@ -270,9 +280,11 @@ fn quiet_buttons_on_glass_are_flat() {
 #[test]
 fn a_glass_button_shows_its_states() {
     let mut app = start::<Surfaces>(Os::MacOs, 26, ColorScheme::Light);
-    // An invalid one keeps its edge.
-    assert_eq!(app.style("id:page-outline").borders.widths.top, px(0.0));
-    assert!(app.style("id:invalid").borders.widths.top > px(0.0));
+    // Only an invalid one draws its edge; the width is the same.
+    let (rest, invalid) = (app.style("id:page-outline"), app.style("id:invalid"));
+    assert_eq!(alpha(rest.borders.colors[0]), 0.0);
+    assert!(alpha(invalid.borders.colors[0]) > 0.0);
+    assert_eq!(rest.borders.widths, invalid.borders.widths);
     // The pointer lights the tint, with nothing painted over the glass.
     let rest = app.style("id:page-secondary");
     app.app.hover("id:page-secondary").unwrap();
@@ -312,5 +324,289 @@ fn buttons_stay_flat_where_there_is_no_glass() {
         let look = app.style("id:page-default");
         assert_eq!(look.glass_effect, GlassEffect::None);
         assert_eq!(alpha(look.background_color), 1.0);
+    }
+}
+
+/// The controls that are not buttons, in a theme with glass.
+#[component]
+fn Controls() -> impl IntoElement {
+    let on = signal(false);
+    let segments = |id: &'static str| {
+        tabs().default_value("a").child(
+            tabs_list()
+                .test_id(id)
+                .child(tabs_trigger().value("a").child("Day"))
+                .child(tabs_trigger().value("b").child("Week")),
+        )
+    };
+    theme_scope()
+        .tokens(ScopeTokens::new().set("glass", 1))
+        .child(
+            view()
+                .items_start()
+                .child(segments("segments"))
+                .child(
+                    toggle()
+                        .test_id("toggle")
+                        .variant(ToggleVariant::Outline)
+                        .child("Bold"),
+                )
+                .child(toggle().test_id("quiet-toggle").child("Bold"))
+                .child(
+                    toggle_group()
+                        .test_id("row")
+                        .variant(ToggleVariant::Outline)
+                        .default_value(vec!["b".into()])
+                        .child(toggle_group_item().test_id("row-a").value("a").child("A"))
+                        .child(toggle_group_item().test_id("row-b").value("b").child("B")),
+                )
+                .child(
+                    button_group()
+                        .test_id("group")
+                        .child(
+                            button()
+                                .test_id("group-quiet")
+                                .variant(ButtonVariant::Outline)
+                                .child("Copy"),
+                        )
+                        .child(button().test_id("group-main").child("Save")),
+                )
+                .child(
+                    switch()
+                        .test_id("switch")
+                        .checked(on)
+                        .on_change(move |v: &bool| on.set(*v)),
+                )
+                .child(
+                    slider()
+                        .test_id("slider")
+                        .accessibility_label("Volume")
+                        .w(px(200.0))
+                        .default_value(50.0),
+                )
+                .child(selection_bar().test_id("bar").count(2)),
+        )
+}
+
+impl Run {
+    /// The styles of what lies inside `selector`, outermost first.
+    fn inside(&self, selector: &str) -> Vec<ViewStyle> {
+        let root = self.app.screen().id(selector).unwrap();
+        let styles = self.styles.lock().unwrap();
+        let mut found = vec![root];
+        let mut looks = Vec::new();
+        for node in self.app.screen().layout_nodes() {
+            if found.contains(&node.parent) {
+                found.push(node.id);
+                looks.extend(styles.get(&node.id).cloned());
+            }
+        }
+        looks
+    }
+
+    fn glass_inside(&self, selector: &str) -> Vec<ViewStyle> {
+        let mut looks = self.inside(selector);
+        looks.retain(|s| s.glass_effect != GlassEffect::None);
+        looks
+    }
+}
+
+#[test]
+fn the_selected_segment_is_solid() {
+    let app = start::<Controls>(Os::Ios, 26, ColorScheme::Light);
+    assert!(app.glass_inside("id:segments").is_empty());
+}
+
+#[test]
+fn a_joined_row_is_one_piece_of_glass() {
+    let app = start::<Controls>(Os::Ios, 26, ColorScheme::Light);
+    for (row, quiet) in [("id:row", "id:row-a"), ("id:group", "id:group-quiet")] {
+        assert_eq!(app.style(row).glass_effect, GlassEffect::Regular, "{row}");
+        assert!(app.glass_inside(row).is_empty(), "{row}: no glass over it");
+        assert_eq!(alpha(app.style(quiet).background_color), 0.0, "{quiet}");
+    }
+    // The pressed item and the main action keep their fills.
+    for id in ["id:row-b", "id:group-main"] {
+        assert_eq!(alpha(app.style(id).background_color), 1.0, "{id}");
+    }
+}
+
+#[test]
+fn an_outline_toggle_is_glass() {
+    let app = start::<Controls>(Os::Ios, 26, ColorScheme::Light);
+    let look = app.style("id:toggle");
+    assert_eq!(look.glass_effect, GlassEffect::Regular);
+    assert_eq!(alpha(look.background_color), 0.0);
+    assert_eq!(look.borders.widths.top, px(0.0));
+    let quiet = app.style("id:quiet-toggle");
+    assert_eq!(quiet.glass_effect, GlassEffect::None);
+}
+
+#[test]
+fn a_thumb_is_glass_only_while_it_is_held() {
+    let mut app = start::<Controls>(Os::Ios, 26, ColorScheme::Light);
+    for id in ["id:switch", "id:slider"] {
+        assert!(app.glass_inside(id).is_empty(), "{id} at rest");
+    }
+    let switch = app.app.screen().id("id:switch").unwrap();
+    app.app
+        .engine()
+        .control()
+        .set_states(switch, nsh_core::tailwind::state::PRESSED);
+    app.app.run_for(Duration::from_millis(16)).unwrap();
+    assert_eq!(app.glass_inside("id:switch").len(), 1);
+    app.app.engine().control().set_states(switch, 0);
+    app.app.run_for(Duration::from_millis(16)).unwrap();
+    assert!(app.glass_inside("id:switch").is_empty());
+
+    app.app
+        .drag_and_hold("label:Volume", point(px(30.0), px(0.0)), Default::default())
+        .unwrap();
+    assert_eq!(app.glass_inside("id:slider").len(), 1);
+    app.app.drop_held().unwrap();
+    app.app.run_for(Duration::from_millis(400)).unwrap();
+    assert!(app.glass_inside("id:slider").is_empty());
+}
+
+const SIZES: [Size; 4] = [Size::Xs, Size::Sm, Size::Md, Size::Lg];
+
+/// Each size of each control, on glass and in a scope without it.
+#[component]
+fn Sizes() -> impl IntoElement {
+    let row = |glass: i32| {
+        let mut all = view().items_start();
+        for (i, size) in SIZES.into_iter().enumerate() {
+            all = all
+                .child(
+                    button()
+                        .size(size)
+                        .variant(ButtonVariant::Outline)
+                        .test_id(&format!("button-{i}-{glass}"))
+                        .child("Edit"),
+                )
+                .child(
+                    toggle()
+                        .size(size)
+                        .variant(ToggleVariant::Outline)
+                        .test_id(&format!("toggle-{i}-{glass}"))
+                        .child("Bold"),
+                )
+                .child(
+                    switch()
+                        .size(size)
+                        .checked(true)
+                        .test_id(&format!("switch-{i}-{glass}")),
+                );
+        }
+        theme_scope()
+            .tokens(ScopeTokens::new().set("glass", glass))
+            .child(all)
+    };
+    view().child(row(0)).child(row(1))
+}
+
+#[test]
+fn glass_keeps_a_controls_size() {
+    let app = start::<Sizes>(Os::Ios, 26, ColorScheme::Light);
+    for i in 0..SIZES.len() {
+        for control in ["button", "toggle"] {
+            let size = |glass: i32| {
+                let id = format!("id:{control}-{i}-{glass}");
+                app.app.screen().layout(&id).unwrap().unwrap().bounds.size
+            };
+            assert_eq!(size(0), size(1), "{control} {i}");
+        }
+    }
+}
+
+/// The capsule stops as far from the track's end as from its top, on whole
+/// points: a fraction would blur its edge.
+#[test]
+fn a_switchs_capsule_is_as_far_from_every_edge() {
+    for (os, version) in LIQUID {
+        let app = start::<Sizes>(os, version, ColorScheme::Light);
+        for i in 0..SIZES.len() {
+            let root = app.app.screen().id(&format!("id:switch-{i}-1")).unwrap();
+            let nodes = app.app.screen().layout_nodes();
+            let track = nodes.iter().filter(|n| n.parent == root).nth(1).unwrap();
+            let thumb = nodes.iter().find(|n| n.parent == track.id).unwrap();
+            let style = app.styles.lock().unwrap()[&thumb.id].clone();
+            let travel = style
+                .transform
+                .ops()
+                .iter()
+                .find(|o| o.kind == TransformKind::TranslateX)
+                .unwrap()
+                .value;
+            let end = track.bounds.size.width.0 - thumb.bounds.size.width.0 - 2.0 - travel;
+            assert_eq!(end, 2.0, "{os:?} {i}");
+            assert_eq!(
+                track.bounds.size.height.0 - thumb.bounds.size.height.0,
+                4.0,
+                "{os:?} {i}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_selection_bar_is_a_glass_surface() {
+    let app = start::<Controls>(Os::Ios, 26, ColorScheme::Light);
+    // By its edge.
+    let bars: Vec<_> = app
+        .styles
+        .lock()
+        .unwrap()
+        .values()
+        .filter(|s| s.glass_effect == GlassEffect::Regular && shadows(s).len() > 1)
+        .filter(|s| s.radii().top_left > px(0.0))
+        .cloned()
+        .collect();
+    assert_eq!(bars.len(), 1);
+    assert!(bars.iter().all(|s| alpha(s.background_color) == 0.0));
+}
+
+/// The buttons, and a second window that "open" opens in front.
+#[component]
+fn TwoWindows() -> impl IntoElement {
+    let open = signal(false);
+    view()
+        .child(
+            button()
+                .test_id("open")
+                .child("Open")
+                .on_press(move |_: &_| open.set(true)),
+        )
+        .child(surfaces())
+        .child(
+            nsh_core::element::desktop::window()
+                .id("other")
+                .default_size(size(px(300.0), px(200.0)))
+                .open(move || open.get())
+                .content(|| text("Other")),
+        )
+}
+
+/// macOS drops the tint of glass in a window that is not in use, and shows
+/// its own main buttons as any other there: so do ours, in place of a white
+/// label on light gray.
+#[test]
+fn a_main_button_is_gray_while_the_window_is_not_in_use() {
+    let mut app = start::<TwoWindows>(Os::MacOs, 27, ColorScheme::Light);
+    let used = app.style("id:page-default");
+    assert!(tint(&used) > 0.5);
+    app.app.press("id:open").unwrap();
+    app.app.run_for(Duration::from_millis(400)).unwrap();
+    let quiet = app.style("id:page-secondary");
+    assert_eq!(quiet.glass_tint_color, None);
+    assert!(alpha(quiet.background_color) > 0.0, "painted instead");
+    for id in ["id:page-default", "id:page-destructive"] {
+        let look = app.style(id);
+        assert_eq!(look.glass_effect, GlassEffect::Regular, "{id}");
+        assert_eq!(look.background_color, quiet.background_color, "{id}");
+        assert_eq!(
+            look.borders.widths, used.borders.widths,
+            "{id}: it does not move"
+        );
     }
 }

@@ -1,11 +1,17 @@
 //! Liquid Glass: which material the system draws, and the look of a
-//! surface and of a button on it. `Glass` always takes it; popups, menus
-//! and buttons do while the theme's `glass` is 1.
+//! surface, a control and a held thumb on it. `Glass` always takes it;
+//! what floats (popups, menus, a `SelectionBar`) and what is operated
+//! (buttons, toggles, a thumb) do while the theme's `glass` is 1.
 //!
 //! What makes glass look right, held by `tests/glass.rs`:
 //!
-//! - Nothing is filled over the material. A fill, even a translucent one,
-//!   turns it into a flat gray slab; the color goes in the glass's tint.
+//! - Nothing is filled over the material while it takes a tint. A fill,
+//!   even a translucent one, flattens it; the color goes in the glass's
+//!   tint.
+//! - macOS drops the tint of glass in a window without the keyboard, and a
+//!   popup's panel is one until a view in it is focused. The labels keep
+//!   their color, so a main button's would be white on light gray. There
+//!   the same share of the color is painted over the glass ([`Dye`]).
 //! - `regular`, never `clear`, under text: with Reduce Transparency on,
 //!   macOS draws `clear` as an opaque dark gray, in the light appearance
 //!   too.
@@ -20,7 +26,11 @@
 use nsh_base::terminal::is_terminal;
 use nsh_core::{
     GlassEffect,
-    element::{AdaptiveColor, StyleRefinement, color, os, os_version},
+    element::{
+        AdaptiveColor, StyleRefinement, color,
+        desktop::{WindowRef, current_window},
+        os, os_version,
+    },
     platform::Os,
     prelude::*,
 };
@@ -31,8 +41,9 @@ use crate::{
 };
 
 tokens! {
-    /// Whether popups, menus and buttons are Liquid Glass (1) where the
-    /// system draws it, or flat (0).
+    /// Whether what floats (popups, menus, a `SelectionBar`) and the
+    /// controls (buttons, toggles, a held thumb) are Liquid Glass (1) where
+    /// the system draws it, or flat (0).
     GLASS: Number = "glass" => |t| t.value(0.0),
 }
 
@@ -41,6 +52,21 @@ const LIGHT_TINT: f32 = 0.34;
 /// How much of its fill a dark one keeps: more, or what is behind reads
 /// through the text on it.
 const DARK_TINT: f32 = 0.55;
+/// How much of its fill a quiet control keeps: a `secondary` or `outline`
+/// button, a toggle, a joined row of either. Little: a light tint covers the
+/// material's own rim, which is all that shows its edge on a white page.
+pub(crate) const QUIET_TINT: f32 = 0.2;
+/// How far a held thumb grows, out over its track.
+pub(crate) const THUMB_GROWTH: f32 = 1.4;
+/// A `Switch`'s shape in the style of glass, by the system's own (63 x 28
+/// around a thumb of 37 x 24, 2 in from its edge): the track's width by its
+/// height, the thumb's by its own, and the inset.
+pub(crate) const SWITCH_ASPECT: f32 = 2.25;
+pub(crate) const THUMB_ASPECT: f32 = 1.55;
+pub(crate) const SWITCH_INSET: f32 = 2.0;
+/// A `Slider`'s thumb under a pointer, which is shorter than a switch's
+/// (20 x 16).
+pub(crate) const SLIDER_THUMB_ASPECT: f32 = 1.25;
 /// How much of its fill a surface keeps over a blur.
 const BLUR_FILL: f32 = 0.8;
 /// How far the blur that stands in for glass reaches.
@@ -97,6 +123,123 @@ impl Material {
             Self::here()
         }
     }
+
+    /// The system draws Liquid Glass.
+    pub(crate) fn is_liquid(self) -> bool {
+        matches!(self, Self::Liquid { .. })
+    }
+}
+
+/// How a color gets on the glass of the current component: as its tint, or
+/// painted over it where the system drops the tint.
+#[derive(Clone, Copy)]
+pub(crate) enum Dye {
+    /// Always the tint: every system but macOS.
+    Tint,
+    /// The tint while the window has the keyboard: a view of a window on
+    /// macOS.
+    Focused(Stored<WindowRef>),
+    /// Never the tint: a popup's panel on macOS.
+    Paint,
+}
+
+impl Dye {
+    /// For what the current component draws where it is.
+    pub(crate) fn here() -> Self {
+        if os() != Os::MacOs {
+            Self::Tint
+        } else if Under::here() == Under::Popup {
+            Self::Paint
+        } else {
+            Self::Focused(stored(current_window()))
+        }
+    }
+
+    /// For a popup's own surface.
+    fn of_popups() -> Self {
+        if os() == Os::MacOs {
+            Self::Paint
+        } else {
+            Self::Tint
+        }
+    }
+
+    /// Whether the glass shows a tint now. Read it in a binding.
+    pub(crate) fn tints(self) -> bool {
+        match self {
+            Self::Tint => true,
+            Self::Paint => false,
+            // Unknown before the window shows: as it will be then.
+            Self::Focused(window) => window.with(|w| w.state().is_none_or(|w| w.focused)),
+        }
+    }
+
+    /// The window is not the one in use, where macOS shows a main button as
+    /// any other: gray, whatever its color. Read it in a binding.
+    pub(crate) fn away(self) -> bool {
+        matches!(self, Self::Focused(_)) && !self.tints()
+    }
+
+    /// `color` on glass, `share` of it: what to paint over the material,
+    /// and its tint.
+    pub(crate) fn on_glass(
+        self,
+        color: AdaptiveColor,
+        share: f32,
+    ) -> (AdaptiveColor, Option<AdaptiveColor>) {
+        let color = part_of(color, share);
+        if self.tints() {
+            (AdaptiveColor::TRANSPARENT, Some(color))
+        } else {
+            (color, None)
+        }
+    }
+}
+
+/// The glass of a control that is not a button: a toggle, or the row a
+/// `ButtonGroup` or a `ToggleGroup` joins.
+#[derive(Clone, Copy)]
+pub(crate) struct ControlGlass {
+    t: Theme,
+    under: Under,
+    dye: Dye,
+}
+
+impl ControlGlass {
+    /// The current component's; `None` where the system draws no glass.
+    pub(crate) fn here(t: Theme) -> Option<Self> {
+        Material::here().is_liquid().then(|| Self {
+            t,
+            under: Under::here(),
+            dye: Dye::here(),
+        })
+    }
+
+    /// Whether the control is glass: the theme asks for it, and it does not
+    /// lie on glass. Read it in a binding.
+    pub(crate) fn on(self) -> bool {
+        enabled(self.t) && !self.under.is_glass(self.t)
+    }
+
+    /// `color` on it, `share` of it: painted, and as the tint.
+    pub(crate) fn color(
+        self,
+        color: AdaptiveColor,
+        share: f32,
+    ) -> (AdaptiveColor, Option<AdaptiveColor>) {
+        self.dye.on_glass(color, share)
+    }
+
+    /// `s` as glass of what [`Self::color`] gave.
+    pub(crate) fn style(
+        self,
+        s: StyleRefinement,
+        (painted, tint): (AdaptiveColor, Option<AdaptiveColor>),
+    ) -> StyleRefinement {
+        s.bg(painted)
+            .glass_effect(GlassEffect::Regular)
+            .glass_tint_color(tint)
+    }
 }
 
 /// What the current component lies on.
@@ -108,6 +251,23 @@ enum Under {
     Glass,
     /// A popup: glass while the theme asks for it.
     Popup,
+    /// A `SelectionBar`: as a popup, but in the page's own window.
+    Bar,
+}
+
+impl Under {
+    fn here() -> Self {
+        use_context::<Self>().unwrap_or(Self::Page)
+    }
+
+    /// It is glass. Tracks the theme.
+    fn is_glass(self, t: Theme) -> bool {
+        match self {
+            Self::Page => false,
+            Self::Glass => true,
+            Self::Popup | Self::Bar => enabled(t),
+        }
+    }
 }
 
 /// Tells what is inside the current component that it lies on glass.
@@ -120,6 +280,12 @@ pub(crate) fn inside_popup() {
     provide_context(Under::Popup);
 }
 
+/// Tells what is inside the current component that it lies on a
+/// `SelectionBar`.
+pub(crate) fn inside_bar() {
+    provide_context(Under::Bar);
+}
+
 /// Ends both for what is below: a modal's content, opened from a popup or
 /// a `Glass`, lies on the modal's own panel.
 pub(crate) fn clear() {
@@ -130,12 +296,8 @@ pub(crate) fn clear() {
 /// buttons are then flat washes (glass over glass doubles the tint and the
 /// rims). Read where the component is made; the closure tracks the theme.
 pub(crate) fn covered(t: Theme) -> impl Fn() -> bool + Copy + 'static {
-    let under = use_context::<Under>().unwrap_or(Under::Page);
-    move || match under {
-        Under::Page => false,
-        Under::Glass => true,
-        Under::Popup => enabled(t),
-    }
+    let under = Under::here();
+    move || under.is_glass(t)
 }
 
 /// Whether the theme asks for glass. Read it in a binding.
@@ -158,13 +320,16 @@ pub(crate) fn surface(
     t: Theme,
     colors: Colors,
     material: Material,
+    dye: Dye,
 ) -> StyleRefinement {
     let s = match material {
         Material::Opaque => return s,
-        Material::Liquid { .. } => s
-            .bg(AdaptiveColor::TRANSPARENT)
-            .glass_effect(GlassEffect::Regular)
-            .glass_tint_color(Some(surface_tint(colors.fill))),
+        Material::Liquid { .. } => {
+            let (painted, tint) = dye.on_glass(surface_tint(colors.fill), 1.0);
+            s.bg(painted)
+                .glass_effect(GlassEffect::Regular)
+                .glass_tint_color(tint)
+        }
         Material::Blur => s
             .bg(colors.fill.opacity(BLUR_FILL))
             .backdrop_blur(px(BLUR_RADIUS))
@@ -173,13 +338,44 @@ pub(crate) fn surface(
     s.border(px(0.0)).shadow(edge(t, colors))
 }
 
-/// A popup's: [`surface`] while the theme asks for glass.
-pub(crate) fn popup_surface(s: StyleRefinement, t: Theme, colors: Colors) -> StyleRefinement {
+/// A `SelectionBar`'s: [`surface`] while the theme asks for glass.
+pub(crate) fn floating_surface(
+    s: StyleRefinement,
+    t: Theme,
+    colors: Colors,
+    material: Material,
+    dye: Dye,
+) -> StyleRefinement {
     if enabled(t) {
-        surface(s, t, colors, Material::of_popups())
+        surface(s, t, colors, material, dye)
     } else {
         s
     }
+}
+
+/// A popup's that is a sheet on a touch screen, drawn in its window:
+/// [`surface`] while the theme asks for glass.
+pub(crate) fn sheet_surface(s: StyleRefinement, t: Theme, colors: Colors) -> StyleRefinement {
+    floating_surface(s, t, colors, Material::here(), Dye::Tint)
+}
+
+/// A popup's: [`surface`] while the theme asks for glass.
+pub(crate) fn popup_surface(s: StyleRefinement, t: Theme, colors: Colors) -> StyleRefinement {
+    floating_surface(s, t, colors, Material::of_popups(), Dye::of_popups())
+}
+
+/// `length` at `aspect`, on a whole point: a capsule's edge between two
+/// would blur.
+pub(crate) fn stretched(length: Points, aspect: f32) -> Points {
+    px((length.0 * aspect).round())
+}
+
+/// `s` over a held thumb: the bare material, which shows the track it slides
+/// on, as the system's own switches and sliders do while a finger is on them.
+/// At rest a thumb is solid.
+pub(crate) fn held_thumb(s: StyleRefinement) -> StyleRefinement {
+    s.bg(AdaptiveColor::TRANSPARENT)
+        .glass_effect(GlassEffect::Regular)
 }
 
 fn is_dark(c: Hsla) -> bool {
@@ -195,10 +391,9 @@ fn surface_tint(fill: AdaptiveColor) -> AdaptiveColor {
     }
 }
 
-/// A button's fill as its glass's tint, `share` of it: a nearly solid tint
-/// is a flat button again. A share, not a cap: a hover fill is the fill at
-/// less opacity, which a cap would make the same.
-pub(crate) fn button_tint(fill: AdaptiveColor, share: f32) -> AdaptiveColor {
+/// `share` of `fill`. A share, not a cap: a hover fill is the fill at less
+/// opacity, which a cap would make the same.
+pub(crate) fn part_of(fill: AdaptiveColor, share: f32) -> AdaptiveColor {
     let part = |c: Hsla| c.opacity(share);
     AdaptiveColor {
         light: part(fill.light),

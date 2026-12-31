@@ -6,48 +6,31 @@ samples! {
 }
 
 mod overview {
-    use nsh_base::theme;
     use nsh_core::prelude::*;
-    use nsh_ui::{ButtonShape, IconName, Size, button, glass};
-
-    const NOTES: [&str; 6] = [
-        "The harbor closes at nine tonight.",
-        "Bring the blue folder, not the green one.",
-        "Two of the crates are still in customs.",
-        "Ada has the keys to the north gate.",
-        "The last ferry leaves from pier four.",
-        "Someone left a bicycle by the office.",
-    ];
+    use nsh_ui::{IconName, button, glass};
 
     #[component]
     pub fn GlassOverview() -> impl IntoElement {
         view()
+            .h(px(220.0))
             .w_full()
-            .max_w(px(360.0))
-            .rounded_xl()
-            .bg(move || theme().primary.opacity(0.1))
-            .p_4()
-            .child(view().gap_3().pb_4().children(NOTES.map(|note| {
-                text(note).text_sm().text_color(move || theme().foreground)
-            })))
+            .items_center()
+            .justify_end()
             .child(
                 glass()
-                    .absolute()
-                    .left_3()
-                    .right_3()
-                    .bottom_3()
-                    .rounded_full()
+                    .w_full()
+                    .max_w(px(400.0))
                     .flex_row()
                     .items_center()
                     .justify_between()
+                    .rounded_full()
                     .py(px(6.0))
-                    .pl_4()
+                    .pl(px(20.0))
                     .pr(px(6.0))
                     .child(text("Write a message").text_sm())
                     .child(
                         button()
-                            .shape(ButtonShape::Round)
-                            .size(Size::Sm)
+                            .rounded_full()
                             .icon_only(true)
                             .icon(IconName::ArrowRight)
                             .accessibility_label("Send"),
