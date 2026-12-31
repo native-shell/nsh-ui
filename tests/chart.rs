@@ -4726,9 +4726,9 @@ const PARTS: [&str; 32] = [
     "ChartBrush line",
     "ChartBrush thumb",
     "ChartReferenceLine line",
-    "ChartReferenceLine thumb",
+    "ChartReferenceLine tag",
     "ChartReferenceLine label",
-    "ChartReferenceLine thumb, still",
+    "ChartReferenceLine tag, still",
 ];
 
 /// `part`'s color.
