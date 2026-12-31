@@ -84,7 +84,7 @@ export function GlassPage() {
       >
         <View class="gap-4">
           <Pair>
-            <Tile name="Button" note="its color tints the glass" over="dawn">
+            <Tile name="Button" note="its color tints the glass" over="meadow">
               <Button>Save</Button>
               <Button variant="secondary">Later</Button>
               <Button variant="outline">Edit</Button>
@@ -107,7 +107,7 @@ export function GlassPage() {
                 Repeat
               </Toggle>
             </Tile>
-            <Tile name="ToggleGroup" note="one piece of glass for an outline row" over="meadow">
+            <Tile name="ToggleGroup" note="one piece of glass for an outline row" over="dawn">
               <ToggleGroup variant="outline" defaultValue={["list"]} accessibilityLabel="View">
                 <ToggleGroupItem value="list">List</ToggleGroupItem>
                 <ToggleGroupItem value="grid">Grid</ToggleGroupItem>
