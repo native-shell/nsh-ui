@@ -462,6 +462,7 @@ fn native(registry: &mut Registry) {
         .register::<SheetHeader>()
         .register::<SheetTitle>()
         .register::<Shimmer>()
+        .register::<Glass>()
         .register::<Skeleton>()
         .register::<Slider>()
         .register::<Spinner>()
