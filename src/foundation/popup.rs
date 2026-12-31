@@ -11,7 +11,7 @@ use nsh_core::{
     prelude::*,
 };
 
-use super::{motion, shadow, typography::line_height};
+use super::{glass, motion, shadow, typography::line_height};
 use crate::{
     theme::{
         Theme, Token, kind,
@@ -86,6 +86,14 @@ fn still_surface<E: Styled>(el: E, t: Theme, paint: &'static Paint) -> E {
                 t,
                 shadow::level(t.number(POPOVER_SHADOW)),
             ))
+        })
+        // Last: over the fill, edge and shadow above.
+        .style_with(move |s| {
+            let colors = glass::Colors {
+                fill: t.color(paint.fill),
+                text: t.color(paint.text),
+            };
+            glass::popup_surface(s, t, colors)
         })
 }
 
@@ -221,6 +229,7 @@ pub(crate) fn hold_open() {
 /// reaches nothing inside.
 pub(crate) fn inside() {
     provide_context(InPopup);
+    glass::inside_popup();
 }
 
 /// Whether the current component is inside the content of a library

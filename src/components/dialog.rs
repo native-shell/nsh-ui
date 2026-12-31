@@ -28,6 +28,7 @@ use crate::{
     foundation::{
         field,
         focus::focus_ring,
+        glass,
         icon::{IconName, icon_view, provide_text_color},
         labels::{self, Label},
         motion,
@@ -1074,6 +1075,7 @@ pub(crate) fn root_moving(
         // in (`DialogContext::in_modal`).
         .child(when(presence.mounted, move || {
             trigger::clear();
+            glass::clear();
             field::clear();
             vec![children.into_element()]
         }))

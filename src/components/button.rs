@@ -5,12 +5,13 @@
 use nsh_base::button as base_button;
 use std::rc::Rc;
 
-use nsh_core::{element::Style, element::TextPartStyle, prelude::*};
+use nsh_core::{GlassEffect, element::Style, element::TextPartStyle, prelude::*};
 
 use crate::{
     components::{button_group, spinner, table},
     foundation::{
         focus::focus_ring,
+        glass::{self, Material},
         icon::{IconName, icon_size_token, icon_view, provide_icon_size, provide_text_color},
         labels::{self, Label},
         motion,
@@ -494,6 +495,35 @@ pub(crate) fn draw_with(
         }
     };
     let outlined = move || variant() == ButtonVariant::Outline;
+    // On Liquid Glass (`glass`), alone rather than joined in a group: its
+    // fill is the material's tint, with nothing painted over it. Only the
+    // main action and a destructive one stay glass on a glass surface.
+    let material = Material::here();
+    let covered = glass::covered(t);
+    let joined = join.joined();
+    let on_glass = move || {
+        matches!(material, Material::Liquid { .. })
+            && !joined
+            && glass::enabled(t)
+            && glass_tint_most(variant(), covered()).is_some()
+    };
+    // The material answers the press itself, in place of the sink.
+    let swells = move || on_glass() && material == Material::Liquid { reacts: true };
+    let painted = move |color: AdaptiveColor| {
+        if on_glass() {
+            AdaptiveColor::TRANSPARENT
+        } else {
+            color
+        }
+    };
+    // `color` as the glass's tint: the hover fill lights glass as it does a
+    // flat button.
+    let tinted = move |color: AdaptiveColor| {
+        glass_tint_most(variant(), covered())
+            .filter(|_| on_glass())
+            .map(|most| glass::button_tint(color, most))
+    };
+    let liquid = matches!(material, Material::Liquid { .. });
     // The other variants' edge is `button-selected-border-width` wide (0
     // by default): drawn while selected, transparent otherwise.
     let edge = move || {
@@ -544,7 +574,7 @@ pub(crate) fn draw_with(
         .style_when(props.icon_only, move |s| s.w(height))
         .px(padding)
         .border_color(edge)
-        .bg(fill)
+        .bg(move || painted(fill()))
         .text_color(foreground)
         .text_size(font_size)
         .line_height(move || line_height(font_size()))
@@ -555,7 +585,7 @@ pub(crate) fn draw_with(
         })
         .whitespace_nowrap()
         .inline_style(move || {
-            let level = if variant() == ButtonVariant::Outline {
+            let level = if variant() == ButtonVariant::Outline && !on_glass() {
                 shadow::level(t.number(BUTTON_OUTLINE_SHADOW))
             } else {
                 0
@@ -565,11 +595,11 @@ pub(crate) fn draw_with(
         .hover(move |s| {
             s.style_when(link_underline, |s| s.underline().underline_offset(px(4.0)))
                 .bg(move || {
-                    if idle() {
+                    painted(if idle() {
                         idle_fill()
                     } else {
                         hover_fill(t, variant())
-                    }
+                    })
                 })
                 .text_color(move || {
                     if idle() {
@@ -578,21 +608,43 @@ pub(crate) fn draw_with(
                         hover_foreground(t, variant())
                     }
                 })
+                .when(liquid, |s| {
+                    s.glass_tint_color(move || {
+                        tinted(if idle() {
+                            idle_fill()
+                        } else {
+                            hover_fill(t, variant())
+                        })
+                    })
+                })
         })
         .active(move |s| {
             press_by(
                 s.bg(move || {
-                    if idle() {
+                    painted(if idle() {
                         idle_fill()
                     } else {
                         hover_fill(t, variant())
-                    }
+                    })
                 }),
                 t,
                 SCALE_ACTIVE,
-                idle,
+                move || idle() || swells(),
             )
         });
+    let root = root.when(liquid, |el| {
+        el.style_with(move |s| {
+            let Some(tint) = tinted(fill()) else {
+                return s;
+            };
+            let glass = if idle() {
+                GlassEffect::Regular.into()
+            } else {
+                GlassEffect::Regular.interactive()
+            };
+            s.glass_effect(glass).glass_tint_color(Some(tint))
+        })
+    });
     // Its corners and edge: by its place in a group.
     let root = join.edged(
         root,
@@ -603,7 +655,10 @@ pub(crate) fn draw_with(
             })
         },
         move || {
-            if outlined() {
+            // The material has a rim of its own; a state's edge is drawn.
+            if on_glass() && !props.invalid.get() && !props.selected.get() {
+                px(0.0)
+            } else if outlined() {
                 t.length(BORDER_WIDTH)
             } else {
                 t.length(BUTTON_SELECTED_BORDER_WIDTH)
@@ -620,11 +675,11 @@ pub(crate) fn draw_with(
     // `Button` has an `expanded` prop, whose setter comes first.
     let root = Styled::expanded(root, move |s| {
         s.bg(move || {
-            if flat() || (in_place() && !pointed()) {
+            painted(if flat() || (in_place() && !pointed()) {
                 fill()
             } else {
                 hover_fill(t, variant())
-            }
+            })
         })
         .text_color(move || {
             if flat() || (in_place() && !pointed()) {
@@ -632,6 +687,15 @@ pub(crate) fn draw_with(
             } else {
                 hover_foreground(t, variant())
             }
+        })
+        .when(liquid, |s| {
+            s.glass_tint_color(move || {
+                tinted(if flat() || (in_place() && !pointed()) {
+                    fill()
+                } else {
+                    hover_fill(t, variant())
+                })
+            })
         })
     })
     .focus_visible(move |s| {
@@ -648,11 +712,11 @@ pub(crate) fn draw_with(
         s.opacity(move || t.number(BUTTON_OPACITY_DISABLED))
             .style_when(link, |s| s.no_underline())
             .bg(move || {
-                if flat_when_disabled() {
+                painted(if flat_when_disabled() {
                     disabled_fill(t, variant())
                 } else {
                     fill()
-                }
+                })
             })
             .text_color(move || {
                 if flat_when_disabled() {
@@ -667,6 +731,22 @@ pub(crate) fn draw_with(
                 } else {
                     edge()
                 }
+            })
+            // It does not answer a press, whoever disabled it.
+            .when(liquid, |s| {
+                s.style_with(move |s| {
+                    let color = if flat_when_disabled() {
+                        disabled_fill(t, variant())
+                    } else {
+                        fill()
+                    };
+                    match tinted(color) {
+                        Some(tint) => s
+                            .glass_effect(GlassEffect::Regular)
+                            .glass_tint_color(Some(tint)),
+                        None => s,
+                    }
+                })
             })
     });
     // Presses are heard on the root, with their data (`foundation::press`).
@@ -794,6 +874,20 @@ pub(crate) fn rest_fill(t: Theme, variant: ButtonVariant) -> AdaptiveColor {
         ButtonVariant::Outline => t.color(BUTTON_OUTLINE),
         ButtonVariant::Destructive => t.color(BUTTON_DESTRUCTIVE),
         ButtonVariant::Ghost | ButtonVariant::Link => AdaptiveColor::TRANSPARENT,
+    }
+}
+
+/// How much of its fill a button on Liquid Glass keeps as the material's
+/// tint, on the page or on a glass surface (`covered`); `None` for one that
+/// stays flat. The main action's label is the page's color, so its tint is
+/// firm; `destructive` with a white label is close to the least contrast
+/// already, so its tint is firmer.
+fn glass_tint_most(variant: ButtonVariant, covered: bool) -> Option<f32> {
+    match variant {
+        ButtonVariant::Default => Some(0.8),
+        ButtonVariant::Destructive => Some(0.9),
+        ButtonVariant::Secondary | ButtonVariant::Outline if !covered => Some(0.56),
+        _ => None,
     }
 }
 

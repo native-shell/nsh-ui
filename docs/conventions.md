@@ -174,6 +174,9 @@ Every overlay follows these rules; [dialog.md](components/dialog.md) has the ful
   tokens for their rows. A list of options is drawn by `menu::list_look!`, its group headings by the `menu-label-*`
   tokens; a list adds no `<component>-label-*` tokens of its own. A surface is built when it opens, so a theme change
   while it is open shows at the next open.
+- **Glass**: with the theme's `glass` 1, `foundation::glass` draws the popup surface and `Button` on Liquid Glass
+  ([glass.md](components/glass.md)). Nothing is filled over the material: a color is its tint. Modal panels, sheets,
+  toasts and fields keep their fills.
 - **Motion**: popups fade and zoom from 95% and slide 8 from the trigger's side over `duration` (a `Tooltip`, whose
   final side `nsh/base` does not report, fades and zooms from its center without a slide: its spec's "Motion"); only
   their look moves: their place, which the core sets as they follow the trigger (a scroll, a resize), is no style and
