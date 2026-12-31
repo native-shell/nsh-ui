@@ -163,7 +163,7 @@ scales, zooming.
 | `onChange` | `on_change` | event `{ value }`: `number` | — | The user moved it: a drag, a key, a screen reader's action |
 | `onChangeEnd` | `on_change_end` | event `{ value }`: `number` | — | The user let go, or a key moved it |
 | `lineClass` / `lineStyle` | `line_class` / `line_style` | | — | The line: `stroke-*` |
-| `thumbClass` / `thumbStyle` | `thumb_class` / `thumb_style` | | — | The tag, which is the handle of a draggable line |
+| `tagClass` / `tagStyle` | `tag_class` / `tag_style` | | — | The tag, which is the handle of a draggable line |
 | `labelClass` / `labelStyle` | `label_class` / `label_style` | | — | The words in it |
 
 ### Parts
@@ -181,8 +181,8 @@ scales, zooming.
 | name, value | `ChartTooltip` | The row's name, a series' value | `nameClass`, `valueClass` and their styles |
 | root | `ChartLegend` | The row of names | `class` / `style` |
 | swatch | `ChartTooltip`, `ChartLegend` | A series' color | `swatchClass` / `swatchStyle` |
-| tag | `ChartEndLabel` | The newest value's tag | `tagClass` / `tagStyle` |
-| thumb | `ChartBrush`, `ChartReferenceLine` | The handle, and the tag of a line that stands still | `thumbClass` / `thumbStyle` |
+| tag | `ChartEndLabel`, `ChartReferenceLine` | The newest value's tag, the line's, which is the handle of a `draggable` one | `tagClass` / `tagStyle` |
+| thumb | `ChartBrush` | The handle at an end | `thumbClass` / `thumbStyle` |
 
 The other roots (`ChartGrid`, `ChartAxis`, the marks, `ChartEndLabel`, `ChartBrush`, `ChartReferenceLine`) are boxes
 over the plot without a look of their own.
