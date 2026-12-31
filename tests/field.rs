@@ -547,6 +547,32 @@ fn a_set_disables_its_fields_and_spaces_its_parts() {
     assert_eq!(size(&app, "text:Small legend").1, 20.0);
 }
 
+/// Screen readers go through a set in the order of its children, not by
+/// where they are drawn (field.md, "NSH gaps" 8).
+#[test]
+fn a_sets_legend_is_read_before_its_description_and_fields() {
+    let app = start::<Sets>(true);
+    assert_eq!(
+        app.screen().texts(),
+        ["Payment", "Secure.", "Card", "Small legend", "Or"]
+    );
+}
+
+#[test]
+fn from_tsx_a_heading_is_read_before_its_description_and_what_follows() {
+    let app = start_tsx("tests/tsx/field_legend.tsx", true);
+    let read = |id: &str| {
+        let node = app.screen().accessibility(Some(id)).unwrap();
+        node.expect("on the screen").name
+    };
+    assert_eq!(read("id:set"), "Address Where to send it. Edit");
+    assert_eq!(read("id:card"), "Plan Billed monthly. Renews in May");
+    assert_eq!(
+        read("id:empty"),
+        "No projects Create the first one. Or import some"
+    );
+}
+
 #[test]
 fn a_separator_is_20_tall_with_its_word_on_the_line() {
     let app = start::<Sets>(true);
