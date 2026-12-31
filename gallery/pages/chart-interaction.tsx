@@ -2,12 +2,75 @@
 
 import { signal, Text, View } from "nsh";
 import {
-  Chart, ChartArea, ChartAxis, ChartBar, ChartBrush, ChartGrid, ChartLegend, ChartLine, ChartReferenceLine,
+  Button, Chart, ChartArea, ChartAxis, ChartBar, ChartBrush, ChartGrid, ChartLegend, ChartLine, ChartReferenceLine,
   ChartTooltip, ToggleGroup, ToggleGroupItem,
 } from "nsh-ui";
 import samples from "../samples/chart-interaction";
 import { ChartTypePage } from "../ui/chart-type-page";
 import type { Example } from "../ui/examples";
+
+/** The orders of each day of 2026, and what the day is called at each level. */
+const year = Array.from({ length: 365 }, (_, i) => {
+  const date = new Date(Date.UTC(2026, 0, 1 + i));
+  const name = (part: Intl.DateTimeFormatOptions) => date.toLocaleDateString("en-US", { ...part, timeZone: "UTC" });
+  const share = date.getUTCDay() % 6 === 0 ? 0.6 : 1;
+  return {
+    month: name({ month: "short" }),
+    week: `Week ${Math.floor((i + 3) / 7) + 1}`,
+    day: `${name({ weekday: "short" })} ${date.getUTCDate()}`,
+    orders: Math.round(share * (52 + i * 0.08 + 14 * Math.sin(i / 17) + 9 * Math.sin(i * 1.3))),
+  };
+});
+const levels = ["month", "week", "day"] as const;
+
+/** The rows inside the one at `path`: a year's months, a month's weeks, a week's days, and nothing in a day. */
+function ordersIn(path: string[]) {
+  if (path.length === levels.length) return [];
+  const sums = new Map<string, number>();
+  for (const day of year) {
+    if (!path.every((name, i) => day[levels[i]] === name)) continue;
+    const name = day[levels[path.length]];
+    sums.set(name, (sums.get(name) ?? 0) + day.orders);
+  }
+  return Array.from(sums, ([name, orders]) => ({ name, orders }));
+}
+
+function OpenRow() {
+  const path = signal<string[]>([]);
+  const total = () => ordersIn(path()).reduce((all, r) => all + r.orders, 0);
+  return (
+    <View class="w-full gap-3">
+      <View class="h-8 flex-row items-center gap-2">
+        <Button
+          size="sm"
+          variant="outline"
+          iconOnly
+          icon="chevron-left"
+          disabled={path().length === 0}
+          onPress={() => path.set(path().slice(0, -1))}
+          accessibilityLabel="Back"
+        />
+        <Text class="text-sm font-medium text-foreground">{["2026", ...path()].join(" / ")}</Text>
+        <Text class="text-sm tabular-nums text-muted-foreground">{`${total().toLocaleString("en-US")} orders`}</Text>
+      </View>
+      <Chart
+        data={ordersIn([])}
+        x="name"
+        series={[{ key: "orders", label: "Orders" }]}
+        drilldown={ordersIn}
+        drilldownPath={path()}
+        onDrilldownPathChange={({ drilldownPath }) => path.set(drilldownPath)}
+        accessibilityLabel="Orders of 2026"
+      >
+        <ChartGrid ticks={4} />
+        <ChartAxis placement="left" ticks={4} />
+        <ChartAxis />
+        <ChartBar />
+        <ChartTooltip />
+      </Chart>
+    </View>
+  );
+}
 
 /** Half a year of days. */
 const days = Array.from({ length: 182 }, (_, i) => ({
@@ -93,6 +156,40 @@ function Goal() {
         <ChartAxis />
         <ChartBar />
         <ChartReferenceLine draggable value={goal()} step={100} label="Goal" onChange={({ value }) => goal.set(value)} />
+      </Chart>
+    </View>
+  );
+}
+
+function Order() {
+  const on = signal<string[]>([]);
+  const rows = () => (on().includes("sorted") ? [...steps].sort((a, b) => b.steps - a.steps) : steps);
+  return (
+    <View class="w-full gap-3">
+      <ToggleGroup
+        size="sm"
+        spacing={2}
+        multiple
+        value={on()}
+        onChange={({ value }) => on.set(value)}
+        accessibilityLabel="Look"
+        class="self-start"
+      >
+        <ToggleGroupItem value="sorted">Highest first</ToggleGroupItem>
+        <ToggleGroupItem value="line">Line</ToggleGroupItem>
+      </ToggleGroup>
+      <Chart
+        data={rows()}
+        x="day"
+        rowKey="day"
+        series={[{ key: "steps", label: "Steps" }]}
+        format={thousands}
+        accessibilityLabel="Steps, in either order"
+      >
+        <ChartGrid ticks={4} />
+        <ChartAxis />
+        {on().includes("line") ? <ChartLine dot /> : <ChartBar />}
+        <ChartTooltip />
       </Chart>
     </View>
   );
@@ -225,10 +322,12 @@ function OwnTooltip() {
 }
 
 const examples: Example[] = [
+  { name: "open-row", title: "Open a row", code: samples.openRow, chart: OpenRow, beside: 44, pressed: true },
   { name: "zoom", title: "Zoom with a range", code: samples.zoom, chart: Zoom, beside: 68 },
   { name: "range", title: "A range to drag", code: samples.range, chart: Range, beside: 32 },
   { name: "goal", title: "A goal to drag", code: samples.goal, chart: Goal, beside: 32 },
   { name: "period", title: "A period to choose", code: samples.period, chart: Period, beside: 48 },
+  { name: "order", title: "Another order, another mark", code: samples.order, chart: Order, beside: 48 },
   { name: "read-above", title: "Read above", code: samples.readAbove, chart: ReadAbove, beside: 44 },
   { name: "series", title: "Series to choose", code: samples.series, chart: ChosenSeries, beside: 48 },
   { name: "own-tooltip", title: "Own tooltip", code: samples.ownTooltip, chart: OwnTooltip },

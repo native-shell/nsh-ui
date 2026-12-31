@@ -34,6 +34,8 @@ export interface Example {
    * pressed stands over the chart, where a click does not open the example.
    */
   beside?: number;
+  /** A press on the chart itself does something there, so only the title opens the example. */
+  pressed?: boolean;
 }
 
 const RADIUS = 14;
@@ -135,13 +137,13 @@ export function ExampleCard(props: { example: Example; height: number; near: () 
       </View>
       <View
         class="justify-end"
-        style={{ height: props.height + PADDING, paddingHorizontal: PADDING, paddingBottom: PADDING, cursor: "pointer" }}
+        style={{ height: props.height + PADDING, paddingHorizontal: PADDING, paddingBottom: PADDING, cursor: e.pressed ? undefined : "pointer" }}
         onMouseEnter={(m) => (from = m.pressedButton === null ? m.pagePosition : null)}
         onMouseMove={(m) => {
           if (m.pressedButton === null) from = m.pagePosition;
         }}
         onMouseUp={(m) => {
-          if (m.button !== "left" || m.pointerType === "touch" || !from) return;
+          if (e.pressed || m.button !== "left" || m.pointerType === "touch" || !from) return;
           if (m.position.y < (e.beside ?? 0)) return;
           if (Math.hypot(m.pagePosition.x - from.x, m.pagePosition.y - from.y) < 4) open(m.pagePosition);
         }}

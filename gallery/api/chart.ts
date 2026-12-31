@@ -60,6 +60,18 @@ export default [
         "description": "How much of `x` a live chart shows, in `x`'s units; the value scale then holds the rows in view. Without it, every row but the oldest, which leaves past the edge"
       },
       {
+        "name": "`rowKey`",
+        "type": "`keyof T | null`",
+        "default": "the row's text by `x`",
+        "description": "The field that says which row is which when the data, the order or the marks change: its text, or its number (\"Morphing\")"
+      },
+      {
+        "name": "`animated`",
+        "type": "`boolean`",
+        "default": "`true`",
+        "description": "Whether the marks move to a change; `false` shows it at once (\"Morphing\")"
+      },
+      {
         "name": "`interactive`",
         "type": "`boolean`",
         "default": "`true`",
@@ -88,6 +100,24 @@ export default [
         "type": "elements",
         "default": "—",
         "description": "The parts"
+      },
+      {
+        "name": "`drilldown`",
+        "type": "`((path: string[]) => T[] | null) | null`",
+        "default": "—",
+        "description": "The rows inside the row at `path`, with the fields of `data`. `null`: not loaded yet. `[]`: nothing inside, the row does not open"
+      },
+      {
+        "name": "`drilldownPath`",
+        "type": "`string[] | null`",
+        "default": "—",
+        "description": "The keys of the open rows, the outermost first; `[]` shows `data` (controlled)"
+      },
+      {
+        "name": "`defaultDrilldownPath`",
+        "type": "`string[]`",
+        "default": "`[]`",
+        "description": "The rows open at first, while `drilldownPath` is left out"
       }
     ],
     "events": [
@@ -95,6 +125,11 @@ export default [
         "name": "`onHoverChange`",
         "payload": "`{ index: number | null }`",
         "when": "The pointer, a finger, the keys or a screen reader came to another row, its index in `data`; `null` when they leave"
+      },
+      {
+        "name": "`onDrilldownPathChange`",
+        "payload": "`{ drilldownPath: string[], reason: ChartDrilldownReason }`",
+        "when": "The user opened a row or went back. `reason`: `\"press\"` (a pointer, a finger, a screen reader's action), `\"key\"` (Return) or `\"cancel\"` (Escape, Android's Back, a screen reader's action for back)"
       }
     ]
   },
@@ -371,7 +406,7 @@ export default [
   },
   {
     "name": "ChartEndLabel",
-    "line": "each series' newest value in a tag at the right edge",
+    "line": "each series' newest value in a tag at the right edge, beside its mark's end: in a stack, on top of what lies under it",
     "props": [
       {
         "name": "`dotClass` / `dotStyle`",

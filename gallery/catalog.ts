@@ -135,7 +135,7 @@ export const chartPages: ChartEntry[] = [
     id: "chart-interaction",
     label: "Interaction",
     title: "Chart Interaction",
-    line: "Ranges, goals, periods and tooltips.",
+    line: "Rows that open, ranges, goals, periods and tooltips.",
     page: ChartInteractionPage,
     small: InteractionSmall,
   },

@@ -97,6 +97,78 @@ describe("The examples", () => {
   }, TIMEOUT);
 });
 
+describe("Open a row", () => {
+  /** The chart, whose name goes on with the rows that are open. */
+  const chart = (...path: string[]) => `label:${["Orders of 2026", ...path].join(", ")}`;
+  const title = (...path: string[]) => `text:${["2026", ...path].join(" / ")}`;
+  /** The row the keys are on. */
+  const row = (app: App, ...path: string[]) => app.accessibility(chart(...path))?.value ?? "";
+
+  /**
+   * A click in the middle of the chart: on June, the third of its weeks, or that week's Thursday. The middle of the
+   * year is between two months: the mouse goes up a little before it.
+   */
+  async function click(app: App, on: string): Promise<void> {
+    await app.hover(on);
+    await app.drag(on, { x: -3, y: 0 });
+  }
+
+  test("a press opens a month, a week in it, and Back leaves them", async () => {
+    const app = await openChart("Chart Interaction", title());
+    expect(app.enabled("role:button[Back]")).toBe(false);
+    await click(app, chart());
+    await app.waitFor(title("Jun"));
+    await app.waitFor("text:Week 27");
+    // The press opened the row, not the example.
+    expect(app.count("role:button[Next example]")).toBe(0);
+    await click(app, chart("Jun"));
+    await app.waitFor(title("Jun", "Week 25"));
+    await app.waitFor("text:Sun 21");
+    // A day has nothing inside.
+    await click(app, chart("Jun", "Week 25"));
+    await app.wait(300);
+    expect(app.shows(title("Jun", "Week 25"))).toBe(true);
+    await app.press("role:button[Back]");
+    await app.waitFor(title("Jun"));
+    await app.press("role:button[Back]");
+    await app.waitFor(title());
+    expect(app.enabled("role:button[Back]")).toBe(false);
+  }, TIMEOUT);
+
+  test("the keys go on from a press, which leaves the focus on the chart", async () => {
+    const app = await openChart("Chart Interaction", title());
+    await click(app, chart());
+    await app.waitFor(title("Jun"));
+    // No Tab in between: only what has the focus hears these.
+    await app.keyboard.press("home");
+    await app.waitUntil(() => row(app, "Jun").startsWith("Week 23"));
+    await app.keyboard.press("right");
+    await app.waitUntil(() => row(app, "Jun").startsWith("Week 24"));
+    await app.keyboard.press("enter");
+    await app.waitFor(title("Jun", "Week 24"));
+    await app.keyboard.press("escape");
+    await app.waitFor(title("Jun"));
+    // On the row it came out of.
+    await app.waitUntil(() => row(app, "Jun").startsWith("Week 24"));
+    await app.keyboard.press("escape");
+    await app.waitFor(title());
+    await app.waitUntil(() => row(app).startsWith("Jun"));
+    await app.keyboard.press("enter");
+    await app.waitFor(title("Jun"));
+  }, TIMEOUT);
+
+  test("in the dialog Escape goes up a level before it closes", async () => {
+    const app = await openChart("Chart Interaction", title());
+    await app.press(`role:button[Open a row${OPENS}]`);
+    await app.waitFor(LARGE + title());
+    await click(app, LARGE + chart());
+    await app.waitFor(LARGE + title("Jun"));
+    await app.keyboard.press("escape");
+    await app.waitFor(LARGE + title());
+    expect(app.shows("role:button[Next example]")).toBe(true);
+  }, TIMEOUT);
+});
+
 /** The types with a page of their own, as the sidebar names them. Each is walked in a test of its own: together they take over a minute. */
 const TYPES = ["Line Chart", "Area Chart", "Bar Chart", "Live Chart", "Chart Interaction"];
 

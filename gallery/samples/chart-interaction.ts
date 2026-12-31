@@ -1,6 +1,232 @@
 // Generated from `../pages/chart-interaction.tsx` and `tests/samples/chart_interaction.rs` by `website/scripts/samples.ts`.
 
 export default {
+  openRow: {
+    tsx: `import { signal, Text, View } from "nsh";
+import {
+  Button,
+  Chart,
+  ChartAxis,
+  ChartBar,
+  ChartGrid,
+  ChartTooltip,
+} from "nsh-ui";
+
+const year = Array.from({ length: 365 }, (_, i) => {
+  const date = new Date(Date.UTC(2026, 0, 1 + i));
+  const name = (part: Intl.DateTimeFormatOptions) =>
+    date.toLocaleDateString("en-US", { ...part, timeZone: "UTC" });
+  const share = date.getUTCDay() % 6 === 0 ? 0.6 : 1;
+  return {
+    month: name({ month: "short" }),
+    week: \`Week \${Math.floor((i + 3) / 7) + 1}\`,
+    day: \`\${name({ weekday: "short" })} \${date.getUTCDate()}\`,
+    orders: Math.round(
+      share * (52 + i * 0.08 + 14 * Math.sin(i / 17) + 9 * Math.sin(i * 1.3)),
+    ),
+  };
+});
+
+const levels = ["month", "week", "day"] as const;
+
+function ordersIn(path: string[]) {
+  if (path.length === levels.length) return [];
+  const sums = new Map<string, number>();
+  for (const day of year) {
+    if (!path.every((name, i) => day[levels[i]] === name)) continue;
+    const name = day[levels[path.length]];
+    sums.set(name, (sums.get(name) ?? 0) + day.orders);
+  }
+  return Array.from(sums, ([name, orders]) => ({ name, orders }));
+}
+
+export function ChartInteractionOpenRow() {
+  const path = signal<string[]>([]);
+  const total = () => ordersIn(path()).reduce((all, r) => all + r.orders, 0);
+  return (
+    <View class="w-full gap-3">
+      <View class="h-8 flex-row items-center gap-2">
+        <Button
+          size="sm"
+          variant="outline"
+          iconOnly
+          icon="chevron-left"
+          disabled={path().length === 0}
+          onPress={() => path.set(path().slice(0, -1))}
+          accessibilityLabel="Back"
+        />
+        <Text class="text-sm font-medium text-foreground">
+          {["2026", ...path()].join(" / ")}
+        </Text>
+        <Text class="text-sm tabular-nums text-muted-foreground">{\`\${total().toLocaleString("en-US")} orders\`}</Text>
+      </View>
+      <Chart
+        data={ordersIn([])}
+        x="name"
+        series={[{ key: "orders", label: "Orders" }]}
+        drilldown={ordersIn}
+        drilldownPath={path()}
+        onDrilldownPathChange={({ drilldownPath }) => path.set(drilldownPath)}
+        accessibilityLabel="Orders of 2026"
+      >
+        <ChartGrid ticks={4} />
+        <ChartAxis placement="left" ticks={4} />
+        <ChartAxis />
+        <ChartBar />
+        <ChartTooltip />
+      </Chart>
+    </View>
+  );
+}`,
+    rust: `use nsh_base::theme;
+use nsh_core::{
+    element::{RowText, Rows},
+    prelude::*,
+};
+use nsh_ui::{
+    ButtonVariant, ChartDrilldown, ChartEvent, ChartSeries, IconName, Size,
+    button, chart, chart_axis, chart_bar, chart_grid, chart_tooltip,
+};
+
+const MONTHS: [(&str, u32); 12] = [
+    ("Jan", 31),
+    ("Feb", 28),
+    ("Mar", 31),
+    ("Apr", 30),
+    ("May", 31),
+    ("Jun", 30),
+    ("Jul", 31),
+    ("Aug", 31),
+    ("Sep", 30),
+    ("Oct", 31),
+    ("Nov", 30),
+    ("Dec", 31),
+];
+
+/// 2026 starts on a Thursday.
+const WEEKDAYS: [&str; 7] = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"];
+
+/// The orders of each day of 2026, and what the day is called at each
+/// level.
+fn year() -> impl Iterator<Item = ([String; 3], f64)> {
+    let days = MONTHS
+        .into_iter()
+        .flat_map(|(month, days)| (1..=days).map(move |day| (month, day)));
+    days.zip(0_u32..).map(|((month, day), i)| {
+        let weekday = WEEKDAYS[i as usize % 7];
+        let share = if weekday.starts_with('S') { 0.6 } else { 1.0 };
+        let t = f64::from(i);
+        let waves = 14.0 * (t / 17.0).sin() + 9.0 * (t * 1.3).sin();
+        let names = [
+            month.into(),
+            format!("Week {}", (i + 3) / 7 + 1),
+            format!("{weekday} {day}"),
+        ];
+        (names, (share * (52.0 + t * 0.08 + waves)).round())
+    })
+}
+
+/// The rows inside the one at \`path\`: a year's months, a month's weeks, a
+/// week's days, and nothing in a day.
+fn orders_in(path: &[SharedString]) -> Vec<(SharedString, f64)> {
+    let mut rows: Vec<(SharedString, f64)> = Vec::new();
+    for (names, orders) in year() {
+        let mut names = names.into_iter().map(SharedString::from);
+        if !path.iter().all(|name| names.next().as_ref() == Some(name)) {
+            continue;
+        }
+        let Some(name) = names.next() else { break };
+        match rows.last_mut() {
+            Some(row) if row.0 == name => row.1 += orders,
+            _ => rows.push((name, orders)),
+        }
+    }
+    rows
+}
+
+fn data(path: &[SharedString]) -> Rows {
+    let orders: Vec<_> = orders_in(path).iter().map(|row| row.1).collect();
+    Rows::from_columns(orders.len(), [("orders".into(), orders)])
+}
+
+#[component]
+pub fn ChartInteractionOpenRow() -> impl IntoElement {
+    let path = signal(Vec::<SharedString>::new());
+    // Of the rows that are shown.
+    let names = move || {
+        let rows = orders_in(&path.get());
+        RowText::from_fn(move |i| rows[i].0.clone())
+    };
+    let title = move || {
+        let path = path.get();
+        let names = path.iter().map(|name| &**name);
+        let names: Vec<_> = std::iter::once("2026").chain(names).collect();
+        names.join(" / ")
+    };
+    let total = move || {
+        let rows = orders_in(&path.get());
+        let n = rows.iter().map(|row| row.1).sum::<f64>() as u32;
+        match n / 1000 {
+            0 => format!("{n} orders"),
+            thousands => format!("{thousands},{:03} orders", n % 1000),
+        }
+    };
+    view()
+        .w_full()
+        .gap_3()
+        .child(
+            view()
+                .h_8()
+                .flex_row()
+                .items_center()
+                .gap_2()
+                .child(
+                    button()
+                        .size(Size::Sm)
+                        .variant(ButtonVariant::Outline)
+                        .icon_only(true)
+                        .icon(IconName::ChevronLeft)
+                        .disabled(move || path.get().is_empty())
+                        .on_press(move |_: &_| {
+                            path.update(|path| drop(path.pop()))
+                        })
+                        .accessibility_label("Back"),
+                )
+                .child(
+                    text(title)
+                        .text_sm()
+                        .font_weight(FontWeight::MEDIUM)
+                        .text_color(move || theme().foreground),
+                )
+                .child(
+                    text(total)
+                        .text_sm()
+                        .tabular_nums()
+                        .text_color(move || theme().muted_foreground),
+                ),
+        )
+        .child(
+            chart()
+                .data(data(&[]))
+                .x(names)
+                .series(vec![ChartSeries::new("orders", "Orders")])
+                .drilldown(ChartDrilldown::from_fn(|path| Some(data(path))))
+                .drilldown_path(move || Some(path.get()))
+                .on_drilldown_path_change(move |e: &ChartEvent| {
+                    if let ChartEvent::DrilldownPathChange(to, _) = e {
+                        path.set(to.clone());
+                    }
+                })
+                .accessibility_label("Orders of 2026")
+                .child(chart_grid().ticks(4))
+                .child(chart_axis().placement(Placement::Left).ticks(4))
+                .child(chart_axis())
+                .child(chart_bar())
+                .child(chart_tooltip()),
+        )
+}`,
+  },
+
   zoom: {
     tsx: `import { signal, View } from "nsh";
 import {
@@ -524,6 +750,151 @@ pub fn ChartInteractionPeriod() -> impl IntoElement {
                 .child(chart_grid().ticks(4))
                 .child(chart_axis().ticks(3))
                 .child(chart_area())
+                .child(chart_tooltip()),
+        )
+}`,
+  },
+
+  order: {
+    tsx: `import { signal, View } from "nsh";
+import {
+  Chart,
+  ChartAxis,
+  ChartBar,
+  ChartGrid,
+  ChartLine,
+  ChartTooltip,
+  ToggleGroup,
+  ToggleGroupItem,
+} from "nsh-ui";
+
+const walked = [
+  6200, 9400, 7100, 8800, 5300, 10200, 9700, 6900, 8100, 7600, 9900, 8400,
+];
+
+const steps = walked.map((steps, i) => ({ day: \`Jun \${i + 1}\`, steps }));
+
+const thousands = (v: number) =>
+  Math.abs(v) >= 1000 ? \`\${(v / 1000).toFixed(1)}k\` : \`\${Math.round(v)}\`;
+
+export function ChartInteractionOrder() {
+  const on = signal<string[]>([]);
+  const rows = () =>
+    on().includes("sorted")
+      ? [...steps].sort((a, b) => b.steps - a.steps)
+      : steps;
+  return (
+    <View class="w-full gap-3">
+      <ToggleGroup
+        size="sm"
+        spacing={2}
+        multiple
+        value={on()}
+        onChange={({ value }) => on.set(value)}
+        accessibilityLabel="Look"
+        class="self-start"
+      >
+        <ToggleGroupItem value="sorted">Highest first</ToggleGroupItem>
+        <ToggleGroupItem value="line">Line</ToggleGroupItem>
+      </ToggleGroup>
+      <Chart
+        data={rows()}
+        x="day"
+        rowKey="day"
+        series={[{ key: "steps", label: "Steps" }]}
+        format={thousands}
+        accessibilityLabel="Steps, in either order"
+      >
+        <ChartGrid ticks={4} />
+        <ChartAxis />
+        {on().includes("line") ? <ChartLine dot /> : <ChartBar />}
+        <ChartTooltip />
+      </Chart>
+    </View>
+  );
+}`,
+    rust: `use nsh_core::{
+    element::{RowText, Rows},
+    prelude::*,
+};
+use nsh_ui::{
+    ChartFormat, ChartSeries, Size, chart, chart_axis, chart_bar, chart_grid,
+    chart_line, chart_tooltip, toggle_group, toggle_group_item,
+};
+
+const STEPS: [f64; 12] = [
+    6200.0, 9400.0, 7100.0, 8800.0, 5300.0, 10200.0, 9700.0, 6900.0, 8100.0,
+    7600.0, 9900.0, 8400.0,
+];
+
+fn thousands(v: f64) -> String {
+    if v.abs() >= 1000.0 {
+        format!("{:.1}k", v / 1000.0)
+    } else {
+        format!("{v:.0}")
+    }
+}
+
+#[component]
+pub fn ChartInteractionOrder() -> impl IntoElement {
+    let on = signal(Vec::<SharedString>::new());
+    let has = move |what: &str| on.with(|on| on.iter().any(|v| **v == *what));
+    // The days, each by its number, in the order they stand in.
+    let days = move || {
+        let mut days: Vec<usize> = (0..12).collect();
+        if has("sorted") {
+            days.sort_by(|a, b| STEPS[*b].total_cmp(&STEPS[*a]));
+        }
+        days
+    };
+    let data = move || {
+        let number = days().iter().map(|i| *i as f64 + 1.0).collect();
+        let steps = days().iter().map(|i| STEPS[*i]).collect();
+        Rows::from_columns(
+            12,
+            [("day".into(), number), ("steps".into(), steps)],
+        )
+    };
+    let names = move || {
+        let days = days();
+        RowText::from_fn(move |i| format!("Jun {}", days[i] + 1).into())
+    };
+    view()
+        .w_full()
+        .gap_3()
+        .child(
+            toggle_group()
+                .size(Size::Sm)
+                .spacing(2.0)
+                .multiple(true)
+                .value(move || Some(on.get()))
+                .on_change(move |value: &Vec<SharedString>| {
+                    on.set(value.clone());
+                })
+                .accessibility_label("Look")
+                .app_class("self-start")
+                .child(
+                    toggle_group_item().value("sorted").child("Highest first"),
+                )
+                .child(toggle_group_item().value("line").child("Line")),
+        )
+        .child(
+            chart()
+                .data(data)
+                .x(names)
+                .row_key(Some("day".into()))
+                .series(vec![ChartSeries::new("steps", "Steps")])
+                .format(ChartFormat::from_fn(|v| thousands(v).into()))
+                .accessibility_label("Steps, in either order")
+                .child(chart_grid().ticks(4))
+                .child(chart_axis())
+                .child(dynamic(move || {
+                    if has("line") {
+                        chart_line().dot(true).into_element()
+                    } else {
+                        chart_bar().into_element()
+                    }
+                }))
                 .child(chart_tooltip()),
         )
 }`,
