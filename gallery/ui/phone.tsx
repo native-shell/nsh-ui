@@ -6,7 +6,7 @@
 import { cleanup, computed, effect, Image, nativeComponent, safeArea, Scroll, signal, Text, untracked, View, windowSize, type JSX } from "nsh";
 import { Spinner } from "nsh-ui";
 import { Wifi } from "nsh-icon-lucide";
-import { pageById } from "../catalog";
+import { pageById, titleOf } from "../catalog";
 import {
   canPreview,
   chooseViewport,
@@ -105,7 +105,7 @@ function Phone(props: { scale: number }) {
         <View class="flex-1 overflow-hidden" style={{ borderRadius: CORNER - 4, backgroundColor: site().ground }}>
           <PhoneScreen
             address={address()}
-            label={`${pageById(route()).label} on a phone`}
+            label={`${titleOf(pageById(route()))} on a phone`}
             class="flex-1"
             style={{ opacity: frameReady() ? 1 : 0, transitionProperty: "opacity", transitionDuration: 260, transitionTimingFunction: "ease-out" }}
           />

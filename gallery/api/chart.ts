@@ -1,0 +1,507 @@
+// Generated from the API tables of `docs/components/chart.md` by `website/scripts/samples.ts`.
+
+export default [
+  {
+    "name": "Chart",
+    "line": "the rows, and what its parts share",
+    "props": [
+      {
+        "name": "`data`",
+        "type": "`object[]`",
+        "default": "required",
+        "description": "The rows, a field per series and one for `x`"
+      },
+      {
+        "name": "`x`",
+        "type": "`keyof T | ((d: T, index: number) => string)`",
+        "default": "`\"x\"`",
+        "description": "What each row is along their axis: a field with a name or a date's text, or a function giving one (in Rust of the row's index: `Rows` made in Rust hold numbers only). On a `linear` scale and while `live`, a field with a number"
+      },
+      {
+        "name": "`series`",
+        "type": "`ChartSeries[]`",
+        "default": "required",
+        "description": "`{ key, label }`: a field of the rows, and what the legend and the tooltip call it. Its place gives its color"
+      },
+      {
+        "name": "`axis`",
+        "type": "`Axis`",
+        "default": "`\"horizontal\"`",
+        "description": "Which way the rows run: from left to right, or `\"vertical\"`, down, with the bars across. For bars only"
+      },
+      {
+        "name": "`xScale`",
+        "type": "`Scale | null`",
+        "default": "by the marks",
+        "description": "The scale along the rows, `nsh/base`'s"
+      },
+      {
+        "name": "`yScale`",
+        "type": "`Scale | null`",
+        "default": "round values",
+        "description": "The scale of the values: `linear`, with its `domain` or `reverse`"
+      },
+      {
+        "name": "`format`",
+        "type": "`((value: number) => string) | null`",
+        "default": "the number",
+        "description": "The text of a value, on the axis, in the tooltip, on a bar, in `ChartValue` and on a goal. Without it, the number as it is, its thousands grouped; an axis's own values have the decimals its steps need"
+      },
+      {
+        "name": "`live`",
+        "type": "`boolean`",
+        "default": "`false`",
+        "description": "The rows are a stream on a numeric `x`: the view follows the newest. Turned off again, it holds the rows it shows"
+      },
+      {
+        "name": "`window`",
+        "type": "`number | null`",
+        "default": "—",
+        "description": "How much of `x` a live chart shows, in `x`'s units; the value scale then holds the rows in view. Without it, every row but the oldest, which leaves past the edge"
+      },
+      {
+        "name": "`interactive`",
+        "type": "`boolean`",
+        "default": "`true`",
+        "description": "Whether the pointer, a finger and the keys show a row"
+      },
+      {
+        "name": "`accessibilityLabel`",
+        "type": "`string | null`",
+        "default": "—",
+        "description": "What screen readers call the chart"
+      },
+      {
+        "name": "`crossLineClass` / `crossLineStyle`",
+        "type": "",
+        "default": "—",
+        "description": "The line, or on bars the band, at the row"
+      },
+      {
+        "name": "`class` / `style`",
+        "type": "",
+        "default": "—",
+        "description": "The chart: its height (`h-44`), margins; merged last"
+      },
+      {
+        "name": "`children`",
+        "type": "elements",
+        "default": "—",
+        "description": "The parts"
+      }
+    ],
+    "events": [
+      {
+        "name": "`onHoverChange`",
+        "payload": "`{ index: number | null }`",
+        "when": "The pointer, a finger, the keys or a screen reader came to another row, its index in `data`; `null` when they leave"
+      }
+    ]
+  },
+  {
+    "name": "ChartGrid",
+    "line": "lines across at round values",
+    "props": [
+      {
+        "name": "`ticks`",
+        "type": "`number | null`",
+        "default": "the axis's",
+        "description": "About how many lines"
+      },
+      {
+        "name": "`lineClass` / `lineStyle`",
+        "type": "",
+        "default": "—",
+        "description": "The lines: `stroke-*`"
+      }
+    ],
+    "events": []
+  },
+  {
+    "name": "ChartAxis",
+    "line": "the labels along an edge",
+    "props": [
+      {
+        "name": "`placement`",
+        "type": "`Placement`",
+        "default": "`\"bottom\"`",
+        "description": "The edge: `\"bottom\"`, `\"top\"`, `\"left\"`, `\"right\"`"
+      },
+      {
+        "name": "`ticks`",
+        "type": "`number | null`",
+        "default": "5 for values, as many names as fit",
+        "description": "About how many labels"
+      },
+      {
+        "name": "`tickValues`",
+        "type": "`number[] | null`",
+        "default": "—",
+        "description": "The values themselves; along the rows, their indices. One without a row, or off the scale, is left out"
+      },
+      {
+        "name": "`format`",
+        "type": "`((value: number, index: number) => string) | null`",
+        "default": "the chart's, or `x`",
+        "description": "The text of a label, of its value (along the rows, the row's index; on a `linear` scale, its `x`) and its place among the ticks"
+      },
+      {
+        "name": "`labelClass` / `labelStyle`",
+        "type": "",
+        "default": "—",
+        "description": "The labels"
+      }
+    ],
+    "events": []
+  },
+  {
+    "name": "ChartLine",
+    "line": "a line through each series' values",
+    "props": [
+      {
+        "name": "`seriesKey`",
+        "type": "`string | null`",
+        "default": "every series",
+        "description": "The series it draws"
+      },
+      {
+        "name": "`curve`",
+        "type": "`Curve`",
+        "default": "`\"natural\"`",
+        "description": "`\"natural\"`, `\"linear\"` or `\"stepAfter\"`"
+      },
+      {
+        "name": "`dot`",
+        "type": "`boolean`",
+        "default": "`false`",
+        "description": "A dot on each point. A series with a single value always has one"
+      },
+      {
+        "name": "`variant`",
+        "type": "`ChartLineVariant`",
+        "default": "`\"default\"`",
+        "description": "`\"default\"`, or `\"dashed\"`: a forecast, a comparison"
+      },
+      {
+        "name": "`lineClass` / `lineStyle`",
+        "type": "",
+        "default": "—",
+        "description": "The line: `stroke-*`"
+      },
+      {
+        "name": "`dotClass` / `dotStyle`",
+        "type": "",
+        "default": "—",
+        "description": "The dots"
+      },
+      {
+        "name": "`hoverDotClass` / `hoverDotStyle`",
+        "type": "",
+        "default": "—",
+        "description": "The dot at the row, with a `ChartTooltip`"
+      }
+    ],
+    "events": []
+  },
+  {
+    "name": "ChartArea",
+    "line": "a line over its fill, alone or piled up",
+    "props": [
+      {
+        "name": "`seriesKey`",
+        "type": "`string | null`",
+        "default": "every series",
+        "description": "The series it draws"
+      },
+      {
+        "name": "`curve`",
+        "type": "`Curve`",
+        "default": "`\"natural\"`",
+        "description": "As `ChartLine`'s"
+      },
+      {
+        "name": "`stack`",
+        "type": "`string | null`",
+        "default": "—",
+        "description": "Areas with the same one pile up"
+      },
+      {
+        "name": "`variant`",
+        "type": "`ChartAreaVariant`",
+        "default": "`\"default\"`",
+        "description": "`\"default\"`, fading toward the bottom, or `\"solid\"`"
+      },
+      {
+        "name": "`backgroundClass` / `backgroundStyle`",
+        "type": "",
+        "default": "—",
+        "description": "The fill: `bg-*`"
+      },
+      {
+        "name": "`lineClass` / `lineStyle`",
+        "type": "",
+        "default": "—",
+        "description": "The line on top: `stroke-*`"
+      },
+      {
+        "name": "`hoverDotClass` / `hoverDotStyle`",
+        "type": "",
+        "default": "—",
+        "description": "The dot at the row, with a `ChartTooltip`"
+      }
+    ],
+    "events": []
+  },
+  {
+    "name": "ChartBar",
+    "line": "a bar for each value, side by side or piled up",
+    "props": [
+      {
+        "name": "`seriesKey`",
+        "type": "`string | null`",
+        "default": "every series, side by side",
+        "description": "The series it draws"
+      },
+      {
+        "name": "`stack`",
+        "type": "`string | null`",
+        "default": "—",
+        "description": "Bars with the same one pile up"
+      },
+      {
+        "name": "`label`",
+        "type": "`boolean`",
+        "default": "`false`",
+        "description": "The value at each bar's end, the total at a stack's; left out where it does not fit"
+      },
+      {
+        "name": "`variant`",
+        "type": "`ChartBarVariant`",
+        "default": "`\"default\"`",
+        "description": "`\"default\"`, or `\"segmented\"`: cut into even pieces"
+      },
+      {
+        "name": "`barClass` / `barStyle`",
+        "type": "",
+        "default": "—",
+        "description": "The bars: `fill-*`"
+      },
+      {
+        "name": "`labelClass` / `labelStyle`",
+        "type": "",
+        "default": "—",
+        "description": "The values"
+      }
+    ],
+    "events": []
+  },
+  {
+    "name": "ChartTooltip",
+    "line": "the row's name and values; its root is the box",
+    "props": [
+      {
+        "name": "`placement`",
+        "type": "`ChartTooltipPlacement`",
+        "default": "`\"pointer\"`",
+        "description": "`\"pointer\"`, beside the pointer wherever it is in the plot, over a finger, and for the keys beside the row's value; or `\"top\"`, at the plot's top beside the row"
+      },
+      {
+        "name": "`nameClass` / `nameStyle`",
+        "type": "",
+        "default": "—",
+        "description": "The row's name"
+      },
+      {
+        "name": "`swatchClass` / `swatchStyle`",
+        "type": "",
+        "default": "—",
+        "description": "A series' color"
+      },
+      {
+        "name": "`labelClass` / `labelStyle`",
+        "type": "",
+        "default": "—",
+        "description": "A series' name"
+      },
+      {
+        "name": "`valueClass` / `valueStyle`",
+        "type": "",
+        "default": "—",
+        "description": "Its value"
+      },
+      {
+        "name": "`children`",
+        "type": "elements",
+        "default": "—",
+        "description": "Content in place of the name and values, for the row `onHoverChange` reported"
+      }
+    ],
+    "events": []
+  },
+  {
+    "name": "ChartLegend",
+    "line": "the series' names beside their colors",
+    "props": [
+      {
+        "name": "`placement`",
+        "type": "`ChartLegendPlacement`",
+        "default": "`\"bottom\"`",
+        "description": "`\"bottom\"` or `\"top\"`"
+      },
+      {
+        "name": "`class` / `style`",
+        "type": "",
+        "default": "—",
+        "description": "The row of names, which the chart draws beside the plot"
+      },
+      {
+        "name": "`swatchClass` / `swatchStyle`",
+        "type": "",
+        "default": "—",
+        "description": "A series' color"
+      },
+      {
+        "name": "`labelClass` / `labelStyle`",
+        "type": "",
+        "default": "—",
+        "description": "A series' name"
+      }
+    ],
+    "events": []
+  },
+  {
+    "name": "ChartValue",
+    "line": "each series' newest value in a tag at the right edge",
+    "props": [
+      {
+        "name": "`dotClass` / `dotStyle`",
+        "type": "",
+        "default": "—",
+        "description": "The dot on the newest point"
+      },
+      {
+        "name": "`tagClass` / `tagStyle`",
+        "type": "",
+        "default": "—",
+        "description": "The tag, a tint of the series' color"
+      },
+      {
+        "name": "`labelClass` / `labelStyle`",
+        "type": "",
+        "default": "—",
+        "description": "The value in it"
+      }
+    ],
+    "events": []
+  },
+  {
+    "name": "ChartRange",
+    "line": "a stretch of the rows between two ends to drag",
+    "props": [
+      {
+        "name": "`value`",
+        "type": "`[start: number, end: number] | null`",
+        "default": "—",
+        "description": "The first and the last row, by their indices, in either order (controlled)"
+      },
+      {
+        "name": "`defaultValue`",
+        "type": "`[start: number, end: number] | null`",
+        "default": "every row",
+        "description": "The rows at first, while `value` is left out"
+      },
+      {
+        "name": "`onChange`",
+        "type": "event `{ value }`: `[start: number, end: number]`",
+        "default": "—",
+        "description": "The user moved it: a drag, a key, a screen reader's action"
+      },
+      {
+        "name": "`onChangeEnd`",
+        "type": "event `{ value }`: `[start: number, end: number]`",
+        "default": "—",
+        "description": "The user let go, or a key moved it"
+      },
+      {
+        "name": "`lineClass` / `lineStyle`",
+        "type": "",
+        "default": "—",
+        "description": "The line at each end: `bg-*`, `w-*` in whole points, so that it is as wide wherever it stands"
+      },
+      {
+        "name": "`thumbClass` / `thumbStyle`",
+        "type": "",
+        "default": "—",
+        "description": "The handle on it"
+      }
+    ],
+    "events": []
+  },
+  {
+    "name": "ChartGoal",
+    "line": "a line at a value to drag",
+    "props": [
+      {
+        "name": "`value`",
+        "type": "`number | null`",
+        "default": "—",
+        "description": "The goal (controlled)"
+      },
+      {
+        "name": "`defaultValue`",
+        "type": "`number | null`",
+        "default": "the scale's end",
+        "description": "The goal at first, while `value` is left out"
+      },
+      {
+        "name": "`step`",
+        "type": "`number | null`",
+        "default": "a tenth of a tick",
+        "description": "What a drag and a key move it by"
+      },
+      {
+        "name": "`label`",
+        "type": "`string | null`",
+        "default": "—",
+        "description": "What it is called, before its value"
+      },
+      {
+        "name": "`readonly`",
+        "type": "`boolean`",
+        "default": "`false`",
+        "description": "It shows and takes the focus, and does not move"
+      },
+      {
+        "name": "`onChange`",
+        "type": "event `{ value }`: `number`",
+        "default": "—",
+        "description": "The user moved it: a drag, a key, a screen reader's action"
+      },
+      {
+        "name": "`onChangeEnd`",
+        "type": "event `{ value }`: `number`",
+        "default": "—",
+        "description": "The user let go, or a key moved it"
+      },
+      {
+        "name": "`lineClass` / `lineStyle`",
+        "type": "",
+        "default": "—",
+        "description": "The line: `stroke-*`"
+      },
+      {
+        "name": "`thumbClass` / `thumbStyle`",
+        "type": "",
+        "default": "—",
+        "description": "The tag that is dragged"
+      },
+      {
+        "name": "`labelClass` / `labelStyle`",
+        "type": "",
+        "default": "—",
+        "description": "The words in it"
+      }
+    ],
+    "events": []
+  }
+];

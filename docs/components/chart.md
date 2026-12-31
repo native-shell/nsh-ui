@@ -1,0 +1,540 @@
+# Chart
+
+Status: implemented.
+
+Lines, areas and bars over an app's rows, with axes, a grid, a tooltip and a legend, a live view that scrolls, and a
+range or a goal the user drags: the library's look on `nsh/base/plot`.
+
+## Usage
+
+**Charts are off until an app turns them on.** `Chart` and its parts are the library's Cargo feature `chart`:
+
+```sh
+nsh add github:native-shell/nsh-ui --rev main --features chart
+```
+
+They are newer than release `0.3.0`: until the next one they come from the default branch, and from then on
+`nsh add nsh-ui --features chart` takes them. `nsh.json` lists `"features": ["chart"]` in the library's entry; a
+Rust crate says `features = ["chart"]` in its dependency. Without it a build stops at the import, "`nsh-ui` has no export `Chart`", and Rust finds no `chart` in `nsh_ui`.
+
+- How values change along something: visits by month, a measured line beside a forecast, a load read every second.
+- Comparing groups: bars side by side, stacked, or lying across when the names are long.
+- Choosing on the chart itself: a stretch of days (`ChartRange`), a goal to reach (`ChartGoal`).
+- Search terms: chart, graph, plot, line chart, area chart, bar chart, column chart, histogram, stacked, time series,
+  sparkline, real-time chart, streaming chart, dashboard, statistics, analytics, brush, reference line.
+
+## When not to use
+
+| Need | Use instead |
+|---|---|
+| One value of a whole (a quota, an upload) | [Progress](progress.md) |
+| Exact values to compare or copy | [Table](table.md), [DataTable](data-table.md) |
+| A range chosen over a small histogram in a form | [Slider](slider.md) with `histogram` |
+| Shares of a whole, a radar, a scatter, a heat map, a tree map | Not covered yet: `nsh/base/plot`'s `Pie`, `RadialLine`, `Dot`, `Cell`, `Treemap` with the app's look |
+| Two scales of values on one chart | Not covered yet: `nsh/base/plot` with `y2Scale` |
+
+Not covered yet, and left out on purpose: pies and rings, radar and radial charts, scatter charts, combined value
+scales, zooming.
+
+## Built on
+
+`nsh/base/plot`: the scales, the marks' shapes, the hover, its keys and what screen readers hear. The library chooses
+the scales, gives each part its look, and keeps the room the labels need.
+
+| `nsh/base` | Here | Taken as it is | Named or typed otherwise | Not exposed, and why |
+|---|---|---|---|---|
+| `Plot` | `Chart` | `data`, `xScale`, `yScale`, `interactive`, `accessibilityLabel`, `onHoverChange({ index })`, `crossLineClass` / `crossLineStyle` | `x` also names the rows, for the axis, the tooltip and screen readers, so it takes a function giving a text, not a number | `y`: `series` names the fields. `y2Scale`, `alignTicks`: one value scale. `colorScale`: a series' place gives its color. `motion`: the library's (a live view moves evenly). `appearGeneration`: not covered yet. `dotClass`: `hoverDotClass` on the mark. `tooltipContent`, `tooltipPlacement`, `tooltipOffset`: `ChartTooltip`, beside the pointer by default (the plot's is at the `"top"`), its offsets the library's. `accessibilityValue`: the row's name and values, written by the chart |
+| `Grid` | `ChartGrid` | `ticks` | — | `x`, `y`: the lines are the value axis's ticks. `scale`: one value scale |
+| `PlotAxis` | `ChartAxis` | `ticks`, `tickValues`, `format`, `labelClass` / `labelStyle` | `placement` is NSH's `Placement` (the same four values) | `labelPlacement`: outside, in room the chart keeps. `scale`: one value scale. `tickClass`, `lineClass`: no marks and no line in this look; `ChartGrid` shows where values lie |
+| `Line` | `ChartLine` | `curve`, `dot`, `dotClass` / `dotStyle`, `hoverDotClass` / `hoverDotStyle` | `seriesKey` for `y` | `data`, `x`: the chart's. `scale`, `color`: see `Plot` |
+| `Area` | `ChartArea` | `curve`, `backgroundClass` / `backgroundStyle`, `hoverDotClass` / `hoverDotStyle` | `seriesKey` for `y1`; `stack`, `Bar`'s, for `y0` | `data`, `x`, `scale`, `color`: as `Line` |
+| `Bar` | `ChartBar` | `stack`, `labelClass` / `labelStyle` | `seriesKey` for `value`; `label` is a boolean: the text is the chart's `format` | `base`: 0. `cornerRadii`: `chart-bar-radius`, at the value's end. `stagger`: with the appear. `inactiveOpacity`: the row's band is marked instead. `backgroundClass`: `barClass` paints whole and segmented bars alike |
+| `Slider` | `ChartRange`, `ChartGoal` | `value`, `defaultValue`, `step` (the goal's), `onChange({ value })`, `onChangeEnd({ value })`, `thumbClass` / `thumbStyle` | A range's `value` is two row indices, the first never after the last | `min`, `max`, `axis`, `scale`: the chart's. `disabled`: `readonly` on the goal; a range nobody may move is the app's own mark |
+
+`Rule`, `Dot`, `Cell`, `Pie`, `RadialLine`, `Sankey` and `Treemap` are not used.
+
+### Implementation
+
+- **Every part is a child of `Chart`, in any order**; one drawn later lies over one before it. The marks, the grid,
+  the axes, the tooltip and `ChartValue` draw inside the plot. The legend, the range's ends and the goal's handle are
+  drawn beside it (a plot is one element to screen readers, which would hide them), by a builder each registers with
+  the chart.
+- **The room around the plot** is computed from the texts of the axes and of the tags beside it, not measured after a
+  layout, so the chart is laid out once. From the plot's right edge out come a right axis's labels, `ChartValue`'s tags
+  and the goal's, each in a column of its own. A goal's keeps the room of the widest of its value, the scale's ends and the steps next to them,
+  so the plot stays as it is under the drag. While live, the room only grows.
+- **A value without a `format`** is written in the fewest digits that read back as it, less what adding leaves at the end
+  of a number (0.1 + 0.2 is "0.3"). From 10^15 on and under a millionth it is written with an exponent.
+- **A `format` written in JavaScript** answers in the next JS turn: the chart shows then. Its texts are kept, those on
+  screen always, and a label whose next text is on the way keeps the last.
+- **The value scale** runs over round values around what the marks draw. Areas and bars start at 0; a stack counts by
+  its total. Values that are all the same lie in the middle of a tenth of their size either way; all zeros run from 0
+  to 1. A goal at rest is on it, and under a drag the scale holds still. With `window` it holds the rows in view and
+  the one whose line comes in at the left edge, and moves to its next ends as the view scrolls.
+- **The scale along the rows** is `point` for lines and areas, `band` with bars or with `axis="vertical"`, `linear`
+  while `live`.
+- **Bars** are `nsh/base`'s, all drawn by the first `ChartBar` in one place, and made again together when a series or
+  a mark comes, goes or moves: their order is that of `series`, whichever mark draws each. Each stack is
+  piled by unseen bars between the drawn ones, which give the gap between two fills and pile negative values down
+  from 0 (NSH gaps 1, 2).
+- **A bar's `label`** is left out when it would touch one already placed, lie over another bar, or pass the chart's
+  edge: from the first row on, in the order of the bars, so the same data at the same size always shows the same
+  labels. Bars thinner than 2 points have none. On a stack the label is the total of the row, at the stack's end.
+- **A goal's line, and those at a range's ends where a label is wider than its bar,** break off at a label they would
+  run through, so the number reads on any background, in every frame of a drag.
+- **Segments** are about 6 points long with `chart-bar-gap` between them. A bar has as many whole ones as fit it best,
+  all its own the same length: its end is where its value is, and no segment is cut.
+- **A live view** moves over the usual time between two rows, evenly. The labels along it are the library's own, each
+  centered on its tick at all times and cut at the plot's sides (NSH gaps 5).
+- **`ChartRange` and `ChartGoal`** are `nsh/base`'s `Slider` over the plot, as long as from the first row to the last
+  (or as the value scale), so its steps, keys and screen reader actions are the slider's. The stretch between a range's
+  ends is a view of its own that follows the finger (NSH gaps 3). On a `linear` scale the range's slider runs over the
+  rows' `x`: a drag snaps to the nearest row, and a key moves one row however far it is (NSH gaps 14). On a band scale
+  each end is a slider of its own, out from the rows' middles by half a band, so both say their row's index.
+- **What a range dims** is masked, not painted over: each mark is in a box whose `maskImage` lets 35% through outside
+  the ends, so a chart looks the same on a card as on the page. It costs a mask per mark, only while a range shows. GPUI
+  draws no masks: there the ends alone show the range (NSH gaps 16).
+- **The parts at the row** are the library's own: the plot's jump from row to row (NSH gaps 17). One animated value, the
+  place along the rows, puts all of them, so they are at the same place in every frame; the platform's animator moves
+  it, and nothing in the app runs per frame. They are made when a row is first reached and gone after the fade.
+- **The tooltip under a pointer** has two animated values for the pointer's place: a move sets them, and nothing is laid
+  out or built again until the row changes.
+- **Many rows**: a change of the rows costs each part one pass over them. For five series, in an optimized build on a
+  desktop and without the drawing itself, live lines take about 0.7 ms at 1,000 rows and 2.5 ms at 10,000, live stacked
+  areas 3 ms and 9 ms, stacked bars 1 ms and 10 ms. Up to 10,000 rows of lines, or 2,000 of stacked areas, are
+  comfortable in a stream; with more, thin them out before the chart, which has fewer points than that across.
+
+## API
+
+`Chart`, the rows, and what its parts share:
+
+| TSX | Rust | Type | Default | Description |
+|---|---|---|---|---|
+| `data` | `data` | `object[]` / `Rows` | required | The rows, a field per series and one for `x` |
+| `x` | `x` | `keyof T \| ((d: T, index: number) => string)` / `RowText` | `"x"` | What each row is along their axis: a field with a name or a date's text, or a function giving one (in Rust of the row's index: `Rows` made in Rust hold numbers only). On a `linear` scale and while `live`, a field with a number |
+| `series` | `series` | `ChartSeries[]` | required | `{ key, label }`: a field of the rows, and what the legend and the tooltip call it. Its place gives its color |
+| `axis` | `axis` | `Axis` | `"horizontal"` | Which way the rows run: from left to right, or `"vertical"`, down, with the bars across. For bars only |
+| `xScale` | `x_scale` | `Scale \| null` | by the marks | The scale along the rows, `nsh/base`'s |
+| `yScale` | `y_scale` | `Scale \| null` | round values | The scale of the values: `linear`, with its `domain` or `reverse` |
+| `format` | `format` | `((value: number) => string) \| null` / `ChartFormat` | the number | The text of a value, on the axis, in the tooltip, on a bar, in `ChartValue` and on a goal. Without it, the number as it is, its thousands grouped; an axis's own values have the decimals its steps need |
+| `live` | `live` | `boolean` | `false` | The rows are a stream on a numeric `x`: the view follows the newest. Turned off again, it holds the rows it shows |
+| `window` | `window` | `number \| null` | — | How much of `x` a live chart shows, in `x`'s units; the value scale then holds the rows in view. Without it, every row but the oldest, which leaves past the edge |
+| `interactive` | `interactive` | `boolean` | `true` | Whether the pointer, a finger and the keys show a row |
+| `accessibilityLabel` | `accessibility_label` | `string \| null` | — | What screen readers call the chart |
+| `crossLineClass` / `crossLineStyle` | `cross_line_class` / `cross_line_style` | | — | The line, or on bars the band, at the row |
+| `class` / `style` | `class` / `style` | | — | The chart: its height (`h-44`), margins; merged last |
+| `children` | `.child(..)` | elements | — | The parts |
+
+| Event | Payload | When |
+|---|---|---|
+| `onHoverChange` | `{ index: number \| null }` | The pointer, a finger, the keys or a screen reader came to another row, its index in `data`; `null` when they leave |
+
+`ChartGrid`, lines across at round values:
+
+| TSX | Rust | Type | Default | Description |
+|---|---|---|---|---|
+| `ticks` | `ticks` | `number \| null` | the axis's | About how many lines |
+| `lineClass` / `lineStyle` | `line_class` / `line_style` | | — | The lines: `stroke-*` |
+
+`ChartAxis`, the labels along an edge:
+
+| TSX | Rust | Type | Default | Description |
+|---|---|---|---|---|
+| `placement` | `placement` | `Placement` | `"bottom"` | The edge: `"bottom"`, `"top"`, `"left"`, `"right"` |
+| `ticks` | `ticks` | `number \| null` | 5 for values, as many names as fit | About how many labels |
+| `tickValues` | `tick_values` | `number[] \| null` | — | The values themselves; along the rows, their indices. One without a row, or off the scale, is left out |
+| `format` | `format` | `((value: number, index: number) => string) \| null` / `ChartTickFormat` | the chart's, or `x` | The text of a label, of its value (along the rows, the row's index; on a `linear` scale, its `x`) and its place among the ticks |
+| `labelClass` / `labelStyle` | `label_class` / `label_style` | | — | The labels |
+
+`ChartLine`, a line through each series' values:
+
+| TSX | Rust | Type | Default | Description |
+|---|---|---|---|---|
+| `seriesKey` | `series_key` | `string \| null` | every series | The series it draws |
+| `curve` | `curve` | `Curve` | `"natural"` | `"natural"`, `"linear"` or `"stepAfter"` |
+| `dot` | `dot` | `boolean` | `false` | A dot on each point. A series with a single value always has one |
+| `variant` | `variant` | `ChartLineVariant` | `"default"` | `"default"`, or `"dashed"`: a forecast, a comparison |
+| `lineClass` / `lineStyle` | `line_class` / `line_style` | | — | The line: `stroke-*` |
+| `dotClass` / `dotStyle` | `dot_class` / `dot_style` | | — | The dots |
+| `hoverDotClass` / `hoverDotStyle` | `hover_dot_class` / `hover_dot_style` | | — | The dot at the row, with a `ChartTooltip` |
+
+`ChartArea`, a line over its fill, alone or piled up:
+
+| TSX | Rust | Type | Default | Description |
+|---|---|---|---|---|
+| `seriesKey` | `series_key` | `string \| null` | every series | The series it draws |
+| `curve` | `curve` | `Curve` | `"natural"` | As `ChartLine`'s |
+| `stack` | `stack` | `string \| null` | — | Areas with the same one pile up |
+| `variant` | `variant` | `ChartAreaVariant` | `"default"` | `"default"`, fading toward the bottom, or `"solid"` |
+| `backgroundClass` / `backgroundStyle` | `background_class` / `background_style` | | — | The fill: `bg-*` |
+| `lineClass` / `lineStyle` | `line_class` / `line_style` | | — | The line on top: `stroke-*` |
+| `hoverDotClass` / `hoverDotStyle` | `hover_dot_class` / `hover_dot_style` | | — | The dot at the row, with a `ChartTooltip` |
+
+`ChartBar`, a bar for each value, side by side or piled up:
+
+| TSX | Rust | Type | Default | Description |
+|---|---|---|---|---|
+| `seriesKey` | `series_key` | `string \| null` | every series, side by side | The series it draws |
+| `stack` | `stack` | `string \| null` | — | Bars with the same one pile up |
+| `label` | `label` | `boolean` | `false` | The value at each bar's end, the total at a stack's; left out where it does not fit |
+| `variant` | `variant` | `ChartBarVariant` | `"default"` | `"default"`, or `"segmented"`: cut into even pieces |
+| `barClass` / `barStyle` | `bar_class` / `bar_style` | | — | The bars: `fill-*` |
+| `labelClass` / `labelStyle` | `label_class` / `label_style` | | — | The values |
+
+`ChartTooltip`, the row's name and values; its root is the box:
+
+| TSX | Rust | Type | Default | Description |
+|---|---|---|---|---|
+| `placement` | `placement` | `ChartTooltipPlacement` | `"pointer"` | `"pointer"`, beside the pointer wherever it is in the plot, over a finger, and for the keys beside the row's value; or `"top"`, at the plot's top beside the row |
+| `nameClass` / `nameStyle` | `name_class` / `name_style` | | — | The row's name |
+| `swatchClass` / `swatchStyle` | `swatch_class` / `swatch_style` | | — | A series' color |
+| `labelClass` / `labelStyle` | `label_class` / `label_style` | | — | A series' name |
+| `valueClass` / `valueStyle` | `value_class` / `value_style` | | — | Its value |
+| `children` | `.child(..)` | elements | — | Content in place of the name and values, for the row `onHoverChange` reported |
+
+`ChartLegend`, the series' names beside their colors:
+
+| TSX | Rust | Type | Default | Description |
+|---|---|---|---|---|
+| `placement` | `placement` | `ChartLegendPlacement` | `"bottom"` | `"bottom"` or `"top"` |
+| `class` / `style` | `class` / `style` | | — | The row of names, which the chart draws beside the plot |
+| `swatchClass` / `swatchStyle` | `swatch_class` / `swatch_style` | | — | A series' color |
+| `labelClass` / `labelStyle` | `label_class` / `label_style` | | — | A series' name |
+
+`ChartValue`, each series' newest value in a tag at the right edge:
+
+| TSX | Rust | Type | Default | Description |
+|---|---|---|---|---|
+| `dotClass` / `dotStyle` | `dot_class` / `dot_style` | | — | The dot on the newest point |
+| `tagClass` / `tagStyle` | `tag_class` / `tag_style` | | — | The tag, a tint of the series' color |
+| `labelClass` / `labelStyle` | `label_class` / `label_style` | | — | The value in it |
+
+`ChartRange`, a stretch of the rows between two ends to drag:
+
+| TSX | Rust | Type | Default | Description |
+|---|---|---|---|---|
+| `value` | `value` | `[start: number, end: number] \| null` / `ChartRangeValue` | — | The first and the last row, by their indices, in either order (controlled) |
+| `defaultValue` | `default_value` | `[start: number, end: number] \| null` | every row | The rows at first, while `value` is left out |
+| `onChange` | `on_change` | event `{ value }`: `[start: number, end: number]` | — | The user moved it: a drag, a key, a screen reader's action |
+| `onChangeEnd` | `on_change_end` | event `{ value }`: `[start: number, end: number]` | — | The user let go, or a key moved it |
+| `lineClass` / `lineStyle` | `line_class` / `line_style` | | — | The line at each end: `bg-*`, `w-*` in whole points, so that it is as wide wherever it stands |
+| `thumbClass` / `thumbStyle` | `thumb_class` / `thumb_style` | | — | The handle on it |
+
+`ChartGoal`, a line at a value to drag:
+
+| TSX | Rust | Type | Default | Description |
+|---|---|---|---|---|
+| `value` | `value` | `number \| null` | — | The goal (controlled) |
+| `defaultValue` | `default_value` | `number \| null` | the scale's end | The goal at first, while `value` is left out |
+| `step` | `step` | `number \| null` | a tenth of a tick | What a drag and a key move it by |
+| `label` | `label` | `string \| null` | — | What it is called, before its value |
+| `readonly` | `readonly` | `boolean` | `false` | It shows and takes the focus, and does not move |
+| `onChange` | `on_change` | event `{ value }`: `number` | — | The user moved it: a drag, a key, a screen reader's action |
+| `onChangeEnd` | `on_change_end` | event `{ value }`: `number` | — | The user let go, or a key moved it |
+| `lineClass` / `lineStyle` | `line_class` / `line_style` | | — | The line: `stroke-*` |
+| `thumbClass` / `thumbStyle` | `thumb_class` / `thumb_style` | | — | The tag that is dragged |
+| `labelClass` / `labelStyle` | `label_class` / `label_style` | | — | The words in it |
+
+### Parts
+
+| Part | Of | What | Customize with |
+|---|---|---|---|
+| root | `Chart` | The chart, as wide as its parent and `chart-height` tall | `class` / `style` |
+| crossLine | `Chart` | The line or band at the row | `crossLineClass` / `crossLineStyle` |
+| line | `ChartGrid`, `ChartLine`, `ChartArea`, `ChartGoal`, `ChartRange` | What is drawn as a line | `lineClass` / `lineStyle` |
+| label | `ChartAxis`, `ChartBar`, `ChartTooltip`, `ChartLegend`, `ChartValue`, `ChartGoal` | A text | `labelClass` / `labelStyle` |
+| dot, hoverDot | `ChartLine`, `ChartArea`, `ChartValue` | A point's dot, the one at the row | `dotClass`, `hoverDotClass` and their styles |
+| background | `ChartArea` | The fill | `backgroundClass` / `backgroundStyle` |
+| bar | `ChartBar` | The bars | `barClass` / `barStyle` |
+| root | `ChartTooltip` | The box | `class` / `style` |
+| name, value | `ChartTooltip` | The row's name, a series' value | `nameClass`, `valueClass` and their styles |
+| root | `ChartLegend` | The row of names | `class` / `style` |
+| swatch | `ChartTooltip`, `ChartLegend` | A series' color | `swatchClass` / `swatchStyle` |
+| tag | `ChartValue` | The newest value's tag | `tagClass` / `tagStyle` |
+| thumb | `ChartRange`, `ChartGoal` | The handle | `thumbClass` / `thumbStyle` |
+
+The other roots (`ChartGrid`, `ChartAxis`, the marks, `ChartValue`, `ChartRange`, `ChartGoal`) are boxes over the plot
+without a look of their own.
+
+## Variants and sizes
+
+| | Look |
+|---|---|
+| Colors | The series take `chart-1` to `chart-5` by their place. A sixth takes `chart-1` again, and so on: past five, tell them apart by their names, or draw fewer |
+| `ChartLine` | `chart-line-width` (2); `dashed`: 5 on, 5 off |
+| `ChartArea` | Its color from 40% at the top to 5% at the bottom, or, `solid`, 40% throughout in light and 55% in dark, under its line |
+| `ChartBar` | The fill, its value end rounded by `chart-bar-radius`; `segmented`: square pieces |
+| Gaps | `chart-bar-gap` between bars side by side, between the fills of a stack and between segments |
+| Tooltip | The popover's surface, its shadow a menu's |
+| `ChartValue` | The dot in the series' color; the tag a tint of it, 16% in light and 22% in dark, more where that would not show on `background` and on `card` (1.1:1), as with the palest and the darkest grays. The words are the series' color moved toward `foreground` until they read at 4.5:1 on the tint over both |
+
+One size: the height is `class="h-44"`, the type `chart-font-size`.
+
+## States
+
+| State | Look |
+|---|---|
+| A row under the pointer, a finger or the keys | With a `ChartTooltip`: the tooltip, a line (or the row's band behind bars) and a dot per line; without one, only `onHoverChange` |
+| `interactive={false}` | None of it; no focus stop |
+| No rows, or no values | The grid's lines alone, no labels of values |
+| One row | A bar no wider than 64 points for each one side by side; a dot for a line or an area |
+| A missing value | A line or an area joins its neighbors; a bar is left out; in a stack it counts as zero |
+| Negative values | Bars grow down from 0, a stack's negative values pile down; an area fills to 0. Areas that pile up add their values as they are |
+| Values outside the app's `domain` | Bars and an area's fill end at the scale's ends; a line has room for its own width past them. The same along the rows. `ChartValue`'s tag rests at the end, without a dot |
+| A goal outside the app's `domain` | Its line and tag rest at the end it is past, an arrow in the tag; the tag and the screen reader say the goal as it is |
+| Bars thinner than 2 points | No labels |
+| `ChartRange` | The marks of the rows outside it, their labels too, show at 35%; the grid, the axes and whatever is behind the chart stay as they are. Both end rows are in it: over bars its ends stand at the outer edges of the end bars' bands (4 points out where the bars are apart, so that the handle covers no bar and no label), and one row is one whole band; over lines and areas, at the points |
+| `ChartRange` over fewer than two rows | No handles, nothing dimmed |
+| `ChartBar` with `live`, or on a scale that is not `band` | Nothing drawn, and one warning |
+| Live | The view scrolls; paused (`live` turned off), it holds still |
+| Range, goal: focused | A ring on the handle |
+| Goal: `readonly` | The same look, no drag and no cursor |
+
+## Pointer and touch
+
+- Desktops: the row under the pointer. Phones and tablets: a finger drawn along the rows; one drawn across them
+  scrolls the page.
+- A range's ends and a goal's tag take a finger from `touch-target` around them, a pointer from 16 and 24 points. The
+  stretch between the ends moves whole.
+- The plot is drawn from left to right in right-to-left layouts too, as `nsh/base`'s is; the tooltip's and the
+  legend's own rows follow the layout.
+- With reduced motion a live view goes to each row at once.
+
+## The tooltip's place
+
+- **Under a pointer** it is 16 points right of it and below it, whichever row that is. Without room on a side it turns
+  over to the other one, and comes back only with 12 points to spare, so a hand trembling there does not flip it.
+- **Under a finger** it is 24 points over it and to its right (to its left without room there). Near the plot's top it
+  is beside the finger, as high as the plot goes.
+- **For the keys**, and a screen reader, it is 12 points beside the row's value, the first series' one, also while a
+  pointer rests on the plot; the pointer takes it back when it moves.
+- **It stays in the plot**, and off the pointer: where it is too tall to be over or under it, it is beside it, and where
+  it is too wide for that, over or under, nearer than the 16 or 24 points if the plot has no more. Only one that has
+  room on none of the four sides lies on the pointer: one wider and taller than half the plot, such as with values left
+  unrounded in a small card (give the chart a `format`). One larger than the plot starts at its left and top.
+- **`placement="top"`** keeps it at the plot's top, 12 points beside the row (with `axis="vertical"` at the right end,
+  below the row).
+
+## The row's motion
+
+The line (or the band), the dots and the tooltip at the row are always animated:
+
+- **They come** where they are to be: a fade of 120 ms, the tooltip growing from 95% on the side of what it is beside.
+  Never from a corner of the plot or from where they were at last.
+- **From row to row** the line and the dots glide for 150 ms, eased out, and when the row changes again on the way, from
+  wherever they are. The dots run along their lines. The name, the values and what a screen reader hears are the new
+  row's at once.
+- **The tooltip is where the pointer or the finger is in every frame**, without a glide. Only turning over takes 150 ms,
+  and none where it would pass over the pointer. With the keys, and at the `"top"`, it glides with the line.
+- **They go** where they are, in 100 ms, with their last words; a row reached meanwhile takes over from there.
+- **Live**, the line and the dots stay on their row as the view scrolls, at the marks' pace, and go once it is past the
+  view's edge; the tooltip stays by a pointer that rests. A drag of a range or a goal holds the row, and the tooltip.
+- A line without a value in the row has no dot there. Over bars the row's whole band, in `muted`, lies behind them.
+- **With reduced motion** they are there, at the next row and gone at once, without a fade, as the library's popups.
+
+## Accessibility
+
+- The plot is one image, named by `accessibilityLabel`; its value is the row's name and each series' value. The arrow
+  keys, Home and End go through the rows, Escape leaves; a screen reader's increment and decrement do too.
+- The legend's names are read as text.
+- A range's ends and a goal say their number as it is, without a row's name or the chart's `format` (NSH gaps 15): show
+  the choice in words beside the chart too.
+- A range's ends are two sliders, "Range start" and "Range end"; a goal is one, named by `label`, else "Goal"; the
+  words are the library's (`range-start`, `range-end`, `goal`), which `setTranslator` translates.
+- A `readonly` goal is read as a text with its value.
+- Color is never the only sign with a tooltip or a legend, but the default colors are shades of one gray: with more
+  than two series, choose others in the theme.
+
+## Tokens
+
+Generated from the code's declarations (`NSH_UI_WRITE=1 cargo test --test tokens`); a test keeps it current.
+Values are those of `nsh/base`'s default theme.
+
+<!-- tokens:chart -->
+| Token | Type | Derived default | Value |
+|---|---|---|---|
+| `chart-height` | length | `spacing × 60` | 240 |
+| `chart-font-size` | length | `12` | 12 |
+| `chart-axis-foreground` | color | `muted-foreground` |  |
+| `chart-axis-gap` | length | `spacing × 2` | 8 |
+| `chart-grid` | color | `border` |  |
+| `chart-line-width` | length | `2` | 2 |
+| `chart-bar-radius` | length | `4` | 4 |
+| `chart-bar-gap` | length | `2` | 2 |
+| `chart-dot-size` | length | `8` | 8 |
+<!-- /tokens -->
+
+- Other tokens it reads: `chart-1` to `chart-5`, `background`, `foreground`, `muted`, `border`, `border-width`,
+  `popover`, `popover-foreground`, `radius-md`, `ring`, `ring-width`, `touch-target`, `spacing`.
+
+## Examples
+
+TSX:
+
+```tsx
+import { signal } from "nsh";
+import {
+  Chart, ChartArea, ChartAxis, ChartBar, ChartGoal, ChartGrid, ChartLegend, ChartLine, ChartRange, ChartTooltip, ChartValue,
+} from "nsh-ui";
+
+const visits = [
+  { month: "Jan", desktop: 186, mobile: 80 },
+  { month: "Feb", desktop: 305, mobile: 200 },
+  { month: "Mar", desktop: 237, mobile: 120 },
+];
+const series = [
+  { key: "desktop", label: "Desktop" },
+  { key: "mobile", label: "Mobile" },
+];
+
+<Chart data={visits} x="month" series={series} accessibilityLabel="Visits by device">
+  <ChartGrid />
+  <ChartAxis placement="left" />
+  <ChartAxis />
+  <ChartArea stack="all" />
+  <ChartTooltip />
+  <ChartLegend />
+</Chart>
+
+// Bars across, their values at their ends.
+<Chart data={visits} x="month" axis="vertical" series={series.slice(0, 1)} class="h-44">
+  <ChartAxis placement="left" />
+  <ChartBar label />
+</Chart>
+
+// A stream: the last 60 seconds, paused by `live={false}`.
+const load = signal([{ t: 0, cpu: 31 }]);
+
+<Chart data={load()} x="t" series={[{ key: "cpu", label: "CPU" }]} live window={60} format={(v) => `${v}%`}>
+  <ChartAxis placement="left" />
+  <ChartAxis />
+  <ChartLine curve="linear" />
+  <ChartValue />
+</Chart>
+
+// A stretch of the rows, and a goal.
+const range = signal<[number, number]>([0, 1]);
+
+<Chart data={visits} x="month" series={series.slice(0, 1)}>
+  <ChartAxis />
+  <ChartBar />
+  <ChartRange value={range()} onChange={({ value }) => range.set(value)} />
+  <ChartGoal label="Goal" defaultValue={200} step={10} onChangeEnd={({ value }) => console.log(value)} />
+</Chart>
+```
+
+Rust:
+
+```rust
+use nsh_core::{element::{RowText, Rows}, prelude::*};
+use nsh_ui::{
+    ChartSeries, chart, chart_area, chart_axis, chart_grid, chart_legend, chart_tooltip,
+};
+
+let visits = Rows::from_columns(3, [
+    ("desktop".into(), vec![186.0, 305.0, 237.0]),
+    ("mobile".into(), vec![80.0, 200.0, 120.0]),
+]);
+
+chart()
+    .data(visits)
+    .x(RowText::from_fn(|i| ["Jan", "Feb", "Mar"][i].into()))
+    .series(vec![
+        ChartSeries::new("desktop", "Desktop"),
+        ChartSeries::new("mobile", "Mobile"),
+    ])
+    .accessibility_label("Visits by device")
+    .child(chart_grid())
+    .child(chart_axis().placement(Placement::Left))
+    .child(chart_axis())
+    .child(chart_area().stack("all"))
+    .child(chart_tooltip())
+    .child(chart_legend())
+```
+
+## NSH gaps
+
+1. ★ **`Bar`s take their places in the order the plot hears of them**, which is reversed for bars made inside one
+   component or one region. Reproduction, on `nsh/base/plot` alone:
+
+   ```rust
+   // `v` then `w`: the plot draws `w` on the left of `v` in each band.
+   let keys = signal(vec!["v", "w"]);
+   plot().data(rows).x_scale(Some(Scale::Band(Default::default()))).child(
+       each(move || keys.get(), |k| *k, |k, _| bar().value(Some(RowAccessor::from(k.get())))),
+   )
+   ```
+
+   **The fallback is taken**: one region makes every bar of a chart, from the last to the first, again whenever the
+   list changes. An app's own component around a `ChartBar` is in order too. Headless test: the order after a series
+   is added, removed and moved. When NSH orders them by place, the reversal goes.
+2. ★ **A stack has no gap between its bars and piles negative values onto the positive ones** (its running sum goes
+   up, then back down over them). The fallback is taken: an unseen bar before each moves the pile to where the next
+   one starts. A `stackOffset` and a gap on the stack would replace it.
+3. **`Slider` does not drag the stretch between a range's thumbs.** The library's own view does, inside the plot. The
+   keys move one end at a time.
+4. **`Area` has no `stack`**: the library adds the values itself.
+5. ★ **An axis's first and last labels along x move inward to stay within the plot.** Right for a chart at rest, but
+   on a view that scrolls each label stops being centered as it nears an edge, then jumps by half its width. The
+   library draws a live chart's labels itself. An option to keep them centered would replace it.
+6. **Labels outside a y axis inset the plot's own scale**, by an amount nothing outside the plot can read, so a
+   handle beside it could not line up. The library lays them out inside and moves them out.
+7. **A missing value is joined across**: `Line` and `Area` have no option to leave a gap (d3's `defined`).
+8. **`strokeDasharray` has no class and no builder**: `lineStyle` sets it.
+9. **`onHoverChange` is not reported when rows go under a still pointer.** In a stream the library keeps the row the
+   user came to, by its `x`, whatever its index is by then, and shows it until it leaves the view.
+10. **A plot's scales are private**: the library keeps a copy of where rows and values go, for the tooltip and the
+    handles. Headless tests hold it to the marks as drawn, within a point.
+11. **A bar has one background for all its rows**, so segments of each bar's own length cannot be one: the library
+    draws them on a canvas.
+12. **`Slider` has no `readonly`**: a `readonly` goal is a view of the library's.
+13. **`Rows` made in Rust hold numbers only** (`Rows::from_columns`), so a Rust app names its rows with a function of
+    the index (`x(RowText::from_fn(..))`) where a TSX app names a field.
+14. **`Slider` has one even `step`, and does not tell a key from a drag**: over rows an uneven way apart no step is
+    right. The library gives it a step too fine to see and takes a change of exactly one step, outside a drag, as a key.
+    Stops of the app's own (`stops={[0, 1, 2, 10]}`), which drags snap to and keys go through, would replace it.
+15. ★ **`Slider` says its value to a screen reader only as its number**: a range's ends say the row's index, or on a
+    `linear` scale its `x`, not the row's name, and a goal its number without the chart's `format`. Needed: a text of
+    the value for each thumb (`accessibilityValueText`, ARIA's `aria-valuetext`), a function of the value.
+16. **`maskImage` is not drawn on GPUI**: a range there does not dim the rows outside it.
+17. ★ **A plot's cross line and dots jump from row to row** under a pointer: they glide only for the keys, with a spring
+    of the plot's own, and nothing outside can animate them or read where they are. The library draws both. A duration
+    or an animated place of the row (`hoverPosition`, an `AnimatedValue`) would replace that.
+18. **A plot does not say where the finger on it is, nor whether the keys changed the row**: `onHoverChange` has the
+    index alone. The library listens to the touches around the plot, and takes a row that changes without a move of the
+    pointer for the keys'.
+
+## Decisions
+
+1. **`window` and `step`** are props: how much of a stream shows and how finely a goal moves are the app's data, not
+   a look. Without `window` a live chart hides its oldest row, so that it can leave past the edge.
+2. **`axis="vertical"` is for bars.** `ChartLine`, `ChartArea`, `ChartValue` and `ChartRange` draw nothing there and
+   log one warning. So does `ChartRange` on a reversed `xScale` or over rows whose numeric `x` goes back, and
+   `ChartBar` in a `live` chart, whose scale has no bands. A `ChartGoal` works both ways.
+3. **A missing value is joined**, as `nsh/base` does, and counts as zero in a stack. A gap is an NSH gap (7).
+4. **The charts are a Cargo feature, `chart`, off by default**, which turns on `nsh/base`'s `plot`. A native host holds
+   every component the library registers, used or not: the gallery's macOS release binary without a chart on any page is
+   31,585,760 bytes with the feature off and 33,124,992 with it on (1.54 MB more, 4.9 %). The web links what an app
+   imports, and grows by 3 KB. The charts' tokens are declared either way: they cost nothing until read,
+   `themes/default.json` stays one file, and a theme file or a `ThemeScope` that sets one is right in every app.
+5. **`chart-1` to `chart-5` keep their defaults**, the source's grays. The first is pale on white: an app with charts
+   sets its own.
+6. **No color props** (P5): a series' place gives its color; `lineClass`, `barClass` and `backgroundClass` with a mark
+   per series give another.
+7. **`Placement` and `Axis` are NSH's** (X4). `Curve`, `Scale` and the tick format are `nsh/base/plot`'s, exported at
+   the crate root as `ChartCurve`, `ChartScale` and `ChartTickFormat`: their own names say nothing there. `Chart`'s
+   `format` is a type of its own, `ChartFormat`: a value in a tooltip or on a bar has no index. The placements
+   of the tooltip and the legend are the component's, as their values are not NSH's four.
+8. **The label of a stack is its total**: at the end of the stack, the last series' own value would read as the
+   stack's.
+9. **Segments fit the bar, not a unit**: segments of one unit each would leave a cut one at most values, or round the
+   value.
+10. **A legend does not hide series.** It is text; an app that switches series has its own controls.
+11. **`x` is NSH's `RowText`** (X2), a field or a function giving a text, not a field's name alone: in Rust there is no
+    other way to name rows (NSH gap 13). It has a default, the field `x`, only because a `RowText` needs one.
+12. **Bars follow the order of `series`**, as the legend and the tooltip do, also where a mark per series is written in
+    another order.
+13. **A goal at rest widens the automatic value scale**, so that its line is where its value says. The app's own
+    `domain` stays as given: there the goal says its value from the edge.
+14. **The tooltip is beside the pointer by default**, where `nsh/base`'s is at the top: the values are read where the eye
+    already is, on a tall plot and a wide row too. `placement="top"` leaves the marks under the pointer free instead.

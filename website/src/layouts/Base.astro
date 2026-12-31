@@ -14,14 +14,16 @@ import { BASE, SITE_DESCRIPTION, SITE_TITLE } from '../lib/site';
 export interface Props {
   title?: string;
   description?: string;
+  /** The preset shown to a visitor who has not chosen one. */
+  preset?: string;
 }
-const { title = `${SITE_TITLE}: native apps that look finished from day one`, description = SITE_DESCRIPTION } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const { title = `${SITE_TITLE}: native apps that look finished from day one`, description = SITE_DESCRIPTION, preset = 'neutral' } = Astro.props;
+const canonical = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ''), Astro.site).href;
 const ogImage = new URL(`${BASE}og-image.png`, Astro.site).href;
 ---
 
 <!doctype html>
-<html lang="en" class="light" data-preset="neutral" data-density="default" data-appearance="system">
+<html lang="en" class="light" data-preset={preset} data-density="default" data-appearance="system">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -46,13 +48,19 @@ const ogImage = new URL(`${BASE}og-image.png`, Astro.site).href;
     <meta name="twitter:image" content={ogImage} />
     <!-- Before first paint: the theme chosen on the site (shared with the
          gallery's pages and demos, `gallery/sync.ts`), on <html>. -->
-    <script is:inline define:vars={{ presetIds: presets.map((p) => p.id), languageKey: LANGUAGE_KEY }}>
+    <script is:inline define:vars={{ presetIds: presets.map((p) => p.id), languageKey: LANGUAGE_KEY, pagePreset: preset }}>
       (function () {
         var root = document.documentElement, s = {};
         try { s = JSON.parse(localStorage.getItem('nsh-ui:theme') || '{}') || {}; } catch (e) {}
         var media = matchMedia('(prefers-color-scheme: dark)');
         // A saved preset the library no longer has is the default.
-        root.dataset.preset = presetIds.indexOf(s.preset) >= 0 ? s.preset : 'neutral';
+        // So is one the visitor never chose: 'neutral' is also what is saved with an appearance or a density alone.
+        var made = function (o) { return Object.keys(o || {}).length > 0; };
+        var edits = s.edits || {};
+        var chosen = s.preset !== 'neutral' || s.named || made(s.choices) || made(edits.theme) || made(edits.light) || made(edits.dark);
+        var asked = new URLSearchParams(location.search).get('preset');
+        root.dataset.presetFrom = presetIds.indexOf(asked) >= 0 ? 'address' : chosen && presetIds.indexOf(s.preset) >= 0 ? 'visitor' : 'page';
+        root.dataset.preset = { address: asked, visitor: s.preset, page: pagePreset }[root.dataset.presetFrom];
         root.dataset.density = s.density || 'default';
         root.dataset.appearance = s.appearance === 'light' || s.appearance === 'dark' ? s.appearance : 'system';
         var apply = function () {

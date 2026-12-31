@@ -220,6 +220,17 @@ pub enum Label {
     /// tabs that do not fit.
     #[prop(rename = "more-tabs")]
     MoreTabs,
+    /// "Range start": what screen readers call the first end of a chart's
+    /// range.
+    #[prop(rename = "range-start")]
+    RangeStart,
+    /// "Range end": what screen readers call the last end of a chart's
+    /// range.
+    #[prop(rename = "range-end")]
+    RangeEnd,
+    /// "Goal": what screen readers call a chart's goal without a label.
+    #[prop(rename = "goal")]
+    Goal,
 }
 
 impl Label {
@@ -291,6 +302,9 @@ impl Label {
         Label::StepOf,
         Label::StepOfCompleted,
         Label::MoreTabs,
+        Label::RangeStart,
+        Label::RangeEnd,
+        Label::Goal,
     ];
 
     /// Its key, which a translator is given (`"loading"`).
@@ -362,6 +376,9 @@ impl Label {
             Label::StepOf => "step-of",
             Label::StepOfCompleted => "step-of-completed",
             Label::MoreTabs => "more-tabs",
+            Label::RangeStart => "range-start",
+            Label::RangeEnd => "range-end",
+            Label::Goal => "goal",
         }
     }
 
@@ -434,6 +451,9 @@ impl Label {
             Label::StepOf => "Step {step} of {count}",
             Label::StepOfCompleted => "Step {step} of {count}, completed",
             Label::MoreTabs => "More",
+            Label::RangeStart => "Range start",
+            Label::RangeEnd => "Range end",
+            Label::Goal => "Goal",
         }
     }
 

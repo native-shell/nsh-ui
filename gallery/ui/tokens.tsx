@@ -3,7 +3,7 @@
 // color) and a way to change it. A change goes into the app's theme as that
 // component's token, so only that kind of component follows.
 
-import { Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 import { Badge, Button } from "nsh-ui";
 import {
   componentTokens,
@@ -184,6 +184,8 @@ export function TokensSection(props: {
   component: string;
   note?: string;
   extra?: string[];
+  /** The tables wait behind a button. */
+  folded?: boolean;
   /** Prefixes of other components' tokens that start with `prefix` (`toggle-group` on Toggle's page). */
   exclude?: string[];
 }) {
@@ -194,6 +196,7 @@ export function TokensSection(props: {
   const colors = names.filter((n) => kindOf(n) === "color");
   const others = names.filter((n) => kindOf(n) !== "color");
   const edited = () => names.filter(isEdited);
+  const open = signal(!props.folded);
   return (
     <Section
       title="Tokens"
@@ -216,10 +219,17 @@ export function TokensSection(props: {
           </Button>
         </View>
       </If>
-      <If when={colors.length > 0}>
+      <If when={!open()}>
+        <View class="flex-row">
+          <Button variant="outline" size="sm" onPress={() => open.set(true)}>
+            <Text>{`Show ${names.length} tokens`}</Text>
+          </Button>
+        </View>
+      </If>
+      <If when={open() && colors.length > 0}>
         <TokenTable title="Colors" names={colors} />
       </If>
-      <If when={others.length > 0}>
+      <If when={open() && others.length > 0}>
         <TokenTable title="Sizes and numbers" names={others} />
       </If>
     </Section>

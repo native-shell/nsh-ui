@@ -1,11 +1,11 @@
 #!/bin/sh
 # Puts the whole Pages site together in one folder:
 #   - the gallery's web build (gallery/, NSH wasm): every component page at
-#     `<id>.html`, the theme studio, `404.html`, and the home page's live demos
+#     `<id>.html`, the theme studio, `404.html`, and the live demos of the website's pages
 #     at `embed/<name>.html`, each a copy of the gallery's entry with a head of
 #     its own (`scripts/gallery-heads.ts`: `<base href>`, the title, the
 #     description and the link previews);
-#   - the website's home page (website/, Astro) as `index.html`, its files under
+#   - the website's own pages (website/, Astro), `index.html` and `charts.html`, their files under
 #     `_site/`;
 #   - the style registry (`registry/`) as `r/registry.json` and `r/<name>.json`;
 #   - `llms-full.txt`, the agent skill's references in one file

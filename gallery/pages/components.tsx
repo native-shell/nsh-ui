@@ -56,6 +56,9 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
+  Chart,
+  ChartAxis,
+  ChartBar,
   Checkbox,
   Combobox,
   Command,
@@ -878,6 +881,23 @@ const previews: Record<string, () => JSX.Element> = {
           <Text>P</Text>
         </Kbd>
       </KbdGroup>
+    </View>
+  ),
+  chart: () => (
+    <View class="w-[268px]">
+      <Chart
+        data={[42, 58, 73, 66, 81, 35, 27].map((visits, i) => ({ day: "MTWTFSS"[i], visits, repeat: visits * 0.6 }))}
+        x="day"
+        series={[
+          { key: "visits", label: "Visits" },
+          { key: "repeat", label: "Repeat visits" },
+        ]}
+        interactive={false}
+        class="h-44"
+      >
+        <ChartAxis />
+        <ChartBar />
+      </Chart>
     </View>
   ),
   progress: () => (

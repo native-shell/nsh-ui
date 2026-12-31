@@ -4,7 +4,7 @@
 
 import { Text, View } from "nsh";
 import { ChevronLeft } from "nsh-icon-lucide";
-import { pageById } from "../catalog";
+import { pageById, titleOf } from "../catalog";
 import { navigate, route } from "../router";
 import { cssColor, scheme } from "../theme";
 import { Glyph } from "./icons";
@@ -40,7 +40,7 @@ export function NavigationBar() {
         accessibilityElementsHidden
         style={{ fontSize: 17, fontWeight: "600", letterSpacing: -0.3, opacity: away() ? 1 : 0, transitionProperty: "opacity", transitionDuration: 160 }}
       >
-        {pageById(route()).label}
+        {titleOf(pageById(route()))}
       </Text>
     </View>
   );

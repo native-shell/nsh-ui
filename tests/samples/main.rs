@@ -50,6 +50,18 @@ mod button;
 mod button_group;
 mod calendar;
 mod card;
+#[cfg(feature = "chart")]
+mod chart;
+#[cfg(feature = "chart")]
+mod chart_area;
+#[cfg(feature = "chart")]
+mod chart_bar;
+#[cfg(feature = "chart")]
+mod chart_interaction;
+#[cfg(feature = "chart")]
+mod chart_line;
+#[cfg(feature = "chart")]
+mod chart_live;
 mod checkbox;
 mod combobox;
 mod command;
@@ -157,11 +169,42 @@ pages!(
     tree,
 );
 
+/// The charts' pages: they are a feature of the library.
+macro_rules! chart_pages {
+    ($($page:ident),* $(,)?) => {
+        $(
+            #[cfg_attr(
+                not(feature = "chart"),
+                ignore = "the charts are not checked: run with `--features chart`"
+            )]
+            #[test]
+            fn $page() {
+                #[cfg(feature = "chart")]
+                parity::check(stringify!($page), $page::SAMPLES);
+            }
+        )*
+
+        const CHART_PAGES: &[&str] = &[$(stringify!($page)),*];
+    };
+}
+
+chart_pages!(
+    chart,
+    chart_area,
+    chart_bar,
+    chart_interaction,
+    chart_line,
+    chart_live,
+);
+
 /// Every page with samples has its Rust.
 #[test]
 fn every_page_is_here() {
     let mut shown = parity::pages();
-    shown.retain(|page| !PAGES.contains(&page.as_str()));
+    shown.retain(|page| {
+        let page = page.as_str();
+        !PAGES.contains(&page) && !CHART_PAGES.contains(&page)
+    });
     assert!(
         shown.is_empty(),
         "no `tests/samples/<page>.rs` for {shown:?}"

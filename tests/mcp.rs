@@ -869,6 +869,13 @@ fn add_to_project_keeps_a_requirement_that_takes_the_release() {
         std::fs::write(app.join("Cargo.toml"), &cargo).unwrap();
         kept.push((app, "Cargo.toml", cargo));
     }
+    // An entry with a Cargo feature, as `nsh add --features chart` lists it.
+    let app = temp("takes-features");
+    let config =
+        json!({"dependencies": {"nsh-ui": {"version": format!("^{version}"), "features": ["chart"]}}})
+            .to_string();
+    std::fs::write(app.join("nsh.json"), &config).unwrap();
+    kept.push((app, "nsh.json", config));
     let tsx = temp("takes-newer");
     std::fs::write(
         tsx.join("nsh.json"),
@@ -928,6 +935,55 @@ fn add_to_project_keeps_a_requirement_that_takes_the_release() {
     for dir in kept.into_iter().map(|(app, ..)| app).chain([tsx, krate]) {
         let _ = std::fs::remove_dir_all(dir);
     }
+}
+
+/// The Cargo features an entry turns on stay when the entry is rewritten:
+/// an app with charts still builds.
+#[test]
+fn add_to_project_keeps_the_features() {
+    let version = env!("CARGO_PKG_VERSION");
+    let tag = format!("v{version}");
+    let tsx = temp("features");
+    std::fs::write(
+        tsx.join("nsh.json"),
+        json!({"dependencies": {"nsh-ui": {"version": "^0.1.0", "features": ["chart"]}}})
+            .to_string(),
+    )
+    .unwrap();
+    let krate = temp("features-rust");
+    std::fs::write(
+        krate.join("Cargo.toml"),
+        "[package]\nname = \"app\"\n\n[dependencies]\nnsh-ui = { version = \"0.1\", features = [\"chart\"] }\n",
+    )
+    .unwrap();
+    let Some(answers) = session_with(
+        root(),
+        Some(&tag),
+        &[
+            call(1, "add_to_project", json!({"dir": tsx, "apply": true})),
+            call(2, "add_to_project", json!({"dir": krate, "apply": true})),
+        ],
+    ) else {
+        return;
+    };
+    for answer in &answers {
+        let (said, error) = text(answer);
+        assert!(!error && said.contains("--features chart"), "{said}");
+    }
+    let written: Value =
+        serde_json::from_str(&std::fs::read_to_string(tsx.join("nsh.json")).unwrap()).unwrap();
+    assert_eq!(
+        written["dependencies"]["nsh-ui"],
+        json!({"version": format!("^{version}"), "features": ["chart"]})
+    );
+    assert_eq!(
+        std::fs::read_to_string(krate.join("Cargo.toml")).unwrap(),
+        format!(
+            "[package]\nname = \"app\"\n\n[dependencies]\nnsh-ui = {{ version = \"^{version}\", features = [\"chart\"] }}\n"
+        )
+    );
+    let _ = std::fs::remove_dir_all(tsx);
+    let _ = std::fs::remove_dir_all(krate);
 }
 
 /// At a commit that is no release, an app that follows the library's

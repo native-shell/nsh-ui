@@ -16,6 +16,16 @@ include = ["/Cargo.toml", "/README.md", "/LICENSE", "/src/**"]
 [lib]
 path = "src/lib.rs"
 
+[features]
+# `Chart` and its parts, on `nsh/base/plot`. Off by default: a native host
+# keeps every component the library registers, so an app without a chart
+# would carry them too (docs/components/chart.md, "Decisions"). An app turns
+# it on with `nsh add nsh-ui --features chart`.
+chart = ["nsh-base/plot"]
+
+[package.metadata.docs.rs]
+features = ["chart"]
+
 # nsh's crates are a caret requirement on the release line (`0.12`: any
 # 0.12.x), not a pin. This crate is installed into apps as an nshm, and the
 # workspace the `nsh` CLI generates for an app requires nsh's crates from
@@ -31,9 +41,10 @@ path = "src/lib.rs"
 [dependencies]
 nsh-core = { version = "0.12.0" }
 # Without its default features (`Editor`, `Terminal`, the charts, syntax
-# highlighting), which no component here uses: Cargo turns on every feature
-# any crate asks for, so with them an app or host that installs this crate
-# links those parts though it switched them off.
+# highlighting), which no component here uses but the ones of the `chart`
+# feature: Cargo turns on every feature any crate asks for, so with them an
+# app or host that installs this crate links those parts though it switched
+# them off.
 nsh-base = { version = "0.12.0", default-features = false }
 # The dates of `Calendar` and `DatePicker` (`nsh/base`'s), re-exported as
 # `nsh_ui::chrono` so apps build them with the same crate.

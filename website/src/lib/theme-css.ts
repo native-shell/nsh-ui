@@ -17,6 +17,7 @@
 
 import defaults from '../../../themes/default.json';
 import { type Choices, compose, densities, looks, merge, type ThemeFile, type Vars } from '../../../gallery/create';
+import { lineColor } from '../../../gallery/ui/chart-colors';
 import { parseColor } from '../../../gallery/ui/color';
 import { sites } from '../../../gallery/ui/site-colors';
 import { evaluate } from '../../../gallery/morph';
@@ -32,7 +33,7 @@ export const presets: { id: string; label: string; file: ThemeFile | null }[] = 
 
 export { densities };
 
-/** The library's colors the posters draw with. */
+/** The library's colors the posters draw with (`libraryVars` adds the charts', and what their lines take). */
 const COLORS = [
   'background', 'foreground', 'card', 'card-foreground', 'popover', 'popover-foreground', 'primary',
   'primary-foreground', 'secondary', 'secondary-foreground', 'muted', 'muted-foreground', 'accent',
@@ -82,6 +83,12 @@ function libraryVars(scheme: 'light' | 'dark', file: ThemeFile | null, names = C
     const v = file?.cssVars[scheme]?.[name] ?? base.cssVars[scheme]?.[name];
     if (v) out[`--ui-${name}`] = v.replace(/var\(--/g, 'var(--ui-');
   }
+  if (names === COLORS)
+    for (const name of ['chart-1', 'chart-2']) {
+      const color = resolve(file, scheme, name);
+      out[`--ui-${name}`] = color;
+      out[`--ui-${name}-line`] = scheme === 'light' ? lineColor(color, resolve(file, scheme, 'background')) : color;
+    }
   out['--ui-font'] = fontOf(file) ?? 'var(--sans)';
   return out;
 }

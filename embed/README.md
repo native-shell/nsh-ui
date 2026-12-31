@@ -63,6 +63,21 @@ slice and `android` builds arm64-v8a, armeabi-v7a and x86_64, and both add the d
 frameworks, for an app that already links another Rust static library and fails to link with "Too many personality
 routines for compact unwind".
 
+### Charts
+
+The library's charts are its Cargo feature `chart`, off by default, and so is this crate's feature of the same name,
+which passes it on. NSH's xtask has no option for a runtime crate's own features, so an SDK with charts turns it on in
+`Cargo.toml`, under `[features]`:
+
+```toml
+default = ["chart"]
+chart = ["nsh-ui/chart"]
+```
+
+A package that imports `Chart` does not load in a runtime without them, and the host profile below does not tell: it
+gives the library's version, not its features. A service that offers packages to hosts of both kinds keeps the two
+apart itself.
+
 The SDK is written to `nsh/embed/ios` and `nsh/embed/android` in this crate's Cargo target directory (`target/`, unless
 `CARGO_TARGET_DIR` or a Cargo configuration moves it); the last line printed names it.
 
@@ -186,5 +201,5 @@ minimal host for each platform (Swift built with `swiftc`, Java with `aapt2` and
 | A signed package that requires `nsh-ui` `^0.2.0`, through `NshTrust` | opened and run | opened and run |
 
 The iOS device slice was linked into a host, not run. Not verified: a real device, the other slices and ABIs (Mac
-Catalyst, x86_64, armeabi-v7a), the development runtimes, `--dynamic`, an Xcode or Gradle project, how much larger the
+Catalyst, x86_64, armeabi-v7a), a runtime with the `chart` feature, the development runtimes, `--dynamic`, an Xcode or Gradle project, how much larger the
 library makes an app, and the looks and feel of the components on a phone.

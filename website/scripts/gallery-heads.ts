@@ -1,7 +1,7 @@
 // Writes the gallery's web build into the Pages site as a page per address,
 // each with a head of its own: the gallery's entry (`index.html`, which
 // `nsh package` titles with the app's name and nothing else) at `<id>.html`
-// for every page, `404.html`, and the home page's demos at `embed/<name>.html`.
+// for every page, `404.html`, and the demos of the website's pages at `embed/<name>.html`.
 //
 // A page's head is what a link to it shows before any script runs (search
 // engines, chat and social previews), so it is written here, at build time,
@@ -41,14 +41,17 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 const url = (path: string) => new URL(`${base}${path}`, site).href;
 
-// Every page's label, as the sidebar shows it. `catalog.ts` imports the
+// Every page's label, as the sidebar shows it, or its title where that is another. `catalog.ts` imports the
 // pages (NSH components), so it is read as text: one `{ id: "…", label: "…"`
-// per page.
+// per page, and after them the `title: "…"` and `line: "…"` of a type of chart's.
 const catalog = readFileSync(join(gallery, 'catalog.ts'), 'utf8');
-const labels = new Map([...catalog.matchAll(/\{\s*id:\s*"([^"]+)",\s*label:\s*"([^"]+)"/g)].map((m) => [m[1], m[2]]));
+const entries = [...catalog.matchAll(/\{\s*id:\s*"([^"]+)",\s*label:\s*"([^"]+)"(?:,\s*title:\s*"([^"]+)",\s*line:\s*"([^"]+)")?/g)];
+const labels = new Map(entries.map(([, id, label, title]) => [id, title ?? label]));
 // Each component's line; the pages that are no component's, their own.
 const lines = new Map([
   ...components.map((c): [string, string] => [c.id, c.line]),
+  ...entries.flatMap(([, id, , , line]): [string, string][] => (line ? [[id, line]] : [])),
+  ['chart', 'Lines, areas and bars over rows, put together from parts, with a tooltip, a live view, ranges and goals.'],
   ['skill', "The library's skill for coding agents: install it, and see where it goes and what it covers."],
   ['components', 'Every component of the library by what it does, each shown live in the theme you pick.'],
 ]);
@@ -61,6 +64,8 @@ const ids = readdirSync(join(gallery, 'pages'))
   .filter((id) => id !== 'home');
 const unlabeled = ids.filter((id) => !labels.has(id));
 if (unlabeled.length) throw new Error(`no label in gallery/catalog.ts for: ${unlabeled.join(', ')}`);
+const untitled = ids.filter((id) => id.startsWith('chart-') && !lines.has(id));
+if (untitled.length) throw new Error(`no title and line in gallery/catalog.ts for: ${untitled.join(', ')}`);
 
 const entry = readFileSync(entryPath, 'utf8');
 for (const part of [/<head>/, /<title>[^<]*<\/title>/, /<\/head>/]) {
@@ -123,9 +128,9 @@ for (const id of ids) {
 }
 // An address with no page behind it: the gallery sends it to the home page.
 writeFileSync(join(out, '404.html'), page(SITE_TITLE, [`<meta name="description" content="${esc(SITE_DESCRIPTION)}">`, favicon], sweepTag));
-// The demos are only ever seen in the home page's frames: a title is enough.
+// The demos are only ever seen in the frames of the website's pages: a title is enough.
 const transparent = '<style>:root{color-scheme:light!important}html,body{background:transparent!important}#status{display:none!important}</style>';
-for (const name of ['hero', 'tokens', 'sample']) {
+for (const name of ['hero', 'tokens', 'sample', 'charts']) {
   const title = `${name[0].toUpperCase()}${name.slice(1)} demo · ${SITE_TITLE}`;
   writeFileSync(join(out, 'embed', `${name}.html`), page(title, [], transparent));
 }

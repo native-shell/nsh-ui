@@ -164,12 +164,17 @@ function cargoRequirement(value) {
 /** `Cargo.toml` with the library in `[dependencies]` at `pin`: a release
  * from crates.io (`{ version }`, as `"^x.y.z"`) or a commit from GitHub
  * (`{ rev }`). At a release, a requirement that takes it stays; at a
- * commit, an entry that follows releases (crates.io, or a Git `tag`). */
+ * commit, an entry that follows releases (crates.io, or a Git `tag`). The
+ * Cargo features an entry turns on (`chart`) stay when it is rewritten. */
 function cargoEdit(text, pin) {
-  const line = pin.version
-    ? `${PACKAGE} = "^${pin.version}"`
-    : `${PACKAGE} = { git = "${REPOSITORY}", rev = "${pin.rev}" }`;
   const lines = text.split("\n");
+  const listed = lines.find((l) => new RegExp(`^\\s*${PACKAGE}\\s*=`).test(l))?.match(/\bfeatures\s*=\s*\[[^\]]*\]/)?.[0];
+  const features = listed ? `, ${listed}` : "";
+  const line = pin.version
+    ? listed
+      ? `${PACKAGE} = { version = "^${pin.version}"${features} }`
+      : `${PACKAGE} = "^${pin.version}"`
+    : `${PACKAGE} = { git = "${REPOSITORY}", rev = "${pin.rev}"${features} }`;
   const header = (l) => /^\s*\[/.test(l);
   const start = lines.findIndex((l) => /^\s*\[dependencies\]\s*(#.*)?$/.test(l));
   if (lines.some((l) => new RegExp(`^\\s*\\[dependencies\\.${PACKAGE}\\]`).test(l))) {
@@ -212,7 +217,8 @@ function cargoEdit(text, pin) {
  * crates.io (`"^x.y.z"`), or a commit as `nsh add --rev` does (`{ github,
  * rev }`). At a release, a crates.io requirement that takes it stays; at a
  * commit, an entry that follows releases (a crates.io requirement, a
- * GitHub `tag`, or a GitHub `version` alone). */
+ * GitHub `tag`, or a GitHub `version` alone). The Cargo features an entry
+ * turns on (`{ version, features }`) stay when it is rewritten. */
 function nshJsonEdit(text, pin) {
   let config;
   try {
@@ -223,10 +229,17 @@ function nshJsonEdit(text, pin) {
   if (config.dependencies !== undefined && !isObject(config.dependencies)) {
     return { error: "nsh.json requires an object for dependencies." };
   }
-  const entry = pin.version ? `^${pin.version}` : { github: GITHUB, rev: pin.rev };
   const before = config.dependencies?.[PACKAGE];
+  const features = isObject(before) && Array.isArray(before.features) && before.features.length ? { features: before.features } : null;
+  const entry = pin.version
+    ? features
+      ? { version: `^${pin.version}`, ...features }
+      : `^${pin.version}`
+    : { github: GITHUB, rev: pin.rev, ...features };
   if (JSON.stringify(before) === JSON.stringify(entry)) return { text, before, line: entry };
-  if (pin.version && typeof before === "string" && accepts(before, pin.version)) return { text, before, line: before, takes: true };
+  const fromCratesIo = isObject(before) && Object.keys(before).every((key) => key === "version" || key === "features");
+  const requirement = fromCratesIo ? before.version : before;
+  if (pin.version && typeof requirement === "string" && accepts(requirement, pin.version)) return { text, before, line: before, takes: true };
   const followsReleases =
     typeof before === "string" ||
     (isObject(before) && before.rev === undefined && before.path === undefined && (before.tag !== undefined || before.version !== undefined));
@@ -336,6 +349,9 @@ export function addToProject({ dir, rev, apply }) {
       `Then: \`use nsh_ui::*;\` in the Rust code (Cargo.lock pins the ${tagged ? "release" : "commit"} on the next build); TSX in the app imports from "nsh-ui" as well.${tagged ? ` In an app with nsh.json, \`nsh add ${PACKAGE}@^${tagged.version}\` also lists it in nsh.json "dependencies" and nsh.lock.` : ""}`,
     );
   }
+  out.push(
+    `The charts (\`Chart\` and its parts) are a Cargo feature, off by default: ${tagged ? `newer than 0.3.0, they are in later releases (\`nsh add ${PACKAGE} --features chart\`), and until one is out on the default branch: \`nsh add github:${GITHUB} --rev main --features chart\`` : `\`nsh add github:${GITHUB} --rev ${target} --features chart\` turns them on`}; "features": ["chart"] in the entry does the same.`,
+  );
   out.push(
     tagged
       ? `The MCP server at the same release: { "command": "npx", "args": ["-y", "github:${GITHUB}#${tagged.tag}"] }`

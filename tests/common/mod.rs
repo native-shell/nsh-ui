@@ -103,7 +103,7 @@ pub fn start_tsx_rtl(entry: &str) -> Headless {
 
 /// The node `selector` names. A `view:<id>` is taken as it is: since NSH
 /// 0.12 a selector does not find a view its transform takes out of sight.
-fn node_of(app: &Headless, selector: &str) -> NodeId {
+pub fn node_of(app: &Headless, selector: &str) -> NodeId {
     match selector.strip_prefix("view:").map(str::parse) {
         Some(Ok(id)) => id,
         _ => app.screen().id(selector).unwrap(),

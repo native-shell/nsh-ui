@@ -1,0 +1,29 @@
+---
+// The site's footer, under each of the website's own pages.
+import { BASE, NSH_SITE, REPOSITORY, STAGE, href } from '../lib/site';
+---
+
+<footer class="site-footer">
+  <div class="column site-footer__row">
+    <div class="site-footer__about">
+      <div class="site-footer__brand">
+        <img class="logo logo--light" src={`${BASE}brand/nsh-logo-light.svg`} width="20" height="20" alt="" />
+        <img class="logo logo--dark" src={`${BASE}brand/nsh-logo-dark.svg`} width="20" height="20" alt="" />
+        <span>NSH UI</span>
+      </div>
+      <p>Components and design tokens for NSH apps.</p>
+      <p>{STAGE}: components, tokens and looks may still change.</p>
+      <p>Code licensed under Apache-2.0. Developed by Longbridge.</p>
+    </div>
+    <nav class="site-footer__links" aria-label="Site">
+      <a href={href('components')}>Components</a>
+      <a href={href('charts')}>Charts</a>
+      <a href={href('customize')}>Theme Studio</a>
+      <a href={href('colors')}>Colors</a>
+      <a href={href('skill')}>Agent skill</a>
+      <a href={REPOSITORY} rel="noopener">Source code</a>
+      <a href={`${REPOSITORY}/issues`} rel="noopener">Report an issue</a>
+      <a href={NSH_SITE} rel="noopener">Native Shell</a>
+    </nav>
+  </div>
+</footer>

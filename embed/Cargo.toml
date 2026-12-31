@@ -19,6 +19,11 @@ publish = false
 [lib]
 path = "src/lib.rs"
 
+[features]
+# The library's charts (`Chart`), off by default as in the library: README.md,
+# "Charts".
+chart = ["nsh-ui/chart"]
+
 [dependencies]
 nsh-ui = { path = ".." }
 # The icon modules the library's examples and gallery import.

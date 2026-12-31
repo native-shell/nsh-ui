@@ -9,7 +9,7 @@
 // gallery's own home page is the native app's, and going home on the web
 // loads the website's page instead (a full navigation).
 
-import { signal, UrlScheme } from "nsh";
+import { batch, signal, untracked, UrlScheme } from "nsh";
 
 /** An address in its parts: `origin` (`https://host`), `path`, `query` (`?…`) and `hash` (`#…`), each "" when absent. */
 function parse(url: string) {
@@ -57,22 +57,31 @@ export const solo = () => "solo" in launchParams && launchParams.solo !== "0";
 
 export const route = signal<string>("home");
 
-/** The document the app runs in (on the web the app's realm is an iframe of it), or null off the web. */
-const page = (): { location: { assign(url: string): void; replace(url: string): void } } | null => {
-  const w = globalThis as unknown as { parent?: unknown; location?: unknown };
-  const doc = (w.parent && w.parent !== w ? w.parent : w) as { location?: { assign(url: string): void; replace(url: string): void } };
-  return doc.location ? (doc as never) : null;
-};
+/** The example the address names (`?example=stacked`), which the page shows large over itself; null for none. */
+export const example = signal<string | null>(null);
 
-/** Loads the website's home page in place of the gallery (the web only); false where there is none. */
-function leaveForHome(replace: boolean): boolean {
+/** The document the app runs in (on the web the app's realm is an iframe of it), or null off the web. */
+const page = (): Page | null => {
+  const w = globalThis as unknown as Partial<Page> & { parent?: Partial<Page> };
+  const doc = w.parent && w.parent !== w ? w.parent : w;
+  return doc.location ? (doc as Page) : null;
+};
+interface Page {
+  location: { assign(url: string): void; replace(url: string): void };
+}
+
+/** Loads the website's page `id` in place of the gallery (the web only); false where there is none. */
+function leaveFor(id: "home" | "charts", replace: boolean): boolean {
   const doc = UrlScheme.url() ? page() : null;
   if (!doc) return false;
-  const url = urlOf("home");
+  const url = urlOf(id);
   if (replace) doc.location.replace(url);
   else doc.location.assign(url);
   return true;
 }
+
+/** Opens the website's Charts page, which the gallery has none of (`website/src/pages/charts.astro`). */
+export const openCharts = () => leaveFor("charts", false);
 
 let follow: ((id: string) => void) | null = null;
 
@@ -100,9 +109,44 @@ export function startRouter(pageIds: string[], url: string | null) {
   // Launched at the base itself, the gallery is what that address serves (a local `nsh run --target web`, where no
   // website sits at the base): leaving for it would load this same address again, forever. Show the gallery's own
   // home page there instead.
-  if (id === "home" && at.path !== base && leaveForHome(true)) return;
+  if (id === "home" && at.path !== base && leaveFor("home", true)) return;
   route.set(id);
+  if (launchParams.example) {
+    // The page's own entry first, which closing the example goes back to: the dialog's comes once that one is written.
+    if (!("preview" in launchParams)) UrlScheme.setUrl(withExample(url, null));
+    setTimeout(() => example.set(launchParams.example), 60);
+  }
   if (old) UrlScheme.setUrl(urlOf(id, old.query || at.query), { history: "replace" });
+}
+
+/** Shows example `name` over the page, or none. */
+export function showExample(name: string | null) {
+  example.set(name);
+  if (addressed) addressExample();
+}
+
+/** Whether the dialog of an example is open, with a history entry of its own. */
+let addressed = false;
+
+/**
+ * Names the example shown in the address. NSH gives an open dialog an entry of the browser's history, which Back leaves
+ * and closing goes back from: the name is that entry's, so the page's own address is there again after it. Called once
+ * the dialog is open.
+ */
+export function addressExample() {
+  // The phone preview's frame has no address of its own to a visitor.
+  const url = "preview" in launchParams ? null : UrlScheme.url();
+  const name = untracked(example);
+  addressed = name !== null;
+  if (url && name !== null) UrlScheme.setUrl(withExample(url, name));
+}
+
+/** `url` with `name` as its example, its other options as they are. */
+function withExample(url: string, name: string | null) {
+  const { origin, path, query } = parse(url);
+  const rest = query.replace(/^\?/, "").split("&").filter((p) => p && !/^example(=|$)/.test(p));
+  if (name !== null) rest.push(`example=${encodeURIComponent(name)}`);
+  return `${origin}${path}${rest.length ? `?${rest.join("&")}` : ""}`;
 }
 
 /** The address of the theme studio showing the look `code`: on this site, or on the library's own from a native app. */
@@ -117,8 +161,9 @@ export function showLook(code: string) {
 /** Shows page `id`, as a new entry of the browser's history. */
 export function navigate(id: string) {
   if (follow) return follow(id);
-  if (id === "home" && leaveForHome(false)) return;
+  if (id === "home" && leaveFor("home", false)) return;
   if (id === route()) return;
+  example.set(null);
   route.set(id);
   if (UrlScheme.url()) UrlScheme.setUrl(urlOf(id), { history: "push" });
 }
@@ -132,6 +177,15 @@ UrlScheme.on("change", (e) => {
     return;
   }
   const id = idOf(at.path);
-  if (id === "home" && leaveForHome(true)) return;
-  route.set(id);
+  if (id === "home" && leaveFor("home", true)) return;
+  batch(() => {
+    route.set(id);
+    example.set(paramsOf(at.query).example ?? null);
+  });
+});
+
+// The browser's forward to an example that was closed: an entry whose dialog is no longer there.
+UrlScheme.on("open", (e) => {
+  const at = parse(e.url);
+  if (idOf(at.path) === untracked(route)) example.set(paramsOf(at.query).example ?? null);
 });

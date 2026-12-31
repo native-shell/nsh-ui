@@ -35,19 +35,23 @@ export async function openGallery(options: Options = {}): Promise<App> {
   return app;
 }
 
+/** The entries that show another text than the page's title: what each is called. */
+const NAMES: Record<string, string> = { Chart: "Chart Overview" };
+
 /**
- * Shows the page named `label` (the sidebar's name for it, and the page's
- * title): typed into the sidebar's filter, then its entry pressed. Return
+ * Shows the page titled `label`, mostly the sidebar's name for it too:
+ * typed into the sidebar's filter, then its entry pressed. Return
  * would open the first match, which for some labels is another page
  * ("Dialog" lists "Alert Dialog" first, "Table" lists "Data Table").
  */
 export async function show(app: App, label: string): Promise<void> {
+  const name = NAMES[label] ?? label;
   await app.clear(FILTER);
-  await app.type(FILTER, label);
+  await app.type(FILTER, name);
   // The sidebar comes before the page: its entry is the first such button.
-  await app.press(`role:button[${label}] >> nth=0`);
-  // The sidebar's entry and the page's title.
-  await app.waitUntil(() => app.count(`text:${label}`) >= 2);
+  await app.press(`role:button[${name}] >> nth=0`);
+  // The sidebar's entry and the page's title; the title alone for those.
+  await app.waitUntil(() => app.count(`text:${label}`) >= (label in NAMES ? 1 : 2));
 }
 
 /** Opens the gallery at the page named `label`. */

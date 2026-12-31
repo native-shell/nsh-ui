@@ -5,7 +5,8 @@
   "appearance": "system",
   "dependencies": {
     "nsh-ui": {
-      "path": ".."
+      "path": "..",
+      "features": ["chart"]
     },
     "nsh-icon": "^0.2.2",
     "nsh-icon-lucide": "^0.2.2",

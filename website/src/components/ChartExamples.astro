@@ -1,0 +1,40 @@
+---
+// The Charts page's examples: the headings, and a place for each chart, which one frame over the whole section draws
+// (`gallery/ui/charts-demo.tsx`; `client.ts` tells it where the places are).
+import ChartPoster, { type Props as Poster } from './ChartPoster.astro';
+
+interface Example {
+  id: string;
+  title: string;
+  line: string;
+  shape: Poster['shape'];
+}
+const rows: Example[][] = [
+  [{ id: 'live', title: 'Live', line: 'Requests per second, as they arrive.', shape: 'live' }],
+  [{ id: 'range', title: 'Select a range', line: 'Drag across the year, or pull either edge.', shape: 'range' }],
+  [
+    { id: 'goal', title: 'Goal', line: 'Steps in two weeks. Drag the goal up or down.', shape: 'columns' },
+    { id: 'pages', title: 'Ranking', line: 'The most read pages. Change the period and they trade places.', shape: 'rows' },
+  ],
+  [
+    { id: 'devices', title: 'Stacked', line: 'Visits by device, each on top of the last.', shape: 'stack' },
+    { id: 'forecast', title: 'Measured and expected', line: 'Server load so far, over its forecast.', shape: 'line' },
+  ],
+];
+---
+
+<section class="demo chart-examples" data-demo="charts" data-label="Six live charts, built with NSH UI's Chart" aria-label="Examples">
+  {rows.map((row) => (
+    <div class:list={['chart-row', row.length > 1 && 'chart-row--two']}>
+      {row.map(({ id, title, line, shape }) => (
+        <div class={`chart-example chart-example--${id}`}>
+          <div class="chart-example__head">
+            <h2>{title}</h2>
+            <p>{line}</p>
+          </div>
+          <div class="chart-example__place" data-place={id}><ChartPoster shape={shape} /></div>
+        </div>
+      ))}
+    </div>
+  ))}
+</section>

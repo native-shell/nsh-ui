@@ -1,0 +1,87 @@
+---
+// The Charts page's opening: a chart in five glass layers beside its own code. Pressing a part's line comments it out,
+// and its layer leaves; the mark's name opens a list of the others; a layer can be pulled off by hand. It is whole as it
+// is built, code and layers; `chart-hero.ts` brings it to life.
+import { HEAD, KINDS, MARKS, PARTS, REST, SERIES, TOTAL, count, layers, scaleOf, swatch, tooltip, tooltipAt, weekDots, weekLine } from '../lib/chart-drawing';
+import { icon } from '../lib/icons';
+import { href } from '../lib/site';
+
+const WIDTH = 894;
+const HEIGHT = 400;
+const scale = scaleOf('area', WIDTH, HEIGHT);
+const drawn = layers('area', scale);
+const [tipX, tipY] = tooltipAt(scale, REST, 150, 84);
+const escape = (s: string) => s.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/** A line of the chart's head: the tag's name in the accent, its punctuation quieter. */
+const headLine = (line: string) =>
+  line.split(/(<|>|=|Chart)/).map((t) => (t === 'Chart' ? `<b>${t}</b>` : /^[<>=]$/.test(t) ? `<s>${escape(t)}</s>` : escape(t))).join('');
+const svg = (content: string) => `<svg viewBox="0 0 ${WIDTH} ${HEIGHT}" aria-hidden="true">${content}</svg>`;
+---
+
+<section class="chart-hero column" data-chart-hero>
+  <div class="chart-hero__words">
+    <h1>Charts, in parts</h1>
+    <p>Put together the pieces you need. They take their colors from your theme and draw natively on every platform.</p>
+    <a class="skill__link chart-hero__link" href={href('chart')}>Examples and code<Fragment set:html={icon('arrowRight', 14)} /></a>
+  </div>
+  <div class="chart-hero__stage">
+    <div class="chart-hero__show" data-show>
+      <div class="chart-hero__value">
+        <p data-when>Visitors this year</p>
+        <strong data-value>{count(TOTAL)}</strong>
+      </div>
+      <div class="hero-plot is-apart" data-plot tabindex="0" role="img" aria-label="Visitors by week, this year and last year. Use the left and right arrow keys to read values.">
+        <div class="hero-scene">
+          {PARTS.map(({ id, name }, z) => (
+            <div class:list={['hero-layer', id === 'legend' && 'hero-layer--legend']} data-layer={id} data-name={name('area')} style={`--z:${z}`}>
+              {id === 'legend' ? (
+                <div class="hero-legend">{SERIES.map((s) => <span><Fragment set:html={swatch(s.color)} />{s.label}</span>)}</div>
+              ) : (
+                <Fragment set:html={svg(id === 'tip' ? weekLine(scale, REST) : id === 'mark' ? drawn.mark + weekDots(scale, REST) : drawn[id])} />
+              )}
+              {id === 'tip' && <div class="hero-tooltip" style={`transform:translate(${tipX}px,${tipY}px)`} set:html={tooltip(REST)} />}
+            </div>
+          ))}
+          {PARTS.map(({ id }, z) => (
+            <div class:list={['hero-grip', id === 'legend' && 'hero-grip--legend']} data-grip={id} style={`--z:${z}`}>
+              <i style="left:0;top:0"></i><i style="right:0;top:0"></i><i style="right:0;bottom:0"></i><i style="left:0;bottom:0"></i>
+              <div class="hero-grip__strip"></div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+    <div class="chart-code" data-code>
+      {HEAD.map((line) => <div class="chart-code__line"><span set:html={headLine(line)} /></div>)}
+      {PARTS.map(({ id, name, props }, z) => (
+        <div class="chart-code__line chart-part" data-part={id} style={`--z:${z}`}>
+          <button class="chart-part__press" type="button" aria-pressed="true" aria-label={`${name('area')} in the chart`}></button>
+          <i class="chart-part__open" aria-hidden="true">{'{/*'}</i>
+          <span aria-hidden="true">{'    '}<s>&lt;</s>{id !== 'mark' && <Fragment><b>{name('area')}</b>{' '}{props && `${props} `}</Fragment>}</span>
+          {id === 'mark' && (
+            <button class="chart-name" type="button" aria-haspopup="menu" aria-expanded="false" aria-label={`Mark: ${name('area')}`} style={`--chars:${name('area').length}`}>
+              <span>{name('area')}</span>
+              <svg viewBox="0 0 8 10" aria-hidden="true"><path d="M1.5 3.7 4 1.2l2.5 2.5M1.5 6.3 4 8.8l2.5-2.5" /></svg>
+            </button>
+          )}
+          <s aria-hidden="true">/&gt;</s>
+          <i class="chart-part__close" aria-hidden="true">{' */}'}</i>
+          {id === 'mark' && (
+            <div class="chart-names" role="menu" aria-label="Mark">
+              {KINDS.map((k) => <button type="button" role="menuitemradio" tabindex="-1" aria-checked={String(k === 'area')} data-kind={k}>{MARKS[k]}</button>)}
+            </div>
+          )}
+        </div>
+      ))}
+      <div class="chart-code__line"><span><s>&lt;/</s><b>Chart</b><s>&gt;</s></span></div>
+      <button class="quiet-button chart-code__copy" type="button" data-copy-chart>Copy</button>
+    </div>
+  </div>
+</section>
+{/* Before the first paint: the chart waits for its opening, which the page's script plays. Should that never come, it shows. */}
+<script is:inline>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('chart-waits');
+    setTimeout(function () { document.documentElement.classList.remove('chart-waits'); }, 8000);
+  }
+</script>

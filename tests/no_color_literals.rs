@@ -18,6 +18,19 @@ const LITERALS: &[&str] = &[
     "Color(0x",
 ];
 
+/// Whether `line` has one of them, and not as the end of a longer name: the
+/// method `mix_oklab(` takes colors, it holds none.
+fn named_literal(line: &str) -> bool {
+    LITERALS.iter().any(|l| {
+        line.match_indices(l).any(|(i, _)| {
+            !line[..i]
+                .chars()
+                .next_back()
+                .is_some_and(|c| c.is_alphanumeric() || c == '_')
+        })
+    })
+}
+
 fn hex_literal(line: &str) -> bool {
     line.match_indices('#').any(|(i, _)| {
         let digits = line[i + 1..]
@@ -42,7 +55,7 @@ fn check(dir: &Path, found: &mut Vec<String>) {
         let source = fs::read_to_string(&path).unwrap();
         for (n, line) in source.lines().enumerate() {
             let code = line.split("//").next().unwrap_or("");
-            if LITERALS.iter().any(|l| code.contains(l)) || hex_literal(code) {
+            if named_literal(code) || hex_literal(code) {
                 found.push(format!("{}:{}: {}", path.display(), n + 1, line.trim()));
             }
         }
@@ -63,6 +76,9 @@ fn components_have_no_color_literals() {
 fn the_check_sees_literals() {
     assert!(hex_literal(r##"bg("#2563eb")"##));
     assert!(hex_literal("#fff"));
+    assert!(named_literal("bg-[oklab(0.5 0 0)]"));
+    assert!(named_literal("Hsla { h: 0.0 }"));
+    assert!(!named_literal("a.mix_oklab(b, 0.5)"));
     assert!(!hex_literal("#[component]"));
     assert!(!hex_literal("issue #12345"));
 }
