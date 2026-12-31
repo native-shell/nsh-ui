@@ -364,6 +364,19 @@ pub(crate) fn popup_surface(s: StyleRefinement, t: Theme, colors: Colors) -> Sty
     floating_surface(s, t, colors, Material::of_popups(), Dye::of_popups())
 }
 
+/// The shadow of a `Slider`'s capsule, all around it as the system's: it has
+/// no edge, and is white on what may be a white page.
+pub(crate) fn thumb_shadow(t: Theme) -> Vec<BoxShadow> {
+    vec![BoxShadow {
+        offset_x: px(0.0),
+        offset_y: px(1.0),
+        blur: px(12.0),
+        spread: px(0.0),
+        color: color(t.color(SHADOW)).opacity(0.13).into(),
+        inset: false,
+    }]
+}
+
 /// `length` at `aspect`, on a whole point: a capsule's edge between two
 /// would blur.
 pub(crate) fn stretched(length: Points, aspect: f32) -> Points {

@@ -720,10 +720,10 @@ pub fn Slider(props: SliderProps, cx: Scope<SliderEvent>) -> impl IntoElement {
                 t.length(BORDER_WIDTH)
             })
             .border_color(t.color(SLIDER_THUMB_BORDER))
-            .shadow(shadow::box_shadows(
-                t,
-                shadow::level(t.number(SLIDER_THUMB_SHADOW)),
-            ))
+            .shadow(match shadow::level(t.number(SLIDER_THUMB_SHADOW)) {
+                level if level > 0 && capsule() => glass::thumb_shadow(t),
+                level => shadow::box_shadows(t, level),
+            })
             .transition_shadow();
         let s = motion::timing(s, t);
         Style::from(s).then(&props.thumb_style.get())

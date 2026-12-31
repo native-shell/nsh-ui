@@ -5,7 +5,11 @@
 use nsh_base::button as base_button;
 use std::rc::Rc;
 
-use nsh_core::{GlassEffect, element::Style, element::TextPartStyle, prelude::*};
+use nsh_core::{
+    GlassEffect,
+    element::{Style, StyleRefinement, TextPartStyle},
+    prelude::*,
+};
 
 use crate::{
     components::{button_group, spinner, table},
@@ -531,8 +535,16 @@ pub(crate) fn draw_with(
         }
         _ => (color, None),
     };
-    let painted = move |color: AdaptiveColor| colored(color).0;
-    let tinted = move |color: AdaptiveColor| colored(color).1;
+    // In one binding, so a button that is not glass has none more for it.
+    let filled = move |s: StyleRefinement, color: AdaptiveColor| {
+        let (painted, tint) = colored(color);
+        let s = s.bg(painted);
+        if tint.is_some() {
+            s.glass_tint_color(tint)
+        } else {
+            s
+        }
+    };
     // The other variants' edge is `button-selected-border-width` wide (0
     // by default): drawn while selected, transparent otherwise.
     // Glass has a rim of its own, so an outline button's edge is drawn only
@@ -585,7 +597,17 @@ pub(crate) fn draw_with(
         .style_when(props.icon_only, move |s| s.w(height))
         .px(padding)
         .border_color(edge)
-        .bg(move || painted(fill()))
+        .style_with(move |s| {
+            let s = filled(s, fill());
+            if !on_glass() {
+                return s;
+            }
+            s.glass_effect(if idle() {
+                GlassEffect::Regular.into()
+            } else {
+                GlassEffect::Regular.interactive()
+            })
+        })
         .text_color(foreground)
         .text_size(font_size)
         .line_height(move || line_height(font_size()))
@@ -605,12 +627,15 @@ pub(crate) fn draw_with(
         })
         .hover(move |s| {
             s.style_when(link_underline, |s| s.underline().underline_offset(px(4.0)))
-                .bg(move || {
-                    painted(if idle() {
-                        idle_fill()
-                    } else {
-                        hover_fill(t, variant())
-                    })
+                .style_with(move |s| {
+                    filled(
+                        s,
+                        if idle() {
+                            idle_fill()
+                        } else {
+                            hover_fill(t, variant())
+                        },
+                    )
                 })
                 .text_color(move || {
                     if idle() {
@@ -619,43 +644,24 @@ pub(crate) fn draw_with(
                         hover_foreground(t, variant())
                     }
                 })
-                .style_when(liquid, |s| {
-                    s.glass_tint_color(move || {
-                        tinted(if idle() {
-                            idle_fill()
-                        } else {
-                            hover_fill(t, variant())
-                        })
-                    })
-                })
         })
         .active(move |s| {
             press_by(
-                s.bg(move || {
-                    painted(if idle() {
-                        idle_fill()
-                    } else {
-                        hover_fill(t, variant())
-                    })
+                s.style_with(move |s| {
+                    filled(
+                        s,
+                        if idle() {
+                            idle_fill()
+                        } else {
+                            hover_fill(t, variant())
+                        },
+                    )
                 }),
                 t,
                 SCALE_ACTIVE,
                 move || idle() || swells(),
             )
         });
-    let root = root.when(liquid, |el| {
-        el.style_with(move |s| {
-            if !on_glass() {
-                return s;
-            }
-            let glass = if idle() {
-                GlassEffect::Regular.into()
-            } else {
-                GlassEffect::Regular.interactive()
-            };
-            s.glass_effect(glass).glass_tint_color(tinted(fill()))
-        })
-    });
     // Its corners and edge: by its place in a group.
     let root = join.edged(
         root,
@@ -682,12 +688,15 @@ pub(crate) fn draw_with(
     // is drawn here). Called through the trait: `nsh/base`'s
     // `Button` has an `expanded` prop, whose setter comes first.
     let root = Styled::expanded(root, move |s| {
-        s.bg(move || {
-            painted(if flat() || (in_place() && !pointed()) {
-                fill()
-            } else {
-                hover_fill(t, variant())
-            })
+        s.style_with(move |s| {
+            filled(
+                s,
+                if flat() || (in_place() && !pointed()) {
+                    fill()
+                } else {
+                    hover_fill(t, variant())
+                },
+            )
         })
         .text_color(move || {
             if flat() || (in_place() && !pointed()) {
@@ -695,15 +704,6 @@ pub(crate) fn draw_with(
             } else {
                 hover_foreground(t, variant())
             }
-        })
-        .style_when(liquid, |s| {
-            s.glass_tint_color(move || {
-                tinted(if flat() || (in_place() && !pointed()) {
-                    fill()
-                } else {
-                    hover_fill(t, variant())
-                })
-            })
         })
     })
     .focus_visible(move |s| {
@@ -719,12 +719,21 @@ pub(crate) fn draw_with(
         // its own prop: the colors follow the state, not only `disabled`.
         s.opacity(move || t.number(BUTTON_OPACITY_DISABLED))
             .style_when(link, |s| s.no_underline())
-            .bg(move || {
-                painted(if flat_when_disabled() {
-                    disabled_fill(t, variant())
+            .style_with(move |s| {
+                let s = filled(
+                    s,
+                    if flat_when_disabled() {
+                        disabled_fill(t, variant())
+                    } else {
+                        fill()
+                    },
+                );
+                // It does not answer a press, whoever disabled it.
+                if on_glass() {
+                    s.glass_effect(GlassEffect::Regular)
                 } else {
-                    fill()
-                })
+                    s
+                }
             })
             .text_color(move || {
                 if flat_when_disabled() {
@@ -739,21 +748,6 @@ pub(crate) fn draw_with(
                 } else {
                     edge()
                 }
-            })
-            // It does not answer a press, whoever disabled it.
-            .style_when(liquid, |s| {
-                s.style_with(move |s| {
-                    if !on_glass() {
-                        return s;
-                    }
-                    let color = if flat_when_disabled() {
-                        disabled_fill(t, variant())
-                    } else {
-                        fill()
-                    };
-                    s.glass_effect(GlassEffect::Regular)
-                        .glass_tint_color(tinted(color))
-                })
             })
     });
     // Presses are heard on the root, with their data (`foundation::press`).

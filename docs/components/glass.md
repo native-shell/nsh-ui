@@ -58,7 +58,7 @@ focusable, no presses.
 | `Button` | The fill is the glass's tint; `ghost` and `link` stay flat |
 | `ButtonGroup`, a joined `outline` `ToggleGroup` | One piece of glass behind the row. A quiet item has no fill at rest; a `default` button and an item that is on keep theirs |
 | `Toggle`, `ToggleGroup` with `spacing`: `outline` | As an `outline` button. On, its `toggle-pressed` fill is over the glass |
-| `Switch`, `Slider` | The thumb is a capsule. While held it is bare glass and grows over its track |
+| `Switch`, `Slider` | The thumb is a capsule; a `Slider`'s has no edge but a soft shadow all around. While held it is bare glass and grows over its track |
 | `Popover`, `HoverCard`, `DropdownMenu`, `ContextMenu`, `Select`'s and `Combobox`'s lists, `DatePicker`'s calendar | The surface, also as a sheet on a phone |
 | `SelectionBar` | The bar |
 
@@ -127,17 +127,17 @@ import { Button, Glass } from "nsh-ui";
 
 <Glass class="absolute inset-x-4 bottom-4 rounded-full flex-row items-center justify-between py-1.5 pl-4 pr-1.5">
   Write a message
-  <Button shape="round" size="sm" iconOnly icon="arrow-right" accessibilityLabel="Send" />
+  <Button class="rounded-full" size="sm" iconOnly icon="arrow-right" accessibilityLabel="Send" />
 </Glass>
 ```
 
 ```rust
-use nsh_ui::{ButtonShape, IconName, Size, button, glass};
+use nsh_ui::{IconName, Size, button, glass};
 
 glass().absolute().left_4().right_4().bottom_4().rounded_full().flex_row().items_center().justify_between()
     .py(px(6.0)).pl_4().pr(px(6.0))
     .child("Write a message")
-    .child(button().shape(ButtonShape::Round).size(Size::Sm).icon_only(true)
+    .child(button().rounded_full().size(Size::Sm).icon_only(true)
         .icon(IconName::ArrowRight).accessibility_label("Send"))
 ```
 
@@ -155,7 +155,6 @@ over moving content, light and dark, in a window in use, or in the iOS simulator
 - An app cannot ask which backend draws it. The GPUI one draws no glass and no blur, but reports the system's own version,
   so there `Glass`, and what `glass` 1 draws, has too little of a fill: an app that ships on GPUI keeps `glass` at 0.
 - NSH does not tell an app that Reduce Transparency is on, so the blur that stands in for glass stays a blur.
-
 - Glass has no container that merges pieces near each other (`UIGlassContainerEffect`, `NSGlassEffectContainerView`).
 - `nsh/base`'s `Tab` reports a press once it ends, not as it begins, so the selected segment of `Tabs` cannot turn to
   glass while it is held.

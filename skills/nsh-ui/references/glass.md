@@ -38,17 +38,17 @@ import { Button, Glass } from "nsh-ui";
 
 <Glass class="absolute inset-x-4 bottom-4 rounded-full flex-row items-center justify-between py-1.5 pl-4 pr-1.5">
   Write a message
-  <Button shape="round" size="sm" iconOnly icon="arrow-right" accessibilityLabel="Send" />
+  <Button class="rounded-full" size="sm" iconOnly icon="arrow-right" accessibilityLabel="Send" />
 </Glass>
 ```
 
 ```rust
-use nsh_ui::{ButtonShape, IconName, Size, button, glass};
+use nsh_ui::{IconName, Size, button, glass};
 
 glass().absolute().left_4().right_4().bottom_4().rounded_full().flex_row().items_center().justify_between()
     .py(px(6.0)).pl_4().pr(px(6.0))
     .child("Write a message")
-    .child(button().shape(ButtonShape::Round).size(Size::Sm).icon_only(true)
+    .child(button().rounded_full().size(Size::Sm).icon_only(true)
         .icon(IconName::ArrowRight).accessibility_label("Send"))
 ```
 
