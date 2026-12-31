@@ -85,6 +85,9 @@ on.
 Generated from the code's declarations (`NSH_UI_WRITE=1 cargo test --test tokens`); a test keeps it current.
 
 <!-- tokens:glass -->
+| Token | Type | Derived default | Value |
+|---|---|---|---|
+| `glass` | number | `0` | 0 |
 <!-- /tokens -->
 
 `glass` draws `Button`, `Popover`, `HoverCard`, `DropdownMenu`, `ContextMenu`, `Select`'s and `Combobox`'s lists and
