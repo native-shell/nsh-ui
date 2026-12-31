@@ -10,13 +10,14 @@ use std::{
 
 use nsh_core::{
     Color, GlassEffect, MountItem, NodeId, Size as Viewport, TransformKind, ViewStyle,
+    geometry::Axis,
     platform::{ColorScheme, Os},
     prelude::*,
 };
 use nsh_engine::EngineConfig;
 use nsh_testing::Headless;
 use nsh_ui::{
-    ButtonVariant, ScopeTokens, Size, ToggleVariant, button, button_group, glass, popover,
+    ButtonVariant, ScopeTokens, Size, ToggleVariant, button, button_group, glass, input, popover,
     selection_bar, slider, switch, tabs, tabs_list, tabs_trigger, theme_scope, toggle,
     toggle_group, toggle_group_item,
 };
@@ -698,6 +699,112 @@ fn a_main_button_is_gray_while_the_window_is_not_in_use() {
             "{id}: it does not move"
         );
     }
+}
+
+/// Rows of four: one with its second item on, and one of buttons.
+#[component]
+fn Rows() -> impl IntoElement {
+    let row = |vertical: bool| {
+        button_group()
+            .orientation(if vertical {
+                Axis::Vertical
+            } else {
+                Axis::Horizontal
+            })
+            .children(["back", "today", "next"].map(|name| {
+                button()
+                    .test_id(&format!("{}{name}", if vertical { "v-" } else { "" }))
+                    .variant(ButtonVariant::Outline)
+                    .child(name)
+            }))
+            .child(input().w(px(80.0)))
+            .child(
+                button()
+                    .test_id(if vertical { "v-go" } else { "go" })
+                    .variant(ButtonVariant::Outline)
+                    .child("Go"),
+            )
+    };
+    theme_scope()
+        .tokens(ScopeTokens::new().set("glass", 1))
+        .child(
+            view()
+                .items_start()
+                .child(
+                    toggle_group()
+                        .variant(ToggleVariant::Outline)
+                        .default_value(vec!["b".into()])
+                        .children(
+                            ["a", "b", "c", "d", "e"].map(|name| {
+                                toggle_group_item().value(name).test_id(name).child(name)
+                            }),
+                        ),
+                )
+                .child(row(false))
+                .child(row(true)),
+        )
+}
+
+impl Run {
+    /// Whether a line is drawn before `item`.
+    fn parted(&self, item: &str) -> bool {
+        let looks = self.inside(&format!("id:{item}"));
+        looks
+            .iter()
+            .skip(1)
+            .any(|s| alpha(s.background_color) > 0.0)
+    }
+
+    fn hover(&mut self, item: &str) {
+        self.app.hover(&format!("id:{item}")).unwrap();
+        self.app.run_for(Duration::from_millis(400)).unwrap();
+    }
+}
+
+/// As the system's toolbars: a line between two items, and none beside one
+/// that is on or under the pointer.
+#[test]
+fn lines_part_a_rows_quiet_items_on_macos() {
+    let mut app = start::<Rows>(Os::MacOs, 27, ColorScheme::Light);
+    let parted = |app: &Run, items: &[&str]| -> Vec<bool> {
+        items.iter().map(|item| app.parted(item)).collect()
+    };
+    let row = ["a", "b", "c", "d", "e"];
+    assert_eq!(parted(&app, &row), [false, false, false, true, true]);
+    app.hover("d");
+    assert_eq!(parted(&app, &row), [false, false, false, false, false]);
+    app.app.press("id:e").unwrap();
+    app.hover("back");
+    assert_eq!(parted(&app, &row), [false, true, true, true, false]);
+
+    // The field draws its own edge.
+    let buttons = ["back", "today", "next", "go"];
+    assert_eq!(parted(&app, &buttons), [false, false, true, false]);
+    app.hover("a");
+    assert_eq!(parted(&app, &buttons), [false, true, true, false]);
+    let column = ["v-back", "v-today", "v-next", "v-go"];
+    assert_eq!(parted(&app, &column), [false, true, true, false]);
+
+    let app = start::<Rows>(Os::Ios, 26, ColorScheme::Light);
+    assert_eq!(parted(&app, &row), [false; 5]);
+    assert_eq!(parted(&app, &buttons), [false; 4]);
+}
+
+/// A button lights in a row's glass as a toggle does.
+#[test]
+fn a_rows_button_lights_as_an_inset_capsule() {
+    let mut app = start::<Rows>(Os::MacOs, 27, ColorScheme::Light);
+    let capsule = |app: &Run| alpha(app.inside("id:today")[0].background_color);
+    assert_eq!(capsule(&app), 0.0);
+    app.hover("today");
+    assert!(capsule(&app) > 0.0);
+    assert_eq!(alpha(app.style("id:today").background_color), 0.0);
+    let screen = app.app.screen();
+    let id = screen.id("id:today").unwrap();
+    let nodes = screen.layout_nodes();
+    let capsule = nodes.iter().find(|n| n.parent == id).unwrap().bounds;
+    let item = nodes.iter().find(|n| n.id == id).unwrap().bounds;
+    assert_eq!(item.size.height.0 - capsule.size.height.0, 4.0);
 }
 
 /// An `outline` button in a theme whose glass a press turns off and on.

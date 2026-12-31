@@ -5,13 +5,16 @@
 //! items share. API: `docs/components/toggle.md`.
 
 use nsh_base::{button as base_button, radio as base_radio, toggle as base_toggle};
-use nsh_core::{AccessibilityState, Checked, element::Style, element::TextPartStyle, prelude::*};
+use nsh_core::{
+    AccessibilityState, Checked, element::Style, element::TextPartStyle, geometry::Bounds,
+    prelude::*,
+};
 
 use crate::{
     components::button::{ButtonVariant, content_gap, rest_fill as button_fill},
     foundation::{
         focus::focus_ring,
-        glass::{self, ControlGlass, SWITCH_INSET},
+        glass::{self, ControlGlass, GlassRow, ROW_ITEM},
         icon::{provide_icon_size, provide_text_color},
         motion,
         press::{PressEvent, Reports, press_by},
@@ -210,7 +213,7 @@ pub(crate) struct ItemLook {
     /// The group is invalid: the edge and the ring say so.
     pub invalid: Memo<bool>,
     /// The glass behind a joined `outline` row, where the system draws it.
-    pub glass: Option<ControlGlass>,
+    pub glass: Option<GlassRow>,
 }
 
 /// The `nsh/base` control a toggle is drawn on.
@@ -309,11 +312,8 @@ pub(crate) fn draw(
     // alone has a piece of its own, a joined one lies on its row's.
     let glass = ControlGlass::here(t);
     let on_glass = move || outline() && !joined() && glass.is_some_and(ControlGlass::on);
-    let on_row = move || {
-        item.and_then(|i| i.glass)
-            .is_some_and(|row| outline() && joined() && row.on())
-    };
-    // On, it tints its glass; on a row's, `chip` draws its fill.
+    let on_row = move || item.and_then(|i| i.glass).is_some_and(GlassRow::on);
+    // On, it tints its glass; on a row's, a layer draws its fill.
     let colored = move |color: AdaptiveColor| {
         let rest = color == t.color(TOGGLE_OUTLINE);
         match glass {
@@ -323,35 +323,6 @@ pub(crate) fn draw(
             _ => (color, None),
         }
     };
-    // The fill of an item on its row's glass: a capsule inside the row, as
-    // the system's selected segment, where a square one would cut the
-    // glass's rim. A layer, so that the item keeps its size and presses.
-    let chip = move || {
-        let inset = move || (px(SWITCH_INSET) - t.length(BORDER_WIDTH)).max(px(0.0));
-        let lit = move |fill: AdaptiveColor, share: f32| {
-            if !on_row() || fill == t.color(TOGGLE_OUTLINE) {
-                AdaptiveColor::TRANSPARENT
-            } else {
-                glass::part_of(glass::chosen(fill), share)
-            }
-        };
-        let layer = view()
-            .absolute()
-            .top(inset)
-            .bottom(inset)
-            .left(inset)
-            .right(inset)
-            .pointer_events(PointerEvents::None)
-            .accessibility_elements_hidden(true)
-            .rounded(move || (t.length(TOGGLE_RADIUS) - px(SWITCH_INSET)).max(px(0.0)))
-            .bg(move || lit(rest_fill(), 1.0))
-            .group_hover_named(ITEM_GROUP, move |s| {
-                // Fainter than on: the pointer over an item is not a choice.
-                s.bg(move || lit(hover_fill(), if pressed.get() { 1.0 } else { 0.5 }))
-            });
-        motion::transition_all(layer, t)
-    };
-    let row_glass = item.is_some_and(|i| i.glass.is_some());
     let border = move || {
         // The material has a rim of its own; an invalid one keeps its edge.
         if on_glass() && !invalid() {
@@ -362,6 +333,12 @@ pub(crate) fn draw(
             px(0.0)
         }
     };
+    let hovered = signal(false);
+    let row_item = item.and_then(|i| i.glass).map(|row| {
+        row.item(signal(None), move || {
+            pressed.get() || open.get() || (hovered.get() && !disabled.get())
+        })
+    });
     // Counted from the outer edge: an outline toggle's edge takes its width
     // off the padding, so an icon alone is as square in `outline` as in
     // `default` (24 / 28 / 32 / 36 at any size). A joined item counts from
@@ -542,7 +519,19 @@ pub(crate) fn draw(
                 .app_class(place_class);
             let root = reports.listen(root, || false);
             motion::transition_all(root, t)
-                .when(row_glass, |el| el.group_named(ITEM_GROUP).child(chip()))
+                .when_some(row_item, |el, item| {
+                    el.group_named(ROW_ITEM)
+                        .on_layout(move |b: &Bounds<Points>| item.record(b))
+                        .on_mouse_enter(move |_: &MouseEvent| hovered.set(true))
+                        .on_mouse_leave(move |_: &MouseEvent| hovered.set(false))
+                        .children(item.layers(
+                            t,
+                            move || t.length(TOGGLE_RADIUS),
+                            border,
+                            move || (pressed.get() || open.get()).then(rest_fill),
+                            move || (!disabled.get()).then(hover_fill),
+                        ))
+                })
                 .children_each(props.children, move |child, _| {
                     label_or_as_is(child, || {
                         text("")
@@ -590,9 +579,6 @@ pub(crate) fn draw(
         ),
     }
 }
-
-/// An item and the layer that draws its fill on a row of glass.
-const ITEM_GROUP: &str = "toggle-item";
 
 /// The height token of `size` (also a lone toggle's least width).
 pub fn height_token(size: Size) -> Token<kind::Length> {

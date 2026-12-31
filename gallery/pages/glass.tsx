@@ -35,8 +35,16 @@ const cities = [
   { value: "lima", title: "Lima" },
 ];
 
-/** A style in the manner of the system's own: glass, and controls as round as they are tall. */
-const style = { glass: 1, "button-radius": "9999px", "toggle-radius": "9999px", "popover-radius": "16px" };
+/** A style in the manner of the system's own: glass, controls as round as they are tall, and the system's blue and red. */
+const style = {
+  glass: 1,
+  "button-radius": "9999px",
+  "toggle-radius": "9999px",
+  "popover-radius": "16px",
+  primary: { light: "#0088ff", dark: "#0091ff" },
+  "primary-foreground": "#ffffff",
+  destructive: { light: "#ff383c", dark: "#ff4245" },
+};
 
 /** One component on glass, over a landscape. */
 const Tile = (props: { name: string; note: string; over: Landscape; children?: JSX.Element; class?: string }) => (

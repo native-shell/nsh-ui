@@ -64,7 +64,7 @@ focusable, no presses.
 | Component | With `glass` 1 |
 |---|---|
 | `Button` | The fill is the glass's tint; `ghost` and `link` stay flat |
-| `ButtonGroup`, a joined `outline` `ToggleGroup` | One piece of glass behind the row. A quiet item has no fill and no divider; an item that is on is a translucent capsule 2 in from the row's edge; a `default` button keeps its fill |
+| `ButtonGroup`, a joined `outline` `ToggleGroup` | One piece of glass behind the row. A quiet item has no fill. One that is on, or under the pointer (half as strong), is a translucent capsule 2 in from the row's edge. On macOS a short line parts two items, and hides beside such a capsule; iOS's rows have none. A `default` and a `destructive` button keep their fill |
 | `Toggle`, `ToggleGroup` with `spacing`: `outline` | As an `outline` button. On, its fill is the glass's tint |
 | `Switch`, `Slider` | The page shows through the track and the rail. The thumb is a capsule, white where the theme's is nearly white; a `Slider`'s has no edge but a soft shadow all around. While held it is bare glass and grows over its track |
 | `Popover`, `HoverCard`, `DropdownMenu`, `ContextMenu`, `Select`'s and `Combobox`'s lists, `DatePicker`'s calendar | The surface, also as a sheet on a phone |

@@ -8,6 +8,7 @@ use std::rc::Rc;
 use nsh_core::{
     GlassEffect,
     element::{Style, StyleRefinement, TextPartStyle},
+    geometry::Bounds,
     prelude::*,
 };
 
@@ -15,7 +16,7 @@ use crate::{
     components::{button_group, spinner, table},
     foundation::{
         focus::focus_ring,
-        glass::{self, Dye, Material, QUIET_TINT},
+        glass::{self, Dye, Material, QUIET_TINT, ROW_ITEM},
         icon::{IconName, icon_size_token, icon_view, provide_icon_size, provide_text_color},
         labels::{self, Label},
         motion,
@@ -409,8 +410,7 @@ pub(crate) fn draw_with(
             if !glass::enabled(t) {
                 return (variant, None);
             }
-            let main = matches!(variant, ButtonVariant::Default | ButtonVariant::Destructive);
-            let variant = if main && dye.away() {
+            let variant = if solid(variant) && dye.away() {
                 ButtonVariant::Secondary
             } else {
                 variant
@@ -540,6 +540,11 @@ pub(crate) fn draw_with(
         }
     };
     let outlined = move || props.variant.get() == ButtonVariant::Outline;
+    // In a row of glass all but the main action and a destructive one show
+    // the glass itself, and their fill, once they have one, as a capsule on
+    // it.
+    let on_row = move |variant: ButtonVariant| joined && !solid(variant) && join.on_glass();
+    let row_item = join.row_item(move || solid(drawn().0) || (lit.get() && !flat()) || pointed());
     // `color` painted, and as the glass's tint: the hover fill lights glass
     // as it does a flat button. Nothing is painted over the material while
     // the system shows the tint.
@@ -558,9 +563,7 @@ pub(crate) fn draw_with(
             }
         }
         (Some(dye), Some(share)) => dye.on_glass(color, share),
-        _ if join.on_glass() && color == rest_fill(t, variant) && quiet(variant) => {
-            (AdaptiveColor::TRANSPARENT, None)
-        }
+        _ if on_row(variant) => (AdaptiveColor::TRANSPARENT, None),
         _ => (color, None),
     };
     let filled =
@@ -687,22 +690,20 @@ pub(crate) fn draw_with(
             })
         });
     // Its corners and edge: by its place in a group.
-    let root = join.edged(
-        root,
-        move || {
-            t.length(match props.shape.get() {
-                ButtonShape::Square => BUTTON_RADIUS,
-                ButtonShape::Round => BUTTON_ROUND_RADIUS,
-            })
-        },
-        move || {
-            if outlined() {
-                t.length(BORDER_WIDTH)
-            } else {
-                t.length(BUTTON_SELECTED_BORDER_WIDTH)
-            }
-        },
-    );
+    let radius = move || {
+        t.length(match props.shape.get() {
+            ButtonShape::Square => BUTTON_RADIUS,
+            ButtonShape::Round => BUTTON_ROUND_RADIUS,
+        })
+    };
+    let edge_width = move || {
+        t.length(if outlined() {
+            BORDER_WIDTH
+        } else {
+            BUTTON_SELECTED_BORDER_WIDTH
+        })
+    };
+    let root = join.edged(root, radius, edge_width);
     // The popup it opens is open (a dialog's, a popover's, a menu's): lit
     // as under the pointer, until it closes. (Its own state when the
     // trigger slot's view is laid out as it, or with `has_popup`; else
@@ -799,24 +800,43 @@ pub(crate) fn draw_with(
             .inline_style(move || Style::from(props.label_style.get()))
             .style_when(props.icon_only, |s| s.hidden())
     });
-    root.child(dynamic(leading))
-        .children_each(props.children, move |child, _| {
-            content_part(
-                child,
-                props.label_class,
-                props.label_style,
-                props.icon_only,
-                move || props.loading.get() || props.icon.get().is_some(),
-            )
-        })
-        .children(words)
-        .child(dynamic(move || {
-            (!props.icon_only.get())
-                .then(|| props.icon_end.get())
-                .flatten()
-                .map(icon_part)
-        }))
-        .children(extras.hint)
+    root.when_some(row_item, |el, item| {
+        el.group_named(ROW_ITEM)
+            .when(!join.placed(), |el| {
+                el.on_layout(move |b: &Bounds<Points>| item.record(b))
+            })
+            .children(item.layers(
+                t,
+                radius,
+                edge_width,
+                move || {
+                    let variant = drawn().0;
+                    (on_row(variant) && lit.get() && !flat()).then(|| lit_fill(variant))
+                },
+                move || {
+                    let variant = drawn().0;
+                    (on_row(variant) && !idle()).then(|| hover_fill(t, variant))
+                },
+            ))
+    })
+    .child(dynamic(leading))
+    .children_each(props.children, move |child, _| {
+        content_part(
+            child,
+            props.label_class,
+            props.label_style,
+            props.icon_only,
+            move || props.loading.get() || props.icon.get().is_some(),
+        )
+    })
+    .children(words)
+    .child(dynamic(move || {
+        (!props.icon_only.get())
+            .then(|| props.icon_end.get())
+            .flatten()
+            .map(icon_part)
+    }))
+    .children(extras.hint)
 }
 
 /// A child of a button (`Button`, `InputGroupButton`): a string in the
@@ -927,6 +947,11 @@ fn dyed(
     } else {
         s
     }
+}
+
+/// The main action or a destructive one.
+fn solid(variant: ButtonVariant) -> bool {
+    matches!(variant, ButtonVariant::Default | ButtonVariant::Destructive)
 }
 
 /// A button with a fill or an edge that is not the main action.

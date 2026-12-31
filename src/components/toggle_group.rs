@@ -15,7 +15,7 @@ use super::toggle::{
 use crate::{
     foundation::{
         field::{self, Kind},
-        glass::ControlGlass,
+        glass::{ControlGlass, GlassRow},
         press::Reports,
         shadow,
         size::Size,
@@ -145,7 +145,7 @@ pub fn ToggleGroup(props: ToggleGroupProps, cx: Scope<ToggleGroupEvent>) -> impl
             joined,
             gap,
             invalid,
-            glass,
+            glass: glass.map(|_| GlassRow::new(on_glass, || false)),
         },
     });
     let label = props.accessibility_label;

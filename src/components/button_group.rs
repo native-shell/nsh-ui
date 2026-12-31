@@ -30,7 +30,7 @@ use super::button::{
 use crate::{
     foundation::{
         class::Classes,
-        glass::ControlGlass,
+        glass::{ControlGlass, GlassRow, RowItem},
         icon::{provide_icon_size, provide_text_color},
         shadow,
         size::Size,
@@ -61,14 +61,14 @@ pub(crate) struct InGroup {
     orientation: Prop<Axis>,
     /// The group's size, once laid out.
     size: Signal<Option<Extent<Points>>>,
-    /// The glass behind the items, where the system draws it.
-    glass: Option<ControlGlass>,
+    /// The row of glass the items lie on, where the system draws it.
+    row: Option<GlassRow>,
 }
 
 impl InGroup {
     /// The items lie on one piece of glass. Read it in a binding.
     pub(crate) fn on_glass(&self) -> bool {
-        self.glass.is_some_and(ControlGlass::on)
+        self.row.is_some_and(GlassRow::on)
     }
 
     /// The items run top to bottom.
@@ -165,9 +165,24 @@ impl Join {
         self.group().is_some_and(|g| g.on_glass())
     }
 
+    /// It, on its group's glass, showing a fill of its own while `filled`,
+    /// and the place its root is to record, unless it has been measured.
+    pub(crate) fn row_item(self, filled: impl Fn() -> bool + 'static) -> Option<RowItem> {
+        let frame = match self {
+            Join::Placed(place) => place.frame,
+            _ => signal(None),
+        };
+        Some(self.group()?.row?.item(frame, filled))
+    }
+
     /// Its group runs top to bottom.
     fn vertical(self) -> bool {
         self.group().is_some_and(|g| g.vertical())
+    }
+
+    /// Its place was measured by what holds it, not by its own root.
+    pub(crate) fn placed(self) -> bool {
+        matches!(self, Join::Placed(_))
     }
 
     /// It is in a group that runs across: a field there takes the room the
@@ -325,13 +340,13 @@ pub fn ButtonGroup(props: ButtonGroupProps, _cx: Scope<NoEvent>) -> impl IntoEle
     let size = signal(None::<Extent<Points>>);
     // One piece of glass behind the items: a piece each would show a seam.
     let glass = ControlGlass::here(t);
+    let vertical = move || props.orientation.get() == Axis::Vertical;
     provide_context(Some(InGroup {
         orientation: props.orientation,
         size,
-        glass,
+        row: glass.map(|glass| GlassRow::new(move || glass.on(), vertical)),
     }));
     provide_context(None::<Place>);
-    let vertical = move || props.orientation.get() == Axis::Vertical;
     view()
         .role(AccessibilityRole::Group)
         .flex_row()
@@ -452,7 +467,12 @@ pub fn ButtonGroupText(props: ButtonGroupTextProps, _cx: Scope<NoEvent>) -> impl
             };
             shadow::shadow(t, level)
         });
+    let item = join.row_item(|| false);
     join.edged(root, move || t.length(BUTTON_RADIUS), border)
+        .when_some(item, |el, item| {
+            el.on_layout(move |b: &Bounds<Points>| item.record(b))
+                .children(item.line(border))
+        })
         .children_each(props.children, move |child, _| {
             label_or_as_is(child, || {
                 text("")
