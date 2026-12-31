@@ -201,12 +201,13 @@ impl Dye {
     }
 
     /// A disabled main button's, whatever its color was: plain glass on
-    /// macOS, else gray.
+    /// macOS, else gray laid over plain glass, as the system's (a gray tint
+    /// darkens the material and leaves its rim).
     pub(crate) fn disabled(self) -> (AdaptiveColor, Option<AdaptiveColor>) {
         if os() == Os::MacOs {
             (AdaptiveColor::TRANSPARENT, None)
         } else {
-            self.on_glass(light_dark(0x78788033, 0x7676803d), 1.0)
+            (light_dark(0x8787874d, 0x8c8c8c3b), None)
         }
     }
 
@@ -448,6 +449,22 @@ fn popup_in(
         s.shadow(popup_lift(t))
     } else {
         s
+    }
+}
+
+/// A thumb's fill at rest: a theme's near white is the system's white, in
+/// dark too. Any other color is the theme's own.
+pub(crate) fn thumb_fill(own: AdaptiveColor) -> AdaptiveColor {
+    let pick = |c: Hsla| {
+        if c.a == 1.0 && c.l > 0.95 {
+            Hsla { l: 1.0, ..c }
+        } else {
+            c
+        }
+    };
+    AdaptiveColor {
+        light: pick(own.light),
+        dark: pick(own.dark),
     }
 }
 

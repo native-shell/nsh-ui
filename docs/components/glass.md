@@ -46,8 +46,8 @@ focusable, no presses.
 - **The system's own translucent grays** where a control shows a gray over the page or over glass: the track of a
   `Switch` that is off, the rail of a `Slider`, an item that is on, the label of a disabled button. They take the place of
   a gray token (`switch`, `slider-track`, `toggle-pressed`); one with a hue is kept.
-- **Disabled**, a button keeps its material: its label fades, and a main one's color goes, for gray on iOS and for plain
-  glass on macOS.
+- **Disabled**, a button keeps its material: its label fades, and a main one's color goes: for plain glass on macOS, and
+  on iOS for a gray laid over plain glass, not a gray tint, which would darken the material and leave its rim.
 - **`regular`, not `clear`**: with Reduce Transparency on, macOS draws `clear` as an opaque dark gray, in the light
   appearance too, and dark text on it cannot be read.
 - **The rim and the shadow are the material's** on iOS and macOS, for controls and for `Glass`. A popup on iOS adds the
@@ -66,7 +66,7 @@ focusable, no presses.
 | `Button` | The fill is the glass's tint; `ghost` and `link` stay flat |
 | `ButtonGroup`, a joined `outline` `ToggleGroup` | One piece of glass behind the row. A quiet item has no fill and no divider; an item that is on is a translucent capsule 2 in from the row's edge; a `default` button keeps its fill |
 | `Toggle`, `ToggleGroup` with `spacing`: `outline` | As an `outline` button. On, its fill is the glass's tint |
-| `Switch`, `Slider` | The page shows through the track and the rail. The thumb is a capsule; a `Slider`'s has no edge but a soft shadow all around. While held it is bare glass and grows over its track |
+| `Switch`, `Slider` | The page shows through the track and the rail. The thumb is a capsule, white where the theme's is nearly white; a `Slider`'s has no edge but a soft shadow all around. While held it is bare glass and grows over its track |
 | `Popover`, `HoverCard`, `DropdownMenu`, `ContextMenu`, `Select`'s and `Combobox`'s lists, `DatePicker`'s calendar | The surface, also as a sheet on a phone |
 | `SelectionBar` | The bar |
 

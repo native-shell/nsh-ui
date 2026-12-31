@@ -222,10 +222,15 @@ pub fn Switch(props: SwitchProps, cx: Scope<SwitchEvent>) -> impl IntoElement {
     let from_right = move || checked.get() != layout_rtl();
 
     let thumb_fill = move || {
-        if checked.get() {
+        let fill = if checked.get() {
             t.color(SWITCH_CHECKED_THUMB)
         } else {
             t.color(SWITCH_THUMB)
+        };
+        if capsule() {
+            glass::thumb_fill(fill)
+        } else {
+            fill
         }
     };
     // Held, the thumb is Liquid Glass and grows over the track's edge

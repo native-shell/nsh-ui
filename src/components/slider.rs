@@ -715,7 +715,11 @@ pub fn Slider(props: SliderProps, cx: Scope<SliderEvent>) -> impl IntoElement {
             .w(w)
             .h(h)
             .rounded_full()
-            .bg(t.color(SLIDER_THUMB))
+            .bg(if capsule() {
+                glass::thumb_fill(t.color(SLIDER_THUMB))
+            } else {
+                t.color(SLIDER_THUMB)
+            })
             .border(if capsule() {
                 px(0.0)
             } else {
