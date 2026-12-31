@@ -254,7 +254,9 @@ pub(crate) fn draw(
         Root::Trigger(trigger) => Some(trigger.clone()),
         _ => None,
     };
-    let open = computed(move || trigger.as_ref().is_some_and(|t| t.open()));
+    // A memo only for a trigger: a row's items are many, and open nothing.
+    let open = trigger.map(|trigger| computed(move || trigger.open()));
+    let open = move || open.is_some_and(|open| open.get());
     provide_icon_size(size);
     provide_text_color();
 
@@ -276,7 +278,7 @@ pub(crate) fn draw(
     let rest_fill = move || {
         if pressed.get() {
             t.color(TOGGLE_PRESSED)
-        } else if open.get() {
+        } else if open() {
             under_pointer_fill()
         } else if outline() {
             t.color(TOGGLE_OUTLINE)
@@ -287,7 +289,7 @@ pub(crate) fn draw(
     let rest_foreground = move || {
         if pressed.get() {
             t.color(TOGGLE_PRESSED_FOREGROUND)
-        } else if open.get() {
+        } else if open() {
             under_pointer_foreground()
         } else {
             t.color(TOGGLE_FOREGROUND)
@@ -430,8 +432,12 @@ pub(crate) fn draw(
                         .border_e(border);
                     // A joined item's corners, start edge and least width
                     // are its class's.
+                    // Its ring is drawn inside its edge: outside, the next
+                    // item would cover part of it. It is not raised over its
+                    // neighbors: a `zIndex` that comes with the focus moves
+                    // it last in the order of Tab and screen readers.
                     if joined() {
-                        s.rounded(px(0.0))
+                        s.rounded(px(0.0)).ring_inset()
                     } else {
                         s.rounded(t.length(TOGGLE_RADIUS))
                             .min_w(height)
@@ -490,11 +496,6 @@ pub(crate) fn draw(
                         })
                     })
                 })
-                // A joined item's ring is drawn inside its edge: outside, the
-                // next item would cover part of it. It is not raised over
-                // its neighbors: a `zIndex` that comes with the focus moves
-                // it last in the order of Tab and screen readers.
-                .style_when(joined, |s| s.ring_inset())
                 .disabled_style(move |s| {
                     // As a `Button`'s: on glass of its own only the label
                     // fades.
@@ -521,14 +522,12 @@ pub(crate) fn draw(
                                 t,
                                 move || t.length(TOGGLE_RADIUS),
                                 border,
-                                move || (pressed.get() || open.get()).then(rest_fill),
+                                move || (pressed.get() || open()).then(rest_fill),
                                 move || (!disabled.get()).then(hover_fill),
                             );
                             let line = beside.map(|(frame, hovered)| {
                                 row.line(frame, border, move || {
-                                    pressed.get()
-                                        || open.get()
-                                        || (hovered.get() && !disabled.get())
+                                    pressed.get() || open() || (hovered.get() && !disabled.get())
                                 })
                             });
                             std::iter::once(capsule).chain(line).collect()
@@ -564,7 +563,7 @@ pub(crate) fn draw(
                         Checked::False
                     }),
                     has_popup: true,
-                    expanded: Some(open.get()),
+                    expanded: Some(open()),
                     ..AccessibilityState::default()
                 })
                 .disabled(disabled)

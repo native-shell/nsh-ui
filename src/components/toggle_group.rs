@@ -264,15 +264,15 @@ pub fn ToggleGroupItem(props: ToggleGroupItemProps, _cx: Scope<NoEvent>) -> impl
         computed(move || group.is_some_and(|g| g.value.with(|v| v.contains(&mine.get()))));
     let disabled =
         computed(move || props.disabled.get() || group.is_some_and(|g| g.disabled.get()));
-    let variant = computed(move || group.map(|g| g.variant.get()).unwrap_or_default());
-    let size = computed(move || group.map(|g| g.size.get()).unwrap_or_default());
+    // The memos and the group's props as they are: a row's items are many, and
+    // a memo more of each in every one would only copy it.
     let toggle = ToggleProps {
-        pressed: Prop::from(IntoReactive::<bool>::into_reactive(pressed)),
-        variant: Prop::from(IntoReactive::<ToggleVariant>::into_reactive(variant)),
-        size: Prop::from(IntoReactive::<Size>::into_reactive(size)),
-        disabled: Prop::from(IntoReactive::<bool>::into_reactive(disabled)),
+        pressed: pressed.into(),
+        variant: group.map(|g| g.variant).unwrap_or_default(),
+        size: group.map(|g| g.size).unwrap_or_default(),
+        disabled: disabled.into(),
         accessibility_label: props.accessibility_label,
-        hit_slop: Prop::from(IntoReactive::<Option<EdgeInsets>>::into_reactive(None)),
+        hit_slop: None.into(),
         label_class: props.label_class,
         label_style: props.label_style,
         children: props.children,

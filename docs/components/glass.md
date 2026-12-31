@@ -80,7 +80,9 @@ touch screen: 54 x 24, not 40 x 22; `lg` is the system's 63 x 28) and the thumb 
 is tall under a pointer, 1.55 times on a touch screen). On macOS a system button is 20, 24, 28 or 36 points tall, on iOS
 28, 34 or 50.
 
-While `glass` is 0 a row's items mount nothing for it: the capsules and the lines come and go with the token.
+While `glass` is 0 a row's items mount no layer for it: the capsules and the lines come and go with the token. On macOS an
+item still keeps where it is in its row, and a `ToggleGroup`'s whether the pointer is over it: the lines need both as soon
+as the token is on.
 
 ### macOS: a window that is not in use
 
