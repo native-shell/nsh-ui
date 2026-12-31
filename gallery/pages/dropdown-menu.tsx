@@ -173,6 +173,40 @@ export function DropdownMenuPage() {
         </Demo>
       </Section>
 
+      <Section
+        title="A titled sheet"
+        description="On a phone the menu's sheet covers its trigger; sheetTitle says what the items are about, where the host's theme draws the header of lists' sheets (the menu-sheet tokens). menu-presentation 2 shows the sheet here on any device."
+      >
+        <Demo code={samples.titledSheet}>
+          <ThemeScope
+            tokens={{
+              "menu-presentation": 2,
+              "menu-sheet-header-visible": 1,
+              "menu-sheet-close-button-visible": 1,
+            }}
+          >
+            <DropdownMenu
+              sheetTitle="Quarterly report"
+              trigger={
+                <Button variant="outline">
+                  <Text>Options</Text>
+                </Button>
+              }
+            >
+              <DropdownMenuItem>
+                <Text>Rename</Text>
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <Text>Duplicate</Text>
+              </DropdownMenuItem>
+              <DropdownMenuItem variant="destructive">
+                <Text>Delete</Text>
+              </DropdownMenuItem>
+            </DropdownMenu>
+          </ThemeScope>
+        </Demo>
+      </Section>
+
       <TokensSection
         prefix="menu"
         component="DropdownMenu"

@@ -135,6 +135,7 @@ Every component takes `class` and `style` on its root, merged last.
 | `placement` | `placement` | `"top"` \| `"bottom"` \| `"left"` \| `"right"` (`Placement`) | `"bottom"` | The side of the trigger; the other side when only that one has room |
 | `align` | `align` | `"start"` \| `"center"` \| `"end"` (`Align`) | `"start"` | Alignment along that side (`nsh/base`'s default; the desktops' pull-down menus start at the trigger's edge) |
 | `size` | `size` | `Size` | `"md"` | The items' height, type, icon and padding; see [Variants and sizes](#variants-and-sizes) |
+| `sheetTitle` | `sheet_title` | `string` / `Option<SharedString>` | — | The title of a header row at the top of the menu's sheet, in place while the items scroll: a sheet covers its trigger, so it says what the items are about. Shown only while the host draws the header of lists' sheets (`menu-sheet-header-visible`, with its "×" and grabber; Decisions 21). Left out, the sheet has only its items |
 | `contentClass` / `contentStyle` | `content_class` / `content_style` | | | The popup (or sheet) surface. `contentStyle` is merged after the library's look and wins (a width, `{ width: 224 }`); `contentClass` is applied before the library's inline look, so it can add (`w-56`) but not override what the look sets (fill, edge, corners, padding, shadow): change those with tokens or `contentStyle` (NSH gaps 1). A width in either is the popup's: a sheet is as wide as the window whatever they give |
 | `class` / `style` | `class` / `style` | | | The root (`nsh/base`'s wrapper around the trigger): layout only |
 
@@ -915,3 +916,11 @@ Settled in implementation (a phone app's rows):
     cannot reach. `check_icon` draws its colors as classes keyed to the row's group (`group-focus/…`,
     `group-active/…`): `nsh/base` marks a `Select`'s, `Combobox`'s or `Command`'s highlighted row by projecting focus
     on it, which a group's `focus:` sees and a typed `focus-within` does not. No API changes.
+21. **A menu's sheet has a header only when the app titles it** (`sheetTitle`, `DatePicker`'s name for the same
+    thing). The look is `DatePicker`'s, from the same `menu-sheet-*` tokens
+    ([DatePicker](date-picker.md), "The sheet's header"): one host convention for every sheet of rows. But a list of
+    values always has a name to fall back to (its `accessibilityLabel`, its `placeholder`), and a menu has none: a
+    header made without a title would be a row with a lone "×" over the commands, which most phones' action sheets do
+    not have. So without `sheetTitle` the sheet is as before, whatever the tokens say. The header is in `nsh/base`'s
+    `header` slot, outside the items' scroll view, and stays while a submenu's items take the place of the menu's.
+    The "×" closes the menu as Escape does (`onOpenChange` with `"cancel"`).

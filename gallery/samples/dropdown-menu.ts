@@ -705,6 +705,72 @@ pub fn DropdownMenuPhoneRows() -> impl IntoElement {
 }`,
   },
 
+  titledSheet: {
+    tsx: `import { Text } from "nsh";
+import { Button, DropdownMenu, DropdownMenuItem, ThemeScope } from "nsh-ui";
+
+export function DropdownMenuTitledSheet() {
+  return (
+    <ThemeScope
+      tokens={{
+        "menu-presentation": 2,
+        "menu-sheet-header-visible": 1,
+        "menu-sheet-close-button-visible": 1,
+      }}
+    >
+      <DropdownMenu
+        sheetTitle="Quarterly report"
+        trigger={
+          <Button variant="outline">
+            <Text>Options</Text>
+          </Button>
+        }
+      >
+        <DropdownMenuItem>
+          <Text>Rename</Text>
+        </DropdownMenuItem>
+        <DropdownMenuItem>
+          <Text>Duplicate</Text>
+        </DropdownMenuItem>
+        <DropdownMenuItem variant="destructive">
+          <Text>Delete</Text>
+        </DropdownMenuItem>
+      </DropdownMenu>
+    </ThemeScope>
+  );
+}`,
+    rust: `use nsh_core::prelude::*;
+use nsh_ui::{
+    ButtonVariant, MenuItemVariant, ScopeTokens, button, dropdown_menu,
+    dropdown_menu_item, theme_scope,
+};
+
+#[component]
+pub fn DropdownMenuTitledSheet() -> impl IntoElement {
+    theme_scope()
+        .tokens(
+            ScopeTokens::new()
+                .set("menu-presentation", 2)
+                .set("menu-sheet-header-visible", 1)
+                .set("menu-sheet-close-button-visible", 1),
+        )
+        .child(
+            dropdown_menu()
+                .sheet_title("Quarterly report")
+                .trigger(
+                    button().variant(ButtonVariant::Outline).child("Options"),
+                )
+                .child(dropdown_menu_item().child("Rename"))
+                .child(dropdown_menu_item().child("Duplicate"))
+                .child(
+                    dropdown_menu_item()
+                        .variant(MenuItemVariant::Destructive)
+                        .child("Delete"),
+                ),
+        )
+}`,
+  },
+
   viewMenu: {
     tsx: `import { signal, Text } from "nsh";
 import {
