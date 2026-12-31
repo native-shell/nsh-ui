@@ -162,20 +162,21 @@ function Goal() {
 }
 
 function Order() {
-  const on = signal<string[]>([]);
-  const rows = () => (on().includes("sorted") ? [...steps].sort((a, b) => b.steps - a.steps) : steps);
+  const look = signal("days");
+  const rows = () => (look() === "highest" ? [...steps].sort((a, b) => b.steps - a.steps) : steps);
   return (
     <View class="w-full gap-3">
       <ToggleGroup
         size="sm"
         spacing={2}
-        multiple
-        value={on()}
-        onChange={({ value }) => on.set(value)}
+        role="radiogroup"
+        value={[look()]}
+        onChange={({ value }) => value[0] && look.set(value[0])}
         accessibilityLabel="Look"
         class="self-start"
       >
-        <ToggleGroupItem value="sorted">Highest first</ToggleGroupItem>
+        <ToggleGroupItem value="days">By day</ToggleGroupItem>
+        <ToggleGroupItem value="highest">Highest first</ToggleGroupItem>
         <ToggleGroupItem value="line">Line</ToggleGroupItem>
       </ToggleGroup>
       <Chart
@@ -184,11 +185,11 @@ function Order() {
         rowKey="day"
         series={[{ key: "steps", label: "Steps" }]}
         format={thousands}
-        accessibilityLabel="Steps, in either order"
+        accessibilityLabel="Steps of each day"
       >
         <ChartGrid ticks={4} />
         <ChartAxis />
-        {on().includes("line") ? <ChartLine dot /> : <ChartBar />}
+        {look() === "line" ? <ChartLine dot /> : <ChartBar />}
         <ChartTooltip />
       </Chart>
     </View>

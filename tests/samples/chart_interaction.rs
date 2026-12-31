@@ -500,12 +500,11 @@ mod order {
 
     #[component]
     pub fn ChartInteractionOrder() -> impl IntoElement {
-        let on = signal(Vec::<SharedString>::new());
-        let has = move |what: &str| on.with(|on| on.iter().any(|v| **v == *what));
+        let look = signal(SharedString::from("days"));
         // The days, each by its number, in the order they stand in.
         let days = move || {
             let mut days: Vec<usize> = (0..12).collect();
-            if has("sorted") {
+            if look.get() == "highest" {
                 days.sort_by(|a, b| STEPS[*b].total_cmp(&STEPS[*a]));
             }
             days
@@ -529,15 +528,18 @@ mod order {
                 toggle_group()
                     .size(Size::Sm)
                     .spacing(2.0)
-                    .multiple(true)
-                    .value(move || Some(on.get()))
+                    .role(AccessibilityRole::Radiogroup)
+                    .value(move || Some(vec![look.get()]))
                     .on_change(move |value: &Vec<SharedString>| {
-                        on.set(value.clone());
+                        if let Some(value) = value.first() {
+                            look.set(value.clone());
+                        }
                     })
                     .accessibility_label("Look")
                     .app_class("self-start")
+                    .child(toggle_group_item().value("days").child("By day"))
                     .child(
-                        toggle_group_item().value("sorted").child("Highest first"),
+                        toggle_group_item().value("highest").child("Highest first"),
                     )
                     .child(toggle_group_item().value("line").child("Line")),
             )
@@ -548,11 +550,11 @@ mod order {
                     .row_key(Some("day".into()))
                     .series(vec![ChartSeries::new("steps", "Steps")])
                     .format(ChartFormat::from_fn(|v| thousands(v).into()))
-                    .accessibility_label("Steps, in either order")
+                    .accessibility_label("Steps of each day")
                     .child(chart_grid().ticks(4))
                     .child(chart_axis())
                     .child(dynamic(move || {
-                        if has("line") {
+                        if look.get() == "line" {
                             chart_line().dot(true).into_element()
                         } else {
                             chart_bar().into_element()

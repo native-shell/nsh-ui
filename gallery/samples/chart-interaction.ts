@@ -778,23 +778,22 @@ const thousands = (v: number) =>
   Math.abs(v) >= 1000 ? \`\${(v / 1000).toFixed(1)}k\` : \`\${Math.round(v)}\`;
 
 export function ChartInteractionOrder() {
-  const on = signal<string[]>([]);
+  const look = signal("days");
   const rows = () =>
-    on().includes("sorted")
-      ? [...steps].sort((a, b) => b.steps - a.steps)
-      : steps;
+    look() === "highest" ? [...steps].sort((a, b) => b.steps - a.steps) : steps;
   return (
     <View class="w-full gap-3">
       <ToggleGroup
         size="sm"
         spacing={2}
-        multiple
-        value={on()}
-        onChange={({ value }) => on.set(value)}
+        role="radiogroup"
+        value={[look()]}
+        onChange={({ value }) => value[0] && look.set(value[0])}
         accessibilityLabel="Look"
         class="self-start"
       >
-        <ToggleGroupItem value="sorted">Highest first</ToggleGroupItem>
+        <ToggleGroupItem value="days">By day</ToggleGroupItem>
+        <ToggleGroupItem value="highest">Highest first</ToggleGroupItem>
         <ToggleGroupItem value="line">Line</ToggleGroupItem>
       </ToggleGroup>
       <Chart
@@ -803,11 +802,11 @@ export function ChartInteractionOrder() {
         rowKey="day"
         series={[{ key: "steps", label: "Steps" }]}
         format={thousands}
-        accessibilityLabel="Steps, in either order"
+        accessibilityLabel="Steps of each day"
       >
         <ChartGrid ticks={4} />
         <ChartAxis />
-        {on().includes("line") ? <ChartLine dot /> : <ChartBar />}
+        {look() === "line" ? <ChartLine dot /> : <ChartBar />}
         <ChartTooltip />
       </Chart>
     </View>
@@ -837,12 +836,11 @@ fn thousands(v: f64) -> String {
 
 #[component]
 pub fn ChartInteractionOrder() -> impl IntoElement {
-    let on = signal(Vec::<SharedString>::new());
-    let has = move |what: &str| on.with(|on| on.iter().any(|v| **v == *what));
+    let look = signal(SharedString::from("days"));
     // The days, each by its number, in the order they stand in.
     let days = move || {
         let mut days: Vec<usize> = (0..12).collect();
-        if has("sorted") {
+        if look.get() == "highest" {
             days.sort_by(|a, b| STEPS[*b].total_cmp(&STEPS[*a]));
         }
         days
@@ -866,15 +864,18 @@ pub fn ChartInteractionOrder() -> impl IntoElement {
             toggle_group()
                 .size(Size::Sm)
                 .spacing(2.0)
-                .multiple(true)
-                .value(move || Some(on.get()))
+                .role(AccessibilityRole::Radiogroup)
+                .value(move || Some(vec![look.get()]))
                 .on_change(move |value: &Vec<SharedString>| {
-                    on.set(value.clone());
+                    if let Some(value) = value.first() {
+                        look.set(value.clone());
+                    }
                 })
                 .accessibility_label("Look")
                 .app_class("self-start")
+                .child(toggle_group_item().value("days").child("By day"))
                 .child(
-                    toggle_group_item().value("sorted").child("Highest first"),
+                    toggle_group_item().value("highest").child("Highest first"),
                 )
                 .child(toggle_group_item().value("line").child("Line")),
         )
@@ -885,11 +886,11 @@ pub fn ChartInteractionOrder() -> impl IntoElement {
                 .row_key(Some("day".into()))
                 .series(vec![ChartSeries::new("steps", "Steps")])
                 .format(ChartFormat::from_fn(|v| thousands(v).into()))
-                .accessibility_label("Steps, in either order")
+                .accessibility_label("Steps of each day")
                 .child(chart_grid().ticks(4))
                 .child(chart_axis())
                 .child(dynamic(move || {
-                    if has("line") {
+                    if look.get() == "line" {
                         chart_line().dot(true).into_element()
                     } else {
                         chart_bar().into_element()
