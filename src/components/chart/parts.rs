@@ -470,6 +470,8 @@ struct MarkEntry {
     kind: MarkKind,
     key: Prop<Option<SharedString>>,
     stack: Option<Prop<Option<SharedString>>>,
+    /// How a line or an area goes between its points.
+    curve: Option<Prop<ChartCurve>>,
     /// A `ChartBar`'s look: one mark draws the bars of all.
     look: Option<BarLook>,
 }
@@ -1070,6 +1072,7 @@ impl ChartContext {
         kind: MarkKind,
         key: Prop<Option<SharedString>>,
         stack: Option<Prop<Option<SharedString>>>,
+        curve: Option<Prop<ChartCurve>>,
         look: Option<BarLook>,
     ) -> u64 {
         let (id, marks) = (self.id(), self.data.marks);
@@ -1078,6 +1081,7 @@ impl ChartContext {
             kind,
             key,
             stack,
+            curve,
             look,
         };
         enter(marks, entry);
@@ -2842,10 +2846,11 @@ fn is_lone(chart: ChartContext, key: &str) -> bool {
 /// A line through a [`Chart`]'s series.
 #[component]
 pub fn ChartLine(props: ChartLineProps, _cx: Scope<NoEvent>) -> impl IntoElement {
-    let Some(chart) = ChartContext::of("ChartLine") else {
+    let (Some(chart), Some(morph)) = (ChartContext::of("ChartLine"), morph::Morph::of()) else {
         return view();
     };
-    chart.add_mark(MarkKind::Line, props.series_key, None, None);
+    let curve = Some(props.curve);
+    let mark = chart.add_mark(MarkKind::Line, props.series_key, None, curve, None);
     let upright = chart.upright("ChartLine");
     dimmed(
         chart,
@@ -2857,24 +2862,42 @@ pub fn ChartLine(props: ChartLineProps, _cx: Scope<NoEvent>) -> impl IntoElement
             |(key, _)| key.clone(),
             move |item, _| {
                 let color = move || item.get().1;
-                let mut line = base::line()
-                    .y(move || Some(RowAccessor::key(item.get().0)))
-                    .curve(props.curve)
-                    .dot(move || props.dot.get() || is_lone(chart, &item.get().0))
-                    .dot_class(props.dot_class)
-                    .app_class(props.line_class)
-                    .inline_style(move || {
-                        let width = chart.t.length(CHART_LINE_WIDTH);
-                        let look = chart.line_look(chart.color(color()), width);
-                        let own = match props.variant.get() {
-                            ChartLineVariant::Dashed => over(look, dashes()),
-                            ChartLineVariant::Default => look.into(),
+                let key = move || item.get().0;
+                let style = move || {
+                    let width = chart.t.length(CHART_LINE_WIDTH);
+                    let look = chart.line_look(chart.color(color()), width);
+                    let own = match props.variant.get() {
+                        ChartLineVariant::Dashed => over(look, dashes()),
+                        ChartLineVariant::Default => look.into(),
+                    };
+                    own.then(&props.line_style.get())
+                };
+                let dot = move || props.dot.get() || is_lone(chart, &key());
+                let dot_style = move || over(chart.dot_look(color()), props.dot_style.get());
+                let line = when(
+                    move || morph.lines.get(),
+                    move || {
+                        let dots = morph::Dots {
+                            on: dot,
+                            class: props.dot_class,
+                            style: dot_style,
                         };
-                        own.then(&props.line_style.get())
-                    });
-                let parts = line.__element().__props_mut();
-                parts.dot_style =
-                    Prop::bind(move || over(chart.dot_look(color()), props.dot_style.get()));
+                        morph::line(chart, morph, mark, key, dots)
+                            .app_class(props.line_class)
+                            .inline_style(style)
+                    },
+                )
+                .otherwise(move || {
+                    let mut line = base::line()
+                        .y(move || Some(RowAccessor::key(key())))
+                        .curve(props.curve)
+                        .dot(dot)
+                        .dot_class(props.dot_class)
+                        .app_class(props.line_class)
+                        .inline_style(style);
+                    line.__element().__props_mut().dot_style = Prop::bind(dot_style);
+                    line
+                });
                 let values = move || chart.data.values(&item.get().0, |v| Rc::<[f64]>::from(v));
                 let look = (props.hover_dot_class, props.hover_dot_style);
                 chart.add_dot(color, values, props.curve, look);
@@ -2919,10 +2942,11 @@ pub struct ChartAreaProps {
 /// The area under a [`Chart`]'s series, with its line on top.
 #[component]
 pub fn ChartArea(props: ChartAreaProps, _cx: Scope<NoEvent>) -> impl IntoElement {
-    let Some(chart) = ChartContext::of("ChartArea") else {
+    let (Some(chart), Some(morph)) = (ChartContext::of("ChartArea"), morph::Morph::of()) else {
         return view();
     };
-    chart.add_mark(MarkKind::Area, props.series_key, Some(props.stack), None);
+    let (stack, curve) = (Some(props.stack), Some(props.curve));
+    let mark = chart.add_mark(MarkKind::Area, props.series_key, stack, curve, None);
     let upright = chart.upright("ChartArea");
     dimmed(
         chart,
@@ -2957,12 +2981,8 @@ pub fn ChartArea(props: ChartAreaProps, _cx: Scope<NoEvent>) -> impl IntoElement
                         AreaY0::Value(0.0_f64.clamp(lo, hi))
                     }
                 });
-                let mut area = base::area()
-                    .y1(move || Some(top.get()))
-                    .y0(move || Some(bottom.get()))
-                    .curve(props.curve)
-                    .background_class(props.background_class);
-                area.__element().__props_mut().background_style = Prop::bind(move || {
+                let key = move || item.get().0;
+                let background_style = move || {
                     let (s, color) = (StyleRefinement::default(), chart.color(color()));
                     let look = match props.variant.get() {
                         ChartAreaVariant::Default => s
@@ -2973,19 +2993,54 @@ pub fn ChartArea(props: ChartAreaProps, _cx: Scope<NoEvent>) -> impl IntoElement
                         ChartAreaVariant::Solid => s.bg(faded(color, 0.4, 0.55)),
                     };
                     over(look, props.background_style.get())
+                };
+                let area = when(
+                    move || morph.lines.get(),
+                    move || {
+                        morph::area(chart, morph, mark, key)
+                            .app_class(props.background_class)
+                            .inline_style(background_style)
+                    },
+                )
+                .otherwise(move || {
+                    let mut area = base::area()
+                        .y1(move || Some(top.get()))
+                        .y0(move || Some(bottom.get()))
+                        .curve(props.curve)
+                        .background_class(props.background_class);
+                    area.__element().__props_mut().background_style = Prop::bind(background_style);
+                    area
                 });
-                let mut line = base::line()
-                    .y(move || Some(top.get()))
-                    .curve(props.curve)
-                    .dot(move || is_lone(chart, &item.get().0))
-                    .app_class(props.line_class)
-                    .inline_style(move || {
-                        let width = chart.t.length(CHART_LINE_WIDTH);
-                        let look = chart.line_look(chart.color(color()), width);
-                        over(look, props.line_style.get())
-                    });
-                line.__element().__props_mut().dot_style =
-                    Prop::bind(move || chart.dot_look(color()).into());
+                let style = move || {
+                    let width = chart.t.length(CHART_LINE_WIDTH);
+                    let look = chart.line_look(chart.color(color()), width);
+                    over(look, props.line_style.get())
+                };
+                let dot = move || is_lone(chart, &key());
+                let dot_style = move || chart.dot_look(color()).into();
+                let line = when(
+                    move || morph.lines.get(),
+                    move || {
+                        let dots = morph::Dots {
+                            on: dot,
+                            class: Prop::new(None),
+                            style: dot_style,
+                        };
+                        morph::line(chart, morph, mark, key, dots)
+                            .app_class(props.line_class)
+                            .inline_style(style)
+                    },
+                )
+                .otherwise(move || {
+                    let mut line = base::line()
+                        .y(move || Some(top.get()))
+                        .curve(props.curve)
+                        .dot(dot)
+                        .app_class(props.line_class)
+                        .inline_style(style);
+                    line.__element().__props_mut().dot_style = Prop::bind(dot_style);
+                    line
+                });
                 let values = move || match bounds.get() {
                     Some([_, top]) => top,
                     None => chart.data.values(&item.get().0, |v| Rc::<[f64]>::from(v)),
@@ -3061,6 +3116,7 @@ pub fn ChartBar(props: ChartBarProps, _cx: Scope<NoEvent>) -> impl IntoElement {
         MarkKind::Bar,
         props.series_key,
         Some(props.stack),
+        None,
         Some(look),
     );
     // One mark draws the bars of all, so that no bar of a later one hides a

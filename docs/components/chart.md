@@ -43,7 +43,7 @@ scales, zooming.
 ## Built on
 
 `nsh/base/plot`: the scales, the hover, its keys and what screen readers hear. The library chooses the scales, gives
-each part its look, keeps the room the labels need, and draws the bars where `nsh/base`'s would be, so that a bar can
+each part its look, keeps the room the labels need, and draws the marks where `nsh/base`'s would be, so that a mark can
 be followed from one drawing to the next ("Implementation").
 
 | `nsh/base` | Here | Taken as it is | Named or typed otherwise | Not exposed, and why |
@@ -79,10 +79,13 @@ be followed from one drawing to the next ("Implementation").
   view and the one whose line comes in at the left edge, and moves to its next ends as the view scrolls.
 - **The scale along the rows** is `point` for lines and areas, `band` with bars or with `layout="vertical"`, `linear`
   while `live`.
-- **The bars are one scene** (`parts/morph/scene.rs`): what each row's bar is in each series. The chart's rows, scales
-  and size give it a goal; at rest the scene is at the goal, and each mark's canvas draws what the scene has for it. A
-  canvas takes its fill, stroke, dash and background from its view, so the classes and styles of a part work on it as on
-  `nsh/base`'s mark, and a chart at rest looks as with those.
+- **The marks are one scene** (`parts/morph/scene.rs`): what each row's bar, or point of a line, is in each series. The
+  chart's rows, scales and size give it a goal; at rest the scene is at the goal, and each mark's canvas draws what the
+  scene has for it. A canvas takes its fill, stroke, dash and background from its view, so the classes and styles of a
+  part work on it as on `nsh/base`'s mark, and a chart at rest looks as with those.
+- **Some lines and areas stay `nsh/base`'s**: those of a `live` chart, which scroll on the platform's animator; those
+  with more than 4 rows to a pixel's column, of which it draws only what a pixel can show; and those whose numeric `x`
+  goes back and forth. Both ways look the same.
 - **Bars** are all drawn at the first `ChartBar`'s place, so that no bar of a later one hides a line between the two.
   Their order is that of `series`, whichever mark draws each. Positive values of a stack pile up from 0 and negative
   ones down, with `chart-bar-gap` between two fills.

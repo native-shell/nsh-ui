@@ -206,7 +206,7 @@ impl Body {
         self.queue.is_empty() && self.p == self.t
     }
 
-    fn center(&self) -> f64 {
+    pub(super) fn center(&self) -> f64 {
         self.p[X] + self.p[W] / 2.0
     }
 }
@@ -578,6 +578,10 @@ impl Curve {
         points: impl IntoIterator<Item = [f64; 2]>,
     ) -> Self {
         let mut points: Vec<_> = points.into_iter().collect();
+        if back {
+            // So that those at one place are in their order from right to left.
+            points.reverse();
+        }
         points.sort_by(|a, b| a[0].total_cmp(&b[0]));
         Self { kind, back, points }
     }
@@ -915,6 +919,17 @@ impl Scene {
 
     /// The line of `series`: bars about to be one have it along their ends.
     pub(super) fn line(&self, series: usize) -> Line<'_> {
+        self.through(series, self.look.curve(series))
+    }
+
+    /// The lower edge of the area of `series`, where it piles up on another:
+    /// that one's points, connected as its own are.
+    pub(super) fn floor(&self, series: usize) -> Option<Line<'_>> {
+        let under = (*self.goal.as_ref()?.under.get(series)?)?;
+        Some(self.through(under, self.look.curve(series)))
+    }
+
+    fn through(&self, series: usize, kind: ChartCurve) -> Line<'_> {
         let zero = self.goal.as_ref().map_or(0.0, Goal::zero);
         let back = self.goal.as_ref().is_some_and(|g| g.back);
         let turn = self.shift(series).curve;
@@ -927,7 +942,7 @@ impl Scene {
             let end = if y + h / 2.0 > zero { 1.0 - half } else { half };
             [m.body.center(), y + h * end]
         });
-        let curve = Curve::of(self.look.curve(series), back, points);
+        let curve = Curve::of(kind, back, points);
         let slack = self.slack.get(series).and_then(Option::as_ref);
         Line {
             curve,
