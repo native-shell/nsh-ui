@@ -1357,6 +1357,7 @@ pub struct ChartProps {
 
 /// What a [`Chart`] reports.
 #[derive(Debug, Clone, PartialEq, Event)]
+#[non_exhaustive]
 pub enum ChartEvent {
     /// The user moved to another row, its index in `data`, or to none
     /// (`null`).
@@ -4124,6 +4125,7 @@ pub struct ChartRangeProps {
 
 /// What a [`ChartRange`] reports.
 #[derive(Debug, Clone, PartialEq, Event)]
+#[non_exhaustive]
 pub enum ChartRangeEvent {
     /// The user moved an end, or the whole stretch.
     #[args(value)]
@@ -4632,6 +4634,7 @@ pub struct ChartGoalProps {
 
 /// What a [`ChartGoal`] reports.
 #[derive(Debug, Clone, PartialEq, Event)]
+#[non_exhaustive]
 pub enum ChartGoalEvent {
     /// The user moved it.
     #[args(value)]
