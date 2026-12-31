@@ -43,7 +43,7 @@ export function TopPages() {
       <Chart
         data={pages()}
         x="page"
-        axis="vertical"
+        layout="vertical"
         series={[
           { key: "first", label: "Visits" },
           { key: "others", label: "Visits" },

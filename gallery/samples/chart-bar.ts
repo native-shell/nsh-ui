@@ -323,7 +323,7 @@ export function ChartBarAcross() {
     <Chart
       data={pages}
       x="page"
-      axis="vertical"
+      layout="vertical"
       series={[{ key: "reads", label: "Reads" }]}
       accessibilityLabel="Most read pages"
     >
@@ -361,7 +361,7 @@ pub fn ChartBarAcross() -> impl IntoElement {
     chart()
         .data(reads())
         .x(RowText::from_fn(|i| PAGES[i].into()))
-        .axis(Axis::Vertical)
+        .layout(Axis::Vertical)
         .series(vec![ChartSeries::new("reads", "Reads")])
         .accessibility_label("Most read pages")
         .child(chart_axis().placement(Placement::Left))
@@ -857,7 +857,7 @@ export function ChartBarAcrossStacked() {
     <Chart
       data={tasks}
       x="team"
-      axis="vertical"
+      layout="vertical"
       series={[
         { key: "done", label: "Done" },
         { key: "doing", label: "Doing" },
@@ -900,7 +900,7 @@ pub fn ChartBarAcrossStacked() -> impl IntoElement {
     chart()
         .data(tasks())
         .x(RowText::from_fn(|i| TEAMS[i].into()))
-        .axis(Axis::Vertical)
+        .layout(Axis::Vertical)
         .series(vec![
             ChartSeries::new("done", "Done"),
             ChartSeries::new("doing", "Doing"),

@@ -111,7 +111,7 @@ export function ChartPage() {
       <Page
         eyebrow="Charts"
         title="Chart"
-        description="Lines, areas and bars over rows, put together from parts: an axis, a grid, a tooltip, a legend, a range or a goal to drag."
+        description="Lines, areas and bars over rows, put together from parts: an axis, a grid, a tooltip, a legend, a reference line, a brush over the rows."
       >
         <Demo code={samples.overview} hero>
           <ChartScope height={narrow() ? 260 : 340}>

@@ -2,8 +2,8 @@
 
 import { signal, Text, View } from "nsh";
 import {
-  Chart, ChartArea, ChartAxis, ChartBar, ChartGoal, ChartGrid, ChartLegend, ChartLine, ChartRange, ChartTooltip, ToggleGroup,
-  ToggleGroupItem,
+  Chart, ChartArea, ChartAxis, ChartBar, ChartBrush, ChartGrid, ChartLegend, ChartLine, ChartReferenceLine,
+  ChartTooltip, ToggleGroup, ToggleGroupItem,
 } from "nsh-ui";
 import samples from "../samples/chart-interaction";
 import { ChartTypePage } from "../ui/chart-type-page";
@@ -40,7 +40,7 @@ function Zoom() {
         class="h-14"
       >
         <ChartArea />
-        <ChartRange value={range()} onChange={({ value }) => range.set(value)} />
+        <ChartBrush value={range()} onChange={({ value }) => range.set(value)} />
       </Chart>
     </View>
   );
@@ -70,7 +70,7 @@ function Range() {
         <ChartAxis />
         <ChartArea />
         <ChartTooltip />
-        <ChartRange value={range()} onChange={({ value }) => range.set(value)} />
+        <ChartBrush value={range()} onChange={({ value }) => range.set(value)} />
       </Chart>
     </View>
   );
@@ -92,7 +92,7 @@ function Goal() {
         <ChartGrid ticks={4} />
         <ChartAxis />
         <ChartBar />
-        <ChartGoal value={goal()} step={100} label="Goal" onChange={({ value }) => goal.set(value)} />
+        <ChartReferenceLine draggable value={goal()} step={100} label="Goal" onChange={({ value }) => goal.set(value)} />
       </Chart>
     </View>
   );
@@ -243,7 +243,7 @@ export function InteractionSmall() {
   return (
     <Chart data={steps} x="day" series={[{ key: "steps", label: "Steps" }]} interactive={false}>
       <ChartArea />
-      <ChartRange value={[3, 8]} />
+      <ChartBrush value={[3, 8]} />
     </Chart>
   );
 }

@@ -606,11 +606,11 @@ pub fn ChartLineYear() -> impl IntoElement {
     tsx: `import {
   Chart,
   ChartAxis,
+  ChartEndLabel,
   ChartGrid,
   ChartLegend,
   ChartLine,
   ChartTooltip,
-  ChartValue,
 } from "nsh-ui";
 
 const months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
@@ -635,7 +635,7 @@ export function ChartLineNewest() {
       <ChartGrid ticks={4} />
       <ChartAxis />
       <ChartLine />
-      <ChartValue />
+      <ChartEndLabel />
       <ChartTooltip />
       <ChartLegend />
     </Chart>
@@ -646,8 +646,8 @@ export function ChartLineNewest() {
     prelude::*,
 };
 use nsh_ui::{
-    ChartSeries, chart, chart_axis, chart_grid, chart_legend, chart_line,
-    chart_tooltip, chart_value,
+    ChartSeries, chart, chart_axis, chart_end_label, chart_grid, chart_legend,
+    chart_line, chart_tooltip,
 };
 
 const MONTHS: [&str; 12] = [
@@ -690,7 +690,7 @@ pub fn ChartLineNewest() -> impl IntoElement {
         .child(chart_grid().ticks(4))
         .child(chart_axis())
         .child(chart_line())
-        .child(chart_value())
+        .child(chart_end_label())
         .child(chart_tooltip())
         .child(chart_legend())
 }`,
@@ -776,9 +776,9 @@ pub fn ChartLineFirstOnTop() -> impl IntoElement {
     tsx: `import {
   Chart,
   ChartAxis,
-  ChartGoal,
   ChartGrid,
   ChartLine,
+  ChartReferenceLine,
   ChartTooltip,
 } from "nsh-ui";
 
@@ -801,7 +801,7 @@ export function ChartLineLimit() {
       <ChartGrid ticks={4} />
       <ChartAxis ticks={4} />
       <ChartLine />
-      <ChartGoal value={400} readonly label="Limit" />
+      <ChartReferenceLine value={400} label="Limit" />
       <ChartTooltip />
     </Chart>
   );
@@ -811,8 +811,8 @@ export function ChartLineLimit() {
     prelude::*,
 };
 use nsh_ui::{
-    ChartFormat, ChartSeries, chart, chart_axis, chart_goal, chart_grid,
-    chart_line, chart_tooltip,
+    ChartFormat, ChartSeries, chart, chart_axis, chart_grid, chart_line,
+    chart_reference_line, chart_tooltip,
 };
 
 fn answers() -> Rows {
@@ -839,7 +839,7 @@ pub fn ChartLineLimit() -> impl IntoElement {
         .child(chart_grid().ticks(4))
         .child(chart_axis().ticks(4))
         .child(chart_line())
-        .child(chart_goal().value(400.0).readonly(true).label("Limit"))
+        .child(chart_reference_line().value(400.0).label("Limit"))
         .child(chart_tooltip())
 }`,
   },

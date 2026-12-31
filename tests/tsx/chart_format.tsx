@@ -1,6 +1,6 @@
-// A chart's texts from JS functions, as rows, goals and ticks change (tests/chart.rs).
+// A chart's texts from JS functions, as rows, a goal and ticks change (tests/chart.rs).
 import { mount, signal, View } from "nsh";
-import { Chart, ChartAxis, ChartBar, ChartGoal, ChartLine, ChartTooltip, ChartValue } from "nsh-ui";
+import { Chart, ChartAxis, ChartBar, ChartEndLabel, ChartLine, ChartReferenceLine, ChartTooltip } from "nsh-ui";
 
 const rows = [120, 305, 237, 173, 209, 264, 290].map((v, i) => ({ i, v }));
 const series = [{ key: "v", label: "Visits" }];
@@ -19,7 +19,7 @@ function App() {
         <ChartAxis format={(v, i) => `r${v}#${i}`} tickValues={[1, 3, 5]} />
         <ChartBar label />
         <ChartTooltip />
-        <ChartGoal label="Goal" value={goal()} />
+        <ChartReferenceLine draggable label="Goal" value={goal()} />
       </Chart>
       <Chart data={rows} x="i" series={series} format={(v) => `${v}w`} accessibilityLabel="NoTip">
         <ChartAxis placement="left" format={(_, i) => names[i]} tickValues={[0, 100, 200]} />
@@ -27,7 +27,7 @@ function App() {
       </Chart>
       <Chart data={stream()} x="t" series={series} live window={4} format={(v) => `${v}s`} accessibilityLabel="Stream">
         <ChartLine />
-        <ChartValue />
+        <ChartEndLabel />
       </Chart>
       <View accessibilityLabel="Next" style={{ width: 9, height: 9 }} onPress={() => newest.set(newest() + 1)} />
       <View accessibilityLabel="Raise" style={{ width: 9, height: 9 }} onPress={() => goal.set(goal() + 5)} />

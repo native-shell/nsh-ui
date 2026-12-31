@@ -347,8 +347,8 @@ mod newest {
         prelude::*,
     };
     use nsh_ui::{
-        ChartSeries, chart, chart_axis, chart_grid, chart_legend, chart_line,
-        chart_tooltip, chart_value,
+        ChartSeries, chart, chart_axis, chart_end_label, chart_grid, chart_legend,
+        chart_line, chart_tooltip,
     };
 
     const MONTHS: [&str; 12] = [
@@ -391,7 +391,7 @@ mod newest {
             .child(chart_grid().ticks(4))
             .child(chart_axis())
             .child(chart_line())
-            .child(chart_value())
+            .child(chart_end_label())
             .child(chart_tooltip())
             .child(chart_legend())
     }
@@ -453,8 +453,8 @@ mod limit {
         prelude::*,
     };
     use nsh_ui::{
-        ChartFormat, ChartSeries, chart, chart_axis, chart_goal, chart_grid,
-        chart_line, chart_tooltip,
+        ChartFormat, ChartSeries, chart, chart_axis, chart_grid, chart_line,
+        chart_reference_line, chart_tooltip,
     };
 
     fn answers() -> Rows {
@@ -481,7 +481,7 @@ mod limit {
             .child(chart_grid().ticks(4))
             .child(chart_axis().ticks(4))
             .child(chart_line())
-            .child(chart_goal().value(400.0).readonly(true).label("Limit"))
+            .child(chart_reference_line().value(400.0).label("Limit"))
             .child(chart_tooltip())
     }
 }

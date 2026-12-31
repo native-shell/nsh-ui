@@ -214,7 +214,7 @@ mod across {
         chart()
             .data(reads())
             .x(RowText::from_fn(|i| PAGES[i].into()))
-            .axis(Axis::Vertical)
+            .layout(Axis::Vertical)
             .series(vec![ChartSeries::new("reads", "Reads")])
             .accessibility_label("Most read pages")
             .child(chart_axis().placement(Placement::Left))
@@ -535,7 +535,7 @@ mod acrossStacked {
         chart()
             .data(tasks())
             .x(RowText::from_fn(|i| TEAMS[i].into()))
-            .axis(Axis::Vertical)
+            .layout(Axis::Vertical)
             .series(vec![
                 ChartSeries::new("done", "Done"),
                 ChartSeries::new("doing", "Doing"),

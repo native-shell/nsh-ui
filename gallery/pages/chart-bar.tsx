@@ -202,7 +202,7 @@ function Across() {
     <Chart
       data={pages}
       x="page"
-      axis="vertical"
+      layout="vertical"
       series={[{ key: "reads", label: "Reads" }]}
       accessibilityLabel="Most read pages"
     >
@@ -225,7 +225,7 @@ function AcrossStacked() {
     <Chart
       data={tasks}
       x="team"
-      axis="vertical"
+      layout="vertical"
       series={[
         { key: "done", label: "Done" },
         { key: "doing", label: "Doing" },

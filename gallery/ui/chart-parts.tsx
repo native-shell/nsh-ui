@@ -73,7 +73,7 @@ export function ChartParts() {
         <AccordionItem value={part.name}>
           <AccordionTrigger accessibilityLabel={part.name}>
             <View class={`flex-1 ${narrow() ? "gap-0.5" : "flex-row items-baseline"}`}>
-              <Text class="font-mono text-foreground" style={{ width: narrow() ? undefined : 148, fontSize: 13, lineHeight: 20 }}>
+              <Text class="font-mono text-foreground" style={{ width: narrow() ? undefined : 168, fontSize: 13, lineHeight: 20 }}>
                 {part.name}
               </Text>
               <Text class={`${narrow() ? "" : "flex-1"} font-normal text-muted-foreground`} style={{ fontSize: 13.5, lineHeight: 20 }}>

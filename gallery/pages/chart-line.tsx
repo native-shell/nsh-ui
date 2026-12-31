@@ -1,6 +1,6 @@
 // The line chart's page: its examples.
 
-import { Chart, ChartAxis, ChartGoal, ChartGrid, ChartLegend, ChartLine, ChartTooltip, ChartValue } from "nsh-ui";
+import { Chart, ChartAxis, ChartEndLabel, ChartGrid, ChartLegend, ChartLine, ChartReferenceLine, ChartTooltip } from "nsh-ui";
 import samples from "../samples/chart-line";
 import { ChartTypePage } from "../ui/chart-type-page";
 import type { Example } from "../ui/examples";
@@ -194,7 +194,7 @@ function Newest() {
       <ChartGrid ticks={4} />
       <ChartAxis />
       <ChartLine />
-      <ChartValue />
+      <ChartEndLabel />
       <ChartTooltip />
       <ChartLegend />
     </Chart>
@@ -272,7 +272,7 @@ function Limit() {
       <ChartGrid ticks={4} />
       <ChartAxis ticks={4} />
       <ChartLine />
-      <ChartGoal value={400} readonly label="Limit" />
+      <ChartReferenceLine value={400} label="Limit" />
       <ChartTooltip />
     </Chart>
   );

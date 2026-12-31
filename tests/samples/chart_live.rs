@@ -17,8 +17,8 @@ mod live {
     use nsh_core::{element::Rows, overlay::Placement, prelude::*};
     use nsh_ui::{
         ButtonVariant, ChartFormat, ChartScale, ChartSeries, ChartTickFormat,
-        PressEvent, Size, button, chart, chart_area, chart_axis, chart_grid,
-        chart_tooltip, chart_value,
+        PressEvent, Size, button, chart, chart_area, chart_axis, chart_end_label,
+        chart_grid, chart_tooltip,
     };
 
     /// The load of each second: `46` rows from `first` on.
@@ -88,7 +88,7 @@ mod live {
                         format!("{v:.0}s").into()
                     })))
                     .child(chart_area())
-                    .child(chart_value())
+                    .child(chart_end_label())
                     .child(chart_tooltip()),
             )
     }
@@ -99,8 +99,8 @@ mod two {
 
     use nsh_core::{element::Rows, prelude::*};
     use nsh_ui::{
-        ChartScale, ChartSeries, chart, chart_grid, chart_legend, chart_line,
-        chart_tooltip, chart_value,
+        ChartScale, ChartSeries, chart, chart_end_label, chart_grid, chart_legend,
+        chart_line, chart_tooltip,
     };
 
     /// What came down and went up in each second: `34` rows from `first` on.
@@ -144,7 +144,7 @@ mod two {
             .accessibility_label("Download and upload, in megabits")
             .child(chart_grid())
             .child(chart_line())
-            .child(chart_value())
+            .child(chart_end_label())
             .child(chart_tooltip().name_class("hidden"))
             .child(chart_legend())
     }
@@ -351,8 +351,8 @@ mod held {
 
     use nsh_core::{element::Rows, overlay::Placement, prelude::*};
     use nsh_ui::{
-        ChartCurve, ChartScale, ChartSeries, chart, chart_axis, chart_grid,
-        chart_line, chart_tooltip, chart_value,
+        ChartCurve, ChartScale, ChartSeries, chart, chart_axis, chart_end_label,
+        chart_grid, chart_line, chart_tooltip,
     };
 
     /// The level of each half second: `46` rows from `first` on.
@@ -394,7 +394,7 @@ mod held {
             .child(chart_grid())
             .child(chart_axis().placement(Placement::Left).ticks(3))
             .child(chart_line().curve(ChartCurve::Linear))
-            .child(chart_value())
+            .child(chart_end_label())
             .child(chart_tooltip().name_class("hidden"))
     }
 }

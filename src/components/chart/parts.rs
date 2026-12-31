@@ -1,7 +1,7 @@
 //! `Chart`: series over rows on `nsh/base/plot` (the scales, the marks, the
 //! hover and its keys) with the library's look: axes whose labels get the
 //! room they need, stacked areas and bars, a tooltip, a legend, a live view
-//! that scrolls, and a range and a goal the user drags.
+//! that scrolls, reference lines, and a range of the rows the user drags.
 //!
 //! How the parts find their place: `Chart` places its children
 //! inside the plot, where the marks, the grid, the axes and the tooltip draw;
@@ -23,7 +23,7 @@ use nsh_base::plot::{
 pub use nsh_base::plot::{Curve as ChartCurve, Scale as ChartScale, TickFormat as ChartTickFormat};
 use nsh_base::{SliderThumbContext, SliderValue};
 use nsh_core::{
-    AccessibilityValue, PointerType, SvgPaint, TouchEvent, TouchPhase,
+    PointerType, SvgPaint, TouchEvent, TouchPhase,
     element::{
         Arg, Callback, IntoReactive, JsHost, JsIn, JsKind, JsOwned, JsValue, PropError,
         RowAccessor, RowText, Rows, Style, StyleRefinement, TextPartStyle, Timing, TsTypes,
@@ -76,10 +76,10 @@ const LABEL_GAP: f32 = 4.0;
 /// whose it is.
 const LABELED_BAR: f64 = 2.0;
 
-/// How far a goal's line stays from the sides of a bar's label.
+/// How far a reference line stays from the sides of a bar's label.
 const LABEL_CLEAR: f64 = 2.0;
 
-/// How far past the plot a goal's line may be drawn, for its width.
+/// How far past the plot a reference line may be drawn, for its width.
 const LINE_ROOM: f64 = 4.0;
 
 /// The space between the plot, or the labels beside it, and a tag there.
@@ -798,8 +798,8 @@ fn number_text(n: f64) -> SharedString {
 /// What a tag beside the plot shows.
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum TagKind {
-    Value,
-    Goal,
+    EndLabel,
+    ReferenceLine,
 }
 
 /// A tag beside the plot: the width it needs, none while its texts are not
@@ -812,15 +812,15 @@ struct TagEntry {
 }
 
 /// What is beside the plot, from its edge out: an axis's labels, the newest
-/// values' tags, then the goal's. Each has its own column, so none covers
-/// another.
+/// values' tags, then the reference lines'. Each has its own column, so none
+/// covers another.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 struct Beside {
     /// The labels' room at the right and at the top.
     right: f32,
     top: f32,
-    value: f32,
-    goal: f32,
+    end_label: f32,
+    reference_line: f32,
 }
 
 /// How far past the plot a line or an area may draw: at its sides, and at its
@@ -833,17 +833,17 @@ struct Bleed {
     cut: [bool; 2],
 }
 
-/// A range, from its first end to its last, in points along the plot (`None`:
+/// A brush, from its first end to its last, in points along the plot (`None`:
 /// it draws nothing).
 #[derive(Clone, Copy, PartialEq)]
-struct RangeEntry {
+struct BrushEntry {
     id: u64,
     ends: Memo<Option<[f64; 2]>>,
 }
 
-/// A goal the automatic value scale has to hold.
+/// A reference line the automatic value scale has to hold.
 #[derive(Clone, Copy, PartialEq)]
-struct GoalEntry {
+struct ReferenceEntry {
     id: u64,
     /// Where it was when the user last let go of it.
     rest: Memo<Option<f64>>,
@@ -862,11 +862,11 @@ struct ChartContext {
     positions: Memo<Rc<[f64]>>,
     /// The areas that pile up.
     areas: Memo<Rc<Vec<AreaRows>>>,
-    /// The goals' and the newest values' tags.
+    /// The reference lines' and the newest values' tags.
     tags: Signal<Vec<TagEntry>>,
-    goals: Signal<Vec<GoalEntry>>,
-    /// The ranges: the marks outside the first one are dimmed.
-    ranges: Signal<Vec<RangeEntry>>,
+    reference_lines: Signal<Vec<ReferenceEntry>>,
+    /// The brushes: the marks outside the first one are dimmed.
+    brushes: Signal<Vec<BrushEntry>>,
     beside: Memo<Beside>,
     axes: Signal<Vec<AxisEntry>>,
     legends: Signal<Vec<Outside>>,
@@ -1041,7 +1041,7 @@ impl ChartContext {
         computed(move || {
             let vertical = vertical.get();
             if vertical && !warned.replace(true) {
-                log::warn!("a `{part}` draws nothing in a `Chart` with `axis=\"vertical\"`");
+                log::warn!("a `{part}` draws nothing in a `Chart` with `layout=\"vertical\"`");
             }
             !vertical
         })
@@ -1319,17 +1319,18 @@ pub struct ChartProps {
     pub x: Prop<RowText>,
     /// The series, each a field of the rows; its place gives its color.
     pub series: Prop<Vec<ChartSeries>>,
-    /// Which way the rows run: `horizontal` (default), or `vertical`, down,
-    /// with the bars across: for bars only.
+    /// Which way the rows go: `horizontal` (default), from left to right with
+    /// the bars standing up, or `vertical`, from top to bottom with the bars
+    /// lying across: for bars only.
     #[prop(default = Axis::Horizontal)]
-    pub axis: Prop<Axis>,
+    pub layout: Prop<Axis>,
     /// The scale along the rows: by default `band` with bars, `linear` while
     /// `live`, else `point`.
     pub x_scale: Prop<Option<ChartScale>>,
     /// The scale of the values: `linear`, by default over round values.
     pub y_scale: Prop<Option<ChartScale>>,
     /// The text of a value: on the value axis, in the tooltip, on a bar,
-    /// beside the newest point and on a goal.
+    /// beside the newest point and on a reference line.
     pub format: Prop<Option<ChartFormat>>,
     /// The rows are a stream: the view follows the newest one, scrolling
     /// evenly as rows arrive. Turned off again, it holds the rows it shows
@@ -1351,7 +1352,8 @@ pub struct ChartProps {
     /// The style of that line or band, merged last.
     #[prop(default)]
     pub cross_line_style: Prop<Style>,
-    /// The parts: marks, axes, a grid, a tooltip, a legend, a range, a goal.
+    /// The parts: marks, axes, a grid, a tooltip, a legend, a brush, reference
+    /// lines.
     pub children: Prop<Children>,
 }
 
@@ -1473,12 +1475,12 @@ impl Picked {
 }
 
 /// Series over rows: lines, areas and bars with their axes, a tooltip, a
-/// legend, and a range or a goal the user drags. Its parts are its children,
-/// in any order; what comes later draws over what came before.
+/// legend, reference lines, and a brush over the rows. Its parts are its
+/// children, in any order; what comes later draws over what came before.
 #[component]
 pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
     let t = theme();
-    let vertical = computed(move || props.axis.get() == Axis::Vertical);
+    let vertical = computed(move || props.layout.get() == Axis::Vertical);
     let marks = signal(Vec::<MarkEntry>::new());
     let axes = signal(Vec::<AxisEntry>::new());
     let legends = signal(Vec::<Outside>::new());
@@ -1622,7 +1624,7 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
     });
 
     // The values' domain: round values around what the marks draw and the
-    // goals, or the app's.
+    // reference lines, or the app's.
     let texts = Texts::new(props.format);
     let ctx_line = move || line_height(t.length(CHART_FONT_SIZE)).0;
     let count = computed(move || {
@@ -1634,7 +1636,7 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
         .unwrap_or(TICKS)
     });
     let areas = computed(move || Rc::new(data.areas()));
-    let goals = signal(Vec::<GoalEntry>::new());
+    let reference_lines = signal(Vec::<ReferenceEntry>::new());
     let own_domain = computed(move || match given(props.y_scale) {
         Some(ChartScale::Linear { domain, .. }) => domain.map(|[a, b]| [a.min(b), a.max(b)]),
         _ => None,
@@ -1659,8 +1661,8 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
             positions.with(|xs| data.extent(&areas, |i| xs.get(i).is_some_and(|x| *x >= from)))
         });
         let marks = shown.or_else(|| data.extent(&areas, |_| true));
-        let goals = goals.with(|g| extent(g.iter().filter_map(|g| g.rest.get())));
-        join(marks, goals)
+        let lines = reference_lines.with(|l| extent(l.iter().filter_map(|l| l.rest.get())));
+        join(marks, lines)
     });
     let thin = computed(move || {
         let slots = slots.get().max(1);
@@ -1794,8 +1796,8 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
         tags.with(|all| {
             for tag in all {
                 let column = match tag.kind {
-                    TagKind::Value => &mut beside.value,
-                    TagKind::Goal => &mut beside.goal,
+                    TagKind::EndLabel => &mut beside.end_label,
+                    TagKind::ReferenceLine => &mut beside.reference_line,
                 };
                 let width = tag.width.get().filter(|w| *w > 0.0);
                 *column = column.max(width.map_or(0.0, |w| w + TAG_GAP));
@@ -1806,8 +1808,8 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
         // width ends the scroll where it is: the room only grows.
         let all = [
             &mut beside.right,
-            &mut beside.value,
-            &mut beside.goal,
+            &mut beside.end_label,
+            &mut beside.reference_line,
             &mut left,
         ];
         let mut kept = widest.get();
@@ -1864,8 +1866,8 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
         positions,
         areas,
         tags,
-        goals,
-        ranges: signal(Vec::new()),
+        reference_lines,
+        brushes: signal(Vec::new()),
         beside: computed(move || columns.get().0),
         axes,
         legends,
@@ -1921,15 +1923,15 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
         if beside.right.max(left) > 0.0 {
             half = ctx.line() / 2.0;
         }
-        let tagged = beside.value.max(beside.goal) > 0.0;
+        let tagged = beside.end_label.max(beside.reference_line) > 0.0;
         let mut room = [beside.top, 0.0, bottom, left];
         if vertical.get() {
-            // A goal's tag is above the bars, centered on its value.
-            room[1] = beside.right.max(beside.goal / 2.0);
-            room[3] = left.max(beside.goal / 2.0);
+            // A reference line's tag is above the bars, centered on its value.
+            room[1] = beside.right.max(beside.reference_line / 2.0);
+            room[3] = left.max(beside.reference_line / 2.0);
             room[0] += if tagged { ctx.tag() + LABEL_GAP } else { 0.0 };
         } else {
-            room[1] = beside.right + beside.value + beside.goal;
+            room[1] = beside.right + beside.end_label + beside.reference_line;
             half = if tagged {
                 half.max(ctx.tag() / 2.0)
             } else {
@@ -2427,13 +2429,13 @@ fn layer() -> View {
         .pointer_events(PointerEvents::BoxNone)
 }
 
-/// How much of a mark shows outside a range.
+/// How much of a mark shows outside a brush.
 const OUTSIDE: f32 = 0.35;
 
 /// How far past the chart's room a mark still draws: a dot, half a stroke.
 const MARK_ROOM: f32 = 8.0;
 
-/// A mark's box over the plot, whose drawing fades outside the chart's range:
+/// A mark's box over the plot, whose drawing fades outside the chart's brush:
 /// a mask, so that whatever is behind the chart is as it was.
 fn dimmed(chart: ChartContext, marks: impl IntoElement) -> View {
     // A mask ends at its view's box, and the labels and the dots may pass
@@ -2447,8 +2449,8 @@ fn dimmed(chart: ChartContext, marks: impl IntoElement) -> View {
             s.top(top).right(right).bottom(bottom).left(left)
         })
         .mask_linear(deg(90.0), move || {
-            let range = chart.ranges.with(|all| all.first().copied());
-            let Some(ends) = range.and_then(|r| r.ends.get()) else {
+            let brush = chart.brushes.with(|all| all.first().copied());
+            let Some(ends) = brush.and_then(|b| b.ends.get()) else {
                 return Vec::new();
             };
             let [from, to] = ends.map(|x| px(x as f32 + around()[3]));
@@ -3379,7 +3381,7 @@ fn segments(chart: ChartContext, at: usize) -> Painter {
     })
 }
 
-/// The labels of a chart's bars, for the bars and for the goal's line, which
+/// The labels of a chart's bars, for the bars and for a reference line, which
 /// leaves them free.
 #[derive(Clone, Copy)]
 struct BarLabels(Memo<Rc<Labels>>);
@@ -3806,9 +3808,9 @@ pub fn ChartLegend(props: ChartLegendProps, _cx: Scope<NoEvent>) -> impl IntoEle
     view().hidden()
 }
 
-/// The props of [`ChartValue`].
+/// The props of [`ChartEndLabel`].
 #[derive(Debug, Clone, PartialEq, Props)]
-pub struct ChartValueProps {
+pub struct ChartEndLabelProps {
     /// Tailwind classes of the dot on each newest point.
     pub dot_class: Prop<Option<SharedString>>,
     /// The style of that dot, merged last.
@@ -3884,12 +3886,12 @@ fn tag_colors(t: Theme, color: AdaptiveColor) -> [AdaptiveColor; 2] {
 /// Each series' newest value, in a tag at the plot's right edge that follows
 /// its line.
 #[component]
-pub fn ChartValue(props: ChartValueProps, _cx: Scope<NoEvent>) -> impl IntoElement {
-    let Some(chart) = ChartContext::of("ChartValue") else {
+pub fn ChartEndLabel(props: ChartEndLabelProps, _cx: Scope<NoEvent>) -> impl IntoElement {
+    let Some(chart) = ChartContext::of("ChartEndLabel") else {
         return view();
     };
     let t = chart.t;
-    let upright = chart.upright("ChartValue");
+    let upright = chart.upright("ChartEndLabel");
     let keys = move || match upright.get() {
         true => chart.all_keys(),
         false => Vec::new(),
@@ -3916,7 +3918,7 @@ pub fn ChartValue(props: ChartValueProps, _cx: Scope<NoEvent>) -> impl IntoEleme
         last.replace(Some(widest));
         Some(widest)
     });
-    chart.add_tag(TagKind::Value, width);
+    chart.add_tag(TagKind::EndLabel, width);
     // Where each point is, and each tag: beside its point, the tags pushed
     // apart where they would overlap.
     let places = computed(move || -> Rc<[(SharedString, f32, f32)]> {
@@ -4053,18 +4055,18 @@ pub fn ChartValue(props: ChartValueProps, _cx: Scope<NoEvent>) -> impl IntoEleme
 }
 
 // ---------------------------------------------------------------------------
-// The range and the goal
+// The brush and the reference line
 
-/// The rows a [`ChartRange`] selects: the indices of the first and the last,
+/// The rows a [`ChartBrush`] selects: the indices of the first and the last,
 /// the first never after the last; `[start, end]` in TSX.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[non_exhaustive]
-pub struct ChartRangeValue {
+pub struct ChartBrushValue {
     start: u32,
     end: u32,
 }
 
-impl ChartRangeValue {
+impl ChartBrushValue {
     /// The rows from one index to another, in either order.
     pub fn new(a: u32, b: u32) -> Self {
         Self {
@@ -4084,7 +4086,7 @@ impl ChartRangeValue {
     }
 }
 
-impl JsValue for ChartRangeValue {
+impl JsValue for ChartBrushValue {
     fn ts_type(_types: &mut TsTypes) -> String {
         "[start: number, end: number]".into()
     }
@@ -4104,13 +4106,13 @@ impl JsValue for ChartRangeValue {
     }
 }
 
-/// The props of [`ChartRange`].
+/// The props of [`ChartBrush`].
 #[derive(Debug, Clone, PartialEq, Props)]
-pub struct ChartRangeProps {
+pub struct ChartBrushProps {
     /// The first and the last row selected, by their indices (controlled).
-    pub value: Prop<Option<ChartRangeValue>>,
+    pub value: Prop<Option<ChartBrushValue>>,
     /// The rows selected first while `value` is left out (default: all).
-    pub default_value: Prop<Option<ChartRangeValue>>,
+    pub default_value: Prop<Option<ChartBrushValue>>,
     /// Tailwind classes of the line at each end.
     pub line_class: Prop<Option<SharedString>>,
     /// The style of the line at each end, merged last.
@@ -4123,16 +4125,16 @@ pub struct ChartRangeProps {
     pub thumb_style: Prop<Style>,
 }
 
-/// What a [`ChartRange`] reports.
+/// What a [`ChartBrush`] reports.
 #[derive(Debug, Clone, PartialEq, Event)]
 #[non_exhaustive]
-pub enum ChartRangeEvent {
+pub enum ChartBrushEvent {
     /// The user moved an end, or the whole stretch.
     #[args(value)]
-    Change(ChartRangeValue),
+    Change(ChartBrushValue),
     /// The user let go.
     #[args(value)]
-    ChangeEnd(ChartRangeValue),
+    ChangeEnd(ChartBrushValue),
 }
 
 /// A value the user moves: the app's, or its own while the app gives none; a
@@ -4208,7 +4210,7 @@ fn thumb_ring(t: Theme) -> Classes {
         .color(state, "ring", t.color(RING))
 }
 
-/// How wide the handle of a range's end is.
+/// How wide the handle of a brush's end is.
 const HANDLE: f32 = 8.0;
 
 /// The room for a finger or a pointer across a handle.
@@ -4223,8 +4225,8 @@ fn grip(t: Theme) -> Points {
 /// A stretch of a [`Chart`]'s rows between two ends the user drags, or drags
 /// whole.
 #[component]
-pub fn ChartRange(props: ChartRangeProps, cx: Scope<ChartRangeEvent>) -> impl IntoElement {
-    let Some(chart) = ChartContext::of("ChartRange") else {
+pub fn ChartBrush(props: ChartBrushProps, cx: Scope<ChartBrushEvent>) -> impl IntoElement {
+    let Some(chart) = ChartContext::of("ChartBrush") else {
         return view();
     };
     let t = chart.t;
@@ -4232,8 +4234,8 @@ pub fn ChartRange(props: ChartRangeProps, cx: Scope<ChartRangeEvent>) -> impl In
     let moved = Moved::new(props.value, props.default_value);
     let shown = computed(move || {
         let last = last();
-        let ChartRangeValue { start, end } = moved.get().unwrap_or(ChartRangeValue::new(0, last));
-        ChartRangeValue::new(start.min(last), end.min(last))
+        let ChartBrushValue { start, end } = moved.get().unwrap_or(ChartBrushValue::new(0, last));
+        ChartBrushValue::new(start.min(last), end.min(last))
     });
     let x = move |row: u32| px(row_at(chart, row as usize).unwrap_or_default() as f32);
     let banded = computed(move || chart.row_place.get().band(1.0) > 0.0);
@@ -4254,7 +4256,7 @@ pub fn ChartRange(props: ChartRangeProps, cx: Scope<ChartRangeEvent>) -> impl In
     };
     // Over upright bars and lines, the first row at the left; anywhere else
     // its ends would stand on other rows than they say.
-    let upright = chart.upright("ChartRange");
+    let upright = chart.upright("ChartBrush");
     let warned = stored(false);
     let fits = computed(move || {
         let place = chart.row_place.get();
@@ -4274,27 +4276,27 @@ pub fn ChartRange(props: ChartRangeProps, cx: Scope<ChartRangeEvent>) -> impl In
         if let Some(why) = why
             && !warned.replace(true)
         {
-            log::warn!("a `ChartRange` draws nothing {why}");
+            log::warn!("a `ChartBrush` draws nothing {why}");
         }
         upright.get() && why.is_none() && apart
     });
-    let (id, ranges) = (chart.id(), chart.ranges);
+    let (id, brushes) = (chart.id(), chart.brushes);
     let ends = computed(move || {
-        let ChartRangeValue { start, end } = shown.get();
+        let ChartBrushValue { start, end } = shown.get();
         fits.get()
             .then(|| [edge(start, 0), edge(end, 1)].map(|x| f64::from(x.0)))
     });
-    enter(ranges, RangeEntry { id, ends });
+    enter(brushes, BrushEntry { id, ends });
     cleanup(move || {
-        if let Some(mut all) = ranges.try_get() {
+        if let Some(mut all) = brushes.try_get() {
             all.retain(|r| r.id != id);
-            ranges.try_set(all);
+            brushes.try_set(all);
         }
     });
-    let change = move |to: ChartRangeValue| {
+    let change = move |to: ChartBrushValue| {
         if shown.get_untracked() != to {
             moved.change(to);
-            cx.emit(ChartRangeEvent::Change(to));
+            cx.emit(ChartBrushEvent::Change(to));
         }
     };
     // A drag moves the slider's value: until it ends, no change is a key's.
@@ -4305,7 +4307,7 @@ pub fn ChartRange(props: ChartRangeProps, cx: Scope<ChartRangeEvent>) -> impl In
     let drift = signal([0.0_f32; 2]);
     let end = move || {
         dragged.replace(false);
-        cx.emit(ChartRangeEvent::ChangeEnd(shown.get_untracked()));
+        cx.emit(ChartBrushEvent::ChangeEnd(shown.get_untracked()));
         moved.end(move || drift.set([0.0; 2]));
     };
     // The row nearest to `at` along the plot, of those up to `most`.
@@ -4342,7 +4344,7 @@ pub fn ChartRange(props: ChartRangeProps, cx: Scope<ChartRangeEvent>) -> impl In
         let now = shown.get();
         let now = [now.start, now.end];
         if !linear() {
-            return change(ChartRangeValue::new(
+            return change(ChartBrushValue::new(
                 to[0].round() as u32,
                 to[1].round() as u32,
             ));
@@ -4381,14 +4383,14 @@ pub fn ChartRange(props: ChartRangeProps, cx: Scope<ChartRangeEvent>) -> impl In
             false => [rows[0].min(rows[1]), rows[1]],
         };
         drift.set(away);
-        change(ChartRangeValue::new(rows[0], rows[1]));
+        change(ChartBrushValue::new(rows[0], rows[1]));
     };
     // The line at each end, in pieces: a label may be wider than its bar.
     let broken = [0, 1].map(|which| {
         line_pieces(
             || true,
             move || {
-                let ChartRangeValue { start, end } = shown.get();
+                let ChartBrushValue { start, end } = shown.get();
                 f64::from(edge([start, end][which], which).0)
             },
         )
@@ -4496,18 +4498,18 @@ pub fn ChartRange(props: ChartRangeProps, cx: Scope<ChartRangeEvent>) -> impl In
         dressed(
             nsh_base::slider()
                 .value(move || {
-                    let ChartRangeValue { start, end } = shown.get();
+                    let ChartBrushValue { start, end } = shown.get();
                     Some(SliderValue::Single(f64::from([start, end][which])))
                 })
                 .accessibility_label(move || Some(labels::text(name)))
                 .on_change(move |v: &SliderValue| {
                     if let SliderValue::Single(v) = *v {
-                        let ChartRangeValue { start, end } = shown.get_untracked();
+                        let ChartBrushValue { start, end } = shown.get_untracked();
                         let row = v.round() as u32;
                         // The ends do not cross.
                         change(match which {
-                            0 => ChartRangeValue::new(row.min(end), end),
-                            _ => ChartRangeValue::new(start, row.max(start)),
+                            0 => ChartBrushValue::new(row.min(end), end),
+                            _ => ChartBrushValue::new(start, row.max(start)),
                         });
                     }
                 }),
@@ -4518,7 +4520,7 @@ pub fn ChartRange(props: ChartRangeProps, cx: Scope<ChartRangeEvent>) -> impl In
         dressed(
             nsh_base::slider()
                 .value(move || {
-                    let ChartRangeValue { start, end } = shown.get();
+                    let ChartBrushValue { start, end } = shown.get();
                     Some(SliderValue::Range(value_of(start), value_of(end)))
                 })
                 .accessibility_label(move || Some(labels::text(Label::RangeEnd)))
@@ -4547,7 +4549,7 @@ pub fn ChartRange(props: ChartRangeProps, cx: Scope<ChartRangeEvent>) -> impl In
 
     // The stretch itself, which `nsh/base`'s slider does not move (NSH gaps):
     // inside the plot, so the pointer over it still hovers the rows.
-    let from = stored(None::<ChartRangeValue>);
+    let from = stored(None::<ChartBrushValue>);
     let claim = move || {
         if is_desktop() {
             TouchClaim::on_start()
@@ -4565,7 +4567,7 @@ pub fn ChartRange(props: ChartRangeProps, cx: Scope<ChartRangeEvent>) -> impl In
             .bottom(px(0.0))
             .cursor(Cursor::Grab)
             .style_with(move |s| {
-                let ChartRangeValue { start, end } = shown.get();
+                let ChartBrushValue { start, end } = shown.get();
                 s.left(edge(start, 0)).w(edge(end, 1) - edge(start, 0))
             })
             .claim_touches(claim())
@@ -4574,7 +4576,7 @@ pub fn ChartRange(props: ChartRangeProps, cx: Scope<ChartRangeEvent>) -> impl In
                 from.replace(Some(shown.get_untracked()));
             })
             .on_responder_move(move |e: &ResponderEvent| {
-                let Some(ChartRangeValue { start, end }) = from.get() else {
+                let Some(ChartBrushValue { start, end }) = from.get() else {
                     return;
                 };
                 untracked(|| {
@@ -4583,7 +4585,7 @@ pub fn ChartRange(props: ChartRangeProps, cx: Scope<ChartRangeEvent>) -> impl In
                     let (start, end) = (start.min(last), end.min(last));
                     let long = end - start;
                     let first = nearest(x(start).0 + e.gesture.delta.x.0, last - long);
-                    change(ChartRangeValue::new(first, first + long));
+                    change(ChartBrushValue::new(first, first + long));
                 });
             })
             .on_responder_release(move |_: &ResponderEvent| {
@@ -4600,27 +4602,30 @@ pub fn ChartRange(props: ChartRangeProps, cx: Scope<ChartRangeEvent>) -> impl In
     layer().child(when(move || fits.get(), stretch))
 }
 
-/// The props of [`ChartGoal`].
+/// The props of [`ChartReferenceLine`].
 #[derive(Debug, Clone, PartialEq, Props)]
-pub struct ChartGoalProps {
-    /// The goal (controlled).
+pub struct ChartReferenceLineProps {
+    /// Where it is (controlled).
     pub value: Prop<Option<f64>>,
-    /// The goal first while `value` is left out.
+    /// Where it is at first, while `value` is left out. Without either, a
+    /// `draggable` line starts at the scale's end, and one that stands still
+    /// is not drawn.
     pub default_value: Prop<Option<f64>>,
+    /// The user moves it, by its tag and by the keys (default false: it stands
+    /// still, and takes no pointer and no focus).
+    #[prop(default)]
+    pub draggable: Prop<bool>,
     /// What a drag and a key move it by (default: a tenth of the distance
     /// between two of the value axis's ticks).
     pub step: Prop<Option<f64>>,
     /// What it is called, before its value.
     pub label: Prop<Option<SharedString>>,
-    /// It shows and takes the focus, and the user cannot move it.
-    #[prop(default)]
-    pub readonly: Prop<bool>,
     /// Tailwind classes of the line (`stroke-*`).
     pub line_class: Prop<Option<SharedString>>,
     /// The style of the line, merged last.
     #[prop(default)]
     pub line_style: Prop<Style>,
-    /// Tailwind classes of the tag that is dragged.
+    /// Tailwind classes of the tag, which is the handle of a `draggable` line.
     pub thumb_class: Prop<Option<SharedString>>,
     /// The style of the tag, merged last.
     #[prop(default)]
@@ -4632,10 +4637,10 @@ pub struct ChartGoalProps {
     pub label_style: Prop<TextPartStyle>,
 }
 
-/// What a [`ChartGoal`] reports.
+/// What a [`ChartReferenceLine`] reports.
 #[derive(Debug, Clone, PartialEq, Event)]
 #[non_exhaustive]
-pub enum ChartGoalEvent {
+pub enum ChartReferenceLineEvent {
     /// The user moved it.
     #[args(value)]
     Change(f64),
@@ -4644,10 +4649,14 @@ pub enum ChartGoalEvent {
     ChangeEnd(f64),
 }
 
-/// A line across a [`Chart`] at a value the user drags.
+/// A line across a [`Chart`] at a value, named in a tag beside the plot; with
+/// `draggable` the user moves it.
 #[component]
-pub fn ChartGoal(props: ChartGoalProps, cx: Scope<ChartGoalEvent>) -> impl IntoElement {
-    let Some(chart) = ChartContext::of("ChartGoal") else {
+pub fn ChartReferenceLine(
+    props: ChartReferenceLineProps,
+    cx: Scope<ChartReferenceLineEvent>,
+) -> impl IntoElement {
+    let Some(chart) = ChartContext::of("ChartReferenceLine") else {
         return view();
     };
     let t = chart.t;
@@ -4656,10 +4665,18 @@ pub fn ChartGoal(props: ChartGoalProps, cx: Scope<ChartGoalEvent>) -> impl IntoE
         let [lo, hi] = chart.value_place.get().ends().unwrap_or([0.0, 1.0]);
         (lo, hi)
     };
-    // The goal as it is, also where the app's scale does not reach it.
-    let value = computed(move || {
-        let known = moved.get().filter(|v| v.is_finite());
-        known.unwrap_or_else(|| ends().1)
+    // The value as it is, also where the app's scale does not reach it; one
+    // that stands still has no other than it is given.
+    let known = computed(move || moved.get().filter(|v| v.is_finite()));
+    let shows = computed(move || props.draggable.get() || known.get().is_some());
+    let value = computed(move || known.get().unwrap_or_else(|| ends().1));
+    let warned = stored(false);
+    effect(move || {
+        if !shows.get() && !warned.replace(true) {
+            log::warn!(
+                "a `ChartReferenceLine` draws nothing without a `value`, unless it is `draggable`"
+            );
+        }
     });
     // Where it is drawn: off the scale, at the end it is past.
     let held = computed(move || {
@@ -4676,12 +4693,12 @@ pub fn ChartGoal(props: ChartGoalProps, cx: Scope<ChartGoalEvent>) -> impl IntoE
         }
         last.get()
     });
-    let (id, goals) = (chart.id(), chart.goals);
-    enter(goals, GoalEntry { id, rest });
+    let (id, lines) = (chart.id(), chart.reference_lines);
+    enter(lines, ReferenceEntry { id, rest });
     cleanup(move || {
-        if let Some(mut all) = goals.try_get() {
-            all.retain(|g| g.id != id);
-            goals.try_set(all);
+        if let Some(mut all) = lines.try_get() {
+            all.retain(|l| l.id != id);
+            lines.try_set(all);
         }
     });
 
@@ -4690,14 +4707,17 @@ pub fn ChartGoal(props: ChartGoalProps, cx: Scope<ChartGoalEvent>) -> impl IntoE
         let given = props.step.get().filter(|s| *s > 0.0);
         given.unwrap_or_else(|| chart.step.get() / 10.0)
     };
-    // The goal, and the longest texts it can come to: those of the scale's
-    // ends, and of the steps next to them, which may have decimals.
-    let widths = move || {
+    // The value, and the longest texts a drag can bring it to: those of the
+    // scale's ends, and of the steps next to them, which may have decimals.
+    let widths = move || -> Vec<f64> {
+        if !props.draggable.get() {
+            return known.get().into_iter().collect();
+        }
         let ((lo, hi), step) = (ends(), step());
         let near = |v: f64, by: f64| nth((v / step).round() + by, step);
-        [value.get(), lo, hi, near(lo, 1.0), near(hi, -1.0)]
+        vec![value.get(), lo, hi, near(lo, 1.0), near(hi, -1.0)]
     };
-    chart.texts.ask(id, move || widths().to_vec());
+    chart.texts.ask(id, widths);
     let value_text = last_known(move || text_of(value.get()));
     let words = move |value: SharedString| -> SharedString {
         match props.label.get() {
@@ -4722,12 +4742,18 @@ pub fn ChartGoal(props: ChartGoalProps, cx: Scope<ChartGoalEvent>) -> impl IntoE
     };
     let name = move || {
         let label = props.label.get();
-        Some(label.unwrap_or_else(|| labels::text(Label::Goal)))
+        Some(label.unwrap_or_else(|| labels::text(Label::ReferenceLine)))
     };
-    // Its tag keeps the room of the widest text on the scale, so the plot
-    // stays as it is while the goal moves.
+    // The tag of a line the user moves keeps the room of the widest text on
+    // the scale, so the plot stays as it is meanwhile.
     let widest = stored(None::<f32>);
     let width = computed(move || {
+        // No tag, not one whose text is on its way: the chart waits for the
+        // first texts, and does not go again for one that comes later.
+        if !shows.get() {
+            widest.replace(Some(0.0));
+            return Some(0.0);
+        }
         let mut most = 0.0_f32;
         for v in widths() {
             match text_of(v) {
@@ -4741,9 +4767,10 @@ pub fn ChartGoal(props: ChartGoalProps, cx: Scope<ChartGoalEvent>) -> impl IntoE
         widest.replace(Some(most.max(kept)));
         widest.get()
     });
-    chart.add_tag(TagKind::Goal, width);
+    chart.add_tag(TagKind::ReferenceLine, width);
     let tag_width = move || px(width.get().unwrap_or_default());
-    let tag = move || {
+    let tagged = computed(move || width.get() != Some(0.0));
+    let tag = move |moves: bool| {
         // Beside the plot it starts at its edge, above it over its value.
         let place = move |s: StyleRefinement| match chart.vertical.get() {
             true => s.items_center(),
@@ -4751,7 +4778,10 @@ pub fn ChartGoal(props: ChartGoalProps, cx: Scope<ChartGoalEvent>) -> impl IntoE
         };
         view().size_full().style_with(place).justify_center().child(
             view()
-                .app_class(move || Some(thumb_ring(t).then(props.thumb_class.get())))
+                .app_class(move || {
+                    let ring = if moves { thumb_ring(t) } else { Classes::new() };
+                    Some(ring.then(props.thumb_class.get()))
+                })
                 .inline_style(move || {
                     let look = StyleRefinement::default().px(px(8.0)).py(px(2.0));
                     let look = look.rounded_full().bg(t.color(FOREGROUND));
@@ -4775,11 +4805,11 @@ pub fn ChartGoal(props: ChartGoalProps, cx: Scope<ChartGoalEvent>) -> impl IntoE
         let beside = chart.beside.get();
         match vertical {
             true => px(-beside.top - LABEL_GAP - chart.tag() / 2.0) - tall() / 2.0,
-            false => px(-beside.right - beside.value - TAG_GAP) - tag_width(),
+            false => px(-beside.right - beside.end_label - TAG_GAP) - tag_width(),
         }
     };
-    // Past the end of the app's scale the slider reaches as far as the goal,
-    // so that it says the goal as it is; the first move from there goes on
+    // Past the end of the app's scale the slider reaches as far as the
+    // value, so that it says it as it is; the first move from there goes on
     // from where the tag is.
     let reach = move || {
         let ((lo, hi), v) = (ends(), value.get());
@@ -4812,15 +4842,15 @@ pub fn ChartGoal(props: ChartGoalProps, cx: Scope<ChartGoalEvent>) -> impl IntoE
                     let v = untracked(|| slid(v));
                     if moved.pending.get_untracked() != Some(v) {
                         moved.change(v);
-                        cx.emit(ChartGoalEvent::Change(v));
+                        cx.emit(ChartReferenceLineEvent::Change(v));
                     }
                 }
             })
             .on_change_end(move |_: &SliderValue| {
-                cx.emit(ChartGoalEvent::ChangeEnd(value.get_untracked()));
+                cx.emit(ChartReferenceLineEvent::ChangeEnd(value.get_untracked()));
                 moved.end(|| {});
             })
-            .render_thumb(move |_: &SliderThumbContext| tag())
+            .render_thumb(move |_: &SliderThumbContext| tag(true))
             .thumb_class(Some(THUMB_GROUP.into()))
             .absolute()
             .style_with(move |s| match vertical {
@@ -4848,21 +4878,12 @@ pub fn ChartGoal(props: ChartGoalProps, cx: Scope<ChartGoalEvent>) -> impl IntoE
         });
         slider.pointer_events(PointerEvents::BoxNone)
     };
-    // `nsh/base`'s slider has no `readonly` (NSH gaps): the same tag, which
-    // takes the focus and moves for nothing.
+    // Standing still, the same tag is a text over whatever is there, which
+    // keeps the pointer; a screen reader reads its words.
     let still = move |vertical: bool| {
-        tag()
+        tag(false)
             .absolute()
-            .focusable(true)
-            .app_class(Some(THUMB_GROUP.into()))
-            .role(AccessibilityRole::Text)
-            .label(move || name().unwrap_or_default())
-            .accessibility_value(move || {
-                Some(AccessibilityValue {
-                    text: Some(value_text.get().as_str().into()),
-                    ..AccessibilityValue::default()
-                })
-            })
+            .pointer_events(PointerEvents::None)
             .style_with(move |s| {
                 let at = px(chart.value_at(held.get()) as f32);
                 // The tag fills it, as it fills the slider's thumb.
@@ -4894,9 +4915,10 @@ pub fn ChartGoal(props: ChartGoalProps, cx: Scope<ChartGoalEvent>) -> impl IntoE
         any(layer().bind_translate_y(&ride).child(dynamic(move || {
             moved.ends_with_owner();
             let vertical = chart.vertical.get();
-            match props.readonly.get() {
-                true => any(still(vertical)),
-                false => any(slider(vertical)),
+            match (props.draggable.get(), tagged.get()) {
+                (true, _) => any(slider(vertical)),
+                (false, true) => any(still(vertical)),
+                (false, false) => any(view().hidden()),
             }
         })))
     });
@@ -4914,7 +4936,10 @@ pub fn ChartGoal(props: ChartGoalProps, cx: Scope<ChartGoalEvent>) -> impl IntoE
         move || chart.value_at(held.get()),
     );
     layer().child(each(
-        move || (0..pieces.with(Vec::len)).collect::<Vec<_>>(),
+        move || match shows.get() {
+            true => (0..pieces.with(Vec::len)).collect::<Vec<_>>(),
+            false => Vec::new(),
+        },
         |i| *i,
         move |i, _| {
             let i = i.get_untracked();

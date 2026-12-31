@@ -1,7 +1,7 @@
 // The live chart's page: its examples, each a stream of its own.
 
 import { cleanup, signal, Text, View } from "nsh";
-import { Button, Chart, ChartArea, ChartAxis, ChartGrid, ChartLegend, ChartLine, ChartTooltip, ChartValue } from "nsh-ui";
+import { Button, Chart, ChartArea, ChartAxis, ChartEndLabel, ChartGrid, ChartLegend, ChartLine, ChartTooltip } from "nsh-ui";
 import samples from "../samples/chart-live";
 import { ChartTypePage } from "../ui/chart-type-page";
 import type { Example } from "../ui/examples";
@@ -43,7 +43,7 @@ function Pausable() {
         <ChartAxis placement="left" />
         <ChartAxis format={(v) => `${v.toFixed(0)}s`} />
         <ChartArea />
-        <ChartValue />
+        <ChartEndLabel />
         <ChartTooltip />
       </Chart>
     </View>
@@ -71,7 +71,7 @@ function Two() {
     >
       <ChartGrid />
       <ChartLine />
-      <ChartValue />
+      <ChartEndLabel />
       <ChartTooltip nameClass="hidden" />
       <ChartLegend />
     </Chart>
@@ -176,7 +176,7 @@ function HeldWhilePointedAt() {
       <ChartGrid />
       <ChartAxis placement="left" ticks={3} />
       <ChartLine curve="linear" />
-      <ChartValue />
+      <ChartEndLabel />
       <ChartTooltip nameClass="hidden" />
     </Chart>
   );
@@ -217,7 +217,7 @@ export function LiveSmall() {
   return (
     <Chart data={still} x="t" series={[{ key: "load", label: "Load" }]} format={(v) => `${v.toFixed(0)}%`} interactive={false}>
       <ChartLine />
-      <ChartValue />
+      <ChartEndLabel />
     </Chart>
   );
 }

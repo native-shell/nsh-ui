@@ -16,9 +16,11 @@ Rust crate says `features = ["chart"]` in its dependency. Without it a build sto
 
 - How values change along something: visits by month, a measured line beside a forecast, a load read every second.
 - Comparing groups: bars side by side, stacked, or lying across when the names are long.
-- Choosing on the chart itself: a stretch of days (`ChartRange`), a goal to reach (`ChartGoal`).
+- Choosing on the chart itself: a stretch of days (`ChartBrush`), a goal to set (`ChartReferenceLine` with `draggable`).
+- Holding the values against one: a target, a limit, an average (`ChartReferenceLine`).
 - Search terms: chart, graph, plot, line chart, area chart, bar chart, column chart, histogram, stacked, time series,
-  sparkline, real-time chart, streaming chart, dashboard, statistics, analytics, brush, reference line.
+  sparkline, real-time chart, streaming chart, dashboard, statistics, analytics, brush, range selection, reference line,
+  goal, target, threshold, limit, average line, end label, last value.
 
 ## When not to use
 
@@ -42,10 +44,10 @@ scales, zooming.
 | `data` | `data` | `object[]` / `Rows` | required | The rows, a field per series and one for `x` |
 | `x` | `x` | `keyof T \| ((d: T, index: number) => string)` / `RowText` | `"x"` | What each row is along their axis: a field with a name or a date's text, or a function giving one (in Rust of the row's index: `Rows` made in Rust hold numbers only). On a `linear` scale and while `live`, a field with a number |
 | `series` | `series` | `ChartSeries[]` | required | `{ key, label }`: a field of the rows, and what the legend and the tooltip call it. Its place gives its color |
-| `axis` | `axis` | `Axis` | `"horizontal"` | Which way the rows run: from left to right, or `"vertical"`, down, with the bars across. For bars only |
+| `layout` | `layout` | `Axis` | `"horizontal"` | Which way the rows go: `"horizontal"`, from left to right, with the bars standing up; `"vertical"`, from top to bottom, with the bars lying across. `"vertical"` is for bars only |
 | `xScale` | `x_scale` | `Scale \| null` | by the marks | The scale along the rows, `nsh/base`'s |
 | `yScale` | `y_scale` | `Scale \| null` | round values | The scale of the values: `linear`, with its `domain` or `reverse` |
-| `format` | `format` | `((value: number) => string) \| null` / `ChartFormat` | the number | The text of a value, on the axis, in the tooltip, on a bar, in `ChartValue` and on a goal. Without it, the number as it is, its thousands grouped; an axis's own values have the decimals its steps need |
+| `format` | `format` | `((value: number) => string) \| null` / `ChartFormat` | the number | The text of a value, on the axis, in the tooltip, on a bar, in `ChartEndLabel` and on a reference line. Without it, the number as it is, its thousands grouped; an axis's own values have the decimals its steps need |
 | `live` | `live` | `boolean` | `false` | The rows are a stream on a numeric `x`: the view follows the newest. Turned off again, it holds the rows it shows |
 | `window` | `window` | `number \| null` | — | How much of `x` a live chart shows, in `x`'s units; the value scale then holds the rows in view. Without it, every row but the oldest, which leaves past the edge |
 | `interactive` | `interactive` | `boolean` | `true` | Whether the pointer, a finger and the keys show a row |
@@ -130,7 +132,7 @@ scales, zooming.
 | `swatchClass` / `swatchStyle` | `swatch_class` / `swatch_style` | | — | A series' color |
 | `labelClass` / `labelStyle` | `label_class` / `label_style` | | — | A series' name |
 
-`ChartValue`, each series' newest value in a tag at the right edge:
+`ChartEndLabel`, each series' newest value in a tag at the right edge:
 
 | TSX | Rust | Type | Default | Description |
 |---|---|---|---|---|
@@ -138,30 +140,30 @@ scales, zooming.
 | `tagClass` / `tagStyle` | `tag_class` / `tag_style` | | — | The tag, a tint of the series' color |
 | `labelClass` / `labelStyle` | `label_class` / `label_style` | | — | The value in it |
 
-`ChartRange`, a stretch of the rows between two ends to drag:
+`ChartBrush`, a stretch of the rows between two ends to drag:
 
 | TSX | Rust | Type | Default | Description |
 |---|---|---|---|---|
-| `value` | `value` | `[start: number, end: number] \| null` / `ChartRangeValue` | — | The first and the last row, by their indices, in either order (controlled) |
+| `value` | `value` | `[start: number, end: number] \| null` / `ChartBrushValue` | — | The first and the last row, by their indices, in either order (controlled) |
 | `defaultValue` | `default_value` | `[start: number, end: number] \| null` | every row | The rows at first, while `value` is left out |
 | `onChange` | `on_change` | event `{ value }`: `[start: number, end: number]` | — | The user moved it: a drag, a key, a screen reader's action |
 | `onChangeEnd` | `on_change_end` | event `{ value }`: `[start: number, end: number]` | — | The user let go, or a key moved it |
 | `lineClass` / `lineStyle` | `line_class` / `line_style` | | — | The line at each end: `bg-*`, `w-*` in whole points, so that it is as wide wherever it stands |
 | `thumbClass` / `thumbStyle` | `thumb_class` / `thumb_style` | | — | The handle on it |
 
-`ChartGoal`, a line at a value to drag:
+`ChartReferenceLine`, a line at a value, named in a tag beside the plot, for the user to drag if the app says so:
 
 | TSX | Rust | Type | Default | Description |
 |---|---|---|---|---|
-| `value` | `value` | `number \| null` | — | The goal (controlled) |
-| `defaultValue` | `default_value` | `number \| null` | the scale's end | The goal at first, while `value` is left out |
+| `value` | `value` | `number \| null` | — | Where it is (controlled) |
+| `defaultValue` | `default_value` | `number \| null` | — | Where it is at first, while `value` is left out. Without either, a draggable line starts at the scale's end, and one that stands still is not drawn |
+| `draggable` | `draggable` | `boolean` | `false` | The user moves it: by its tag with a pointer or a finger, by the keys, and by a screen reader's actions |
 | `step` | `step` | `number \| null` | a tenth of a tick | What a drag and a key move it by |
 | `label` | `label` | `string \| null` | — | What it is called, before its value |
-| `readonly` | `readonly` | `boolean` | `false` | It shows and takes the focus, and does not move |
 | `onChange` | `on_change` | event `{ value }`: `number` | — | The user moved it: a drag, a key, a screen reader's action |
 | `onChangeEnd` | `on_change_end` | event `{ value }`: `number` | — | The user let go, or a key moved it |
 | `lineClass` / `lineStyle` | `line_class` / `line_style` | | — | The line: `stroke-*` |
-| `thumbClass` / `thumbStyle` | `thumb_class` / `thumb_style` | | — | The tag that is dragged |
+| `thumbClass` / `thumbStyle` | `thumb_class` / `thumb_style` | | — | The tag, which is the handle of a draggable line |
 | `labelClass` / `labelStyle` | `label_class` / `label_style` | | — | The words in it |
 
 ### Parts
@@ -170,20 +172,20 @@ scales, zooming.
 |---|---|---|---|
 | root | `Chart` | The chart, as wide as its parent and `chart-height` tall | `class` / `style` |
 | crossLine | `Chart` | The line or band at the row | `crossLineClass` / `crossLineStyle` |
-| line | `ChartGrid`, `ChartLine`, `ChartArea`, `ChartGoal`, `ChartRange` | What is drawn as a line | `lineClass` / `lineStyle` |
-| label | `ChartAxis`, `ChartBar`, `ChartTooltip`, `ChartLegend`, `ChartValue`, `ChartGoal` | A text | `labelClass` / `labelStyle` |
-| dot, hoverDot | `ChartLine`, `ChartArea`, `ChartValue` | A point's dot, the one at the row | `dotClass`, `hoverDotClass` and their styles |
+| line | `ChartGrid`, `ChartLine`, `ChartArea`, `ChartReferenceLine`, `ChartBrush` | What is drawn as a line | `lineClass` / `lineStyle` |
+| label | `ChartAxis`, `ChartBar`, `ChartTooltip`, `ChartLegend`, `ChartEndLabel`, `ChartReferenceLine` | A text | `labelClass` / `labelStyle` |
+| dot, hoverDot | `ChartLine`, `ChartArea`, `ChartEndLabel` | A point's dot, the one at the row | `dotClass`, `hoverDotClass` and their styles |
 | background | `ChartArea` | The fill | `backgroundClass` / `backgroundStyle` |
 | bar | `ChartBar` | The bars | `barClass` / `barStyle` |
 | root | `ChartTooltip` | The box | `class` / `style` |
 | name, value | `ChartTooltip` | The row's name, a series' value | `nameClass`, `valueClass` and their styles |
 | root | `ChartLegend` | The row of names | `class` / `style` |
 | swatch | `ChartTooltip`, `ChartLegend` | A series' color | `swatchClass` / `swatchStyle` |
-| tag | `ChartValue` | The newest value's tag | `tagClass` / `tagStyle` |
-| thumb | `ChartRange`, `ChartGoal` | The handle | `thumbClass` / `thumbStyle` |
+| tag | `ChartEndLabel` | The newest value's tag | `tagClass` / `tagStyle` |
+| thumb | `ChartBrush`, `ChartReferenceLine` | The handle, and the tag of a line that stands still | `thumbClass` / `thumbStyle` |
 
-The other roots (`ChartGrid`, `ChartAxis`, the marks, `ChartValue`, `ChartRange`, `ChartGoal`) are boxes over the plot
-without a look of their own.
+The other roots (`ChartGrid`, `ChartAxis`, the marks, `ChartEndLabel`, `ChartBrush`, `ChartReferenceLine`) are boxes
+over the plot without a look of their own.
 
 ## Examples
 
@@ -192,7 +194,8 @@ TSX:
 ```tsx
 import { signal } from "nsh";
 import {
-  Chart, ChartArea, ChartAxis, ChartBar, ChartGoal, ChartGrid, ChartLegend, ChartLine, ChartRange, ChartTooltip, ChartValue,
+  Chart, ChartArea, ChartAxis, ChartBar, ChartBrush, ChartEndLabel, ChartGrid, ChartLegend, ChartLine,
+  ChartReferenceLine, ChartTooltip,
 } from "nsh-ui";
 
 const visits = [
@@ -215,7 +218,7 @@ const series = [
 </Chart>
 
 // Bars across, their values at their ends.
-<Chart data={visits} x="month" axis="vertical" series={series.slice(0, 1)} class="h-44">
+<Chart data={visits} x="month" layout="vertical" series={series.slice(0, 1)} class="h-44">
   <ChartAxis placement="left" />
   <ChartBar label />
 </Chart>
@@ -227,17 +230,24 @@ const load = signal([{ t: 0, cpu: 31 }]);
   <ChartAxis placement="left" />
   <ChartAxis />
   <ChartLine curve="linear" />
-  <ChartValue />
+  <ChartEndLabel />
 </Chart>
 
-// A stretch of the rows, and a goal.
+// A limit the values are held against.
+<Chart data={visits} x="month" series={series}>
+  <ChartAxis />
+  <ChartLine />
+  <ChartReferenceLine label="Limit" value={280} />
+</Chart>
+
+// A stretch of the rows, and a goal to drag.
 const range = signal<[number, number]>([0, 1]);
 
 <Chart data={visits} x="month" series={series.slice(0, 1)}>
   <ChartAxis />
   <ChartBar />
-  <ChartRange value={range()} onChange={({ value }) => range.set(value)} />
-  <ChartGoal label="Goal" defaultValue={200} step={10} onChangeEnd={({ value }) => console.log(value)} />
+  <ChartBrush value={range()} onChange={({ value }) => range.set(value)} />
+  <ChartReferenceLine draggable label="Goal" defaultValue={200} step={10} onChangeEnd={({ value }) => console.log(value)} />
 </Chart>
 ```
 

@@ -221,16 +221,17 @@ pub enum Label {
     #[prop(rename = "more-tabs")]
     MoreTabs,
     /// "Range start": what screen readers call the first end of a chart's
-    /// range.
+    /// brush.
     #[prop(rename = "range-start")]
     RangeStart,
     /// "Range end": what screen readers call the last end of a chart's
-    /// range.
+    /// brush.
     #[prop(rename = "range-end")]
     RangeEnd,
-    /// "Goal": what screen readers call a chart's goal without a label.
-    #[prop(rename = "goal")]
-    Goal,
+    /// "Reference line": what screen readers call a chart's reference line
+    /// that the user moves and that has no label.
+    #[prop(rename = "reference-line")]
+    ReferenceLine,
 }
 
 impl Label {
@@ -304,7 +305,7 @@ impl Label {
         Label::MoreTabs,
         Label::RangeStart,
         Label::RangeEnd,
-        Label::Goal,
+        Label::ReferenceLine,
     ];
 
     /// Its key, which a translator is given (`"loading"`).
@@ -378,7 +379,7 @@ impl Label {
             Label::MoreTabs => "more-tabs",
             Label::RangeStart => "range-start",
             Label::RangeEnd => "range-end",
-            Label::Goal => "goal",
+            Label::ReferenceLine => "reference-line",
         }
     }
 
@@ -453,7 +454,7 @@ impl Label {
             Label::MoreTabs => "More",
             Label::RangeStart => "Range start",
             Label::RangeEnd => "Range end",
-            Label::Goal => "Goal",
+            Label::ReferenceLine => "Reference line",
         }
     }
 

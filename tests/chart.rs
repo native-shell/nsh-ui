@@ -1,6 +1,6 @@
 //! `Chart` in a headless engine: the room its axes take is known in the first
 //! layout, its parts are plain children in any order, bars keep the order of
-//! the series, their labels touch nothing, the range's and the goal's handles
+//! the series, their labels touch nothing, the brush's and the reference line's handles
 //! stand on the rows and values the marks are drawn at, what a finger and the
 //! keys do on them, how evenly a live view scrolls, and what a chart draws of
 //! no rows, one, zeros, negative and very large values.
@@ -26,10 +26,10 @@ use nsh_core::{
 };
 use nsh_testing::{DragOptions, Headless};
 use nsh_ui::{
-    ChartAreaVariant, ChartBarVariant, ChartCurve, ChartElement, ChartFormat, ChartLineVariant,
-    ChartRangeValue, ChartScale, ChartSeries, ChartTooltipPlacement, chart, chart_area, chart_axis,
-    chart_bar, chart_goal, chart_grid, chart_legend, chart_line, chart_range, chart_tooltip,
-    chart_value,
+    ChartAreaVariant, ChartBarVariant, ChartBrushValue, ChartCurve, ChartElement, ChartFormat,
+    ChartLineVariant, ChartScale, ChartSeries, ChartTooltipPlacement, chart, chart_area,
+    chart_axis, chart_bar, chart_brush, chart_end_label, chart_grid, chart_legend, chart_line,
+    chart_reference_line, chart_tooltip,
 };
 
 /// What the batches brought: the plot's frames batch by batch, the drawings
@@ -188,11 +188,11 @@ fn week() -> Rows {
     )
 }
 
-fn span(start: u32, end: u32) -> ChartRangeValue {
-    ChartRangeValue::new(start, end)
+fn span(start: u32, end: u32) -> ChartBrushValue {
+    ChartBrushValue::new(start, end)
 }
 
-fn ends_of(v: &ChartRangeValue) -> (u32, u32) {
+fn ends_of(v: &ChartBrushValue) -> (u32, u32) {
     (v.start(), v.end())
 }
 
@@ -399,13 +399,14 @@ fn Handles() -> impl IntoElement {
                 .child(chart_line().curve(ChartCurve::Linear))
                 .child(chart_tooltip())
                 .child(
-                    chart_range()
+                    chart_brush()
                         .value(move || Some(range.get()))
-                        .on_change(move |v: &ChartRangeValue| range.set(*v))
-                        .on_change_end(move |_: &ChartRangeValue| ends.update(|n| *n += 1)),
+                        .on_change(move |v: &ChartBrushValue| range.set(*v))
+                        .on_change_end(move |_: &ChartBrushValue| ends.update(|n| *n += 1)),
                 )
                 .child(
-                    chart_goal()
+                    chart_reference_line()
+                        .draggable(true)
                         .value(move || Some(goal.get()))
                         .on_change(move |v: &f64| goal.set(*v)),
                 ),
@@ -419,9 +420,9 @@ fn Handles() -> impl IntoElement {
                 .child(chart_axis())
                 .child(chart_bar().variant(ChartBarVariant::Segmented))
                 .child(
-                    chart_range()
+                    chart_brush()
                         .value(move || Some(bars.get()))
-                        .on_change(move |v: &ChartRangeValue| bars.set(*v)),
+                        .on_change(move |v: &ChartBrushValue| bars.set(*v)),
                 ),
         )
         .child(text(move || {
@@ -523,7 +524,7 @@ fn the_handles_stand_on_the_rows_and_the_values() {
     println!("bands: handles {s} {e}, the bars from {lo} to {hi}");
     // The same distance inside the first bar as inside the last.
     assert!(((s - lo) - (hi - e)).abs() <= 1.0);
-    // The goal: its handle against the values the line's points are drawn at.
+    // The reference line: its handle against the values the line's points are drawn at.
     // The axis runs from 100 to 350.
     for goal in [150.0_f32, 100.0, 350.0] {
         let now: f32 = words(&app)
@@ -537,10 +538,14 @@ fn the_handles_stand_on_the_rows_and_the_values() {
             .unwrap();
         let by = (now - goal) / 250.0 * plot.size.height.0;
         if by.abs() > 0.5 {
-            app.drag("label:Goal", point(px(0.0), px(by)), DragOptions::default())
-                .unwrap();
+            app.drag(
+                "label:Reference line",
+                point(px(0.0), px(by)),
+                DragOptions::default(),
+            )
+            .unwrap();
         }
-        let g = stood(bounds(&app, "label:Goal")).1;
+        let g = stood(bounds(&app, "label:Reference line")).1;
         let now: f32 = words(&app)
             .split("goal ")
             .nth(1)
@@ -626,12 +631,13 @@ fn Scrolls() -> impl IntoElement {
                         .child(chart_line())
                         .child(chart_tooltip())
                         .child(
-                            chart_range()
+                            chart_brush()
                                 .value(move || Some(range.get()))
-                                .on_change(move |v: &ChartRangeValue| range.set(*v)),
+                                .on_change(move |v: &ChartBrushValue| range.set(*v)),
                         )
                         .child(
-                            chart_goal()
+                            chart_reference_line()
+                                .draggable(true)
                                 .value(move || Some(goal.get()))
                                 .on_change(move |v: &f64| goal.set(*v)),
                         ),
@@ -658,7 +664,7 @@ fn a_finger_drags_the_handles_and_scrolls_elsewhere() {
     println!("end dragged across: {}", state(&app));
     assert!(says(&app, "range 1-5"));
     app.drag(
-        "label:Goal",
+        "label:Reference line",
         point(px(0.0), px(40.0)),
         DragOptions::default(),
     )
@@ -774,7 +780,7 @@ fn stream_of(follow: Follow, late: bool, kept: usize) -> impl IntoElement {
                 .accessibility_label("Stream")
                 .child(chart_axis())
                 .child(chart_line().curve(ChartCurve::Linear))
-                .child(chart_value()),
+                .child(chart_end_label()),
         )
         .child(
             view()
@@ -1474,9 +1480,9 @@ fn a_sixth_series_takes_the_first_color_again() {
 }
 
 // ---------------------------------------------------------------------------
-// The range and the goal
+// The brush and the reference line
 
-/// A range and a goal that keep their own values, and the same whose app
+/// A brush and a reference line that keep their own values, and the same whose app
 /// takes no change.
 #[component]
 fn Owned() -> impl IntoElement {
@@ -1488,19 +1494,20 @@ fn Owned() -> impl IntoElement {
             plain("Free", week(), &["v"])
                 .child(chart_line())
                 .child(
-                    chart_range()
+                    chart_brush()
                         .value(move || held.get().then_some(span(2, 3)))
                         .default_value(Some(span(1, 4)))
-                        .on_change(move |v: &ChartRangeValue| {
+                        .on_change(move |v: &ChartBrushValue| {
                             let (a, b) = ends_of(v);
                             said.update(|s| s.push(format!("range {a}-{b}")))
                         })
-                        .on_change_end(move |_: &ChartRangeValue| {
+                        .on_change_end(move |_: &ChartBrushValue| {
                             said.update(|s| s.push("range end".into()))
                         }),
                 )
                 .child(
-                    chart_goal()
+                    chart_reference_line()
+                        .draggable(true)
                         .value(move || held.get().then_some(150.0))
                         .default_value(Some(200.0))
                         .step(Some(25.0))
@@ -1532,7 +1539,7 @@ fn value(app: &Headless, name: &str) -> Option<f32> {
 }
 
 #[test]
-fn a_range_and_a_goal_keep_their_own_values_or_the_apps() {
+fn a_brush_and_a_reference_line_keep_their_own_values_or_the_apps() {
     let (mut app, _) = watched::<Owned>(true);
     assert_eq!(value(&app, "Range start"), Some(1.0));
     assert_eq!(value(&app, "Range end"), Some(4.0));
@@ -1596,9 +1603,8 @@ fn Fixed() -> impl IntoElement {
                 .interactive(false)
                 .child(chart_bar())
                 .child(
-                    chart_goal()
+                    chart_reference_line()
                         .value(Some(200.0))
-                        .readonly(true)
                         .on_change(move |_: &f64| said.update(|n| *n += 1)),
                 ),
         )
@@ -1607,81 +1613,228 @@ fn Fixed() -> impl IntoElement {
                 .data(week())
                 .x("i")
                 .series(series())
-                .axis(Axis::Vertical)
+                .layout(Axis::Vertical)
                 .accessibility_label("Across")
                 .child(chart_axis().placement(Placement::Left))
                 .child(chart_axis())
                 .child(chart_bar().label(true))
-                .child(chart_goal().default_value(Some(200.0)).label("Down"))
-                .child(chart_range())
+                .child(
+                    chart_reference_line()
+                        .draggable(true)
+                        .default_value(Some(200.0))
+                        .label("Down"),
+                )
+                .child(chart_brush())
                 .child(chart_line())
-                .child(chart_value()),
+                .child(chart_end_label()),
         )
         .child(text(move || format!("range changes {}", said.get())))
 }
 
+/// A line that stands still and one the user drags, each over the same rows;
+/// under them one that stands still, its tag moved 200 points over the plot.
+#[component]
+fn Still() -> impl IntoElement {
+    let said = signal(Vec::<&'static str>::new());
+    let at = signal(None::<u32>);
+    let of = move |label: &'static str| {
+        plain(label, week(), &["v"])
+            .on_hover_change(move |i: &Option<u32>| at.set(*i))
+            .child(chart_line())
+            .child(chart_tooltip())
+    };
+    let line = move |label: &'static str| {
+        chart_reference_line()
+            .label(label)
+            .value(Some(200.0))
+            .on_change(move |_: &f64| said.update(|all| all.push(label)))
+    };
+    let stop = move |label: &'static str| {
+        view()
+            .label(label)
+            .size(px(10.0))
+            .focusable(true)
+            .on_focus(move || said.update(|all| all.push(label)))
+    };
+    view()
+        .w(px(600.0))
+        .child(stop("Before"))
+        .child(of("Limits").interactive(false).child(line("Unmoved")))
+        .child(stop("Between"))
+        .child(
+            of("Goals")
+                .interactive(false)
+                .child(line("Moved").draggable(true)),
+        )
+        .child(stop("After"))
+        .child(of("Hover").child(line("Limit").thumb_style(|s| s.translate_x(px(-200.0)))))
+        .child(text(move || {
+            format!("range row {:?} said {}", at.get(), said.get().join(", "))
+        }))
+}
+
 #[test]
-fn a_readonly_goal_takes_the_focus_and_does_not_move() {
-    let (mut app, _) = watched::<Fixed>(true);
-    let before = bounds(&app, "label:Goal");
-    let read = app
-        .screen()
-        .accessibility(Some("label:Goal"))
-        .unwrap()
+fn a_line_that_stands_still_is_a_text_and_no_stop_of_the_keys() {
+    let (mut app, _) = watched_in::<Still>(true, 1400.0);
+    // Its label and its value, as text; no slider.
+    assert!(app.screen().shows("Unmoved 200"));
+    let count = |what: &str| app.screen().count(what).unwrap();
+    assert_eq!(count("label:Unmoved"), 0);
+    assert_eq!(count("role:adjustable[Unmoved]"), 0);
+    assert_eq!(count("role:adjustable[Moved]"), 1);
+    for _ in 0..4 {
+        app.press_key("Tab").unwrap();
+        app.press_key("ArrowUp").unwrap();
+        app.run_for(Duration::from_millis(50)).unwrap();
+    }
+    assert!(
+        words(&app).ends_with("said Before, Between, Moved, After"),
+        "{}",
+        words(&app)
+    );
+}
+
+#[test]
+fn a_line_that_stands_still_leaves_the_pointer_to_the_plot() {
+    let (mut app, _) = watched_in::<Still>(true, 1400.0);
+    let tag = bounds(&app, "text:Limit 200");
+    let plot = bounds(&app, "label:Hover");
+    let right = plot.origin.x.0 + plot.size.width.0;
+    assert!(tag.origin.x.0 + tag.size.width.0 - 200.0 < right);
+    app.hover("text:Limit 200").unwrap();
+    app.run_for(Duration::from_millis(100)).unwrap();
+    assert!(says(&app, "row Some"), "{}", words(&app));
+    // Dragged, it stays where it is and says nothing.
+    let by = point(px(20.0), px(60.0));
+    app.drag("text:Limit 200", by, DragOptions::default())
         .unwrap();
-    println!("{read:?}");
-    assert_eq!(read.value.as_deref(), Some("200"));
-    app.drag(
-        "label:Goal",
-        point(px(0.0), px(60.0)),
-        DragOptions::default(),
-    )
-    .unwrap();
-    app.press_key("Tab").unwrap();
-    app.press_key("ArrowUp").unwrap();
-    app.run_for(Duration::from_millis(50)).unwrap();
-    assert_eq!(bounds(&app, "label:Goal"), before);
-    assert!(says(&app, "changes 0"));
+    app.run_for(Duration::from_millis(100)).unwrap();
+    assert!(words(&app).ends_with("said "), "{}", words(&app));
+    assert_eq!(bounds(&app, "text:Limit 200"), tag);
+}
+
+#[component]
+fn Unknown() -> impl IntoElement {
+    let limit = signal(None::<f64>);
+    let of = |label: &'static str| plain(label, week(), &["v"]).child(chart_line());
+    view()
+        .w(px(600.0))
+        .child(of("Bare"))
+        .child(
+            of("Late").child(
+                chart_reference_line()
+                    .label("Limit")
+                    .value(move || limit.get()),
+            ),
+        )
+        .child(of("Free").child(chart_reference_line().label("Goal").draggable(true)))
+        .child(
+            view()
+                .label("Know")
+                .size(px(10.0))
+                .on_press(move || limit.set(Some(200.0))),
+        )
+}
+
+#[test]
+fn a_line_without_a_value_is_not_drawn_unless_the_user_can_set_it() {
+    common::warnings();
+    let (mut app, _) = watched_in::<Unknown>(true, 900.0);
+    let says =
+        |app: &Headless, what: &str| app.screen().texts().iter().any(|t| t.starts_with(what));
+    assert!(
+        !says(&app, "Limit") && says(&app, "Goal 350"),
+        "{:?}",
+        app.screen().texts()
+    );
+    assert!(common::warned(
+        "a `ChartReferenceLine` draws nothing without a `value`"
+    ));
+    // The chart does not wait for it, nor has it a column beside the plot.
+    assert_eq!(opacity(&app, "Late"), 1.0);
+    let wide = |app: &Headless, label: &str| bounds(app, &format!("label:{label}")).size.width;
+    assert_eq!(wide(&app, "Late"), wide(&app, "Bare"));
+    // Its boxes are around the plot, 4 points past it at each side.
+    let boxes = |app: &Headless| {
+        let plot = bounds(app, "label:Late");
+        let nodes = app.screen().layout_nodes();
+        let around = |b: &Bounds<Points>| {
+            b.origin.y.0 == plot.origin.y.0 - 4.0 && b.size.height.0 == plot.size.height.0 + 8.0
+        };
+        nodes
+            .iter()
+            .filter(|n| n.clips && around(&n.bounds))
+            .count()
+    };
+    assert_eq!(boxes(&app), 0);
+    app.press("label:Know").unwrap();
+    app.run_for(Duration::from_millis(100)).unwrap();
+    assert!(says(&app, "Limit 200"), "{:?}", app.screen().texts());
+    assert_eq!(boxes(&app), 1);
+    assert!(wide(&app, "Late") < wide(&app, "Bare"));
+}
+
+/// The middle of a still line's words as drawn, from its box, half of whose
+/// size a transform takes from where it was laid out: 24 points tall, or 8
+/// wider on each side than the words.
+fn still_tag(app: &Headless, words: &str, across: bool) -> (f32, f32) {
+    let b = bounds(app, &format!("text:{words}"));
+    match across {
+        true => (b.origin.x.0 - 8.0, b.origin.y.0),
+        false => (b.origin.x.0, b.origin.y.0 + b.size.height.0 / 2.0 - 12.0),
+    }
 }
 
 #[component]
 fn Tags() -> impl IntoElement {
-    let of = |label: &'static str, goal: &'static str, axis: Axis, fixed: bool| {
+    let of = |label: &'static str, name: &'static str, axis: Axis, moves: bool| {
         plain(label, week(), &["v"])
-            .axis(axis)
+            .layout(axis)
             .child(chart_bar())
             .child(
-                chart_goal()
+                chart_reference_line()
                     .default_value(Some(200.0))
-                    .label(goal)
-                    .readonly(fixed),
+                    .label(name)
+                    .draggable(moves),
             )
     };
     view()
         .w(px(600.0))
-        .child(of("A", "held", Axis::Horizontal, true))
-        .child(of("B", "free", Axis::Horizontal, false))
-        .child(of("C", "held up", Axis::Vertical, true))
-        .child(of("D", "free up", Axis::Vertical, false))
+        .child(of("A", "held", Axis::Horizontal, false))
+        .child(of("B", "free", Axis::Horizontal, true))
+        .child(of("C", "held up", Axis::Vertical, false))
+        .child(of("D", "free up", Axis::Vertical, true))
 }
 
 #[test]
-fn a_readonly_goals_box_is_its_tags_and_no_larger_than_one_that_moves() {
+fn a_still_lines_tag_stands_where_a_handle_would() {
     let (app, _) = watched_in::<Tags>(true, 1200.0);
-    let size = |label: &str| bounds(&app, &format!("label:{label}")).size;
-    for (held, free) in [("held", "free"), ("held up", "free up")] {
-        let (held, free) = (size(held), size(free));
-        println!("{held:?} {free:?}");
-        assert_eq!(held.height, px(24.0));
-        assert_eq!(held, free);
-    }
+    let at = |plot: &str, name: &str, across: bool| {
+        let plot = bounds(&app, &format!("label:{plot}"));
+        let words = bounds(&app, &format!("text:{name} 200"));
+        (plot, words, still_tag(&app, &format!("{name} 200"), across))
+    };
+    // Beside the plot, on the line; its column is no wider than its words.
+    let (plot, words, mid) = at("A", "held", false);
+    let line = plot.origin.y.0 + plot.size.height.0 * (1.0 - 200.0 / 350.0);
+    let right = plot.origin.x.0 + plot.size.width.0;
+    println!("{plot:?} {words:?}");
+    assert!((mid.1 - line).abs() <= 1.0, "{mid:?} {line}");
+    assert!((right..right + 24.0).contains(&words.origin.x.0));
+    assert!(plot.size.width >= at("B", "free", false).0.size.width);
+    // Across bars above the plot, over the value.
+    let (plot, words, mid) = at("C", "held up", true);
+    let line = plot.origin.x.0 + plot.size.width.0 * 200.0 / 350.0;
+    assert!((mid.0 - line).abs() <= 1.0, "{mid:?} {line}");
+    assert!(words.origin.y.0 + words.size.height.0 <= plot.origin.y.0);
+    assert_eq!(plot.size.height, at("D", "free up", true).0.size.height);
 }
 
 #[test]
-fn across_bars_a_goal_stands_upright_and_a_range_warns_and_draws_nothing() {
+fn across_bars_a_reference_line_stands_upright_and_a_brush_warns_and_draws_nothing() {
     common::warnings();
     let (mut app, seen) = watched::<Fixed>(true);
-    for part in ["ChartRange", "ChartLine", "ChartValue"] {
+    for part in ["ChartBrush", "ChartLine", "ChartEndLabel"] {
         assert!(
             common::warned(&format!("a `{part}` draws nothing")),
             "{part}"
@@ -1774,7 +1927,7 @@ fn the_pointer_and_the_keys_show_a_row_unless_it_is_not_interactive() {
 fn a_right_to_left_layout_draws_the_plot_the_same() {
     let app = common::start_rtl::<Handles>();
     let (ltr, _) = watched::<Handles>(true);
-    for name in ["Range start", "Range end", "Goal"] {
+    for name in ["Range start", "Range end", "Reference line"] {
         let (a, b) = (
             stands(&app, name)[0].0 - bounds(&app, "label:Points").origin.x.0,
             stands(&ltr, name)[0].0 - bounds(&ltr, "label:Points").origin.x.0,
@@ -1996,7 +2149,7 @@ fn Tagged() -> impl IntoElement {
                     .child(
                         plain("Tags", columns(&all), keys)
                             .child(chart_line())
-                            .child(chart_value()),
+                            .child(chart_end_label()),
                     ),
             )
         }))
@@ -2090,13 +2243,13 @@ fn OwnTags() -> impl IntoElement {
         .w(px(600.0))
         .child(
             one(111.0).child(
-                chart_value()
+                chart_end_label()
                     .tag_class("bg-[#112233]")
                     .label_class("text-[#ffeedd]"),
             ),
         )
-        .child(one(222.0).child(chart_value().tag_class("bg-[#112233]")))
-        .child(one(333.0).child(chart_value()))
+        .child(one(222.0).child(chart_end_label().tag_class("bg-[#112233]")))
+        .child(one(333.0).child(chart_end_label()))
 }
 
 #[test]
@@ -2152,7 +2305,7 @@ fn heard(app: &Headless, label: &str) -> String {
 }
 
 #[test]
-fn a_js_formats_texts_stay_as_the_pointer_the_goal_and_the_ticks_move() {
+fn a_js_formats_texts_stay_as_the_pointer_the_line_and_the_ticks_move() {
     let (mut app, _) = watched_tsx("tests/tsx/chart_format.tsx", 1200.0);
     let all = |app: &Headless, when: &str, goal: &str| {
         assert_eq!(
@@ -2226,6 +2379,39 @@ fn a_newest_value_is_never_blank_while_its_text_is_on_the_way() {
     assert!(!items.iter().any(|i| i.contains("text: \"\"")), "{texts:?}");
 }
 
+#[test]
+fn a_reference_line_whose_value_comes_later_comes_with_its_words() {
+    let (mut app, _) = watched_tsx("tests/tsx/chart_late.tsx", 600.0);
+    assert_eq!(opacity(&app, "Late"), 1.0);
+    assert!(
+        app.screen().shows("300u") && !app.screen().texts().iter().any(|t| t.contains("Limit"))
+    );
+    let sent = Arc::new(Mutex::new(Vec::<String>::new()));
+    let into = sent.clone();
+    app.observe(move |_, batch| {
+        for item in &batch.items {
+            into.lock().unwrap().push(format!("{item:?}"));
+        }
+    });
+    app.press("label:Know").unwrap();
+    app.run_for(Duration::from_millis(100)).unwrap();
+    assert!(
+        app.screen().shows("Limit 207u"),
+        "{:?}",
+        app.screen().texts()
+    );
+    // The function answers a turn later: meanwhile the chart does not go, nor
+    // is there a tag without its value.
+    let sent = sent.lock().unwrap();
+    let limits: Vec<_> = sent.iter().filter(|i| i.contains("Limit")).collect();
+    assert!(
+        !limits.is_empty() && limits.iter().all(|i| i.contains("Limit 207u")),
+        "{limits:?}"
+    );
+    let gone: Vec<_> = sent.iter().filter(|i| i.contains("opacity: 0.0")).collect();
+    assert!(gone.is_empty(), "{gone:?}");
+}
+
 // ---------------------------------------------------------------------------
 // Ticks and rows that are not there
 
@@ -2276,7 +2462,7 @@ fn ticks_without_a_row_are_left_out_and_hide_nothing() {
     assert!(!app.screen().shows("9,000"));
 }
 
-/// A range whose rows go from 7 to 2 at its first change.
+/// A brush whose rows go from 7 to 2 at its first change.
 #[component]
 fn Shrinking() -> impl IntoElement {
     let n = signal(7_usize);
@@ -2290,8 +2476,8 @@ fn Shrinking() -> impl IntoElement {
                 .series(vec![ChartSeries::new("v", "V")])
                 .accessibility_label("Shrinks")
                 .child(chart_line())
-                .child(chart_range().default_value(Some(span(1, 5))).on_change(
-                    move |v: &ChartRangeValue| {
+                .child(chart_brush().default_value(Some(span(1, 5))).on_change(
+                    move |v: &ChartBrushValue| {
                         said.update(|s| s.push(ends_of(v)));
                         n.set(2);
                     },
@@ -2336,8 +2522,8 @@ fn TooFew() -> impl IntoElement {
         plain(label, columns(&[("v", &WEEK[..rows])]), &["v"])
             .child(chart_line())
             .child(
-                chart_range()
-                    .on_change(move |v: &ChartRangeValue| said.update(|s| s.push(ends_of(v)))),
+                chart_brush()
+                    .on_change(move |v: &ChartBrushValue| said.update(|s| s.push(ends_of(v)))),
             )
     };
     view()
@@ -2348,7 +2534,7 @@ fn TooFew() -> impl IntoElement {
 }
 
 #[test]
-fn a_range_over_fewer_than_two_rows_has_no_handles() {
+fn a_brush_over_fewer_than_two_rows_has_no_handles() {
     let (mut app, _) = watched::<TooFew>(true);
     assert_eq!(app.screen().count("label:Range start").unwrap(), 0);
     for _ in 0..6 {
@@ -2360,10 +2546,10 @@ fn a_range_over_fewer_than_two_rows_has_no_handles() {
 }
 
 // ---------------------------------------------------------------------------
-// A goal beside the data
+// A reference line beside the data
 
 #[component]
-fn Goals() -> impl IntoElement {
+fn Lines() -> impl IntoElement {
     let near = signal(200.0);
     let fixed = signal(false);
     let far = signal(1_000.0);
@@ -2379,7 +2565,8 @@ fn Goals() -> impl IntoElement {
             plain("Whole", week(), &["v"])
                 .child(chart_line().curve(ChartCurve::Linear))
                 .child(
-                    chart_goal()
+                    chart_reference_line()
+                        .draggable(true)
                         .label("Far")
                         .value(move || Some(far.get()))
                         .on_change(move |v: &f64| far.set(*v)),
@@ -2389,20 +2576,20 @@ fn Goals() -> impl IntoElement {
             plain("Cut", week(), &["v"])
                 .y_scale(own(100.0, 300.0))
                 .child(chart_line())
-                .child(chart_goal().label("Above").default_value(Some(1_000.0)))
                 .child(
-                    chart_goal()
-                        .label("Below")
-                        .value(Some(-20.0))
-                        .readonly(true),
-                ),
+                    chart_reference_line()
+                        .draggable(true)
+                        .label("Above")
+                        .default_value(Some(1_000.0)),
+                )
+                .child(chart_reference_line().label("Below").value(Some(-20.0))),
         )
         .child(
             plain("Kept", week(), &["v"]).child(chart_line()).child(
-                chart_goal()
+                chart_reference_line()
                     .label("Stuck")
                     .value(move || Some(near.get()))
-                    .readonly(move || fixed.get())
+                    .draggable(move || !fixed.get())
                     .on_change(move |v: &f64| {
                         near.set(*v);
                         fixed.set(true);
@@ -2418,8 +2605,8 @@ fn Goals() -> impl IntoElement {
 }
 
 #[test]
-fn a_goal_past_the_data_is_on_the_scale_and_says_what_it_is() {
-    let (mut app, seen) = watched_in::<Goals>(true, 1200.0);
+fn a_reference_line_past_the_data_is_on_the_scale_and_says_what_it_is() {
+    let (mut app, seen) = watched_in::<Lines>(true, 1200.0);
     assert!(
         app.screen().shows("Far 1,000"),
         "{:?}",
@@ -2433,7 +2620,7 @@ fn a_goal_past_the_data_is_on_the_scale_and_says_what_it_is() {
         (stood(bounds(&app, "label:Far")).1 - plot.origin.y.0).abs() <= 1.0,
         "{top:?}"
     );
-    // The scale holds still under the drag, then holds the data and the goal.
+    // The scale holds still under the drag, then holds the data and the line.
     let peak = |app: &Headless, t: f64| {
         settle(&seen, t);
         let plot = bounds(app, "label:Whole");
@@ -2472,8 +2659,8 @@ fn inside(plot: &Bounds<Points>, points: &[(f32, f32)]) -> bool {
 }
 
 #[test]
-fn a_goal_off_the_apps_scale_rests_at_its_edge_and_says_the_real_value() {
-    let (mut app, _) = watched_in::<Goals>(true, 1200.0);
+fn a_reference_line_off_the_apps_scale_rests_at_its_edge_and_says_the_real_value() {
+    let (mut app, _) = watched_in::<Lines>(true, 1200.0);
     let plot = bounds(&app, "label:Cut");
     let (top, bottom) = (plot.origin.y.0, plot.origin.y.0 + plot.size.height.0);
     assert!(
@@ -2487,9 +2674,10 @@ fn a_goal_off_the_apps_scale_rests_at_its_edge_and_says_the_real_value() {
         app.screen().texts()
     );
     assert_eq!(value(&app, "Above"), Some(1_000.0));
-    assert_eq!(heard(&app, "Below"), "\u{2212}20");
+    assert_eq!(app.screen().count("label:Below").unwrap(), 0);
     assert!((stood(bounds(&app, "label:Above")).1 - top).abs() <= 1.0);
-    assert!((stood(bounds(&app, "label:Below")).1 - bottom).abs() <= 1.0);
+    let below = still_tag(&app, "Below \u{2212}20 \u{2193}", false);
+    assert!((below.1 - bottom).abs() <= 1.0);
     // Dragged from the edge it goes with the pointer: half the plot down is
     // the middle of the scale.
     let half = plot.size.height.0 / 2.0;
@@ -2509,8 +2697,8 @@ fn a_goal_off_the_apps_scale_rests_at_its_edge_and_says_the_real_value() {
 }
 
 #[test]
-fn a_goal_shows_the_apps_value_after_its_handle_went_under_a_drag() {
-    let (mut app, _) = watched_in::<Goals>(true, 1200.0);
+fn a_reference_line_shows_the_apps_value_after_its_handle_went_under_a_drag() {
+    let (mut app, _) = watched_in::<Lines>(true, 1200.0);
     let _ = app.drag(
         "label:Stuck",
         point(px(0.0), px(-40.0)),
@@ -2532,7 +2720,12 @@ fn a_goal_shows_the_apps_value_after_its_handle_went_under_a_drag() {
 }
 
 fn beside() -> impl IntoElement {
-    let goal = || chart_goal().label("Goal").default_value(Some(280.0));
+    let goal = || {
+        chart_reference_line()
+            .draggable(true)
+            .label("Goal")
+            .default_value(Some(280.0))
+    };
     let right = || chart_axis().placement(Placement::Right);
     view()
         .w(px(390.0))
@@ -2551,20 +2744,20 @@ fn beside() -> impl IntoElement {
             plain("Newest", week(), &["v"])
                 .child(right())
                 .child(chart_line())
-                .child(chart_value())
+                .child(chart_end_label())
                 .child(goal()),
         )
         .child(
             plain("Across", week(), &["v"])
-                .axis(Axis::Vertical)
+                .layout(Axis::Vertical)
                 .child(chart_axis().placement(Placement::Top))
                 .child(chart_bar())
                 .child(goal()),
         )
 }
 
-/// Goal `i`'s tag as drawn: `nsh/base` moves its handle by half its size.
-fn goal_tag(app: &Headless, i: usize) -> [f32; 4] {
+/// Reference line `i`'s tag as drawn: `nsh/base` moves its handle by half its size.
+fn line_tag(app: &Headless, i: usize) -> [f32; 4] {
     let handle = bounds(app, &format!("label:Goal >> nth={i}"));
     let text = bounds(app, &format!("text:Goal 280 >> nth={i}"));
     let (dx, dy) = (handle.size.width.0 / 2.0, handle.size.height.0 / 2.0);
@@ -2577,11 +2770,11 @@ fn goal_tag(app: &Headless, i: usize) -> [f32; 4] {
     ]
 }
 
-fn goals_have_their_own_room(app: &Headless) {
+fn lines_have_their_own_room(app: &Headless) {
     for (i, label) in ["Bars", "Axis", "Newest"].into_iter().enumerate() {
         let plot = bounds(app, &format!("label:{label}"));
         let right = plot.origin.x.0 + plot.size.width.0;
-        let tag = goal_tag(app, i);
+        let tag = line_tag(app, i);
         assert!(
             tag[0] >= right + 4.0,
             "{label}: over the plot, {tag:?} {right}"
@@ -2618,7 +2811,7 @@ fn goals_have_their_own_room(app: &Headless) {
     }
     // Across bars it is above them, and above an axis there.
     let plot = bounds(app, "label:Across");
-    let tag = goal_tag(app, 3);
+    let tag = line_tag(app, 3);
     assert!(tag[3] <= plot.origin.y.0 - 16.0, "{plot:?} {tag:?}");
 }
 
@@ -2628,14 +2821,14 @@ fn BesideRoot() -> impl IntoElement {
 }
 
 #[test]
-fn a_goals_tag_has_room_of_its_own_beside_the_plot_from_the_first_layout() {
+fn a_reference_lines_tag_has_room_of_its_own_beside_the_plot_from_the_first_layout() {
     let (mut app, seen) = watched_in::<BesideRoot>(true, 1200.0);
-    goals_have_their_own_room(&app);
+    lines_have_their_own_room(&app);
     for label in ["Bars", "Axis", "Newest", "Across"] {
         let frames = plot_frames(&seen, &app, label);
         assert_eq!(frames.len(), 1, "{label} was laid out again: {frames:?}");
     }
-    // Nor does the plot change while the goal is dragged.
+    // Nor does the plot change while the line is dragged.
     app.drag(
         "label:Goal >> nth=0",
         point(px(0.0), px(60.0)),
@@ -2648,7 +2841,7 @@ fn a_goals_tag_has_room_of_its_own_beside_the_plot_from_the_first_layout() {
 }
 
 #[test]
-fn a_goals_tag_has_its_room_in_a_right_to_left_layout_too() {
+fn a_reference_lines_tag_has_its_room_in_a_right_to_left_layout_too() {
     let mut config = nsh_engine::EngineConfig {
         viewport: nsh_core::Size::new(px(800.0), px(1200.0)),
         clock: nsh_engine::Clock::manual(std::time::SystemTime::now()),
@@ -2659,7 +2852,7 @@ fn a_goals_tag_has_its_room_in_a_right_to_left_layout_too() {
     let mut app = Headless::start(config).unwrap();
     app.first_render().unwrap();
     app.run_for(Duration::from_millis(100)).unwrap();
-    goals_have_their_own_room(&app);
+    lines_have_their_own_room(&app);
 }
 
 // ---------------------------------------------------------------------------
@@ -2679,7 +2872,7 @@ fn Narrowed() -> impl IntoElement {
         .child(
             of("Line")
                 .child(chart_line().curve(ChartCurve::Linear))
-                .child(chart_value()),
+                .child(chart_end_label()),
         )
         .child(of("Area").child(chart_area().curve(ChartCurve::Linear)))
         .child(
@@ -2692,7 +2885,11 @@ fn Narrowed() -> impl IntoElement {
             plain("No numbers", week(), &["v"])
                 .y_scale(own(f64::NAN, f64::NAN))
                 .child(chart_bar())
-                .child(chart_goal().default_value(Some(200.0))),
+                .child(
+                    chart_reference_line()
+                        .draggable(true)
+                        .default_value(Some(200.0)),
+                ),
         )
 }
 
@@ -2784,7 +2981,7 @@ fn Banded() -> impl IntoElement {
         plain("Ten", columns(&[("v", &WEEK[..4])]), &["v"])
             .x_scale(Some(ChartScale::Band(band)))
             .child(chart_bar())
-            .child(chart_range()),
+            .child(chart_brush()),
     )
 }
 
@@ -2834,10 +3031,10 @@ fn Uneven() -> impl IntoElement {
                 .accessibility_label("Uneven")
                 .child(chart_line().curve(ChartCurve::Linear))
                 .child(
-                    chart_range()
+                    chart_brush()
                         .value(move || Some(range.get()))
-                        .on_change(move |v: &ChartRangeValue| range.set(*v))
-                        .on_change_end(move |_: &ChartRangeValue| ends.update(|n| *n += 1)),
+                        .on_change(move |v: &ChartBrushValue| range.set(*v))
+                        .on_change_end(move |_: &ChartBrushValue| ends.update(|n| *n += 1)),
                 ),
         )
         .child(
@@ -3142,7 +3339,7 @@ fn a_window_scales_the_values_in_view_and_moves_there_evenly() {
 }
 
 // ---------------------------------------------------------------------------
-// The values' texts, and a goal's line over them
+// The values' texts, and a reference line over them
 
 const EXACT: [f64; 7] = [
     0.1 + 0.2,
@@ -3168,18 +3365,18 @@ fn Precise() -> impl IntoElement {
                 .child(chart_axis().placement(Placement::Left))
                 .child(chart_bar().label(true))
                 .child(chart_tooltip())
-                .child(chart_goal().label("Exact").default_value(Some(500.125)))
                 .child(
-                    chart_goal()
-                        .label("Said")
-                        .value(Some(0.7 + 0.1))
-                        .readonly(true),
-                ),
+                    chart_reference_line()
+                        .draggable(true)
+                        .label("Exact")
+                        .default_value(Some(500.125)),
+                )
+                .child(chart_reference_line().label("Said").value(Some(0.7 + 0.1))),
         )
         .child(
             plain("Tag", columns(&[("v", &[3.0, 1.1 + 2.2])]), &["v"])
                 .child(chart_line())
-                .child(chart_value()),
+                .child(chart_end_label()),
         )
         .child(
             plain(
@@ -3215,7 +3412,6 @@ fn without_a_format_a_value_is_written_as_it_is_and_only_the_axis_rounds() {
         texts.contains(&"1,000") && texts.contains(&"3.05"),
         "{texts:?}"
     );
-    assert_eq!(heard(&app, "Said"), "0.8");
     // The row under the pointer: in the tooltip, and for a screen reader.
     let count = |app: &Headless, text: &str| {
         let texts = app.screen().texts();
@@ -3230,12 +3426,17 @@ fn without_a_format_a_value_is_written_as_it_is_and_only_the_axis_rounds() {
 
 #[component]
 fn Struck() -> impl IntoElement {
-    let goal = |v: f64| chart_goal().label("Goal").default_value(Some(v));
+    let goal = |v: f64| {
+        chart_reference_line()
+            .draggable(true)
+            .label("Goal")
+            .default_value(Some(v))
+    };
     view()
         .w(px(390.0))
         .child(
             plain("Across", week(), &["v"])
-                .axis(Axis::Vertical)
+                .layout(Axis::Vertical)
                 .child(chart_bar().label(true))
                 .child(goal(190.0)),
         )
@@ -3252,14 +3453,14 @@ fn Struck() -> impl IntoElement {
 }
 
 #[test]
-fn a_goals_line_breaks_off_at_a_bars_label() {
+fn a_reference_line_breaks_off_at_a_bars_label() {
     let (app, _) = watched_in::<Struck>(true, 900.0);
     let nodes = app.screen().layout_nodes();
     let edges = |b: Bounds<Points>| {
         let (o, s) = (b.origin, b.size);
         [o.x.0, o.y.0, o.x.0 + s.width.0, o.y.0 + s.height.0]
     };
-    // The boxes that show a goal's line: 4 points past the plot across it.
+    // The boxes that show a reference line: 4 points past the plot across it.
     let pieces = |label: &str, down: bool| -> Vec<[f32; 2]> {
         let p = edges(bounds(&app, &format!("label:{label}")));
         let across = usize::from(!down);
@@ -3329,9 +3530,9 @@ fn Fenced() -> impl IntoElement {
                 .x_scale(Some(ChartScale::Band(narrow)))
                 .child(chart_bar().label(true))
                 .child(
-                    chart_range()
+                    chart_brush()
                         .value(move || Some(range.get()))
-                        .on_change(move |v: &ChartRangeValue| range.set(*v)),
+                        .on_change(move |v: &ChartBrushValue| range.set(*v)),
                 ),
         )
         .child(text(move || {
@@ -3341,7 +3542,7 @@ fn Fenced() -> impl IntoElement {
 }
 
 #[test]
-fn a_ranges_end_lines_break_off_at_the_labels_in_every_frame_of_a_drag() {
+fn a_brushs_end_lines_break_off_at_the_labels_in_every_frame_of_a_drag() {
     let (mut app, seen) = watched_in::<Fenced>(true, 600.0);
     let nodes = app.screen().layout_nodes();
     let plot = bounds(&app, "label:Fenced");
@@ -3496,9 +3697,9 @@ fn Chosen() -> impl IntoElement {
     let range = signal(span(1, 4));
     let with = move |label: &'static str| {
         plain(label, week(), &["v"]).child(
-            chart_range()
+            chart_brush()
                 .value(move || Some(range.get()))
-                .on_change(move |v: &ChartRangeValue| range.set(*v)),
+                .on_change(move |v: &ChartBrushValue| range.set(*v)),
         )
     };
     view()
@@ -3513,7 +3714,7 @@ fn Chosen() -> impl IntoElement {
 }
 
 #[test]
-fn a_range_holds_its_end_bars_whole_and_dims_the_marks_outside() {
+fn a_brush_holds_its_end_bars_whole_and_dims_the_marks_outside() {
     for rtl in [false, true] {
         let mut config = nsh_engine::EngineConfig {
             viewport: nsh_core::Size::new(px(800.0), px(900.0)),
@@ -3591,7 +3792,7 @@ fn a_range_holds_its_end_bars_whole_and_dims_the_marks_outside() {
         if rtl {
             continue;
         }
-        // The keys: the first chart, then its range's ends.
+        // The keys: the first chart, then its brush's ends.
         let key = |app: &mut Headless, key: &str| {
             app.press_key(key).unwrap();
             app.run_for(Duration::from_millis(50)).unwrap();
@@ -4413,7 +4614,7 @@ fn Pointed() -> impl IntoElement {
         .w(px(600.0))
         .gap(px(20.0))
         .child(of("Up", vec![[190, 30], [205, 110], [360, 40]]))
-        .child(of("Across", vec![[100, 70], [260, 78], [260, 160]]).axis(Axis::Vertical))
+        .child(of("Across", vec![[100, 70], [260, 78], [260, 160]]).layout(Axis::Vertical))
 }
 
 #[test]
@@ -4519,15 +4720,15 @@ const PARTS: [&str; 32] = [
     "ChartLegend",
     "ChartLegend swatch",
     "ChartLegend label",
-    "ChartValue dot",
-    "ChartValue tag",
-    "ChartValue label",
-    "ChartRange line",
-    "ChartRange thumb",
-    "ChartGoal line",
-    "ChartGoal thumb",
-    "ChartGoal label",
-    "ChartGoal thumb, readonly",
+    "ChartEndLabel dot",
+    "ChartEndLabel tag",
+    "ChartEndLabel label",
+    "ChartBrush line",
+    "ChartBrush thumb",
+    "ChartReferenceLine line",
+    "ChartReferenceLine thumb",
+    "ChartReferenceLine label",
+    "ChartReferenceLine thumb, still",
 ];
 
 /// `part`'s color.
@@ -4618,31 +4819,32 @@ fn every_part(given: Given) -> impl IntoElement {
                         .hover_dot_style(given.style(Fill, "ChartLine hoverDot")),
                 )
                 .child(
-                    chart_value()
-                        .dot_class(given.class(Fill, "ChartValue dot"))
-                        .dot_style(given.style(Fill, "ChartValue dot"))
-                        .tag_class(given.class(Fill, "ChartValue tag"))
-                        .tag_style(given.style(Fill, "ChartValue tag"))
-                        .label_class(given.class(Words, "ChartValue label"))
-                        .label_style(given.style(Words, "ChartValue label")),
+                    chart_end_label()
+                        .dot_class(given.class(Fill, "ChartEndLabel dot"))
+                        .dot_style(given.style(Fill, "ChartEndLabel dot"))
+                        .tag_class(given.class(Fill, "ChartEndLabel tag"))
+                        .tag_style(given.style(Fill, "ChartEndLabel tag"))
+                        .label_class(given.class(Words, "ChartEndLabel label"))
+                        .label_style(given.style(Words, "ChartEndLabel label")),
                 )
                 .child(
-                    chart_range()
-                        .default_value(Some(ChartRangeValue::new(1, 4)))
-                        .line_class(given.class(Fill, "ChartRange line"))
-                        .line_style(given.style(Fill, "ChartRange line"))
-                        .thumb_class(given.class(Fill, "ChartRange thumb"))
-                        .thumb_style(given.style(Fill, "ChartRange thumb")),
+                    chart_brush()
+                        .default_value(Some(ChartBrushValue::new(1, 4)))
+                        .line_class(given.class(Fill, "ChartBrush line"))
+                        .line_style(given.style(Fill, "ChartBrush line"))
+                        .thumb_class(given.class(Fill, "ChartBrush thumb"))
+                        .thumb_style(given.style(Fill, "ChartBrush thumb")),
                 )
                 .child(
-                    chart_goal()
+                    chart_reference_line()
+                        .draggable(true)
                         .default_value(Some(200.0))
-                        .line_class(given.class(Line, "ChartGoal line"))
-                        .line_style(given.style(Line, "ChartGoal line"))
-                        .thumb_class(given.class(Fill, "ChartGoal thumb"))
-                        .thumb_style(given.style(Fill, "ChartGoal thumb"))
-                        .label_class(given.class(Words, "ChartGoal label"))
-                        .label_style(given.style(Words, "ChartGoal label")),
+                        .line_class(given.class(Line, "ChartReferenceLine line"))
+                        .line_style(given.style(Line, "ChartReferenceLine line"))
+                        .thumb_class(given.class(Fill, "ChartReferenceLine thumb"))
+                        .thumb_style(given.style(Fill, "ChartReferenceLine thumb"))
+                        .label_class(given.class(Words, "ChartReferenceLine label"))
+                        .label_style(given.style(Words, "ChartReferenceLine label")),
                 )
                 .child(
                     chart_legend()
@@ -4698,11 +4900,10 @@ fn every_part(given: Given) -> impl IntoElement {
                         .label_style(given.style(Words, "ChartBar label")),
                 )
                 .child(
-                    chart_goal()
+                    chart_reference_line()
                         .default_value(Some(200.0))
-                        .readonly(true)
-                        .thumb_class(given.class(Fill, "ChartGoal thumb, readonly"))
-                        .thumb_style(given.style(Fill, "ChartGoal thumb, readonly")),
+                        .thumb_class(given.class(Fill, "ChartReferenceLine thumb, still"))
+                        .thumb_style(given.style(Fill, "ChartReferenceLine thumb, still")),
                 ),
         )
         .child(

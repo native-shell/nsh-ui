@@ -1,5 +1,5 @@
 import { cleanup, signal, Text, View } from "nsh";
-import { Button, Chart, ChartArea, ChartTooltip, ChartValue } from "nsh-ui";
+import { Button, Chart, ChartArea, ChartEndLabel, ChartTooltip } from "nsh-ui";
 
 /** Four readings a second, the last half minute in view. */
 export function LiveRequests(props: { live?: boolean }) {
@@ -29,7 +29,7 @@ export function LiveRequests(props: { live?: boolean }) {
         class="h-72"
       >
         <ChartArea />
-        <ChartValue />
+        <ChartEndLabel />
         <ChartTooltip nameClass="hidden" />
       </Chart>
       <View class="flex-row justify-end">

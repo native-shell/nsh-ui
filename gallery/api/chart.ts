@@ -24,10 +24,10 @@ export default [
         "description": "`{ key, label }`: a field of the rows, and what the legend and the tooltip call it. Its place gives its color"
       },
       {
-        "name": "`axis`",
+        "name": "`layout`",
         "type": "`Axis`",
         "default": "`\"horizontal\"`",
-        "description": "Which way the rows run: from left to right, or `\"vertical\"`, down, with the bars across. For bars only"
+        "description": "Which way the rows go: `\"horizontal\"`, from left to right, with the bars standing up; `\"vertical\"`, from top to bottom, with the bars lying across. `\"vertical\"` is for bars only"
       },
       {
         "name": "`xScale`",
@@ -45,7 +45,7 @@ export default [
         "name": "`format`",
         "type": "`((value: number) => string) | null`",
         "default": "the number",
-        "description": "The text of a value, on the axis, in the tooltip, on a bar, in `ChartValue` and on a goal. Without it, the number as it is, its thousands grouped; an axis's own values have the decimals its steps need"
+        "description": "The text of a value, on the axis, in the tooltip, on a bar, in `ChartEndLabel` and on a reference line. Without it, the number as it is, its thousands grouped; an axis's own values have the decimals its steps need"
       },
       {
         "name": "`live`",
@@ -370,7 +370,7 @@ export default [
     "events": []
   },
   {
-    "name": "ChartValue",
+    "name": "ChartEndLabel",
     "line": "each series' newest value in a tag at the right edge",
     "props": [
       {
@@ -395,7 +395,7 @@ export default [
     "events": []
   },
   {
-    "name": "ChartRange",
+    "name": "ChartBrush",
     "line": "a stretch of the rows between two ends to drag",
     "props": [
       {
@@ -438,20 +438,26 @@ export default [
     "events": []
   },
   {
-    "name": "ChartGoal",
-    "line": "a line at a value to drag",
+    "name": "ChartReferenceLine",
+    "line": "a line at a value, named in a tag beside the plot, for the user to drag if the app says so",
     "props": [
       {
         "name": "`value`",
         "type": "`number | null`",
         "default": "—",
-        "description": "The goal (controlled)"
+        "description": "Where it is (controlled)"
       },
       {
         "name": "`defaultValue`",
         "type": "`number | null`",
-        "default": "the scale's end",
-        "description": "The goal at first, while `value` is left out"
+        "default": "—",
+        "description": "Where it is at first, while `value` is left out. Without either, a draggable line starts at the scale's end, and one that stands still is not drawn"
+      },
+      {
+        "name": "`draggable`",
+        "type": "`boolean`",
+        "default": "`false`",
+        "description": "The user moves it: by its tag with a pointer or a finger, by the keys, and by a screen reader's actions"
       },
       {
         "name": "`step`",
@@ -464,12 +470,6 @@ export default [
         "type": "`string | null`",
         "default": "—",
         "description": "What it is called, before its value"
-      },
-      {
-        "name": "`readonly`",
-        "type": "`boolean`",
-        "default": "`false`",
-        "description": "It shows and takes the focus, and does not move"
       },
       {
         "name": "`onChange`",
@@ -493,7 +493,7 @@ export default [
         "name": "`thumbClass` / `thumbStyle`",
         "type": "",
         "default": "—",
-        "description": "The tag that is dragged"
+        "description": "The tag, which is the handle of a draggable line"
       },
       {
         "name": "`labelClass` / `labelStyle`",

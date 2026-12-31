@@ -1,5 +1,5 @@
 import { signal, Text, View } from "nsh";
-import { Chart, ChartArea, ChartAxis, ChartRange, ChartTooltip } from "nsh-ui";
+import { Chart, ChartArea, ChartAxis, ChartBrush, ChartTooltip } from "nsh-ui";
 
 const peak = (day: number, at: number, width: number) => Math.exp(-(((day - at) / width) ** 2));
 const signups = Array.from({ length: 183 }, (_, i) => {
@@ -35,7 +35,7 @@ export function SignupRange() {
         <ChartAxis tickValues={months} format={(row) => signups[row].day.slice(0, 3)} />
         <ChartArea />
         <ChartTooltip />
-        <ChartRange value={range()} onChange={({ value }) => range.set(value)} />
+        <ChartBrush value={range()} onChange={({ value }) => range.set(value)} />
       </Chart>
     </View>
   );

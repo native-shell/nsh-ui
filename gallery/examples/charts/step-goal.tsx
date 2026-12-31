@@ -1,5 +1,5 @@
 import { signal, Text, View } from "nsh";
-import { Chart, ChartAxis, ChartBar, ChartGoal, ChartTooltip } from "nsh-ui";
+import { Chart, ChartAxis, ChartBar, ChartReferenceLine, ChartTooltip } from "nsh-ui";
 
 const steps = [7200, 9400, 5100, 8300, 11800, 13600, 6200, 8900, 10400, 4400, 9100, 12700, 14600, 8100];
 const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -45,7 +45,7 @@ export function StepGoal() {
             </Text>
           </View>
         </ChartTooltip>
-        <ChartGoal value={goal()} step={100} onChange={({ value }) => goal.set(value)} />
+        <ChartReferenceLine draggable value={goal()} step={100} onChange={({ value }) => goal.set(value)} />
       </Chart>
     </View>
   );

@@ -29,14 +29,15 @@ pub use chrono;
 pub use crate::components::chart::{
     Chart, ChartArea, ChartAreaElement, ChartAreaProps, ChartAreaVariant, ChartAxis,
     ChartAxisElement, ChartAxisProps, ChartBar, ChartBarElement, ChartBarProps, ChartBarVariant,
-    ChartCurve, ChartElement, ChartEvent, ChartFormat, ChartGoal, ChartGoalElement, ChartGoalEvent,
-    ChartGoalProps, ChartGrid, ChartGridElement, ChartGridProps, ChartLegend, ChartLegendElement,
+    ChartBrush, ChartBrushElement, ChartBrushEvent, ChartBrushProps, ChartBrushValue, ChartCurve,
+    ChartElement, ChartEndLabel, ChartEndLabelElement, ChartEndLabelProps, ChartEvent, ChartFormat,
+    ChartGrid, ChartGridElement, ChartGridProps, ChartLegend, ChartLegendElement,
     ChartLegendPlacement, ChartLegendProps, ChartLine, ChartLineElement, ChartLineProps,
-    ChartLineVariant, ChartProps, ChartRange, ChartRangeElement, ChartRangeEvent, ChartRangeProps,
-    ChartRangeValue, ChartScale, ChartSeries, ChartTickFormat, ChartTooltip, ChartTooltipElement,
-    ChartTooltipPlacement, ChartTooltipProps, ChartValue, ChartValueElement, ChartValueProps,
-    chart, chart_area, chart_axis, chart_bar, chart_goal, chart_grid, chart_legend, chart_line,
-    chart_range, chart_tooltip, chart_value,
+    ChartLineVariant, ChartProps, ChartReferenceLine, ChartReferenceLineElement,
+    ChartReferenceLineEvent, ChartReferenceLineProps, ChartScale, ChartSeries, ChartTickFormat,
+    ChartTooltip, ChartTooltipElement, ChartTooltipPlacement, ChartTooltipProps, chart, chart_area,
+    chart_axis, chart_bar, chart_brush, chart_end_label, chart_grid, chart_legend, chart_line,
+    chart_reference_line, chart_tooltip,
 };
 
 pub use crate::{
@@ -525,13 +526,13 @@ native_module!(
     ChartArea,
     ChartAxis,
     ChartBar,
-    ChartGoal,
+    ChartBrush,
+    ChartEndLabel,
     ChartGrid,
     ChartLegend,
     ChartLine,
-    ChartRange,
-    ChartTooltip,
-    ChartValue
+    ChartReferenceLine,
+    ChartTooltip
 );
 #[cfg(not(feature = "chart"))]
 native_module!();

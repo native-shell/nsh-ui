@@ -18,8 +18,8 @@ mod zoom {
         prelude::*,
     };
     use nsh_ui::{
-        ChartRangeValue, ChartSeries, chart, chart_area, chart_axis, chart_grid,
-        chart_range, chart_tooltip,
+        ChartBrushValue, ChartSeries, chart, chart_area, chart_axis, chart_brush,
+        chart_grid, chart_tooltip,
     };
 
     const MONTHS: [(&str, usize); 6] = [
@@ -57,7 +57,7 @@ mod zoom {
 
     #[component]
     pub fn ChartInteractionZoom() -> impl IntoElement {
-        let range = signal(ChartRangeValue::new(62, 118));
+        let range = signal(ChartBrushValue::new(62, 118));
         let chosen = move || visits(range.get().start()..range.get().end() + 1);
         let names = move || {
             let from = range.get().start() as usize;
@@ -87,8 +87,8 @@ mod zoom {
                     .app_class("h-14")
                     .child(chart_area())
                     .child(
-                        chart_range().value(move || Some(range.get())).on_change(
-                            move |value: &ChartRangeValue| range.set(*value),
+                        chart_brush().value(move || Some(range.get())).on_change(
+                            move |value: &ChartBrushValue| range.set(*value),
                         ),
                     ),
             )
@@ -102,8 +102,8 @@ mod range {
         prelude::*,
     };
     use nsh_ui::{
-        ChartFormat, ChartRangeValue, ChartSeries, chart, chart_area, chart_axis,
-        chart_grid, chart_range, chart_tooltip,
+        ChartBrushValue, ChartFormat, ChartSeries, chart, chart_area, chart_axis,
+        chart_brush, chart_grid, chart_tooltip,
     };
 
     const STEPS: [f64; 12] = [
@@ -121,7 +121,7 @@ mod range {
 
     #[component]
     pub fn ChartInteractionRange() -> impl IntoElement {
-        let range = signal(ChartRangeValue::new(3, 8));
+        let range = signal(ChartBrushValue::new(3, 8));
         let said = move || {
             let (from, to) = (range.get().start(), range.get().end());
             let sum: f64 = STEPS[from as usize..=to as usize].iter().sum();
@@ -155,8 +155,8 @@ mod range {
                     .child(chart_area())
                     .child(chart_tooltip())
                     .child(
-                        chart_range().value(move || Some(range.get())).on_change(
-                            move |value: &ChartRangeValue| range.set(*value),
+                        chart_brush().value(move || Some(range.get())).on_change(
+                            move |value: &ChartBrushValue| range.set(*value),
                         ),
                     ),
             )
@@ -170,8 +170,8 @@ mod goal {
         prelude::*,
     };
     use nsh_ui::{
-        ChartFormat, ChartSeries, chart, chart_axis, chart_bar, chart_goal,
-        chart_grid,
+        ChartFormat, ChartSeries, chart, chart_axis, chart_bar, chart_grid,
+        chart_reference_line,
     };
 
     const STEPS: [f64; 12] = [
@@ -216,7 +216,8 @@ mod goal {
                     .child(chart_axis())
                     .child(chart_bar())
                     .child(
-                        chart_goal()
+                        chart_reference_line()
+                            .draggable(true)
                             .value(move || Some(goal.get()))
                             .step(100.0)
                             .label("Goal")
