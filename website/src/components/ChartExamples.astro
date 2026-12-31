@@ -10,6 +10,7 @@ interface Example {
   shape: Poster['shape'];
 }
 const rows: Example[][] = [
+  [{ id: 'open', title: 'Open a bar', line: 'Press a month: it breaks into its weeks, and a week into its days.', shape: 'months' }],
   [{ id: 'live', title: 'Live', line: 'Requests per second, as they arrive.', shape: 'live' }],
   [{ id: 'range', title: 'Select a range', line: 'Drag across the year, or pull either edge.', shape: 'range' }],
   [
@@ -23,9 +24,9 @@ const rows: Example[][] = [
 ];
 ---
 
-<section class="demo chart-examples" data-demo="charts" data-label="Six live charts, built with NSH UI's Chart" aria-label="Examples">
+<section class="demo chart-examples" data-demo="charts" data-label="Seven live charts, built with NSH UI's Chart" aria-label="Examples">
   {rows.map((row) => (
-    <div class:list={['chart-row', row.length > 1 && 'chart-row--two']}>
+    <div class:list={['chart-row', row.length > 1 && 'chart-row--two', row[0].id === 'live' && 'chart-row--wide']}>
       {row.map(({ id, title, line, shape }) => (
         <div class={`chart-example chart-example--${id}`}>
           <div class="chart-example__head">

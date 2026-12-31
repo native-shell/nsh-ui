@@ -7,6 +7,7 @@ import { type JSX, View } from "nsh";
 import { ThemeScope } from "nsh-ui";
 import { LiveRequests } from "../examples/charts/live-requests";
 import { LoadForecast } from "../examples/charts/load-forecast";
+import { OrderYear } from "../examples/charts/order-year";
 import { SignupRange } from "../examples/charts/signup-range";
 import { StepGoal } from "../examples/charts/step-goal";
 import { TopPages } from "../examples/charts/top-pages";
@@ -25,6 +26,7 @@ export interface Place {
 }
 
 const charts: Record<string, (props: { live: boolean }) => JSX.Element> = {
+  open: () => <OrderYear />,
   live: (props) => <LiveRequests live={props.live} />,
   range: () => <SignupRange />,
   goal: () => <StepGoal />,

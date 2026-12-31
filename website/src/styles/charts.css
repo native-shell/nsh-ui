@@ -154,8 +154,9 @@ html.dark .charts { --grid: rgb(255 255 255 / .11); --edge: rgb(255 255 255 / .2
 .charts h2 { margin: 0; width: fit-content; font: 650 clamp(30px, 3.2vw, 44px)/1.05 var(--display); letter-spacing: -.035em; text-wrap: balance; }
 .chart-example p { margin: 8px 0 0; width: fit-content; font-size: 16px; line-height: 24px; color: var(--s-muted); }
 .chart-example__place { position: relative; height: 372px; }
+.chart-example--open .chart-example__place { height: 468px; }
 .chart-example--live .chart-example__place { height: 340px; margin-left: calc(var(--side) * -1); }
-.chart-row:first-child { --side: max(24px, calc((100vw - 1280px) / 2)); }
+.chart-row--wide { --side: max(24px, calc((100vw - 1280px) / 2)); }
 .chart-example--range .chart-example__place { height: 404px; }
 .chart-example:is(.chart-example--devices, .chart-example--forecast) .chart-example__place { height: 392px; }
 .chart-poster { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--first-fill); opacity: .14; }
@@ -189,7 +190,7 @@ html.dark .charts { --grid: rgb(255 255 255 / .11); --edge: rgb(255 255 255 / .2
   .hero-tooltip { padding: 6px 9px; font-size: 12px; }
   .hero-tooltip b { padding-left: 10px; }
   .hero-grip__strip { --row: 24px; top: -38px; width: 104px; }
-  .chart-examples, .chart-row:first-child { --side: 16px; }
+  .chart-examples, .chart-row--wide { --side: 16px; }
   .chart-row { padding-top: 72px; }
   .chart-row--two { gap: 72px; }
   .chart-example__head { margin-bottom: 20px; }
