@@ -3910,6 +3910,83 @@ fn at_row(app: &Headless, seen: &Arc<Mutex<Seen>>, label: &str) -> Option<AtRow>
     (tip.size[0] > 0.0).then_some(AtRow { cross, dots, tip })
 }
 
+/// How high the middle of `text` is in the chart `label`, with what the animator
+/// has moved the views around it by.
+fn height_of(app: &Headless, seen: &Arc<Mutex<Seen>>, text: &str, label: &str) -> f32 {
+    let words = bounds(app, &format!("text:{text}"));
+    let plot = bounds(app, &format!("label:{label}"));
+    let mut y = words.origin.y.0 + words.size.height.0 / 2.0 - plot.origin.y.0;
+    let nodes = app.screen().layout_nodes();
+    let seen = seen.lock().unwrap();
+    let mut at = common::node_of(app, &format!("text:{text}"));
+    while let Some(node) = nodes.iter().find(|n| n.id == at) {
+        if let (Some(bound), Some(look)) = (seen.bound.get(&at), seen.looks.get(&at)) {
+            for (i, op) in look.ops().iter().enumerate() {
+                let slot = |(prop, _): &&(_, u32)| *prop == AnimationProp::Transform(i as u8);
+                if let (TransformKind::TranslateY, Some(slot)) = (op.kind, bound.iter().find(slot))
+                {
+                    y += seen.graph.eval(slot.1).number();
+                }
+            }
+        }
+        at = node.parent;
+    }
+    y
+}
+
+/// Stacks, and marks that stand where the stacks end.
+#[component]
+fn PiledEnds() -> impl IntoElement {
+    let piled = |label, rows| plain(label, rows, &["a", "b"]).y_scale(up_to_400());
+    let own = |last: f64| columns(&[("a", &[90.0, 100.0]), ("b", &[70.0, last])]);
+    view()
+        .w(px(600.0))
+        .child(
+            piled("Ends", own(251.0))
+                .child(chart_line())
+                .child(chart_end_label()),
+        )
+        .child(
+            piled("Areas", own(151.0))
+                .child(chart_area().stack("s"))
+                .child(chart_end_label()),
+        )
+        .child(
+            piled("Bars", own(151.0))
+                .child(chart_bar().stack("s"))
+                .child(chart_end_label()),
+        )
+        .child(
+            piled("Both", own(151.0))
+                .child(chart_bar().stack("s"))
+                .child(chart_line())
+                .child(chart_end_label()),
+        )
+}
+
+fn up_to_400() -> Option<ChartScale> {
+    Some(ChartScale::Linear {
+        domain: Some([0.0, 400.0]),
+        reverse: false,
+    })
+}
+
+/// In a stack a series' tag says its own value, at the end of its mark: on top
+/// of what lies under it.
+#[test]
+fn a_tag_in_a_stack_stands_at_the_end_of_its_mark() {
+    let (app, seen) = watched_in::<PiledEnds>(true, 1400.0);
+    let end = height_of(&app, &seen, "251", "Ends");
+    for (i, label) in ["Areas", "Bars", "Both"].into_iter().enumerate() {
+        let is = height_of(&app, &seen, &format!("151 >> nth={i}"), label);
+        match label {
+            // At the end of the line, which piles on nothing.
+            "Both" => assert!(is - end > 40.0, "{label}: {is} and {end}"),
+            _ => assert!((is - end).abs() < 0.6, "{label}: {is} and {end}"),
+        }
+    }
+}
+
 /// The next frame: 1/60 s on, for the app and the animator, which start what
 /// is asked for now at the same time.
 fn frame(app: &mut Headless, seen: &Arc<Mutex<Seen>>) {
