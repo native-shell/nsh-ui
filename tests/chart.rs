@@ -1667,7 +1667,7 @@ fn Still() -> impl IntoElement {
                 .child(line("Moved").draggable(true)),
         )
         .child(stop("After"))
-        .child(of("Hover").child(line("Limit").thumb_style(|s| s.translate_x(px(-200.0)))))
+        .child(of("Hover").child(line("Limit").tag_style(|s| s.translate_x(px(-200.0)))))
         .child(text(move || {
             format!("range row {:?} said {}", at.get(), said.get().join(", "))
         }))
@@ -4841,8 +4841,8 @@ fn every_part(given: Given) -> impl IntoElement {
                         .default_value(Some(200.0))
                         .line_class(given.class(Line, "ChartReferenceLine line"))
                         .line_style(given.style(Line, "ChartReferenceLine line"))
-                        .thumb_class(given.class(Fill, "ChartReferenceLine thumb"))
-                        .thumb_style(given.style(Fill, "ChartReferenceLine thumb"))
+                        .tag_class(given.class(Fill, "ChartReferenceLine tag"))
+                        .tag_style(given.style(Fill, "ChartReferenceLine tag"))
                         .label_class(given.class(Words, "ChartReferenceLine label"))
                         .label_style(given.style(Words, "ChartReferenceLine label")),
                 )
@@ -4902,8 +4902,8 @@ fn every_part(given: Given) -> impl IntoElement {
                 .child(
                     chart_reference_line()
                         .default_value(Some(200.0))
-                        .thumb_class(given.class(Fill, "ChartReferenceLine thumb, still"))
-                        .thumb_style(given.style(Fill, "ChartReferenceLine thumb, still")),
+                        .tag_class(given.class(Fill, "ChartReferenceLine tag, still"))
+                        .tag_style(given.style(Fill, "ChartReferenceLine tag, still")),
                 ),
         )
         .child(

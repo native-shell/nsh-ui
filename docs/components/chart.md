@@ -51,7 +51,7 @@ the scales, gives each part its look, and keeps the room the labels need.
 | `Line` | `ChartLine` | `curve`, `dot`, `dotClass` / `dotStyle`, `hoverDotClass` / `hoverDotStyle` | `seriesKey` for `y` | `data`, `x`: the chart's. `scale`, `color`: see `Plot` |
 | `Area` | `ChartArea` | `curve`, `backgroundClass` / `backgroundStyle`, `hoverDotClass` / `hoverDotStyle` | `seriesKey` for `y1`; `stack`, `Bar`'s, for `y0` | `data`, `x`, `scale`, `color`: as `Line` |
 | `Bar` | `ChartBar` | `stack`, `labelClass` / `labelStyle` | `seriesKey` for `value`; `label` is a boolean: the text is the chart's `format` | `base`: 0. `cornerRadii`: `chart-bar-radius`, at the value's end. `stagger`: with the appear. `inactiveOpacity`: the row's band is marked instead. `backgroundClass`: `barClass` paints whole and segmented bars alike |
-| `Slider` | `ChartBrush`, `ChartReferenceLine` with `draggable` | `value`, `defaultValue`, `step` (the line's), `onChange({ value })`, `onChangeEnd({ value })`, `thumbClass` / `thumbStyle` | A brush's `value` is two row indices, the first never after the last | `min`, `max`, `axis`, `scale`: the chart's. `disabled`: a line without `draggable` stands still; a brush nobody may move is the app's own mark |
+| `Slider` | `ChartBrush`, `ChartReferenceLine` with `draggable` | `value`, `defaultValue`, `step` (the line's), `onChange({ value })`, `onChangeEnd({ value })`, `thumbClass` / `thumbStyle` (the brush's) | The line's thumb is its `tag`, which it has without `draggable` too. A brush's `value` is two row indices, the first never after the last | `min`, `max`, `axis`, `scale`: the chart's. `disabled`: a line without `draggable` stands still; a brush nobody may move is the app's own mark |
 
 `Rule`, `Dot`, `Cell`, `Pie`, `RadialLine`, `Sankey` and `Treemap` are not used.
 
@@ -238,7 +238,7 @@ the scales, gives each part its look, and keeps the room the labels need.
 | `onChange` | `on_change` | event `{ value }`: `number` | — | The user moved it: a drag, a key, a screen reader's action |
 | `onChangeEnd` | `on_change_end` | event `{ value }`: `number` | — | The user let go, or a key moved it |
 | `lineClass` / `lineStyle` | `line_class` / `line_style` | | — | The line: `stroke-*` |
-| `thumbClass` / `thumbStyle` | `thumb_class` / `thumb_style` | | — | The tag, which is the handle of a draggable line |
+| `tagClass` / `tagStyle` | `tag_class` / `tag_style` | | — | The tag, which is the handle of a draggable line |
 | `labelClass` / `labelStyle` | `label_class` / `label_style` | | — | The words in it |
 
 ### Parts
@@ -256,8 +256,8 @@ the scales, gives each part its look, and keeps the room the labels need.
 | name, value | `ChartTooltip` | The row's name, a series' value | `nameClass`, `valueClass` and their styles |
 | root | `ChartLegend` | The row of names | `class` / `style` |
 | swatch | `ChartTooltip`, `ChartLegend` | A series' color | `swatchClass` / `swatchStyle` |
-| tag | `ChartEndLabel` | The newest value's tag | `tagClass` / `tagStyle` |
-| thumb | `ChartBrush`, `ChartReferenceLine` | The handle, and the tag of a line that stands still | `thumbClass` / `thumbStyle` |
+| tag | `ChartEndLabel`, `ChartReferenceLine` | The newest value's tag, the line's, which is the handle of a `draggable` one | `tagClass` / `tagStyle` |
+| thumb | `ChartBrush` | The handle at an end | `thumbClass` / `thumbStyle` |
 
 The other roots (`ChartGrid`, `ChartAxis`, the marks, `ChartEndLabel`, `ChartBrush`, `ChartReferenceLine`) are boxes
 over the plot without a look of their own.

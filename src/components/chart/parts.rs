@@ -4626,10 +4626,10 @@ pub struct ChartReferenceLineProps {
     #[prop(default)]
     pub line_style: Prop<Style>,
     /// Tailwind classes of the tag, which is the handle of a `draggable` line.
-    pub thumb_class: Prop<Option<SharedString>>,
+    pub tag_class: Prop<Option<SharedString>>,
     /// The style of the tag, merged last.
     #[prop(default)]
-    pub thumb_style: Prop<Style>,
+    pub tag_style: Prop<Style>,
     /// Tailwind classes of the words in the tag.
     pub label_class: Prop<Option<SharedString>>,
     /// The style of the words, merged last.
@@ -4780,12 +4780,12 @@ pub fn ChartReferenceLine(
             view()
                 .app_class(move || {
                     let ring = if moves { thumb_ring(t) } else { Classes::new() };
-                    Some(ring.then(props.thumb_class.get()))
+                    Some(ring.then(props.tag_class.get()))
                 })
                 .inline_style(move || {
                     let look = StyleRefinement::default().px(px(8.0)).py(px(2.0));
                     let look = look.rounded_full().bg(t.color(FOREGROUND));
-                    over(look, props.thumb_style.get())
+                    over(look, props.tag_style.get())
                 })
                 .child(
                     text(move || format!("{}{}", words(value_text.get()), past()))
