@@ -15,7 +15,7 @@ use super::toggle::{
 use crate::{
     foundation::{
         field::{self, Kind},
-        glass::{ControlGlass, QUIET_TINT},
+        glass::ControlGlass,
         press::Reports,
         shadow,
         size::Size,
@@ -196,7 +196,7 @@ pub fn ToggleGroup(props: ToggleGroupProps, cx: Scope<ToggleGroupEvent>) -> impl
         .when_some(glass, |el, glass| {
             el.style_with(move |s| {
                 if on_glass() {
-                    glass.style(s, glass.color(glass_fill(t), QUIET_TINT))
+                    glass.style(s, glass.quiet(glass_fill(t)))
                 } else {
                     s
                 }

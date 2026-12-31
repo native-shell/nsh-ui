@@ -15,10 +15,15 @@
 //! - `regular`, never `clear`, under text: with Reduce Transparency on,
 //!   macOS draws `clear` as an opaque dark gray, in the light appearance
 //!   too.
-//! - A surface draws its own hairline and one soft shadow: on a white page,
-//!   or in a popup's window, the material alone shows no edge. The light
-//!   line of a dark surface is inside its edge: outside, the glass refracts
-//!   it into bright smears.
+//! - On iOS and macOS a gray fill is left out: the system's plain glass has
+//!   no tint, and the material draws its own rim and shadow ([`plain`]). A
+//!   fill with a hue tints it. What else a control shows (an off switch's
+//!   track, a slider's rail, an item that is on, a disabled one) takes the
+//!   system's own translucent grays in place of a gray token.
+//! - A popup's window on macOS, and a surface on Android, draw their own
+//!   hairline and one soft shadow, as the material alone shows no edge
+//!   there. The light line of a dark surface is inside its edge: outside,
+//!   the glass refracts it into bright smears.
 //! - Where the system has no glass, a blur under a firmer fill stands in
 //!   for it, and where it has no blur either, the theme's own opaque
 //!   surface.
@@ -29,7 +34,7 @@ use nsh_core::{
     element::{
         AdaptiveColor, StyleRefinement, color,
         desktop::{WindowRef, current_window},
-        os, os_version,
+        os, os_version, rgba,
     },
     platform::Os,
     prelude::*,
@@ -194,6 +199,26 @@ impl Dye {
             (color, None)
         }
     }
+
+    /// A disabled main button's, whatever its color was: plain glass on
+    /// macOS, else gray.
+    pub(crate) fn disabled(self) -> (AdaptiveColor, Option<AdaptiveColor>) {
+        if os() == Os::MacOs {
+            (AdaptiveColor::TRANSPARENT, None)
+        } else {
+            self.on_glass(light_dark(0x78788033, 0x7676803d), 1.0)
+        }
+    }
+
+    /// The same of a quiet control's `fill` at rest: nothing where the
+    /// system's own is plain glass.
+    pub(crate) fn quiet(self, fill: AdaptiveColor) -> (AdaptiveColor, Option<AdaptiveColor>) {
+        if plain(fill) {
+            (AdaptiveColor::TRANSPARENT, None)
+        } else {
+            self.on_glass(fill, QUIET_TINT)
+        }
+    }
 }
 
 /// The glass of a control that is not a button: a toggle, or the row a
@@ -221,13 +246,14 @@ impl ControlGlass {
         enabled(self.t) && !self.under.is_glass(self.t)
     }
 
-    /// `color` on it, `share` of it: painted, and as the tint.
-    pub(crate) fn color(
-        self,
-        color: AdaptiveColor,
-        share: f32,
-    ) -> (AdaptiveColor, Option<AdaptiveColor>) {
-        self.dye.on_glass(color, share)
+    /// `fill` on it, at rest: painted, and as the tint.
+    pub(crate) fn quiet(self, fill: AdaptiveColor) -> (AdaptiveColor, Option<AdaptiveColor>) {
+        self.dye.quiet(fill)
+    }
+
+    /// All of `color` on it: painted, and as the tint.
+    pub(crate) fn color(self, color: AdaptiveColor) -> (AdaptiveColor, Option<AdaptiveColor>) {
+        self.dye.on_glass(color, 1.0)
     }
 
     /// `s` as glass of what [`Self::color`] gave.
@@ -239,7 +265,25 @@ impl ControlGlass {
         s.bg(painted)
             .glass_effect(GlassEffect::Regular)
             .glass_tint_color(tint)
+            .shadow(cut_rim())
     }
+}
+
+/// The hairline NSH 0.12 cuts off glass that answers no press on macOS (its
+/// host crops what the material draws past its frame): drawn by us until a
+/// release keeps it ("NSH gaps" in the spec). In dark the material has none.
+pub(crate) fn cut_rim() -> Vec<BoxShadow> {
+    if os() != Os::MacOs || dark() {
+        return Vec::new();
+    }
+    vec![BoxShadow {
+        offset_x: px(0.0),
+        offset_y: px(0.0),
+        blur: px(0.0),
+        spread: px(0.5),
+        color: rgba(0x0000001a).into(),
+        inset: false,
+    }]
 }
 
 /// What the current component lies on.
@@ -305,6 +349,21 @@ pub(crate) fn enabled(t: Theme) -> bool {
     t.number(GLASS) != 0.0
 }
 
+/// The shadow of a popup drawn in the page's own window, as the system's
+/// popovers and menus: the material of a view has next to none.
+fn popup_lift(t: Theme) -> Vec<BoxShadow> {
+    vec![BoxShadow {
+        offset_x: px(0.0),
+        offset_y: px(6.0),
+        blur: px(27.0),
+        spread: px(0.0),
+        color: color(t.color(SHADOW))
+            .opacity(if dark() { 0.18 } else { 0.12 })
+            .into(),
+        inset: false,
+    }]
+}
+
 /// The colors of a surface: its fill, its text.
 #[derive(Clone, Copy)]
 pub(crate) struct Colors {
@@ -325,7 +384,20 @@ pub(crate) fn surface(
     let s = match material {
         Material::Opaque => return s,
         Material::Liquid { .. } => {
-            let (painted, tint) = dye.on_glass(surface_tint(colors.fill), 1.0);
+            let own_window = matches!(dye, Dye::Paint);
+            let (painted, tint) = if !own_window && plain(colors.fill) {
+                (AdaptiveColor::TRANSPARENT, None)
+            } else {
+                dye.on_glass(surface_tint(colors.fill), 1.0)
+            };
+            if !own_window && draws_as_the_system() {
+                return s
+                    .bg(painted)
+                    .glass_effect(GlassEffect::Regular)
+                    .glass_tint_color(tint)
+                    .border(px(0.0))
+                    .shadow(cut_rim());
+            }
             s.bg(painted)
                 .glass_effect(GlassEffect::Regular)
                 .glass_tint_color(tint)
@@ -356,25 +428,51 @@ pub(crate) fn floating_surface(
 /// A popup's that is a sheet on a touch screen, drawn in its window:
 /// [`surface`] while the theme asks for glass.
 pub(crate) fn sheet_surface(s: StyleRefinement, t: Theme, colors: Colors) -> StyleRefinement {
-    floating_surface(s, t, colors, Material::here(), Dye::Tint)
+    popup_in(s, t, colors, Material::here(), Dye::Tint)
 }
 
 /// A popup's: [`surface`] while the theme asks for glass.
 pub(crate) fn popup_surface(s: StyleRefinement, t: Theme, colors: Colors) -> StyleRefinement {
-    floating_surface(s, t, colors, Material::of_popups(), Dye::of_popups())
+    popup_in(s, t, colors, Material::of_popups(), Dye::of_popups())
+}
+
+fn popup_in(
+    s: StyleRefinement,
+    t: Theme,
+    colors: Colors,
+    material: Material,
+    dye: Dye,
+) -> StyleRefinement {
+    let s = floating_surface(s, t, colors, material, dye);
+    if enabled(t) && material.is_liquid() && os() == Os::Ios {
+        s.shadow(popup_lift(t))
+    } else {
+        s
+    }
 }
 
 /// The shadow of a `Slider`'s capsule, all around it as the system's: it has
-/// no edge, and is white on what may be a white page.
+/// no edge, and is white on what may be a white page. macOS draws it closer
+/// and lower.
 pub(crate) fn thumb_shadow(t: Theme) -> Vec<BoxShadow> {
+    let (y, blur, share) = if os() == Os::MacOs {
+        (1.25, 6.0, 0.14)
+    } else {
+        (1.0, 12.0, 0.13)
+    };
     vec![BoxShadow {
         offset_x: px(0.0),
-        offset_y: px(1.0),
-        blur: px(12.0),
+        offset_y: px(y),
+        blur: px(blur),
         spread: px(0.0),
-        color: color(t.color(SHADOW)).opacity(0.13).into(),
+        color: color(t.color(SHADOW)).opacity(share).into(),
         inset: false,
     }]
+}
+
+/// Whether a `Switch`'s capsule casts [`thumb_shadow`]: only macOS's does.
+pub(crate) fn switch_thumb_lifts() -> bool {
+    os() == Os::MacOs
 }
 
 /// `length` at `aspect`, on a whole point: a capsule's edge between two
@@ -393,6 +491,84 @@ pub(crate) fn held_thumb(s: StyleRefinement) -> StyleRefinement {
 
 fn is_dark(c: Hsla) -> bool {
     c.l < 0.5
+}
+
+/// The systems whose own controls the material is compared with.
+fn draws_as_the_system() -> bool {
+    matches!(os(), Os::Ios | Os::MacOs)
+}
+
+/// Whether `c` says no hue of its own: white, black, a gray, or one with the
+/// slight cast of a theme's neutrals.
+fn is_gray(c: Hsla) -> bool {
+    c.a == 0.0 || (1.0 - (2.0 * c.l - 1.0).abs()) * c.s < 0.12
+}
+
+/// Whether `fill` is left out of the glass, as the system leaves its own
+/// plain: read it in a binding.
+fn plain(fill: AdaptiveColor) -> bool {
+    draws_as_the_system() && is_gray(if dark() { fill.dark } else { fill.light })
+}
+
+/// `own` where it has a hue, else `system`.
+fn over_gray(own: AdaptiveColor, system: AdaptiveColor) -> AdaptiveColor {
+    let pick = |own: Hsla, system: Hsla| if is_gray(own) { system } else { own };
+    AdaptiveColor {
+        light: pick(own.light, system.light),
+        dark: pick(own.dark, system.dark),
+    }
+}
+
+fn light_dark(light: u32, dark: u32) -> AdaptiveColor {
+    AdaptiveColor {
+        light: rgba(light).into(),
+        dark: rgba(dark).into(),
+    }
+}
+
+/// An off switch's track, for the token's `own`: the system's own shows the
+/// page through it.
+pub(crate) fn off_track(own: AdaptiveColor) -> AdaptiveColor {
+    if os() == Os::MacOs {
+        rail(own)
+    } else {
+        over_gray(own, light_dark(0x3c3c434d, 0xebebf54d))
+    }
+}
+
+/// A slider's rail past its thumb, for the token's `own`.
+pub(crate) fn rail(own: AdaptiveColor) -> AdaptiveColor {
+    over_gray(own, light_dark(0x0000001a, 0xffffff1a))
+}
+
+/// An item that is on, over the glass it lies on, for the token's `own`: in
+/// dark it is lighter than the glass, as the system's selected segment; an
+/// opaque dark gray would be the glass's own color.
+pub(crate) fn chosen(own: AdaptiveColor) -> AdaptiveColor {
+    over_gray(own, light_dark(0x78788033, 0xebebf54d))
+}
+
+/// The label of a disabled control on glass: the material stays as it is.
+pub(crate) fn faint() -> AdaptiveColor {
+    if os() == Os::MacOs {
+        light_dark(0x0000003f, 0xffffff3f)
+    } else {
+        light_dark(0x3c3c434d, 0xebebf54d)
+    }
+}
+
+/// `fill` without its own transparency, which on glass would only dim it.
+pub(crate) fn solid(fill: AdaptiveColor) -> AdaptiveColor {
+    AdaptiveColor {
+        light: Hsla {
+            a: 1.0,
+            ..fill.light
+        },
+        dark: Hsla {
+            a: 1.0,
+            ..fill.dark
+        },
+    }
 }
 
 /// A surface's fill as its glass's tint.

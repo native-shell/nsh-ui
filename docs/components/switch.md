@@ -104,7 +104,8 @@ track is not made and `nsh/base`'s terminal switch shows.
 
 ## Variants and sizes
 
-With the theme's `glass` 1 the thumb is a capsule, which turns to Liquid Glass while it is held ([glass.md](glass.md)).
+With the theme's `glass` 1 the page shows through an off track, and the thumb is a capsule, which turns to Liquid Glass
+while it is held ([glass.md](glass.md)).
 
 No variants. All four sizes. The geometry follows from the thumb's diameter `t` (the token
 `switch-thumb-size-<size>`) and the border `b` (`border-width`, 1), in the component:

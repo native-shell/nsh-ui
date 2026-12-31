@@ -11,7 +11,7 @@ use crate::{
     components::button::{ButtonVariant, content_gap, rest_fill as button_fill},
     foundation::{
         focus::focus_ring,
-        glass::{ControlGlass, QUIET_TINT},
+        glass::{self, ControlGlass, SWITCH_INSET},
         icon::{provide_icon_size, provide_text_color},
         motion,
         press::{PressEvent, Reports, press_by},
@@ -313,15 +313,45 @@ pub(crate) fn draw(
         item.and_then(|i| i.glass)
             .is_some_and(|row| outline() && joined() && row.on())
     };
-    // On or under the pointer its own fill lies over the glass.
+    // On, it tints its glass; on a row's, `chip` draws its fill.
     let colored = move |color: AdaptiveColor| {
         let rest = color == t.color(TOGGLE_OUTLINE);
         match glass {
-            Some(glass) if on_glass() && rest => glass.color(glass_fill(t), QUIET_TINT),
-            _ if on_row() && rest => (AdaptiveColor::TRANSPARENT, None),
+            Some(glass) if on_glass() && rest => glass.quiet(glass_fill(t)),
+            Some(glass) if on_glass() && pressed.get() => glass.color(glass::chosen(color)),
+            _ if on_row() => (AdaptiveColor::TRANSPARENT, None),
             _ => (color, None),
         }
     };
+    // The fill of an item on its row's glass: a capsule inside the row, as
+    // the system's selected segment, where a square one would cut the
+    // glass's rim. A layer, so that the item keeps its size and presses.
+    let chip = move || {
+        let inset = move || (px(SWITCH_INSET) - t.length(BORDER_WIDTH)).max(px(0.0));
+        let lit = move |fill: AdaptiveColor, share: f32| {
+            if !on_row() || fill == t.color(TOGGLE_OUTLINE) {
+                AdaptiveColor::TRANSPARENT
+            } else {
+                glass::part_of(glass::chosen(fill), share)
+            }
+        };
+        let layer = view()
+            .absolute()
+            .top(inset)
+            .bottom(inset)
+            .left(inset)
+            .right(inset)
+            .pointer_events(PointerEvents::None)
+            .accessibility_elements_hidden(true)
+            .rounded(move || (t.length(TOGGLE_RADIUS) - px(SWITCH_INSET)).max(px(0.0)))
+            .bg(move || lit(rest_fill(), 1.0))
+            .group_hover_named(ITEM_GROUP, move |s| {
+                // Fainter than on: the pointer over an item is not a choice.
+                s.bg(move || lit(hover_fill(), if pressed.get() { 1.0 } else { 0.5 }))
+            });
+        motion::transition_all(layer, t)
+    };
+    let row_glass = item.is_some_and(|i| i.glass.is_some());
     let border = move || {
         // The material has a rim of its own; an invalid one keeps its edge.
         if on_glass() && !invalid() {
@@ -416,6 +446,9 @@ pub(crate) fn draw(
                 .border_color(move || {
                     if invalid() {
                         t.color(TOGGLE_BORDER_INVALID)
+                    } else if on_row() {
+                        // It keeps its width: the item does not move.
+                        AdaptiveColor::TRANSPARENT
                     } else if pressed.get() {
                         t.color(TOGGLE_PRESSED_BORDER)
                     } else {
@@ -488,10 +521,28 @@ pub(crate) fn draw(
                 // its neighbors: a `zIndex` that comes with the focus moves
                 // it last in the order of Tab and screen readers.
                 .style_when(joined, |s| s.ring_inset())
-                .disabled_style(move |s| s.opacity(move || t.number(OPACITY_DISABLED)))
+                .disabled_style(move |s| {
+                    // As a `Button`'s: on glass of its own only the label
+                    // fades.
+                    s.opacity(move || {
+                        if on_glass() {
+                            1.0
+                        } else {
+                            t.number(OPACITY_DISABLED)
+                        }
+                    })
+                    .text_color(move || {
+                        if on_glass() {
+                            glass::faint()
+                        } else {
+                            rest_foreground()
+                        }
+                    })
+                })
                 .app_class(place_class);
             let root = reports.listen(root, || false);
             motion::transition_all(root, t)
+                .when(row_glass, |el| el.group_named(ITEM_GROUP).child(chip()))
                 .children_each(props.children, move |child, _| {
                     label_or_as_is(child, || {
                         text("")
@@ -539,6 +590,9 @@ pub(crate) fn draw(
         ),
     }
 }
+
+/// An item and the layer that draws its fill on a row of glass.
+const ITEM_GROUP: &str = "toggle-item";
 
 /// The height token of `size` (also a lone toggle's least width).
 pub fn height_token(size: Size) -> Token<kind::Length> {

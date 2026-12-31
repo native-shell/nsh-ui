@@ -238,6 +238,13 @@ pub fn Switch(props: SwitchProps, cx: Scope<SwitchEvent>) -> impl IntoElement {
         .flex_shrink_0()
         .rounded(move || (track_radius() - border()).max(px(0.0)))
         .bg(thumb_fill)
+        .style_with(move |s| {
+            if capsule() && glass::switch_thumb_lifts() {
+                s.shadow(glass::thumb_shadow(t))
+            } else {
+                s
+            }
+        })
         .translate_x(move || DefiniteLength::from(travel()))
         // Unstretched, the scale is still there: a transform transitions
         // only between lists of the same steps, so a stretch that comes or
@@ -290,6 +297,8 @@ pub fn Switch(props: SwitchProps, cx: Scope<SwitchEvent>) -> impl IntoElement {
         .bg(move || {
             if checked.get() {
                 t.color(SWITCH_CHECKED)
+            } else if capsule() {
+                glass::off_track(t.color(SWITCH))
             } else {
                 t.color(SWITCH)
             }
@@ -304,7 +313,13 @@ pub fn Switch(props: SwitchProps, cx: Scope<SwitchEvent>) -> impl IntoElement {
         })
         .app_class(props.track_class)
         .inline_style(move || {
-            shadow::shadow(t, shadow::level(t.number(SWITCH_SHADOW))).then(&props.track_style.get())
+            // A shadow under a translucent track would darken it.
+            let level = if capsule() {
+                0
+            } else {
+                shadow::level(t.number(SWITCH_SHADOW))
+            };
+            shadow::shadow(t, level).then(&props.track_style.get())
         })
         .child(thumb_view);
     let track = motion::transition_all(track, t);

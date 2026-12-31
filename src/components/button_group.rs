@@ -30,7 +30,7 @@ use super::button::{
 use crate::{
     foundation::{
         class::Classes,
-        glass::{self, ControlGlass, QUIET_TINT},
+        glass::ControlGlass,
         icon::{provide_icon_size, provide_text_color},
         shadow,
         size::Size,
@@ -352,10 +352,7 @@ pub fn ButtonGroup(props: ButtonGroupProps, _cx: Scope<NoEvent>) -> impl IntoEle
                     return s;
                 }
                 glass
-                    .style(
-                        s,
-                        glass.color(rest_fill(t, ButtonVariant::Outline), QUIET_TINT),
-                    )
+                    .style(s, glass.quiet(rest_fill(t, ButtonVariant::Outline)))
                     .rounded(t.length(BUTTON_RADIUS))
             })
         })
@@ -427,13 +424,19 @@ pub fn ButtonGroupText(props: ButtonGroupTextProps, _cx: Scope<NoEvent>) -> impl
         .gap(move || content_gap(t, size()))
         .h(move || t.length(height_token(size())))
         .px(move || t.length(padding_token(size())) - border())
-        .border_color(move || t.color(BUTTON_OUTLINE_BORDER))
-        .bg(move || {
-            let fill = t.color(BUTTON_GROUP_TEXT);
+        // On the group's glass it is words alone, as the system's bars.
+        .border_color(move || {
             if join.on_glass() {
-                glass::part_of(fill, QUIET_TINT)
+                AdaptiveColor::TRANSPARENT
             } else {
-                fill
+                t.color(BUTTON_OUTLINE_BORDER)
+            }
+        })
+        .bg(move || {
+            if join.on_glass() {
+                AdaptiveColor::TRANSPARENT
+            } else {
+                t.color(BUTTON_GROUP_TEXT)
             }
         })
         .text_color(move || t.color(BUTTON_GROUP_TEXT_FOREGROUND))
@@ -441,7 +444,14 @@ pub fn ButtonGroupText(props: ButtonGroupTextProps, _cx: Scope<NoEvent>) -> impl
         .line_height(move || line_height(font_size()))
         .font_weight(medium(t))
         .whitespace_nowrap()
-        .inline_style(move || shadow::shadow(t, shadow::level(t.number(BUTTON_OUTLINE_SHADOW))));
+        .inline_style(move || {
+            let level = if join.on_glass() {
+                0
+            } else {
+                shadow::level(t.number(BUTTON_OUTLINE_SHADOW))
+            };
+            shadow::shadow(t, level)
+        });
     join.edged(root, move || t.length(BUTTON_RADIUS), border)
         .children_each(props.children, move |child, _| {
             label_or_as_is(child, || {

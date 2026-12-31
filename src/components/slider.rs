@@ -690,9 +690,11 @@ pub fn Slider(props: SliderProps, cx: Scope<SliderEvent>) -> impl IntoElement {
         Style::from(s)
     };
     let rail_style = move || {
-        let s = StyleRefinement::default()
-            .rounded_full()
-            .bg(t.color(SLIDER_TRACK));
+        let s = StyleRefinement::default().rounded_full().bg(if capsule() {
+            glass::rail(t.color(SLIDER_TRACK))
+        } else {
+            t.color(SLIDER_TRACK)
+        });
         let s = if vertical { s.w(rail()) } else { s.h(rail()) };
         Style::from(s).then(&props.track_style.get())
     };

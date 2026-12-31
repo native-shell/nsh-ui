@@ -111,8 +111,9 @@ Tailwind 4's `--line-height` (`text-sm--line-height`).
   milliseconds (rounded). Easing curves are fixed in `foundation`; with reduced motion a press does not scale and
   transitions take no time.
 - **Glass**: `glass` 0; at 1 what floats and what is operated are Liquid Glass where the system draws it
-  ([Glass](components/glass.md) lists them). Their fills become the glass's tints, so a theme's colors still decide the look. A
-  `ThemeScope` turns it off for a part of a screen (a table with a button in every row).
+  ([Glass](components/glass.md) lists them). Their fills become the glass's tints, so a theme's colors still
+  decide the look; its grays give way to the system's. A `ThemeScope` turns it off for a part of a screen (a table with a
+  button in every row).
 - **Shadows**: the geometry of each tier is fixed in `foundation` (`xs`, `sm`, `md`, `lg`, as Tailwind's), colored
   with the `shadow` token. A component picks a tier with its number token `<component>-shadow`: 0 none, 1 `xs`,
   2 `sm`, 3 `md`, 4 `lg`.

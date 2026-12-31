@@ -38,15 +38,23 @@ focusable, no presses.
 
 - **No fill over the material** while the system shows its tint. NSH draws a view's background over its glass, and even a
   translucent one flattens it. The fill's color is the glass's tint instead.
-- **The tint** of a surface is its fill at 34% when light and at 55% when dark: at less, bright text behind a dark surface
-  reads through the text on it. A main and a `destructive` button keep all of theirs, as the system's prominent one;
-  `secondary` and `outline` 20%: more would cover the material's rim, which is their only edge on a white page.
+- **No tint for a gray**, on iOS and macOS: the system's own plain buttons and surfaces have none, and a gray one would
+  cover the material's rim. A neutral `popover`, `secondary` or `outline` fill is left out, and shows again under the
+  pointer. A fill with a hue tints the glass: a surface's at 34% when light and 55% when dark, a quiet control's at 20%.
+  A main and a `destructive` button keep all of their color, the latter also in dark, where its flat fill is at 60%. Android's glass is drawn by NSH,
+  not by the system, and keeps every tint.
+- **The system's own translucent grays** where a control shows a gray over the page or over glass: the track of a
+  `Switch` that is off, the rail of a `Slider`, an item that is on, the label of a disabled button. They take the place of
+  a gray token (`switch`, `slider-track`, `toggle-pressed`); one with a hue is kept.
+- **Disabled**, a button keeps its material: its label fades, and a main one's color goes, for gray on iOS and for plain
+  glass on macOS.
 - **`regular`, not `clear`**: with Reduce Transparency on, macOS draws `clear` as an opaque dark gray, in the light
   appearance too, and dark text on it cannot be read.
-- **An edge and a lift of its own**: a hairline and one soft shadow. On a white page, and in a popup's own window on
-  macOS, the material alone shows no edge. A dark surface's light line is inside its edge, since the glass refracts one
-  outside it into bright smears. A button has neither: it swells under the press, and a fixed line would not follow. An
-  `invalid` or `selected` one keeps its state's edge, and hover shows in the tint.
+- **The rim and the shadow are the material's** on iOS and macOS, for controls and for `Glass`. A popup on iOS adds the
+  soft shadow of the system's popovers. In a popup's own window on macOS, and on Android, the material shows no edge: a
+  surface draws a hairline and one soft shadow there. A dark surface's light line is inside its edge, since the glass
+  refracts one outside it into bright smears. An `invalid` or `selected` button keeps its state's edge, and hover shows in
+  the tint.
 - **One layer.** On a `Glass` or in a popup, `secondary` and `outline` buttons are flat; the main action and
   `destructive` stay glass, as a composer's send button.
 - **One piece for a joined row**: parts side by side show a seam, as NSH has no container that merges them (NSH gaps).
@@ -56,9 +64,9 @@ focusable, no presses.
 | Component | With `glass` 1 |
 |---|---|
 | `Button` | The fill is the glass's tint; `ghost` and `link` stay flat |
-| `ButtonGroup`, a joined `outline` `ToggleGroup` | One piece of glass behind the row. A quiet item has no fill at rest; a `default` button and an item that is on keep theirs |
-| `Toggle`, `ToggleGroup` with `spacing`: `outline` | As an `outline` button. On, its `toggle-pressed` fill is over the glass |
-| `Switch`, `Slider` | The thumb is a capsule; a `Slider`'s has no edge but a soft shadow all around. While held it is bare glass and grows over its track |
+| `ButtonGroup`, a joined `outline` `ToggleGroup` | One piece of glass behind the row. A quiet item has no fill and no divider; an item that is on is a translucent capsule 2 in from the row's edge; a `default` button keeps its fill |
+| `Toggle`, `ToggleGroup` with `spacing`: `outline` | As an `outline` button. On, its fill is the glass's tint |
+| `Switch`, `Slider` | The page shows through the track and the rail. The thumb is a capsule; a `Slider`'s has no edge but a soft shadow all around. While held it is bare glass and grows over its track |
 | `Popover`, `HoverCard`, `DropdownMenu`, `ContextMenu`, `Select`'s and `Combobox`'s lists, `DatePicker`'s calendar | The surface, also as a sheet on a phone |
 | `SelectionBar` | The bar |
 
@@ -154,6 +162,9 @@ over moving content, light and dark, in a window in use, or in the iOS simulator
 
 - An app cannot ask which backend draws it. The GPUI one draws no glass and no blur, but reports the system's own version,
   so there `Glass`, and what `glass` 1 draws, has too little of a fill: an app that ships on GPUI keeps `glass` at 0.
+- On macOS NSH crops glass that is not `interactive` to its frame, and with it the hairline the material draws just
+  outside. In the light appearance a `Glass`, a toggle, a joined row and a disabled button draw that line themselves until
+  a release keeps it.
 - NSH does not tell an app that Reduce Transparency is on, so the blur that stands in for glass stays a blur.
 - Glass has no container that merges pieces near each other (`UIGlassContainerEffect`, `NSGlassEffectContainerView`).
 - `nsh/base`'s `Tab` reports a press once it ends, not as it begins, so the selected segment of `Tabs` cannot turn to
@@ -168,5 +179,7 @@ over moving content, light and dark, in a window in use, or in the iOS simulator
 3. **Modal panels, sheets, toasts and fields keep their fills.** A form is read and filled in, and stacked toasts would be
    glass over glass.
 4. **The library draws its controls; only the material is the system's.** Native controls would take neither the tokens nor
-   `class`, and would leave the other systems a second look to keep up with. Their look is followed where it shows most:
-   what is glass and when, the thumbs' shape, and the colors of an unused window.
+   `class`, and would leave the other systems a second look to keep up with. Their look is followed: what is glass and
+   when, what tints it, the grays over it, the rim and the shadow, the thumbs' shape, and the colors of an unused window.
+   Checked side by side with `UIButton`, `UISwitch`, `UISlider`, `UISegmentedControl` and `UIVisualEffectView` on white
+   or black, blue, orange, gray and navy.

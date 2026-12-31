@@ -529,6 +529,17 @@ pub(crate) fn draw_with(
     // `color` painted, and as the glass's tint: the hover fill lights glass
     // as it does a flat button.
     let colored = move |color: AdaptiveColor| match (dye, glass_share()) {
+        (Some(dye), Some(share)) if color == rest_fill(t, variant()) => {
+            if quiet(variant()) {
+                dye.quiet(color)
+            } else if variant() == ButtonVariant::Destructive {
+                // In dark its token lets the page through, to calm a flat
+                // fill; the system's red glass is a full red.
+                dye.on_glass(glass::solid(color), share)
+            } else {
+                dye.on_glass(color, share)
+            }
+        }
         (Some(dye), Some(share)) => dye.on_glass(color, share),
         _ if join.on_glass() && color == rest_fill(t, variant()) && quiet(variant()) => {
             (AdaptiveColor::TRANSPARENT, None)
@@ -536,21 +547,24 @@ pub(crate) fn draw_with(
         _ => (color, None),
     };
     // In one binding, so a button that is not glass has none more for it.
-    let filled = move |s: StyleRefinement, color: AdaptiveColor| {
-        let (painted, tint) = colored(color);
+    let dyed = move |s: StyleRefinement,
+                     (painted, tint): (AdaptiveColor, Option<AdaptiveColor>)| {
         let s = s.bg(painted);
-        if tint.is_some() {
+        // Also without a tint: a state's plain glass over a tinted one.
+        if on_glass() {
             s.glass_tint_color(tint)
         } else {
             s
         }
     };
+    let filled = move |s: StyleRefinement, color: AdaptiveColor| dyed(s, colored(color));
     // The other variants' edge is `button-selected-border-width` wide (0
     // by default): drawn while selected, transparent otherwise.
     // Glass has a rim of its own, so an outline button's edge is drawn only
     // for a state; it keeps its width, and the button its size.
     let edge = move || {
-        let drawn = props.selected.get() || (outlined() && (props.invalid.get() || !on_glass()));
+        let drawn = props.selected.get()
+            || (outlined() && (props.invalid.get() || !(on_glass() || join.on_glass())));
         if !drawn {
             AdaptiveColor::TRANSPARENT
         } else if flat() {
@@ -717,38 +731,47 @@ pub(crate) fn draw_with(
     .disabled_style(move |s| {
         // Disabled by an `nsh/base` container (a `Toolbar`) as well as by
         // its own prop: the colors follow the state, not only `disabled`.
-        s.opacity(move || t.number(BUTTON_OPACITY_DISABLED))
-            .style_when(link, |s| s.no_underline())
-            .style_with(move |s| {
-                let s = filled(
-                    s,
-                    if flat_when_disabled() {
-                        disabled_fill(t, variant())
-                    } else {
-                        fill()
-                    },
-                );
-                // It does not answer a press, whoever disabled it.
-                if on_glass() {
-                    s.glass_effect(GlassEffect::Regular)
-                } else {
-                    s
-                }
-            })
-            .text_color(move || {
-                if flat_when_disabled() {
-                    t.color(BUTTON_FOREGROUND_DISABLED)
-                } else {
-                    foreground()
-                }
-            })
-            .border_color(move || {
-                if flat_when_disabled() && (outlined() || props.selected.get()) {
-                    t.color(BUTTON_BORDER_DISABLED)
-                } else {
-                    edge()
-                }
-            })
+        // On glass only the label fades, and a main button's color goes, as
+        // the system's do: half of the material is no material.
+        let fades = move || on_glass() && !flat_when_disabled();
+        s.opacity(move || {
+            if fades() {
+                1.0
+            } else {
+                t.number(BUTTON_OPACITY_DISABLED)
+            }
+        })
+        .style_when(link, |s| s.no_underline())
+        .style_with(move |s| {
+            let s = match dye {
+                Some(dye) if fades() && !quiet(variant()) => dyed(s, dye.disabled()),
+                _ if flat_when_disabled() => filled(s, disabled_fill(t, variant())),
+                _ => filled(s, fill()),
+            };
+            // It does not answer a press, whoever disabled it.
+            if on_glass() {
+                s.glass_effect(GlassEffect::Regular)
+                    .shadow(glass::cut_rim())
+            } else {
+                s
+            }
+        })
+        .text_color(move || {
+            if flat_when_disabled() {
+                t.color(BUTTON_FOREGROUND_DISABLED)
+            } else if fades() {
+                glass::faint()
+            } else {
+                foreground()
+            }
+        })
+        .border_color(move || {
+            if flat_when_disabled() && (outlined() || props.selected.get()) {
+                t.color(BUTTON_BORDER_DISABLED)
+            } else {
+                edge()
+            }
+        })
     });
     // Presses are heard on the root, with their data (`foundation::press`).
     let reports = Reports {
