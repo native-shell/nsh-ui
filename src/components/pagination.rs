@@ -184,7 +184,7 @@ pub fn Pagination(props: PaginationProps, cx: Scope<PaginationEvent>) -> impl In
 /// disabled, the press's sink.
 fn item_class(t: Theme) -> Classes {
     let mut c = Classes::new()
-        .push("border-solid")
+        .push("border-solid border-transparent")
         .color("", "text", t.color(BUTTON_GHOST_FOREGROUND))
         .color("hover", "bg", t.color(BUTTON_GHOST_HOVER))
         .color("hover", "text", t.color(BUTTON_GHOST_HOVER_FOREGROUND))
