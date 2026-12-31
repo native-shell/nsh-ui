@@ -229,6 +229,55 @@ pub fn EmptyAvatars() -> impl IntoElement {
 }`,
   },
 
+  illustration: {
+    tsx: `import { Text } from "nsh";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyImage,
+  EmptyMedia,
+  EmptyTitle,
+} from "nsh-ui";
+
+export function EmptyIllustration() {
+  return (
+    <Empty>
+      <EmptyHeader>
+        <EmptyMedia>
+          <EmptyImage src="https://avatars.githubusercontent.com/u/348233833?s=192" />
+        </EmptyMedia>
+        <EmptyTitle>
+          <Text>No apps yet</Text>
+        </EmptyTitle>
+        <EmptyDescription>
+          <Text>The apps you build show up here.</Text>
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+  );
+}`,
+    rust: `use nsh_core::prelude::*;
+use nsh_ui::{
+    empty, empty_description, empty_header, empty_image, empty_media,
+    empty_title,
+};
+
+#[component]
+pub fn EmptyIllustration() -> impl IntoElement {
+    empty().child(
+        empty_header()
+            .child(empty_media().child(empty_image().src(
+                "https://avatars.githubusercontent.com/u/348233833?s=192",
+            )))
+            .child(empty_title().child("No apps yet"))
+            .child(
+                empty_description().child("The apps you build show up here."),
+            ),
+    )
+}`,
+  },
+
   noResults: {
     tsx: `import { Text } from "nsh";
 import {

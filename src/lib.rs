@@ -154,9 +154,10 @@ pub use crate::{
         empty::{
             Empty, EmptyContent, EmptyContentElement, EmptyContentProps, EmptyDescription,
             EmptyDescriptionElement, EmptyDescriptionProps, EmptyElement, EmptyHeader,
-            EmptyHeaderElement, EmptyHeaderProps, EmptyMedia, EmptyMediaElement, EmptyMediaProps,
-            EmptyMediaVariant, EmptyProps, EmptyTitle, EmptyTitleElement, EmptyTitleProps, empty,
-            empty_content, empty_description, empty_header, empty_media, empty_title,
+            EmptyHeaderElement, EmptyHeaderProps, EmptyImage, EmptyImageElement, EmptyImageProps,
+            EmptyMedia, EmptyMediaElement, EmptyMediaProps, EmptyMediaVariant, EmptyProps,
+            EmptyTitle, EmptyTitleElement, EmptyTitleProps, empty, empty_content,
+            empty_description, empty_header, empty_image, empty_media, empty_title,
         },
         field::{
             Field, FieldContent, FieldContentElement, FieldContentProps, FieldDescription,
@@ -397,6 +398,7 @@ fn native(registry: &mut Registry) {
         .register::<EmptyContent>()
         .register::<EmptyDescription>()
         .register::<EmptyHeader>()
+        .register::<EmptyImage>()
         .register::<EmptyMedia>()
         .register::<EmptyTitle>()
         .register::<Field>()
