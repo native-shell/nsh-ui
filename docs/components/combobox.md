@@ -173,6 +173,7 @@ filter, highlight and typeahead run over the titles; a component cannot read its
 | `renderItem` | `render_item` | `(entry: SelectEntry) => element` / `Renderer<SelectEntry>` | — | A row's content in place of its title (then no emphasis of the matched part); the library still draws the row and its check, and the create row |
 | `empty` | `empty` | element (slot) | "No items found." | What the list shows while no item does |
 | `accessibilityLabel` | `accessibility_label` | `string` | — | What screen readers call it; set it even beside a label (Input's G1) |
+| `sheetTitle` | `sheet_title` | `string` / `Option<SharedString>` | `accessibilityLabel`, then `placeholder` | The title of the header row of the list's sheet, shown only while the host draws one (`menu-sheet-header-visible`; [DatePicker](date-picker.md), "The sheet's header"), as `Select`'s. Its "×" closes the list without a choice: `onCancel`, then `onOpenChange` with `"cancel"` |
 | `inputTestID` | `input_test_id` | `string` | — | The id UI tests find the text input by, `nsh/base`'s (`testID`, a host prop, stays on the root). Read when made |
 | `class` / `style` | `class` / `style` | | | The field (the root): width and layout (`w-[240px]`) |
 | `inputClass` / `inputStyle` | `input_class` / `input_style` | | | The text input; `inputStyle` merged after the library's |
@@ -576,10 +577,8 @@ combobox()
     clears the value and brings up the list's sheet and the keyboard. Not checked on a device: the headless engine
     does not tell. `nsh/base` focusing the input after a clear on the desktops only would rule it out.
 
-16. **No header in the list's sheet** ([Select](select.md)'s NSH gaps 15, the same `nsh/base` list): `nsh/base`'s
-    `Combobox` has a `footer` slot below the rows but none above them, so the sheet's title row of a phone app's
-    pickers (`menu-sheet-header-visible`, drawn for `DatePicker`) cannot be added. Needs a `header` slot on
-    `nsh/base`'s `ComboboxProps`. Its presentation is the token's, as Select's (Select's NSH gaps 14).
+16. **The list's sheet follows no swipe**, as [Select](select.md)'s (its NSH gaps 15): the grabber a host asks for
+    only shows. Its presentation is the token's, as Select's (Select's NSH gaps 14).
 
 ## Decisions
 

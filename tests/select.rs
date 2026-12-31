@@ -1947,3 +1947,122 @@ fn blurred(style: &nsh_core::ViewStyle) -> bool {
         .as_ref()
         .is_some_and(|e| !e.backdrop_filters.is_empty())
 }
+
+/// A phone app's header on a list's sheet: a title and the "×".
+fn phone_header() -> ScopeTokens {
+    ScopeTokens::new()
+        .set("menu-sheet-header-visible", 1)
+        .set("menu-sheet-close-button-visible", 1)
+}
+
+/// A select under `tokens`, writing down what it asks for; `open` holds it
+/// there.
+fn select_with(
+    tokens: ScopeTokens,
+    title: Option<&'static str>,
+    label: Option<&'static str>,
+    open: Option<bool>,
+) -> impl IntoElement {
+    let log = signal(Vec::<String>::new());
+    view()
+        .items_start()
+        .child(
+            theme_scope().tokens(tokens).child(
+                select()
+                    .items(fruits())
+                    .default_open(true)
+                    .open(open)
+                    .sheet_title(title.map(SharedString::from))
+                    .accessibility_label(label.map(SharedString::from))
+                    .placeholder("Pick a fruit")
+                    .on_open_change(move |e: &SelectEvent| {
+                        if let SelectEvent::OpenChange(open, reason) = e {
+                            log.update(|l| l.push(format!("open:{open}:{reason:?}")));
+                        }
+                    }),
+            ),
+        )
+        .child(text(move || log.get().join(",")))
+}
+
+#[component]
+fn Unheaded() -> impl IntoElement {
+    select_with(ScopeTokens::new(), Some("Fruit"), Some("Snack"), None)
+}
+
+#[component]
+fn Headed() -> impl IntoElement {
+    select_with(phone_header(), Some("Fruit"), Some("Snack"), None)
+}
+
+#[component]
+fn HeadedByItsLabel() -> impl IntoElement {
+    select_with(phone_header(), None, Some("Snack"), None)
+}
+
+#[component]
+fn HeadedByItsPlaceholder() -> impl IntoElement {
+    select_with(phone_header(), None, None, None)
+}
+
+#[component]
+fn HeldOpen() -> impl IntoElement {
+    select_with(phone_header(), Some("Fruit"), None, Some(true))
+}
+
+fn shown<C: Component<Props = ()>>(desktop: bool) -> Headless {
+    let mut app = start::<C>(desktop);
+    app.run_for(Duration::from_millis(600)).unwrap();
+    assert!(app.shows("Banana"));
+    app
+}
+
+fn has(app: &Headless, selector: &str) -> bool {
+    app.screen().matches(selector).unwrap()
+}
+
+/// A sheet has no header until the host asks for one, and a popup never.
+#[test]
+fn the_sheets_header_is_off_by_default_and_never_in_a_popup() {
+    for app in [shown::<Unheaded>(false), shown::<Headed>(true)] {
+        assert!(!has(&app, "role:header[Fruit]"));
+        assert!(!has(&app, "role:button[Close]"));
+    }
+}
+
+/// With the host's tokens the sheet starts with its title above the rows,
+/// and the "×" at its end closes it without a choice.
+#[test]
+fn the_sheets_header_shows_the_title_and_its_close_button_closes_it() {
+    let mut app = shown::<Headed>(false);
+    let title = bounds(&app, "role:header[Fruit]");
+    let close = bounds(&app, "role:button[Close]");
+    let row = bounds(&app, "role:option[Apple]");
+    assert!(title.origin.y + title.size.height <= row.origin.y);
+    assert!(title.origin.x < close.origin.x);
+    app.press("role:button[Close]").unwrap();
+    app.run_for(Duration::from_millis(600)).unwrap();
+    assert!(app.shows("open:false:Cancel"));
+    assert!(!app.shows("Banana"));
+}
+
+/// Without `sheetTitle`, `accessibilityLabel` titles it, then the app's
+/// placeholder.
+#[test]
+fn the_sheets_title_falls_back() {
+    assert!(has(&shown::<HeadedByItsLabel>(false), "role:header[Snack]"));
+    assert!(has(
+        &shown::<HeadedByItsPlaceholder>(false),
+        "role:header[Pick a fruit]"
+    ));
+}
+
+/// A list the app controls is only asked to close by the "×".
+#[test]
+fn the_sheets_close_button_asks_an_app_that_controls_it() {
+    let mut app = shown::<HeldOpen>(false);
+    app.press("role:button[Close]").unwrap();
+    app.run_for(Duration::from_millis(600)).unwrap();
+    assert!(app.shows("open:false:Cancel"));
+    assert!(app.shows("Banana"), "the app keeps it open");
+}

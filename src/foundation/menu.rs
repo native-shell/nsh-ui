@@ -39,6 +39,7 @@ use crate::{
         dropdown_menu::{sheet_panel, sheet_style},
         input,
         separator::SEPARATOR_THICKNESS,
+        sheet::{SHEET_FOREGROUND, SHEET_TITLE_FONT_SIZE},
     },
     foundation::popup::{POPOVER_BORDER, POPOVER_RADIUS, Paint},
     theme::host::host_choice,
@@ -146,6 +147,29 @@ tokens! {
     MENU_SHEET_RADIUS: Length = "menu-sheet-radius" => |t| t.length(RADIUS_LG),
     /// The space between the sheet's edge and its rows.
     MENU_SHEET_PADDING: Length = "menu-sheet-padding" => |t| t.length(SPACING) * 2.0,
+    /// Whether a list's sheet starts with a header row (1): its title
+    /// (`sheetTitle`, else `accessibilityLabel`, else `placeholder`) at the
+    /// start, and the "×"
+    /// at the end while `menu-sheet-close-button-visible` is 1, as a phone
+    /// app's pickers do. 0 (the default) draws none. Only in a sheet
+    /// (`menu-list-presentation`, a touch screen), never in a popup. A
+    /// host's convention: `Select`, `Combobox`, `DatePicker`.
+    MENU_SHEET_HEADER_VISIBLE: Number = "menu-sheet-header-visible" => |t| t.value(0.0),
+    /// The size of a list's sheet's title: a `SheetTitle`'s.
+    MENU_SHEET_TITLE_FONT_SIZE: Length = "menu-sheet-title-font-size" => |t| t.length(SHEET_TITLE_FONT_SIZE),
+    /// The weight of a list's sheet's title: semibold, a `SheetTitle`'s.
+    MENU_SHEET_TITLE_FONT_WEIGHT: Number = "menu-sheet-title-font-weight" => |t| t.number(FONT_WEIGHT_SEMIBOLD),
+    /// The color of a list's sheet's title: a `SheetTitle`'s.
+    MENU_SHEET_TITLE_FOREGROUND: Color = "menu-sheet-title-foreground" => |t| t.color(SHEET_FOREGROUND),
+    /// Whether a list's sheet's header shows the "×" at its end (1), which
+    /// closes the sheet without a choice, drawn as a `SheetContent`'s (the
+    /// `sheet-close-*` tokens). 0 (the default) shows none. Needs
+    /// `menu-sheet-header-visible`. A host's convention.
+    MENU_SHEET_CLOSE_BUTTON_VISIBLE: Number = "menu-sheet-close-button-visible" => |t| t.value(0.0),
+    /// Whether a list's sheet shows a grabber at its top (1), drawn as a
+    /// `SheetContent`'s (the `sheet-grabber*` tokens). 0 (the default) shows
+    /// none. A host's convention.
+    MENU_SHEET_GRABBER_VISIBLE: Number = "menu-sheet-grabber-visible" => |t| t.value(0.0),
     /// A list's group heading text (`Select`'s, `Combobox`'s, `Command`'s).
     MENU_LABEL_FOREGROUND: Color = "menu-label-foreground" => |t| t.color(MENU_MUTED_FOREGROUND),
     /// A list's group heading text size: Tailwind's `text-xs`.
