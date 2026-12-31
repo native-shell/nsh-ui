@@ -1,6 +1,7 @@
 # Chart
 
-Status: implemented.
+Status: implemented, but for what is marked *planned*: opening a row into the rows inside it ("Drilldown") and marks
+that move to a change ("Morphing").
 
 Lines, areas and bars over an app's rows, with axes, a grid, a tooltip and a legend, a live view that scrolls,
 reference lines, and a range of the rows to brush: the library's look on `nsh/base/plot`.
@@ -21,9 +22,10 @@ Rust crate says `features = ["chart"]` in its dependency. Without it a build sto
 - Comparing groups: bars side by side, stacked, or lying across when the names are long.
 - Choosing on the chart itself: a stretch of days (`ChartBrush`), a goal to set (`ChartReferenceLine` with `draggable`).
 - Holding the values against one: a target, a limit, an average (`ChartReferenceLine`).
+- Going into a value: a year's months, each opening into its days (`drilldown`, *planned*).
 - Search terms: chart, graph, plot, line chart, area chart, bar chart, column chart, histogram, stacked, time series,
   sparkline, real-time chart, streaming chart, dashboard, statistics, analytics, brush, range selection, reference line,
-  goal, target, threshold, limit, average line, end label, last value.
+  goal, target, threshold, limit, average line, end label, last value, drilldown, drill down, morphing, animated chart.
 
 ## When not to use
 
@@ -134,6 +136,22 @@ the scales, gives each part its look, and keeps the room the labels need.
 | Event | Payload | When |
 |---|---|---|
 | `onHoverChange` | `{ index: number \| null }` | The pointer, a finger, the keys or a screen reader came to another row, its index in `data`; `null` when they leave |
+
+*Planned*, for "Drilldown" and "Morphing":
+
+| TSX | Rust | Type | Default | Description |
+|---|---|---|---|---|
+| `drilldown` | `drilldown` | `((path: string[]) => T[] \| null) \| null` / `ChartDrilldown` | — | The rows inside the row at `path`, with the fields of `data`. `null`: not loaded yet. `[]`: nothing inside, the row does not open |
+| `drilldownPath` | `drilldown_path` | `string[] \| null` | — | The keys of the open rows, the outermost first; `[]` shows `data` (controlled) |
+| `defaultDrilldownPath` | `default_drilldown_path` | `string[]` | `[]` | The rows open at first, while `drilldownPath` is left out |
+| `rowKey` | `row_key` | `keyof T \| null` | the row's text by `x` | The field that says which row is which when the data, the order or the marks change |
+| `animated` | `animated` | `boolean` | `true` | Whether the marks move to a change; `false` shows it at once |
+
+| Event | Payload | When |
+|---|---|---|
+| `onDrilldownPathChange` | `{ path: string[], reason: ChartDrilldownReason }` | The user opened a row or went back. `reason`: `"press"` (a pointer, a finger, a screen reader's action), `"key"` (Return) or `"cancel"` (Escape, Android's Back, a screen reader's action for back) |
+
+With a row open, `onHoverChange`'s index is one of the rows shown, not of `data`; `drilldownPath` says which they are.
 
 `ChartGrid`, lines across at round values:
 
@@ -341,6 +359,90 @@ The line (or the band), the dots and the tooltip at the row are always animated:
 - A line without a value in the row has no dot there. Over bars the row's whole band, in `muted`, lies behind them.
 - **With reduced motion** they are there, at the next row and gone at once, without a fade, as the library's popups.
 
+## Drilldown
+
+*Planned.* A row opens into the rows inside it: a month into its days, a day into its hours.
+
+```text
+<Chart data={months} x="name" series={series} drilldown={rowsIn(loaded())}
+  drilldownPath={path()} onDrilldownPathChange={(e) => path.set(e.path)}>
+  <ChartBar />
+</Chart>
+<Show when={path().length > 0}>
+  <Button onPress={() => path.set(path().slice(0, -1))}>Back</Button>
+</Show>
+
+// The rows that are here, by path; a new function each time some arrive.
+const rowsIn = (loaded: Record<string, Row[]>) => (path: string[]) => loaded[path.join("/")] ?? null;
+```
+
+With every row at hand it is a plain function: `drilldown={([month, day]) => (day ? hours(month, day) : days(month))}`.
+
+- **`data` is always the outermost level.** The rows of every level have the same `series`, `x` and `format`. A key
+  counts within its level: day "1" of two months are two rows. Equal keys in one level are told apart by their order.
+- **What is asked, and when.** `drilldown` is asked for the open path and for the row the user is on, not for every
+  row. A function written in JavaScript answers in the next JS turn, as `format` does.
+- **Loading.** A signal read inside the function is not followed, as with every function prop (NSH gaps 19). Read it in
+  the attribute, `drilldown={rowsIn(loaded())}`: each change of it gives the chart a new function, which it asks again. A
+  function written in Rust may read signals itself. Until the rows are there the row stays whole and hovered, and it
+  opens when they come. If the path changed meanwhile, late rows open nothing.
+- **A path that leads nowhere** (an unknown key, `[]`, or `null` for now) shows the deepest level that is known, and
+  emits nothing. Setting `drilldownPath` never emits.
+- **Going back.** One Escape is one level, whichever row the user is on. At the outermost level Escape leaves the row,
+  as without `drilldown`, and Android's Back is the app's. **The chart draws no control for back: the app does**, since
+  touch has no Escape.
+- **`interactive={false}`**: nobody opens a row; `drilldownPath` still does.
+- **`live`**: no drilldown, and one warning.
+- **What the app gives per level**: a `domain`, a `ChartReferenceLine` and `tickValues` are about one level's values or
+  indices. A month's target over its days widens the scale until the days are flat: show it on its own level only.
+- **`ChartBrush`** counts the rows shown. On another level one that keeps its own value covers every row; a value of the
+  app's is the app's to change.
+
+## Morphing
+
+*Planned.* A mark is known by its row's key and its series. It keeps that identity, moves from wherever it is, and
+another change may come at any moment on its way.
+
+| Change | What is seen |
+|---|---|
+| A row opens, bars | Its bar cracks into the parts, which spread along the axis; its neighbors move out |
+| A row closes | The parts gather into the bar they came from |
+| Other values, another order, rows that come and go | Each bar goes to its place; a new one grows from the base line, one that leaves goes back to it. One that changes its sign goes through 0 |
+| The same, on a line | The line bends to its new values. Its points never pass each other: in another order each place takes the value of the row that is there now. A new point starts on the line, one that leaves ends on it |
+| Another `curve` | The line bends over to it |
+| `ChartBar`, `ChartLine` and `ChartArea` in place of each other | Bars become the points of the line, and back |
+| `stack` set or left out | The bars pile up, or stand side by side |
+| The value scale | Its lines and labels, the reference lines and the end labels move with the marks |
+| Another size of the chart, `live` | None: the marks are in place at once, or scroll as they do |
+
+**What cracks and what does not.** The parts are drawn as shares of the bar, so a bar cracks only where they are:
+
+| The row and its parts | It opens |
+|---|---|
+| Every series' parts add up to the row's value within 0.5% of it; a missing part counts as 0 | Cracking |
+| They do not: a mean, a maximum, a total rounded too far | Without a crack: the row leaves with its neighbors, and the parts grow from the base line. A debug build logs the row, its value and the sum once |
+| Parts of both signs in one series | Without a crack: a pile with a hole in it has no such picture |
+| All negative, adding up | Cracking, down from 0 |
+| A value of 0 with parts, or no value | Without a crack |
+| Lines and areas | Never a crack: the row's stretch widens to the plot, and its points start on the curve. Right for means too |
+
+One series that does not add up keeps the whole row from cracking. The seams under the pointer show only on a row that
+will crack, so they never promise what does not come.
+
+**With reduced motion**, and with `animated={false}`, every change is there at once and ends in the same picture.
+
+| State | Look |
+|---|---|
+| A row that opens, under the pointer or reached by the keys | A pointer cursor, and on bars thin seams where it will crack; none where it will not, or before its rows are known |
+| A row whose rows are not loaded | As it was; the app shows that it loads |
+
+**For screen readers and the keys** the chart stays one image with a value, and the arrows go through the rows shown.
+Return opens the row the keys are on, Escape goes back a level, and the focus stays on the chart. The value of a row that
+opens ends with "can be opened"; the chart's name is followed by the open rows'. A new level is announced once, when
+the change starts: the path and the number of its rows. Two accessibility actions, "Open" and "Back", are there while
+they do something. These words are the library's (`chart-can-open`, `chart-open`, `chart-back`, `chart-level`), which
+`setTranslator` translates.
+
 ## Accessibility
 
 - The plot is one image, named by `accessibilityLabel`; its value is the row's name and each series' value. The arrow
@@ -521,6 +623,14 @@ chart()
 17. **A plot does not say where the finger on it is, nor whether the keys changed the row**: `onHoverChange` has the
     index alone. The library listens to the touches around the plot, and takes a row that changes without a move of the
     pointer for the keys'.
+18. **A plot's motion moves its scale only**, and it knows a mark by its row's index: no key of a row, and no mark that
+    comes out of another. The library draws the marks that morph itself, on canvases that take the app's classes from
+    their view.
+19. **A function prop does not follow the signals it reads**, so an app that loads rows has to give a new function. A
+    call that is tracked would replace that.
+20. **A canvas takes no text style, border or size from its view.** Labels and dots stay views, which the library moves.
+21. **A spring has no delay, and an animated value cannot be read at once.** With both, a recording could be driven by
+    the platform instead of again in each frame of a change.
 
 ## Decisions
 
@@ -571,3 +681,12 @@ chart()
 16. **A reference line without a value is not drawn, unless it is `draggable`.** At the scale's end, where a draggable
     one waits for the user, a line that stands still would state a limit nobody gave. It warns once, as the other parts
     that draw nothing.
+17. **`drilldown` is a function of the path** (D4, X3), not a field of nested rows: rows can be loaded, and the levels
+    need no type of their own.
+18. **The path is a value, not an open state** (C1, C4), with a reason beside it: Escape and a press are not the same to
+    an app.
+19. **`animated` is `true` by default, an exception to D3**, by which a boolean's default is `false`. Moving to a change
+    is what the chart does: one that is told nothing does it, and the switch is there to turn it off. `still` or
+    `noAnimation` would keep the default `false`, but say it as a negation, which N2 rules out.
+20. **0.5%** covers totals rounded for show, and no more.
+21. **The control for back is the app's** (L4): where it stands and what it says are the page's.

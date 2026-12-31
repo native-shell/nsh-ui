@@ -18,9 +18,10 @@ Rust crate says `features = ["chart"]` in its dependency. Without it a build sto
 - Comparing groups: bars side by side, stacked, or lying across when the names are long.
 - Choosing on the chart itself: a stretch of days (`ChartBrush`), a goal to set (`ChartReferenceLine` with `draggable`).
 - Holding the values against one: a target, a limit, an average (`ChartReferenceLine`).
+- Going into a value: a year's months, each opening into its days (`drilldown`, *planned*).
 - Search terms: chart, graph, plot, line chart, area chart, bar chart, column chart, histogram, stacked, time series,
   sparkline, real-time chart, streaming chart, dashboard, statistics, analytics, brush, range selection, reference line,
-  goal, target, threshold, limit, average line, end label, last value.
+  goal, target, threshold, limit, average line, end label, last value, drilldown, drill down, morphing, animated chart.
 
 ## When not to use
 
@@ -59,6 +60,22 @@ scales, zooming.
 | Event | Payload | When |
 |---|---|---|
 | `onHoverChange` | `{ index: number \| null }` | The pointer, a finger, the keys or a screen reader came to another row, its index in `data`; `null` when they leave |
+
+*Planned*, for "Drilldown" and "Morphing":
+
+| TSX | Rust | Type | Default | Description |
+|---|---|---|---|---|
+| `drilldown` | `drilldown` | `((path: string[]) => T[] \| null) \| null` / `ChartDrilldown` | — | The rows inside the row at `path`, with the fields of `data`. `null`: not loaded yet. `[]`: nothing inside, the row does not open |
+| `drilldownPath` | `drilldown_path` | `string[] \| null` | — | The keys of the open rows, the outermost first; `[]` shows `data` (controlled) |
+| `defaultDrilldownPath` | `default_drilldown_path` | `string[]` | `[]` | The rows open at first, while `drilldownPath` is left out |
+| `rowKey` | `row_key` | `keyof T \| null` | the row's text by `x` | The field that says which row is which when the data, the order or the marks change |
+| `animated` | `animated` | `boolean` | `true` | Whether the marks move to a change; `false` shows it at once |
+
+| Event | Payload | When |
+|---|---|---|
+| `onDrilldownPathChange` | `{ path: string[], reason: ChartDrilldownReason }` | The user opened a row or went back. `reason`: `"press"` (a pointer, a finger, a screen reader's action), `"key"` (Return) or `"cancel"` (Escape, Android's Back, a screen reader's action for back) |
+
+With a row open, `onHoverChange`'s index is one of the rows shown, not of `data`; `drilldownPath` says which they are.
 
 `ChartGrid`, lines across at round values:
 
