@@ -23,6 +23,7 @@ pub use nsh_base::{SelectEntry, SelectItem, SelectValue};
 use crate::{
     components::{
         button_group::{self, Join},
+        date_picker::{sheet_header, sheet_title},
         input::{self, InputVariant, vertical_hit_slop},
     },
     foundation::{
@@ -192,6 +193,11 @@ pub struct SelectProps {
     pub render_value: Prop<Option<Renderer<SelectEntry>>>,
     /// What screen readers call it (what the choice is about).
     pub accessibility_label: Prop<Option<SharedString>>,
+    /// The title of the header row of the sheet the list opens as on touch
+    /// screens, shown only while the host draws one
+    /// (`menu-sheet-header-visible`). Left out, `accessibilityLabel`, then
+    /// `placeholder`.
+    pub sheet_title: Prop<Option<SharedString>>,
     /// The id UI tests find the trigger by: the combobox screen readers
     /// hear, which a press opens (the host's `testID` stays on the root).
     /// Read when the select is made; none in a terminal, whose trigger
@@ -347,8 +353,9 @@ pub fn Select(props: SelectProps, cx: Scope<SelectEvent>) -> impl IntoElement {
     let mut root = base_select()
         .items(props.items)
         .value(move || SelectValue::Controlled(current.get()))
-        .open(props.open)
-        .default_open(props.default_open)
+        // Held here, so that the sheet header's "×" closes a list the app
+        // does not control too.
+        .open(move || Some(is_open()))
         .placeholder(props.placeholder)
         .disabled(disabled)
         .accessibility_label(props.accessibility_label)
@@ -417,6 +424,24 @@ pub fn Select(props: SelectProps, cx: Scope<SelectEvent>) -> impl IntoElement {
         return root;
     }
 
+    // The sheet's header (a host's convention); nothing in a popup.
+    root = root.header(sheet_header(
+        t,
+        sheet_title(
+            props.sheet_title,
+            props.accessibility_label,
+            props.placeholder,
+        ),
+        Rc::new(move || {
+            if !untracked(is_open) {
+                return;
+            }
+            if props.open.get_untracked().is_none() {
+                own_open.set(false);
+            }
+            cx.emit(SelectEvent::OpenChange(false, OpenChangeReason::Cancel));
+        }),
+    ));
     let clear_shown = move || props.cleanable.get() && current.with(Option::is_some);
     root = root.trigger(trigger(
         props.clone(),

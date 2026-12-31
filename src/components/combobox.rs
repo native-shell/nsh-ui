@@ -27,6 +27,7 @@ use crate::{
     SelectEntry, SelectItem,
     components::{
         button::BUTTON_GHOST_HOVER,
+        date_picker::{sheet_header, sheet_title},
         dialog,
         input::{self, vertical_hit_slop},
     },
@@ -166,6 +167,11 @@ pub struct ComboboxProps {
     pub empty: Prop<Option<Slot>>,
     /// What screen readers call it (what the choice is about).
     pub accessibility_label: Prop<Option<SharedString>>,
+    /// The title of the header row of the sheet the list opens as on touch
+    /// screens, shown only while the host draws one
+    /// (`menu-sheet-header-visible`). Left out, `accessibilityLabel`, then
+    /// `placeholder`.
+    pub sheet_title: Prop<Option<SharedString>>,
     /// The id UI tests find the text input by, as `nsh/base`'s (the host's
     /// `testID` stays on the root). Read when the combobox is made.
     #[prop(rename = "inputTestID")]
@@ -378,8 +384,9 @@ pub fn Combobox(props: ComboboxProps, cx: Scope<ComboboxEvent>) -> impl IntoElem
         .value(move || Some(current.get()))
         .query(move || Some(query.get()))
         .default_query(props.default_query)
-        .open(props.open)
-        .default_open(props.default_open)
+        // Held here, so that the sheet header's "×" closes a list the app
+        // does not control too.
+        .open(move || Some(is_open()))
         // Beside chips (`multiple` with a value) no placeholder: the chips
         // say what is chosen, and the input stays a bare place to type.
         .placeholder(move || {
@@ -481,6 +488,26 @@ pub fn Combobox(props: ComboboxProps, cx: Scope<ComboboxEvent>) -> impl IntoElem
         root.__element().__props_mut().render_item = props.render_item;
         return root;
     }
+
+    // The sheet's header (a host's convention); nothing in a popup.
+    root = root.header(sheet_header(
+        t,
+        sheet_title(
+            props.sheet_title,
+            props.accessibility_label,
+            props.placeholder,
+        ),
+        Rc::new(move || {
+            if !untracked(is_open) {
+                return;
+            }
+            cx.emit(ComboboxEvent::Cancel);
+            if props.open.get_untracked().is_none() {
+                own_open.set(false);
+            }
+            cx.emit(ComboboxEvent::OpenChange(false, OpenChangeReason::Cancel));
+        }),
+    ));
 
     let chips = computed(move || multiple && current.with(|v| !v.is_empty()));
     let clear_shown = move || props.cleanable.get() && current.with(|v| !v.is_empty());

@@ -16,6 +16,7 @@ import {
   EmptyContent,
   EmptyDescription,
   EmptyHeader,
+  EmptyImage,
   EmptyMedia,
   EmptyTitle,
   Icon,
@@ -104,6 +105,21 @@ export function EmptyPage() {
                   <Text>Invite members</Text>
                 </Button>
               </EmptyContent>
+            </Empty>
+          </Demo>
+          <Demo code={samples.illustration} label="EmptyImage" class="items-stretch">
+            <Empty>
+              <EmptyHeader>
+                <EmptyMedia>
+                  <EmptyImage src="https://avatars.githubusercontent.com/u/348233833?s=192" />
+                </EmptyMedia>
+                <EmptyTitle>
+                  <Text>No apps yet</Text>
+                </EmptyTitle>
+                <EmptyDescription>
+                  <Text>The apps you build show up here.</Text>
+                </EmptyDescription>
+              </EmptyHeader>
             </Empty>
           </Demo>
         </Demos>

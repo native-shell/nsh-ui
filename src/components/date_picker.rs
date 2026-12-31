@@ -26,6 +26,12 @@ use nsh_core::{
     prelude::*,
 };
 
+/// The header of a list's sheet, declared here before `Select` and
+/// `Combobox` had one too.
+pub use crate::foundation::menu::{
+    MENU_SHEET_CLOSE_BUTTON_VISIBLE, MENU_SHEET_GRABBER_VISIBLE, MENU_SHEET_HEADER_VISIBLE,
+    MENU_SHEET_TITLE_FONT_SIZE, MENU_SHEET_TITLE_FONT_WEIGHT, MENU_SHEET_TITLE_FOREGROUND,
+};
 pub use nsh_base::{
     DatePickerValue, DateRangePreset, DateTime, HourCycle, PickedDate, TimeOfDay, TimePrecision,
 };
@@ -45,8 +51,7 @@ use crate::{
         select::SELECT_TRIGGER_HOVER,
         sheet::{
             self, SHEET_CLOSE_FOREGROUND, SHEET_CLOSE_ICON_SIZE, SHEET_CLOSE_OFFSET,
-            SHEET_CLOSE_OPACITY, SHEET_CLOSE_TOKENS, SHEET_FOREGROUND, SHEET_PADDING,
-            SHEET_TITLE_FONT_SIZE,
+            SHEET_CLOSE_OPACITY, SHEET_CLOSE_TOKENS, SHEET_PADDING,
         },
         time_field::{self, TIME_FIELD_SEGMENT_FOCUS, TIME_FIELD_SEGMENT_FOCUS_FOREGROUND},
     },
@@ -75,8 +80,8 @@ use crate::{
         Theme,
         seeds::SPACING,
         semantic::{
-            BORDER, BORDER_WIDTH, FONT_WEIGHT_SEMIBOLD, MUTED_FOREGROUND, OPACITY_DISABLED,
-            OVERLAY, POPOVER_FOREGROUND, RING, RING_WIDTH, TEXT_CONTROL_XS, TEXT_SM,
+            BORDER, BORDER_WIDTH, MUTED_FOREGROUND, OPACITY_DISABLED, OVERLAY, POPOVER_FOREGROUND,
+            RING, RING_WIDTH, TEXT_CONTROL_XS, TEXT_SM,
         },
         theme,
     },
@@ -99,30 +104,6 @@ tokens! {
     /// default, shadcn/ui's), 1 the end (Windows' `CalendarDatePicker`,
     /// Material 3's date field).
     DATE_PICKER_ICON_SIDE: Number = "date-picker-icon-side" => |t| t.value(0.0),
-    /// Whether a list's sheet starts with a header row (1): its title
-    /// (`sheetTitle`, else `accessibilityLabel`, else `placeholder`) at the
-    /// start, and the "×"
-    /// at the end while `menu-sheet-close-button-visible` is 1, as a phone
-    /// app's pickers do. 0 (the default) draws none, as before. Only in a
-    /// sheet (`menu-list-presentation`, a touch screen), never in a popup.
-    /// A host's convention. `DatePicker`'s today; `Select`'s and
-    /// `Combobox`'s once `nsh/base`'s lists take a header (their NSH gaps).
-    MENU_SHEET_HEADER_VISIBLE: Number = "menu-sheet-header-visible" => |t| t.value(0.0),
-    /// The size of a list's sheet's title: a `SheetTitle`'s.
-    MENU_SHEET_TITLE_FONT_SIZE: Length = "menu-sheet-title-font-size" => |t| t.length(SHEET_TITLE_FONT_SIZE),
-    /// The weight of a list's sheet's title: semibold, a `SheetTitle`'s.
-    MENU_SHEET_TITLE_FONT_WEIGHT: Number = "menu-sheet-title-font-weight" => |t| t.number(FONT_WEIGHT_SEMIBOLD),
-    /// The color of a list's sheet's title: a `SheetTitle`'s.
-    MENU_SHEET_TITLE_FOREGROUND: Color = "menu-sheet-title-foreground" => |t| t.color(SHEET_FOREGROUND),
-    /// Whether a list's sheet's header shows the "×" at its end (1), which
-    /// closes the sheet without a choice, drawn as a `SheetContent`'s (the
-    /// `sheet-close-*` tokens). 0 (the default) shows none. Needs
-    /// `menu-sheet-header-visible`. A host's convention.
-    MENU_SHEET_CLOSE_BUTTON_VISIBLE: Number = "menu-sheet-close-button-visible" => |t| t.value(0.0),
-    /// Whether a list's sheet shows a grabber at its top (1), drawn as a
-    /// `SheetContent`'s (the `sheet-grabber*` tokens). 0 (the default) shows
-    /// none. A host's convention.
-    MENU_SHEET_GRABBER_VISIBLE: Number = "menu-sheet-grabber-visible" => |t| t.value(0.0),
 }
 
 /// Which side of a `DatePicker`'s field its calendar icon is on:
@@ -651,7 +632,12 @@ pub fn DatePicker(props: DatePickerProps, cx: Scope<DatePickerEvent>) -> impl In
                 cx.emit(DatePickerEvent::Cancel);
                 request(false, OpenChangeReason::Cancel);
             });
-            confirm_panel().child(sheet_header(t, sheet_title(&props), close))
+            let title = sheet_title(
+                props.sheet_title,
+                props.accessibility_label,
+                props.placeholder,
+            );
+            confirm_panel().child(sheet_header(t, title, close))
         })
         // With a time on desktops a pick keeps the popup open for the time
         // (`nsh/base`): Done under it closes it, the value already made.
@@ -1764,7 +1750,11 @@ fn confirmed(
     if sheet {
         // The sheet: the presets' row (labels), one month, the time row;
         // the footer the sheet's own, at its bottom.
-        let title = sheet_title(&props);
+        let title = sheet_title(
+            props.sheet_title,
+            props.accessibility_label,
+            props.placeholder,
+        );
         let panel = move || {
             untracked(|| {
                 confirm_panel().child(
@@ -1864,12 +1854,11 @@ fn confirmed(
 
 /// The title a list's sheet shows: `sheetTitle`, else `accessibilityLabel`,
 /// else `placeholder` (tracked).
-fn sheet_title(props: &DatePickerProps) -> impl Fn() -> Option<SharedString> + Copy + 'static {
-    let (title, label, placeholder) = (
-        props.sheet_title,
-        props.accessibility_label,
-        props.placeholder,
-    );
+pub(crate) fn sheet_title(
+    title: Prop<Option<SharedString>>,
+    label: Prop<Option<SharedString>>,
+    placeholder: Prop<Option<SharedString>>,
+) -> impl Fn() -> Option<SharedString> + Copy + 'static {
     move || {
         title
             .get()

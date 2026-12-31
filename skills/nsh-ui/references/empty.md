@@ -28,6 +28,7 @@
 | `Empty` | `<Empty>` | `empty()` | `children`, `class`, `style` | The root: a centered column filling its parent's free room |
 | `EmptyHeader` | `<EmptyHeader>` | `empty_header()` | Same | The media, the title and the description |
 | `EmptyMedia` | `<EmptyMedia>` | `empty_media()` | The prop below, `children`, `class`, `style` | An icon in a tinted square, or an image or avatars as they are; decorative |
+| `EmptyImage` | `<EmptyImage>` | `empty_image()` | The props below, `class`, `style` | An illustration for `EmptyMedia`: one height, its width by its shape |
 | `EmptyTitle` | `<EmptyTitle>` | `empty_title()` | `children`, `class`, `style` | The title, a heading; string children are wrapped in a text |
 | `EmptyDescription` | `<EmptyDescription>` | `empty_description()` | Same | The description; string children are wrapped in a text |
 | `EmptyContent` | `<EmptyContent>` | `empty_content()` | Same | What to do: buttons, a search field, a link |
@@ -39,6 +40,14 @@
 | `variant` | `variant` | `"default"` \| `"icon"` (`EmptyMediaVariant`) | `"default"` | How the media is drawn: `default` its content as it is; `icon` an icon in a tinted square (Variants) |
 | `children` | `.child(..)` | string, elements | | An `Icon`, an `Image`, an `AvatarGroup` |
 | `class` / `style` | `class` / `style` | | | The media's box (the square with `icon`) |
+
+### `EmptyImage`'s props
+
+| TSX | Rust | Type | Default | Description |
+|---|---|---|---|---|
+| `src` | `src` | `string` / `SharedString` | — | The illustration: a URL or an `asset:/` URI |
+| `fallbackSrc` | `fallback_src` | `string` / `Option<SharedString>` | — | Shown when `src` does not load; when it does not either, nothing is shown |
+| `class` / `style` | `class` / `style` | | | The illustration |
 
 No events, no controlled values, no ref. Every part is optional; the order is the children's order.
 
@@ -107,7 +116,7 @@ empty()
 
 ## Tokens
 
-What a theme file or a `ThemeScope` can set for it (types, derived defaults and values in the full spec; how tokens work in [Theming](theming.md)): `empty-border`, `empty-description-foreground`, `empty-media`, `empty-media-foreground`, `empty-radius`, `empty-padding`, `empty-gap`, `empty-header-gap`, `empty-content-gap`, `empty-max-width`, `empty-media-size`, `empty-media-icon-size`, `empty-title-font-size`, `empty-title-font-weight`, `empty-description-font-size`.
+What a theme file or a `ThemeScope` can set for it (types, derived defaults and values in the full spec; how tokens work in [Theming](theming.md)): `empty-border`, `empty-description-foreground`, `empty-media`, `empty-media-foreground`, `empty-radius`, `empty-padding`, `empty-gap`, `empty-header-gap`, `empty-content-gap`, `empty-max-width`, `empty-media-size`, `empty-media-icon-size`, `empty-image-height`, `empty-title-font-size`, `empty-title-font-weight`, `empty-description-font-size`.
 
 ## Full spec
 
