@@ -7,6 +7,8 @@
 //! inset) and the radio group's value. API:
 //! `docs/components/dropdown-menu.md`.
 
+use std::rc::Rc;
+
 use nsh_base::{
     MenuEvent as BaseMenuEvent, OpenChangeReason, SubmenuEvent as BaseSubmenuEvent,
     menu as base_menu, menu_item as base_item, menu_separator as base_separator,
@@ -18,7 +20,7 @@ use nsh_core::{
     prelude::*,
 };
 
-use super::{button_group, dialog::OpenState};
+use super::{button_group, date_picker::sheet_header_in, dialog::OpenState};
 use crate::{
     components::separator::SEPARATOR_THICKNESS,
     foundation::{
@@ -73,6 +75,13 @@ pub struct DropdownMenuProps {
     /// and padding.
     #[prop(default)]
     pub size: Prop<Size>,
+    /// The title of the header row of the sheet the menu is on a phone,
+    /// above the items and in place while they scroll: a sheet covers its
+    /// trigger, so the title says what the items are about. Shown only
+    /// while the host draws the header of lists' sheets
+    /// (`menu-sheet-header-visible`, with the "×" and the grabber it asks
+    /// for). Left out, the sheet has only its items.
+    pub sheet_title: Prop<Option<SharedString>>,
     /// Tailwind classes of the popup (or sheet): they add to the library's
     /// look (`w-56`) but cannot override what it sets inline (fill, edge,
     /// corners, padding, shadow). A sheet is as wide as the window whatever
@@ -181,6 +190,22 @@ pub fn DropdownMenu(props: DropdownMenuProps, cx: Scope<DropdownMenuEvent>) -> i
         root = root.on_layout(move |frame: &Bounds<Points>| place.record(frame));
     }
     if !terminal {
+        let titled = move || menu_as_sheet() && props.sheet_title.with(Option::is_some);
+        // The panel pads all it holds, once; the header pads itself, to the
+        // panel's edges, and leaves the items the same room under it. With
+        // none drawn (the host's tokens) the two add up to nothing.
+        let out = move || -t.length(MENU_SHEET_PADDING);
+        root = root.header(view().child(when(titled, move || {
+            sheet_header_in(
+                t,
+                menu_as_sheet,
+                move || props.sheet_title.get(),
+                Rc::new(move || change(false, OpenChangeReason::Cancel)),
+            )
+            .mx(out)
+            .mt(out)
+            .mb(move || t.length(MENU_SHEET_PADDING))
+        })));
         root = root
             .popup_class(props.content_class)
             .popup_starting_class(move || popup::starting_class(side.get(), popup::animate(t)))

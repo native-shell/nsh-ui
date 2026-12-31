@@ -136,13 +136,13 @@
     {
       "name": "menu-sheet-header-visible",
       "kind": "switch",
-      "doc": "Whether a list's sheet starts with a header row (1): its title (`sheetTitle`, else `accessibilityLabel`, else `placeholder`) at the start, and the \"×\" at the end while `menu-sheet-close-button-visible` is 1, as a phone app's pickers do. 0 (the default) draws none. Only in a sheet (`menu-list-presentation`, a touch screen), never in a popup. A host's convention: `Select`, `Combobox`, `DatePicker`.",
+      "doc": "Whether a list's sheet starts with a header row (1): its title (`sheetTitle`, else `accessibilityLabel`, else `placeholder`) at the start, and the \"×\" at the end while `menu-sheet-close-button-visible` is 1, as a phone app's pickers do. 0 (the default) draws none. Only in a sheet (`menu-list-presentation`, a touch screen), never in a popup. A host's convention: `Select`, `Combobox`, `DatePicker`, and a `DropdownMenu` with a `sheetTitle` (`menu-presentation`).",
       "values": [
         { "value": 0, "name": "Off", "doc": "No header row in a list's sheet" },
         { "value": 1, "name": "On", "doc": "A header row at the top of a list's sheet: its title, and the \"×\" if shown" }
       ],
       "default": 0,
-      "read_by": ["Select", "Combobox", "DatePicker"]
+      "read_by": ["DropdownMenu", "Select", "Combobox", "DatePicker"]
     },
     {
       "name": "menu-sheet-close-button-visible",
@@ -153,7 +153,7 @@
         { "value": 1, "name": "On", "doc": "A \"×\" at the end of a list's sheet's header, closing it without a choice" }
       ],
       "default": 0,
-      "read_by": ["Select", "Combobox", "DatePicker"]
+      "read_by": ["DropdownMenu", "Select", "Combobox", "DatePicker"]
     },
     {
       "name": "menu-sheet-grabber-visible",
@@ -164,7 +164,7 @@
         { "value": 1, "name": "On", "doc": "A grabber at the top of a list's sheet" }
       ],
       "default": 0,
-      "read_by": ["Select", "Combobox", "DatePicker"]
+      "read_by": ["DropdownMenu", "Select", "Combobox", "DatePicker"]
     },
     {
       "name": "tabs-list-fill",
