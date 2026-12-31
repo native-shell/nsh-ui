@@ -7,7 +7,7 @@
 //! The springs are solved, not integrated: where a mark is depends on the
 //! time that went by, not on how many frames showed it.
 
-// The parts do not draw by it yet.
+// What moves the marks has no caller yet: a chart shows each change at once.
 #![allow(dead_code)]
 
 use std::collections::{HashMap, HashSet};
@@ -224,7 +224,7 @@ pub(super) struct Mark {
     /// It is on its way back into the pile it came from.
     pub(super) folds: bool,
     /// It hangs down from its base: a value below 0.
-    falls: bool,
+    pub(super) falls: bool,
     /// Its segments, where it is drawn in them.
     bricks: Bricks,
 }
@@ -888,7 +888,7 @@ impl Scene {
         self.hover = row;
     }
 
-    fn mark(&self, row: u64, series: usize) -> Option<&Mark> {
+    pub(super) fn mark(&self, row: u64, series: usize) -> Option<&Mark> {
         self.marks
             .iter()
             .find(|m| m.row == row && m.series == series)
@@ -1005,7 +1005,12 @@ impl Scene {
 
     /// The segments of `mark`, from and to, counted from its base.
     pub(super) fn segments(&self, mark: &Mark) -> Vec<[f64; 2]> {
-        mark.bricks.cut(mark.body.p[H], self.look.gap)
+        let length = mark.body.p[H];
+        match self.look.gap > 0.0 {
+            true => mark.bricks.cut(length, self.look.gap),
+            // Nothing between two of them.
+            false => vec![[0.0, length]],
+        }
     }
 
     /// Everything belongs to `new` now. `still`: without a move.

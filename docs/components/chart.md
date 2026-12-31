@@ -42,8 +42,9 @@ scales, zooming.
 
 ## Built on
 
-`nsh/base/plot`: the scales, the marks' shapes, the hover, its keys and what screen readers hear. The library chooses
-the scales, gives each part its look, and keeps the room the labels need.
+`nsh/base/plot`: the scales, the hover, its keys and what screen readers hear. The library chooses the scales, gives
+each part its look, keeps the room the labels need, and draws the bars where `nsh/base`'s would be, so that a bar can
+be followed from one drawing to the next ("Implementation").
 
 | `nsh/base` | Here | Taken as it is | Named or typed otherwise | Not exposed, and why |
 |---|---|---|---|---|
@@ -78,10 +79,13 @@ the scales, gives each part its look, and keeps the room the labels need.
   view and the one whose line comes in at the left edge, and moves to its next ends as the view scrolls.
 - **The scale along the rows** is `point` for lines and areas, `band` with bars or with `layout="vertical"`, `linear`
   while `live`.
-- **Bars** are `nsh/base`'s, all drawn by the first `ChartBar` in one place, and made again together when a series or
-  a mark comes, goes or moves: their order is that of `series`, whichever mark draws each. Each stack is
-  piled by unseen bars between the drawn ones, which give the gap between two fills and pile negative values down
-  from 0 (NSH gaps 1, 2).
+- **The bars are one scene** (`parts/morph/scene.rs`): what each row's bar is in each series. The chart's rows, scales
+  and size give it a goal; at rest the scene is at the goal, and each mark's canvas draws what the scene has for it. A
+  canvas takes its fill, stroke, dash and background from its view, so the classes and styles of a part work on it as on
+  `nsh/base`'s mark, and a chart at rest looks as with those.
+- **Bars** are all drawn at the first `ChartBar`'s place, so that no bar of a later one hides a line between the two.
+  Their order is that of `series`, whichever mark draws each. Positive values of a stack pile up from 0 and negative
+  ones down, with `chart-bar-gap` between two fills.
 - **A bar's `label`** is left out when it would touch one already placed, lie over another bar, or pass the chart's
   edge: from the first row on, in the order of the bars, so the same data at the same size always shows the same
   labels. Bars thinner than 2 points have none. On a stack the label is the total of the row, at the stack's end.
@@ -585,12 +589,9 @@ chart()
    )
    ```
 
-   **The fallback is taken**: one region makes every bar of a chart, from the last to the first, again whenever the
-   list changes. An app's own component around a `ChartBar` is in order too. Headless test: the order after a series
-   is added, removed and moved. When NSH orders them by place, the reversal goes.
+   The library draws its bars itself, by the order of `series`, and does not use `Bar`.
 2. ★ **A stack has no gap between its bars and piles negative values onto the positive ones** (its running sum goes
-   up, then back down over them). The fallback is taken: an unseen bar before each moves the pile to where the next
-   one starts. A `stackOffset` and a gap on the stack would replace it.
+   up, then back down over them). The library's own bars have both.
 3. **`Slider` does not drag the stretch between a range's thumbs.** The library's own view does, inside the plot. The
    keys move one end at a time.
 4. **`Area` has no `stack`**: the library adds the values itself.
@@ -605,8 +606,8 @@ chart()
    user came to, by its `x`, whatever its index is by then, and shows it until it leaves the view.
 10. **A plot's scales are private**: the library keeps a copy of where rows and values go, for the tooltip and the
     handles. Headless tests hold it to the marks as drawn, within a point.
-11. **A bar has one background for all its rows**, so segments of each bar's own length cannot be one: the library
-    draws them on a canvas.
+11. **A bar has one background for all its rows**, so segments of each bar's own length cannot be one. The library's
+    own bars are cut one by one.
 12. **`Rows` made in Rust hold numbers only** (`Rows::from_columns`), so a Rust app names its rows with a function of
     the index (`x(RowText::from_fn(..))`) where a TSX app names a field.
 13. **`Slider` has one even `step`, and does not tell a key from a drag**: over rows an uneven way apart no step is

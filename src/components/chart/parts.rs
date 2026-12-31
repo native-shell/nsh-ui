@@ -17,8 +17,8 @@ use std::{
 };
 
 use nsh_base::plot::{
-    self as base, AreaY0, AxisLabelPlacement, AxisPlacement, BandScale, BarBase, BarCornerRadii,
-    PlotAccessibilityValue, PlotMotion,
+    self as base, AreaY0, AxisLabelPlacement, AxisPlacement, BandScale, PlotAccessibilityValue,
+    PlotMotion,
 };
 pub use nsh_base::plot::{Curve as ChartCurve, Scale as ChartScale, TickFormat as ChartTickFormat};
 use nsh_base::{SliderThumbContext, SliderValue};
@@ -66,9 +66,6 @@ const COLORS: [Token<kind::Color>; 5] = [CHART_1, CHART_2, CHART_3, CHART_4, CHA
 
 /// The widest a bar is: a few rows across a wide chart stay bars.
 const BAR_MOST: f32 = 64.0;
-
-/// About how long a segment of a bar is.
-const SEGMENT: f32 = 6.0;
 
 /// The space around a bar's label that nothing else may take.
 const LABEL_GAP: f32 = 4.0;
@@ -1893,6 +1890,7 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
     };
     provide_context(ctx);
     provide_context(BarLabels(computed(move || bar_labels(ctx))));
+    morph::Morph::provide(ctx);
     // The row the user is on: for the tooltip, and for screen readers without
     // one.
     texts.ask(ctx.id(), move || {
@@ -2200,16 +2198,10 @@ struct LegendPlaces(Signal<Vec<(u64, bool)>>);
 #[derive(Clone)]
 struct BarRows {
     item: BarItem,
-    /// Another bar of its stack comes before it.
-    piled: bool,
     /// The values each bar goes from and to, as drawn; none, NaN.
     spans: Rc<[[f64; 2]]>,
     /// Where a bar ends its stack: the stack's total there; else NaN.
     totals: Rc<[f64]>,
-    /// How far the end of the bar before it is from where it starts.
-    moves: Rc<[f64]>,
-    /// The value the stack starts at.
-    zero: f64,
 }
 
 /// The same numbers, NaN too.
@@ -2219,64 +2211,13 @@ impl PartialEq for BarRows {
             a.len() == b.len() && a.iter().zip(b).all(|(a, b)| a.to_bits() == b.to_bits())
         };
         self.item == other.item
-            && self.piled == other.piled
-            && self.zero == other.zero
             && same(self.spans.as_flattened(), other.spans.as_flattened())
             && same(&self.totals, &other.totals)
-            && same(&self.moves, &other.moves)
-    }
-}
-
-/// Which of a series' bars a base `Bar` draws: `nsh/base`'s round the same
-/// corners in every row.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct Piece {
-    /// Those that grow toward larger values.
-    up: bool,
-    /// Those at the end of their stack.
-    end: bool,
-}
-
-const PIECES: [Piece; 4] = [
-    Piece {
-        up: true,
-        end: true,
-    },
-    Piece {
-        up: true,
-        end: false,
-    },
-    Piece {
-        up: false,
-        end: true,
-    },
-    Piece {
-        up: false,
-        end: false,
-    },
-];
-
-impl BarRows {
-    fn holds(&self, piece: Piece, row: usize) -> bool {
-        let (Some([from, to]), Some(total)) = (self.spans.get(row), self.totals.get(row)) else {
-            return false;
-        };
-        from.is_finite() && (to >= from) == piece.up && total.is_finite() == piece.end
-    }
-
-    /// The pieces it has rows of.
-    fn pieces(&self) -> Vec<Piece> {
-        PIECES
-            .into_iter()
-            .filter(|p| (0..self.spans.len()).any(|row| self.holds(*p, row)))
-            .collect()
     }
 }
 
 /// The bars over a value scale of `domain`, `length` points long: positive
 /// values pile up from 0 and negative ones down, `gap` points between two.
-/// `nsh/base` starts each bar of a stack where the one before it ends, so a
-/// bar between them, which nobody sees, moves that end (NSH gaps).
 fn pile(data: Data, [lo, hi]: [f64; 2], gap: f64, length: f64) -> Vec<BarRows> {
     let bars = data.bars();
     let rows = data.rows.with(Rows::len);
@@ -2285,7 +2226,6 @@ fn pile(data: Data, [lo, hi]: [f64; 2], gap: f64, length: f64) -> Vec<BarRows> {
     } else {
         0.0
     };
-    let zero = 0.0_f64.clamp(lo, hi);
     let slots = bars.iter().map(|b| b.slot + 1).max().unwrap_or(0);
     let values: Vec<Vec<f64>> = bars
         .iter()
@@ -2301,8 +2241,6 @@ fn pile(data: Data, [lo, hi]: [f64; 2], gap: f64, length: f64) -> Vec<BarRows> {
         }
     }
     let mut sums = vec![[0.0_f64; 2]; slots * rows];
-    let mut ends = vec![zero; slots * rows];
-    let mut begun = vec![false; slots];
     bars.into_iter()
         .zip(values)
         .enumerate()
@@ -2310,7 +2248,6 @@ fn pile(data: Data, [lo, hi]: [f64; 2], gap: f64, length: f64) -> Vec<BarRows> {
             let slot = item.slot * rows;
             let mut spans = vec![[f64::NAN; 2]; rows];
             let mut totals = vec![f64::NAN; rows];
-            let mut moves = vec![0.0; rows];
             for (row, &v) in values.iter().enumerate() {
                 if !v.is_finite() || v == 0.0 {
                     continue;
@@ -2326,21 +2263,15 @@ fn pile(data: Data, [lo, hi]: [f64; 2], gap: f64, length: f64) -> Vec<BarRows> {
                     from + v.signum() * gap.min(v.abs() / 2.0)
                 };
                 let (start, end) = (start.clamp(lo, hi), to.clamp(lo, hi));
-                moves[row] = start - ends[slot + row];
-                ends[slot + row] = end;
                 spans[row] = [start, end];
                 if last[slot + row][side] == Some(i) {
                     totals[row] = to;
                 }
             }
-            let piled = std::mem::replace(&mut begun[item.slot], true);
             BarRows {
                 item,
-                piled,
                 spans: spans.into(),
                 totals: totals.into(),
-                moves: moves.into(),
-                zero,
             }
         })
         .collect()
@@ -3111,9 +3042,11 @@ pub struct ChartBarProps {
 /// Bars of a [`Chart`]'s series.
 #[component]
 pub fn ChartBar(props: ChartBarProps, _cx: Scope<NoEvent>) -> impl IntoElement {
-    let (Some(chart), Some(BarLabels(labels))) =
-        (ChartContext::of("ChartBar"), use_context::<BarLabels>())
-    else {
+    let (Some(chart), Some(BarLabels(labels)), Some(morph)) = (
+        ChartContext::of("ChartBar"),
+        use_context::<BarLabels>(),
+        morph::Morph::of(),
+    ) else {
         return view();
     };
     let look = BarLook {
@@ -3130,10 +3063,8 @@ pub fn ChartBar(props: ChartBarProps, _cx: Scope<NoEvent>) -> impl IntoElement {
         Some(props.stack),
         Some(look),
     );
-    // One mark makes the bars of all, in one region, again whenever the list
-    // of them changes: `nsh/base` gives bars their places in the order it
-    // hears of them, the reverse of theirs inside a region (NSH gaps), and
-    // hears of one added later after all the others.
+    // One mark draws the bars of all, so that no bar of a later one hides a
+    // line between the two.
     let first = computed(move || {
         chart
             .data
@@ -3158,166 +3089,21 @@ pub fn ChartBar(props: ChartBarProps, _cx: Scope<NoEvent>) -> impl IntoElement {
                             .collect()
                     })
                 });
-                // What the bars are made for; their rows' values reach them.
-                let made = move || {
-                    let all: Vec<_> = chart.bars.with(|bars| {
-                        bars.iter()
-                            .map(|b| (b.item.clone(), b.piled, b.pieces()))
-                            .collect()
-                    });
-                    [all]
+                // The first series over the others, its labels too.
+                let all = move || {
+                    let of = |(at, bar): (usize, &BarRows)| (at, bar.item.clone());
+                    chart
+                        .bars
+                        .with(|bars| bars.iter().enumerate().rev().map(of).collect::<Vec<_>>())
                 };
                 each(
-                    made,
-                    |all| {
-                        all.iter()
-                            .map(|(item, piled, pieces)| {
-                                let pieces =
-                                    pieces.iter().map(|p| (p.up, p.end)).collect::<Vec<_>>();
-                                format!(
-                                    "{} {} {} {} {piled} {pieces:?}",
-                                    item.mark.id, item.key, item.index, item.slot
-                                )
-                            })
-                            .collect::<Vec<_>>()
-                    },
-                    move |all, _| {
-                        let all = all.get_untracked();
-                        all.into_iter().enumerate().rev().fold(
-                            layer(),
-                            |layer, (at, (item, piled, pieces))| {
-                                series_bars(chart, labels, at, item, piled, pieces)
-                                    .into_iter()
-                                    .fold(layer, |layer, bar| layer.child(bar))
-                            },
-                        )
-                    },
+                    all,
+                    |(_, item)| (item.mark.id, item.key.clone()),
+                    move |item, _| morph::series_bars(chart, morph, labels, item),
                 )
             },
         ),
     )
-}
-
-/// The bars of the series at `at` in `ChartContext::bars`, the last first.
-fn series_bars(
-    chart: ChartContext,
-    labels: Memo<Rc<Labels>>,
-    at: usize,
-    item: BarItem,
-    piled: bool,
-    pieces: Vec<Piece>,
-) -> Vec<AnyElement> {
-    let Some(look) = item.mark.look else {
-        return Vec::new();
-    };
-    let t = chart.t;
-    let index = item.index;
-    let slot = SharedString::from(format!("slot-{}", item.slot));
-    let accessor = |values: Vec<f64>| {
-        let values: Rc<[f64]> = values.into();
-        Some(RowAccessor::from_fn(move |i| {
-            values.get(i).copied().unwrap_or(f64::NAN)
-        }))
-    };
-    let zero = move || chart.bars.with(|b| b.get(at).map_or(0.0, |b| b.zero));
-    let segmented = move || look.variant.get() == ChartBarVariant::Segmented;
-    let bar_style = move || {
-        let own = StyleRefinement::default().fill_color(chart.color(index));
-        over(own, look.bar_style.get())
-    };
-    let mut out = Vec::new();
-    for piece in pieces {
-        let values = move || {
-            chart.bars.with(|bars| {
-                let bar = bars.get(at)?;
-                let values = (0..bar.spans.len())
-                    .map(|row| match bar.holds(piece, row) {
-                        true => bar.spans[row][1] - bar.spans[row][0],
-                        false => f64::NAN,
-                    })
-                    .collect();
-                accessor(values)
-            })
-        };
-        // Toward the end of the plot, not of the scale.
-        let ahead = move || piece.up != chart.value_place.get().reverse;
-        let radii = move || {
-            let mut radii = BarCornerRadii::default();
-            if !piece.end || segmented() {
-                return radii;
-            }
-            let r = t.length(CHART_BAR_RADIUS);
-            match (chart.vertical.get(), ahead()) {
-                (false, true) => (radii.top_left, radii.top_right) = (r, r),
-                (false, false) => (radii.bottom_left, radii.bottom_right) = (r, r),
-                (true, true) => (radii.top_right, radii.bottom_right) = (r, r),
-                (true, false) => (radii.top_left, radii.bottom_left) = (r, r),
-            }
-            radii
-        };
-        let label = move || {
-            // `nsh/base` makes a view for each label, an empty one too.
-            (piece.end && look.label.get() && !chart.thin.get()).then(|| {
-                let texts = labels.with(|all| all.texts.get(at).cloned());
-                RowText::from_fn(move |i| {
-                    texts
-                        .as_ref()
-                        .and_then(|t| t.get(i).cloned())
-                        .unwrap_or_default()
-                })
-            })
-        };
-        let mut bar = base::bar()
-            .value(values)
-            .base(move || BarBase::Value(zero()))
-            .stack(Some(slot.clone()))
-            .corner_radii(radii)
-            .label(label)
-            .label_class(look.label_class)
-            // Segments are drawn in its place.
-            .app_class(move || {
-                let app = look.bar_class.get();
-                app.filter(|_| !segmented())
-            })
-            .inline_style(move || match segmented() {
-                true => StyleRefinement::default().fill_none().into(),
-                false => bar_style(),
-            });
-        bar.__element().__props_mut().label_style = Prop::bind(move || {
-            let gap = px(LABEL_GAP);
-            let s = chart.text_look(t.color(FOREGROUND)).tabular_nums();
-            let s = match (chart.vertical.get(), ahead()) {
-                (false, true) => s.pb(gap),
-                (false, false) => s.pt(gap),
-                (true, true) => s.pl(gap),
-                (true, false) => s.pr(gap),
-            };
-            over(s, look.label_style.get()).into()
-        });
-        // Its bars end at the scale's ends, and a label may pass the plot's.
-        out.push(any(layer().child(bar)));
-    }
-    out.push(any(when(segmented, move || {
-        canvas(move || segments(chart, at))
-            .absolute()
-            .inset(px(0.0))
-            .pointer_events(PointerEvents::None)
-            .app_class(look.bar_class)
-            .inline_style(bar_style)
-    })));
-    if piled {
-        let moves = move || {
-            chart
-                .bars
-                .with(|bars| accessor(bars.get(at)?.moves.to_vec()))
-        };
-        out.push(any(base::bar()
-            .value(moves)
-            .base(move || BarBase::Value(zero()))
-            .stack(Some(slot))
-            .style_with(|s| s.fill_none())));
-    }
-    out
 }
 
 /// A bar as drawn: its left, top, right and bottom.
@@ -3344,42 +3130,6 @@ fn bar_box(chart: ChartContext, bar: &BarRows, row: usize, slots: usize) -> Opti
 
 fn slots_of(bars: &[BarRows]) -> usize {
     bars.iter().map(|b| b.item.slot + 1).max().unwrap_or(0)
-}
-
-/// The segments of series `at`: whole ones, as many as fit each bar best, all
-/// of a bar's the same length, so its end is where its value is. A bar's
-/// background is one for all its rows, which cannot (NSH gaps).
-fn segments(chart: ChartContext, at: usize) -> Painter {
-    let gap = f64::from(chart.t.length(CHART_BAR_GAP).0);
-    let vertical = chart.vertical.get();
-    chart.bars.with(|bars| {
-        let mut p = Painter::new().fill_style_from_view(SvgPaint::CurrentColor);
-        let Some(bar) = bars.get(at) else { return p };
-        let slots = slots_of(bars);
-        for row in 0..bar.spans.len() {
-            let Some([x0, y0, x1, y1]) = bar_box(chart, bar, row, slots) else {
-                continue;
-            };
-            let (start, length) = if vertical {
-                (x0, x1 - x0)
-            } else {
-                (y0, y1 - y0)
-            };
-            let count = ((length + gap) / (f64::from(SEGMENT) + gap))
-                .round()
-                .max(1.0);
-            let each = (length - gap * (count - 1.0)) / count;
-            for i in 0..count as usize {
-                let from = start + i as f64 * (each + gap);
-                let [x, y, w, h] = match vertical {
-                    true => [from, y0, each, y1 - y0],
-                    false => [x0, from, x1 - x0, each],
-                };
-                p = p.fill_rect(x as f32, y as f32, w as f32, h as f32);
-            }
-        }
-        p
-    })
 }
 
 /// The labels of a chart's bars, for the bars and for a reference line, which

@@ -2963,6 +2963,42 @@ fn lines_and_areas_are_cut_at_the_scale_the_app_gave() {
     );
 }
 
+/// Bars of which the scale has none, one and all.
+#[component]
+fn Past() -> impl IntoElement {
+    let own = |a: f64, b: f64| {
+        Some(ChartScale::Linear {
+            domain: Some([a, b]),
+            reverse: false,
+        })
+    };
+    let of = move |label: &'static str, a: f64, b: f64| {
+        plain(label, columns(&[("v", &[3.0, 5.0, 60.0])]), &["v"])
+            .y_scale(own(a, b))
+            .child(chart_bar().label(true).label_class("w-[33px]"))
+    };
+    view()
+        .w(px(600.0))
+        .child(of("None", 70.0, 90.0))
+        .child(of("One", 10.0, 90.0))
+        .child(of("All", 0.0, 90.0))
+}
+
+#[test]
+fn a_bar_past_the_scale_has_no_label() {
+    let (app, seen) = watched_in::<Past>(true, 1400.0);
+    let nodes = app.screen().layout_nodes();
+    for (label, bars) in [("None", 0), ("One", 1), ("All", 3)] {
+        let plot = bounds(&app, &format!("label:{label}"));
+        assert_eq!(filled(&app, &seen, label).len(), bars, "{label}");
+        let inside = |n: &&nsh_testing::LayoutNode| {
+            let y = n.bounds.origin.y.0 - plot.origin.y.0;
+            n.bounds.size.width.0 == 33.0 && (-20.0..plot.size.height.0).contains(&y)
+        };
+        assert_eq!(nodes.iter().filter(inside).count(), bars, "{label}");
+    }
+}
+
 #[test]
 fn a_domain_that_is_no_numbers_is_none() {
     let (app, seen) = watched_in::<Narrowed>(true, 1400.0);
