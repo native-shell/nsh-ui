@@ -37,20 +37,50 @@ export function Ground(props: { radius?: number; bottom?: number }) {
   );
 }
 
-/** The landscapes: a sky from top to horizon, the sun, and three ridges from the far one to the near one. */
+/**
+ * The landscapes, by day and by night: a sky from top to horizon, what lights it, and ridges from the far one, near the
+ * sky's color, to the near one.
+ */
 const landscapes = {
-  dawn: { sky: ["#fda4af", "#fde68a"], sun: "#fff7ed", ridges: ["#fb7185", "#c026d3", "#6d28d9"] },
-  lagoon: { sky: ["#38bdf8", "#a7f3d0"], sun: "#fefce8", ridges: ["#2dd4bf", "#0d9488", "#0e7490"] },
-  dusk: { sky: ["#6366f1", "#f9a8d4"], sun: "#ffedd5", ridges: ["#a855f7", "#6d28d9", "#312e81"] },
-  meadow: { sky: ["#7dd3fc", "#fef9c3"], sun: "#ffffff", ridges: ["#a3e635", "#22c55e", "#15803d"] },
+  dawn: {
+    day: { sky: ["#ea8450", "#f8bd7e", "#fbdcae"], glow: "#fffaf0", ridges: ["#eec9a0", "#dda488", "#b87a78", "#7f5268"] },
+    night: { sky: ["#170b14", "#45202f", "#8f4a4a"], glow: "#ffe6d6", ridges: ["#6d3b45", "#502b38", "#371d2a", "#1f101a"] },
+  },
+  lagoon: {
+    day: { sky: ["#3f86dc", "#84bdf0", "#f3dcc4"], glow: "#fff7e6", ridges: ["#a9cbe9", "#7eadd8", "#5188bd", "#2c5f95"] },
+    night: { sky: ["#071026", "#163264", "#3f6ca6"], glow: "#dbe9ff", ridges: ["#315a8c", "#234675", "#17335a", "#0d203e"] },
+  },
+  dusk: {
+    day: { sky: ["#6f4fa8", "#dd7ba0", "#fbc9a2"], glow: "#fff0da", ridges: ["#e7a9b9", "#c47c9f", "#91528a", "#5a3069"] },
+    night: { sky: ["#0f0826", "#381d64", "#8a4a8a"], glow: "#f1e2ff", ridges: ["#683d7a", "#4c2b65", "#351d4e", "#1f1033"] },
+  },
+  meadow: {
+    day: { sky: ["#62afdf", "#9dd0d8", "#dde8bf"], glow: "#fffdf4", ridges: ["#b9d09f", "#94b57e", "#668f5f", "#3a6746"] },
+    night: { sky: ["#07140f", "#163d32", "#527f5c"], glow: "#eafbe6", ridges: ["#38654d", "#274d3c", "#19382c", "#0d221b"] },
+  },
 } as const;
 
 export type Landscape = keyof typeof landscapes;
 
+/** A ridge across 960 x 480 with its foot at `base`: folds of a few sizes, sharp at the top and wide in the valley. */
+const ridge = (base: number, height: number, shift: number) => {
+  const folds = [1.2, 2.7, 5.6, 12.4, 26].map((count, i) => ({ count, at: shift * (i + 1) * 1.7, share: 0.42 ** i }));
+  const tops: string[] = [];
+  for (let x = 0; x <= 960; x += 6) {
+    const rise = folds.reduce((sum, f) => sum + f.share * (1 - Math.abs(Math.sin((x / 960) * Math.PI * f.count + f.at))), 0);
+    tops.push(`${x} ${(base - (height * rise) / 1.6).toFixed(1)}`);
+  }
+  return `M0 480 L${tops.join(" L")} L960 480Z`;
+};
+
+const ridges = [ridge(300, 110, 1.1), ridge(345, 100, 2.4), ridge(400, 95, 3.9), ridge(465, 85, 5.2)];
+
 const drawn = (name: Landscape, dark: boolean) => {
-  const { sky, sun, ridges } = landscapes[name];
+  const { sky, glow, ridges: colors } = landscapes[name][dark ? "night" : "day"];
+  const stops = sky.map((color, i) => `<stop offset='${i * 0.34}' stop-color='${color}'/>`).join("");
+  const hills = ridges.map((path, i) => `<path d='${path}' fill='${colors[i]}'/>`).join("");
   return `data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 960 480' width='1920' height='960'><defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='${sky[0]}'/><stop offset='1' stop-color='${sky[1]}'/></linearGradient></defs><rect width='960' height='480' fill='url(#s)'/><circle cx='610' cy='190' r='74' fill='${sun}' fill-opacity='0.9'/><path d='M0 250 C120 170 220 200 330 246 S560 300 680 226 S870 180 960 236 V480 H0Z' fill='${ridges[0]}'/><path d='M0 320 C140 250 250 330 390 300 S620 220 760 290 S900 330 960 300 V480 H0Z' fill='${ridges[1]}'/><path d='M0 400 C160 330 300 390 440 372 S700 330 820 380 S930 400 960 392 V480 H0Z' fill='${ridges[2]}'/>${dark ? "<rect width='960' height='480' fill='#000000' fill-opacity='0.42'/>" : ""}</svg>`,
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 960 480' width='1920' height='960'><defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'>${stops}</linearGradient><radialGradient id='g'><stop offset='0' stop-color='${glow}' stop-opacity='${dark ? 0.35 : 0.45}'/><stop offset='1' stop-color='${glow}' stop-opacity='0'/></radialGradient></defs><rect width='960' height='480' fill='url(#s)'/><circle cx='640' cy='170' r='250' fill='url(#g)'/><circle cx='640' cy='170' r='38' fill='${glow}'/>${hills}</svg>`,
   )}`;
 };
 
