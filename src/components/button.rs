@@ -608,7 +608,7 @@ pub(crate) fn draw_with(
                         hover_foreground(t, variant())
                     }
                 })
-                .when(liquid, |s| {
+                .style_when(liquid, |s| {
                     s.glass_tint_color(move || {
                         tinted(if idle() {
                             idle_fill()
@@ -688,7 +688,7 @@ pub(crate) fn draw_with(
                 hover_foreground(t, variant())
             }
         })
-        .when(liquid, |s| {
+        .style_when(liquid, |s| {
             s.glass_tint_color(move || {
                 tinted(if flat() || (in_place() && !pointed()) {
                     fill()
@@ -733,7 +733,7 @@ pub(crate) fn draw_with(
                 }
             })
             // It does not answer a press, whoever disabled it.
-            .when(liquid, |s| {
+            .style_when(liquid, |s| {
                 s.style_with(move |s| {
                     let color = if flat_when_disabled() {
                         disabled_fill(t, variant())
