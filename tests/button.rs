@@ -305,6 +305,91 @@ fn a_reduction_larger_than_the_padding_leaves_none() {
     assert_paddings("over", [8.0, 12.0, 16.0, 24.0], [0.0; 4]);
 }
 
+/// At each size a `link` button and an `outline` one, plain, with an icon
+/// at either end and loading, under a `button-link-padding-visible` that
+/// `Flush` turns off after they are made.
+#[component]
+fn LinkPaddings() -> impl IntoElement {
+    let flush = signal(false);
+    let rows = [
+        (Size::Xs, "xs"),
+        (Size::Sm, "sm"),
+        (Size::Md, "md"),
+        (Size::Lg, "lg"),
+    ]
+    .map(|(size, name)| {
+        view().flex_row().flex_wrap().items_start().children(
+            [
+                (ButtonVariant::Link, "link"),
+                (ButtonVariant::Outline, "outline"),
+            ]
+            .into_iter()
+            .flat_map(move |(variant, look)| {
+                let one = move |kind: &str| {
+                    button()
+                        .variant(variant)
+                        .size(size)
+                        .accessibility_label(format!("{look} {name} {kind}"))
+                        .child("Terms")
+                };
+                [
+                    one("plain"),
+                    one("icon").icon(IconName::Plus),
+                    one("iconEnd").icon_end(IconName::ChevronDown),
+                    one("loading").loading(true),
+                ]
+            }),
+        )
+    });
+    view()
+        .child(
+            theme_scope()
+                .tokens(move || {
+                    let tokens = ScopeTokens::new();
+                    if flush.get() {
+                        tokens.set("button-link-padding-visible", 0)
+                    } else {
+                        tokens
+                    }
+                })
+                .children(rows),
+        )
+        .child(
+            button()
+                .on_press(move |_: &_| flush.set(true))
+                .child("Flush"),
+        )
+}
+
+/// A `link` button is padded as the other variants by default;
+/// `button-link-padding-visible` 0 leaves it no horizontal padding, with an
+/// icon or without, at its height, and the `outline` ones as they were.
+#[test]
+fn a_links_padding_follows_the_hosts_token() {
+    let mut app = start::<LinkPaddings>(true);
+    // What is inside the `outline` button's 1pt edge starts that much later.
+    let check = |app: &Headless, link: [[f32; 2]; 4]| {
+        let outline = [[8.0, 6.0], [12.0, 10.0], [16.0, 12.0], [24.0, 16.0]];
+        let heights = [24.0, 28.0, 32.0, 36.0];
+        for (i, size) in ["xs", "sm", "md", "lg"].into_iter().enumerate() {
+            for (kind, with_icon) in [("plain", 0), ("icon", 1), ("iconEnd", 1), ("loading", 1)] {
+                for (look, padding) in [
+                    ("link", link[i][with_icon]),
+                    ("outline", outline[i][with_icon] + 1.0),
+                ] {
+                    let name = format!("{look} {size} {kind}");
+                    assert_eq!(paddings(app, &name), (padding, padding), "{name}");
+                    let selector = format!("role:button[{name}]");
+                    assert_eq!(height(app, &selector), heights[i], "{name}");
+                }
+            }
+        }
+    };
+    check(&app, [[8.0, 6.0], [12.0, 10.0], [16.0, 12.0], [24.0, 16.0]]);
+    app.press("text:Flush").unwrap();
+    check(&app, [[0.0; 2]; 4]);
+}
+
 /// The same button outside and inside a scope that changes `primary`.
 #[component]
 fn Scoped() -> impl IntoElement {

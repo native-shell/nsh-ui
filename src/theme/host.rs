@@ -12,6 +12,7 @@ use super::ScopeTokens;
 use crate::{
     components::{
         accordion::{ACCORDION_TRIGGER_HOVER_UNDERLINE, AccordionTriggerIconSide},
+        button::BUTTON_LINK_PADDING_VISIBLE,
         date_picker::DatePickerIconSide,
         dialog::{
             DIALOG_CLOSE_BUTTON_VISIBLE, DIALOG_CLOSE_TOOLTIP_VISIBLE, DialogFooterLayout,
@@ -362,6 +363,12 @@ host_conventions! {
             read by ["Button"],
             off "No underline on a link under the pointer",
             on "A link underlines under the pointer";
+        /// `button-link-padding-visible`: whether a `link` button keeps its
+        /// horizontal padding (default `true`).
+        button_link_padding_visible = true => BUTTON_LINK_PADDING_VISIBLE,
+            read by ["Button"],
+            off "No horizontal padding in a `link` button: its content lines up with what is around it",
+            on "A `link` button's horizontal padding, as the other variants'";
         /// `accordion-trigger-hover-underline`: whether an accordion's title
         /// underlines under the pointer (default `true`).
         accordion_trigger_hover_underline = true => ACCORDION_TRIGGER_HOVER_UNDERLINE,

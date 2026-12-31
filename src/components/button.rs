@@ -133,6 +133,10 @@ tokens! {
     BUTTON_DESTRUCTIVE_RING: Color = "button-destructive-ring" => |t| t.light_dark(t.color(DESTRUCTIVE).opacity(0.2), t.color(DESTRUCTIVE).opacity(0.4)),
     /// The link variant's text.
     BUTTON_LINK_FOREGROUND: Color = "button-link-foreground" => |t| t.color(PRIMARY),
+    /// Whether the link variant keeps its horizontal padding (1) or has
+    /// none (0), for a host whose text buttons line up with the content
+    /// around them.
+    BUTTON_LINK_PADDING_VISIBLE: Number = "button-link-padding-visible" => |t| t.value(1.0),
     /// The edge while focused, of a button with an edge: the outline
     /// variant, and the others while `button-selected-border-width` is
     /// above 0.
@@ -403,7 +407,9 @@ pub(crate) fn draw_with(
     let has_icon =
         move || props.loading.get() || props.icon.get().is_some() || props.icon_end.get().is_some();
     let padding = move || {
-        if props.icon_only.get() {
+        let flush =
+            variant() == ButtonVariant::Link && t.number(BUTTON_LINK_PADDING_VISIBLE) == 0.0;
+        if props.icon_only.get() || flush {
             return px(0.0);
         }
         padding_x(t, size(), has_icon())
