@@ -299,9 +299,10 @@ fn quiet_buttons_on_glass_are_flat() {
 #[test]
 fn a_disabled_main_button_loses_its_color() {
     let ios = start::<Surfaces>(Os::Ios, 26, ColorScheme::Light);
-    let off = ios.style("id:off");
-    assert_eq!(off.glass_tint_color, None);
-    assert_eq!(off.background_color, Color(0x8787874d));
+    assert_eq!(
+        ios.style("id:off").glass_tint_color,
+        Some(Color(0x82828270))
+    );
     let mac = start::<Surfaces>(Os::MacOs, 27, ColorScheme::Light);
     assert_eq!(mac.style("id:off").glass_tint_color, None);
 }

@@ -201,13 +201,14 @@ impl Dye {
     }
 
     /// A disabled main button's, whatever its color was: plain glass on
-    /// macOS, else gray laid over plain glass, as the system's (a gray tint
-    /// darkens the material and leaves its rim).
+    /// macOS, else a gray tint, measured on the system's own button. (It is
+    /// none of the system's fills: `UIButton` does not name it, and
+    /// `systemFill` is up to 28 levels of 255 away.)
     pub(crate) fn disabled(self) -> (AdaptiveColor, Option<AdaptiveColor>) {
         if os() == Os::MacOs {
             (AdaptiveColor::TRANSPARENT, None)
         } else {
-            (light_dark(0x8787874d, 0x8c8c8c3b), None)
+            self.on_glass(light_dark(0x82828270, 0x90909057), 1.0)
         }
     }
 
