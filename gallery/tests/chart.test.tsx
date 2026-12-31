@@ -109,7 +109,9 @@ describe("A type's page", () => {
 
   for (const type of TYPES) {
     test(`${type}: each example opens with its code`, async () => {
-      const app = await openChart(type, `text:${type}`);
+      // A step waits for the page to come to rest, 2 s at most, which it never does under a running stream: on a
+      // manual clock no rows come between the steps.
+      const app = await openChart(type, `text:${type}`, { clock: {} });
       await app.waitUntil(() => cards(app).length > 1);
       const examples = cards(app);
       expect(new Set(examples).size).toBe(examples.length);
