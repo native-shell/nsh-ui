@@ -48,6 +48,8 @@ fn Picks() -> impl IntoElement {
     let value = signal(Date::Single(Some(d(2026, 10, 5))));
     let log = signal(Vec::<String>::new());
     view()
+        // Above the calendars: under them, a month of six weeks pushes it out of the window.
+        .child(text(move || format!("log:{}", log.get().join(","))))
         .child(
             calendar()
                 .first_day_of_week(Some(0))
@@ -67,7 +69,6 @@ fn Picks() -> impl IntoElement {
                     log.update(|l| l.push(format!("range:{:?}-{:?}", v.start(), v.end())))
                 }),
         )
-        .child(text(move || format!("log:{}", log.get().join(","))))
 }
 
 #[test]
