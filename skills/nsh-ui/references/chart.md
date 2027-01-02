@@ -19,9 +19,12 @@ Rust crate says `features = ["chart"]` in its dependency. Without it a build sto
 - Choosing on the chart itself: a stretch of days (`ChartBrush`), a goal to set (`ChartReferenceLine` with `draggable`).
 - Holding the values against one: a target, a limit, an average (`ChartReferenceLine`).
 - Going into a value: a year's months, each opening into its days (`drilldown`).
+- One answer to see at a glance, with the rest as its background: the best month or the newest value as it is, another
+  row or a whole series with `ChartHighlight`.
 - Search terms: chart, graph, plot, line chart, area chart, bar chart, column chart, histogram, stacked, time series,
   sparkline, real-time chart, streaming chart, dashboard, statistics, analytics, brush, range selection, reference line,
-  goal, target, threshold, limit, average line, end label, last value, drilldown, drill down, morphing, animated chart.
+  goal, target, threshold, limit, average line, end label, last value, drilldown, drill down, morphing, animated chart,
+  highlight, focus, emphasis, spotlight, peak, maximum.
 
 ## When not to use
 
@@ -44,7 +47,8 @@ scales, zooming.
 |---|---|---|---|---|
 | `data` | `data` | `object[]` / `Rows` | required | The rows, a field per series and one for `x` |
 | `x` | `x` | `keyof T \| ((d: T, index: number) => string)` / `RowText` | `"x"` | What each row is along their axis: a field with a name or a date's text, or a function giving one (in Rust of the row's index: `Rows` made in Rust hold numbers only). On a `linear` scale and while `live`, a field with a number |
-| `series` | `series` | `ChartSeries[]` | required | `{ key, label }`: a field of the rows, and what the legend and the tooltip call it. Its place gives its color |
+| `series` | `series` | `ChartSeries[]` | required | `{ key, label }`: a field of the rows, and what the legend and the tooltip call it. Its place gives its shade, or its color |
+| `variant` | `variant` | `ChartVariant` | `"default"` | `"default"`: the marks in shades of `chart-highlight`, and its full color on what matters ("Highlight"). `"colored"`: each series in a color of its own, without a light |
 | `layout` | `layout` | `Axis` | `"horizontal"` | Which way the rows go: `"horizontal"`, from left to right, with the bars standing up; `"vertical"`, from top to bottom, with the bars lying across. `"vertical"` is for bars only |
 | `xScale` | `x_scale` | `Scale \| null` | by the marks | The scale along the rows, `nsh/base`'s |
 | `yScale` | `y_scale` | `Scale \| null` | round values | The scale of the values: `linear`, with its `domain` or `reverse` |
@@ -129,7 +133,7 @@ With a row open, `onHoverChange`'s index is one of the rows shown, not of `data`
 | `barClass` / `barStyle` | `bar_class` / `bar_style` | | — | The bars: `fill-*` |
 | `labelClass` / `labelStyle` | `label_class` / `label_style` | | — | The values |
 
-`ChartTooltip`, the row's name and values; its root is the box:
+`ChartTooltip`, the row's name and values beside the pointer:
 
 | TSX | Rust | Type | Default | Description |
 |---|---|---|---|---|
@@ -157,6 +161,22 @@ lies under it:
 | `dotClass` / `dotStyle` | `dot_class` / `dot_style` | | — | The dot on the newest point |
 | `tagClass` / `tagStyle` | `tag_class` / `tag_style` | | — | The tag, a tint of the series' color |
 | `labelClass` / `labelStyle` | `label_class` / `label_style` | | — | The value in it |
+
+`ChartHighlight`, which row or series is lit, and how it looks:
+
+| TSX | Rust | Type | Default | Description |
+|---|---|---|---|---|
+| `row` | `row` | `string \| null` | the row with the highest value; the newest where a `ChartEndLabel` says it, or while `live` | The row that is lit while the user is on none, by its key: what `rowKey` says, or its text by `x`, as in `drilldownPath`. A key that none of the rows shown has counts as left out, so a level opened by `drilldown` lights its own highest |
+| `scope` | `scope` | `ChartHighlightScope` | `"row"` | `"row"`: the light is on one row. `"series"`: it runs along one series, and the others stay as they are |
+| `seriesKey` | `series_key` | `string \| null` | every series; with `scope="series"` the first | The series the light falls on. With `scope="series"`, the one that is lit while the pointer is on no other |
+| `lineClass` / `lineStyle` | `line_class` / `line_style` | | — | The line from a point down to the plot's end: `bg-*` |
+| `dotClass` / `dotStyle` | `dot_class` / `dot_style` | | — | The dot on the point |
+| `tagClass` / `tagStyle` | `tag_class` / `tag_style` | | — | The tag at the lit mark |
+| `nameClass` / `nameStyle` | `name_class` / `name_style` | | — | The row's name in it, over lines and areas |
+| `valueClass` / `valueStyle` | `value_class` / `value_style` | | — | The value in it |
+
+A chart without a `ChartHighlight` has the same light at its defaults ("Highlight"); in a `colored` chart one lights
+nothing and logs one warning.
 
 `ChartBrush`, a stretch of the rows between two ends to drag:
 
@@ -190,20 +210,20 @@ lies under it:
 |---|---|---|---|
 | root | `Chart` | The chart, as wide as its parent and `chart-height` tall | `class` / `style` |
 | crossLine | `Chart` | The line or band at the row | `crossLineClass` / `crossLineStyle` |
-| line | `ChartGrid`, `ChartLine`, `ChartArea`, `ChartReferenceLine`, `ChartBrush` | What is drawn as a line | `lineClass` / `lineStyle` |
+| line | `ChartGrid`, `ChartLine`, `ChartArea`, `ChartReferenceLine`, `ChartBrush`, `ChartHighlight` | What is drawn as a line | `lineClass` / `lineStyle` |
 | label | `ChartAxis`, `ChartBar`, `ChartTooltip`, `ChartLegend`, `ChartEndLabel`, `ChartReferenceLine` | A text | `labelClass` / `labelStyle` |
-| dot, hoverDot | `ChartLine`, `ChartArea`, `ChartEndLabel` | A point's dot, the one at the row | `dotClass`, `hoverDotClass` and their styles |
+| dot, hoverDot | `ChartLine`, `ChartArea`, `ChartEndLabel`, `ChartHighlight` | A point's dot, the one at the row | `dotClass`, `hoverDotClass` and their styles |
 | background | `ChartArea` | The fill | `backgroundClass` / `backgroundStyle` |
 | bar | `ChartBar` | The bars | `barClass` / `barStyle` |
 | root | `ChartTooltip` | The box | `class` / `style` |
-| name, value | `ChartTooltip` | The row's name, a series' value | `nameClass`, `valueClass` and their styles |
+| name, value | `ChartTooltip`, `ChartHighlight` | The row's name, a series' value | `nameClass`, `valueClass` and their styles |
 | root | `ChartLegend` | The row of names | `class` / `style` |
 | swatch | `ChartTooltip`, `ChartLegend` | A series' color | `swatchClass` / `swatchStyle` |
-| tag | `ChartEndLabel`, `ChartReferenceLine` | The newest value's tag, the line's, which is the handle of a `draggable` one | `tagClass` / `tagStyle` |
+| tag | `ChartEndLabel`, `ChartReferenceLine`, `ChartHighlight` | The newest value's tag; the line's, which is the handle of a `draggable` one; the lit mark's | `tagClass` / `tagStyle` |
 | thumb | `ChartBrush` | The handle at an end | `thumbClass` / `thumbStyle` |
 
-The other roots (`ChartGrid`, `ChartAxis`, the marks, `ChartEndLabel`, `ChartBrush`, `ChartReferenceLine`) are boxes
-over the plot without a look of their own.
+The other roots (`ChartGrid`, `ChartAxis`, the marks, `ChartEndLabel`, `ChartBrush`, `ChartReferenceLine`,
+`ChartHighlight`) are boxes over the plot without a look of their own.
 
 ## Examples
 
@@ -212,7 +232,7 @@ TSX:
 ```tsx
 import { signal } from "nsh";
 import {
-  Chart, ChartArea, ChartAxis, ChartBar, ChartBrush, ChartEndLabel, ChartGrid, ChartLegend, ChartLine,
+  Chart, ChartArea, ChartAxis, ChartBar, ChartBrush, ChartEndLabel, ChartGrid, ChartHighlight, ChartLegend, ChartLine,
   ChartReferenceLine, ChartTooltip,
 } from "nsh-ui";
 
@@ -239,6 +259,34 @@ const series = [
 <Chart data={visits} x="month" layout="vertical" series={series.slice(0, 1)} class="h-44">
   <ChartAxis placement="left" />
   <ChartBar label />
+</Chart>
+
+// The best month in the theme's color and the others in a shade of it, until the user is on another.
+<Chart data={visits} x="month" series={series.slice(0, 1)}>
+  <ChartAxis />
+  <ChartBar />
+</Chart>
+
+// This month instead of the best.
+<Chart data={visits} x="month" series={series.slice(0, 1)}>
+  <ChartAxis />
+  <ChartBar />
+  <ChartHighlight row="Mar" />
+</Chart>
+
+// Each series in a color of its own, chart-1 and chart-2.
+<Chart variant="colored" data={visits} x="month" series={series}>
+  <ChartAxis />
+  <ChartBar />
+  <ChartLegend />
+</Chart>
+
+// One series among several.
+<Chart data={visits} x="month" series={series}>
+  <ChartAxis />
+  <ChartArea stack="all" />
+  <ChartHighlight scope="series" seriesKey="mobile" />
+  <ChartLegend />
 </Chart>
 
 // A stream: the last 60 seconds, paused by `live={false}`.
@@ -274,7 +322,7 @@ Rust:
 ```rust
 use nsh_core::{element::{RowText, Rows}, prelude::*};
 use nsh_ui::{
-    ChartSeries, chart, chart_area, chart_axis, chart_grid, chart_legend, chart_tooltip,
+    ChartSeries, chart, chart_area, chart_axis, chart_bar, chart_grid, chart_highlight, chart_legend, chart_tooltip,
 };
 
 let visits = Rows::from_columns(3, [
@@ -283,7 +331,7 @@ let visits = Rows::from_columns(3, [
 ]);
 
 chart()
-    .data(visits)
+    .data(visits.clone())
     .x(RowText::from_fn(|i| ["Jan", "Feb", "Mar"][i].into()))
     .series(vec![
         ChartSeries::new("desktop", "Desktop"),
@@ -295,12 +343,21 @@ chart()
     .child(chart_axis())
     .child(chart_area().stack("all"))
     .child(chart_tooltip())
-    .child(chart_legend())
+    .child(chart_legend());
+
+// This month in the theme's color, and the others in a shade of it.
+chart()
+    .data(visits)
+    .x(RowText::from_fn(|i| ["Jan", "Feb", "Mar"][i].into()))
+    .series(vec![ChartSeries::new("desktop", "Desktop")])
+    .child(chart_axis())
+    .child(chart_bar())
+    .child(chart_highlight().row("Mar"))
 ```
 
 ## Tokens
 
-What a theme file or a `ThemeScope` can set for it (types, derived defaults and values in the full spec; how tokens work in [Theming](theming.md)): `chart-height`, `chart-font-size`, `chart-axis-foreground`, `chart-axis-gap`, `chart-grid`, `chart-line-width`, `chart-bar-radius`, `chart-bar-gap`, `chart-dot-size`.
+What a theme file or a `ThemeScope` can set for it (types, derived defaults and values in the full spec; how tokens work in [Theming](theming.md)): `chart-height`, `chart-font-size`, `chart-axis-foreground`, `chart-axis-gap`, `chart-grid`, `chart-line-width`, `chart-bar-radius`, `chart-bar-gap`, `chart-dot-size`, `chart-highlight`, `chart-highlight-foreground`.
 
 ## Full spec
 

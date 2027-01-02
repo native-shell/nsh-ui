@@ -10,6 +10,10 @@
 mod common;
 #[path = "chart/drill.rs"]
 mod drill;
+#[path = "chart/edges.rs"]
+mod edges;
+#[path = "chart/highlight.rs"]
+mod highlight;
 #[path = "chart/motion.rs"]
 mod motion;
 
@@ -31,10 +35,16 @@ use nsh_core::{
 use nsh_testing::{DragOptions, Headless};
 use nsh_ui::{
     ChartAreaVariant, ChartBarVariant, ChartBrushValue, ChartCurve, ChartElement, ChartFormat,
-    ChartLineVariant, ChartScale, ChartSeries, ChartTooltipPlacement, chart, chart_area,
+    ChartLineVariant, ChartScale, ChartSeries, ChartTooltipPlacement, ChartVariant, chart_area,
     chart_axis, chart_bar, chart_brush, chart_end_label, chart_grid, chart_legend, chart_line,
     chart_reference_line, chart_tooltip,
 };
+
+/// A chart whose series have a color each: what the marks, the axes and the parts
+/// do is read off it without the light of the other look (`highlight.rs`).
+fn chart() -> ChartElement {
+    nsh_ui::chart().variant(ChartVariant::Colored)
+}
 
 /// What the batches brought: the plot's frames batch by batch, the drawings
 /// and the animator's graph.
@@ -49,7 +59,11 @@ struct Seen {
     /// Each view's transforms, and what the animator moves of them.
     looks: HashMap<NodeId, Transform>,
     alphas: HashMap<NodeId, f32>,
+    /// What each view is filled with, where it is.
+    grounds: HashMap<NodeId, u32>,
     texts: HashMap<NodeId, String>,
+    /// The color of each text's first words.
+    inks: HashMap<NodeId, u32>,
     /// The views that hear presses.
     presses: HashSet<NodeId>,
     /// What screen readers were told, and what each view lets them do: the
@@ -83,6 +97,7 @@ fn watch(app: &mut Headless) -> Arc<Mutex<Seen>> {
                 MountItem::ViewStyle { id, style } => {
                     seen.looks.insert(*id, style.transform);
                     seen.alphas.insert(*id, style.opacity);
+                    seen.grounds.insert(*id, style.background_color.0);
                     seen.cursors.insert(*id, style.cursor);
                     let masks = style.effects.as_deref().map_or(&[][..], |e| &e.mask_images);
                     let stops = masks.iter().flat_map(|m| &m.stops);
@@ -100,6 +115,8 @@ fn watch(app: &mut Headless) -> Arc<Mutex<Seen>> {
                 }
                 MountItem::Text { id, text, .. } => {
                     seen.texts.insert(*id, text.text.clone());
+                    let ink = text.spans.first().map(|s| s.style.color.0);
+                    seen.inks.extend(ink.map(|ink| (*id, ink)));
                 }
                 MountItem::Delete { id } => drop(seen.texts.remove(id)),
                 MountItem::Command { command, .. } => {
@@ -4321,6 +4338,8 @@ fn stream_with(placement: ChartTooltipPlacement) -> impl IntoElement {
         let v = t.iter().map(|t| 20.0 + (t * 37.0) % 60.0).collect();
         Rows::from_columns(10, [("t".into(), t), ("v".into(), v)])
     };
+    // Without taking the focus from the plot.
+    on_key("f5", move |_| newest.update(|n| *n += 1.0));
     view()
         .w(px(600.0))
         .child(
@@ -4357,7 +4376,12 @@ fn a_streams_row_keeps_its_parts_as_the_view_scrolls() {
             frame(&mut app, &seen);
         }
     }
-    app.hover("label:here").unwrap();
+    // The keys' row: one under the pointer is another one with each new row.
+    app.press_key("Tab").unwrap();
+    app.press_key("End").unwrap();
+    for _ in 0..3 {
+        app.press_key("ArrowLeft").unwrap();
+    }
     frames(&mut app, &seen, "Ride", 12);
     let plot = bounds(&app, "label:Ride");
     let size = [plot.size.width.0, plot.size.height.0];
@@ -4368,7 +4392,7 @@ fn a_streams_row_keeps_its_parts_as_the_view_scrolls() {
     assert!(shown(&app), "{words}");
     let mut last = first[0];
     for turn in 0..3 {
-        app.press("label:Next").unwrap();
+        app.press_key("F5").unwrap();
         for i in 0..60 {
             frame(&mut app, &seen);
             let f = at_row(&app, &seen, "Ride").unwrap();
@@ -4836,22 +4860,30 @@ fn Rested() -> impl IntoElement {
 }
 
 #[test]
-fn over_a_stream_the_tooltip_rests_with_the_pointer_and_the_line_rides_its_row() {
+fn over_a_stream_the_row_stays_under_a_pointer_that_rests() {
     let (mut app, seen) = watched::<Rested>(true);
     app.pause_clock().unwrap();
     app.hover("label:here").unwrap();
     let first = frames(&mut app, &seen, "Ride", 12).pop().unwrap();
     let [width, height] = plot_size(&app, "Ride");
     near(&first.tip, width / 2.0 + POINTER, height / 2.0 + POINTER);
-    for _ in 0..2 {
+    let texts = |app: &Headless| app.screen().texts().join(" ");
+    for _ in 0..3 {
+        let was = texts(&app);
         app.press("label:Next").unwrap();
+        // They are on the next row, and the rows pass as the line stands still.
         for f in frames(&mut app, &seen, "Ride", 60) {
             assert_eq!((f.tip.x, f.tip.y), (first.tip.x, first.tip.y));
-            assert!((f.cross.center()[0] - f.dots[0].center()[0]).abs() < 0.51);
+            let [cross, dot] = [f.cross.center()[0], f.dots[0].center()[0]];
+            assert!((cross - first.cross.center()[0]).abs() < 1.0, "{f:?}");
+            assert!((cross - dot).abs() < 0.51);
         }
+        assert_ne!(texts(&app), was, "the values of another row");
     }
-    let last = at_row(&app, &seen, "Ride").unwrap();
-    assert!(last.cross.x < first.cross.x - width / 8.0, "{last:?}");
+    // Past the plot it is on none.
+    app.hover("label:Next").unwrap();
+    frames(&mut app, &seen, "Ride", 30);
+    assert!(at_row(&app, &seen, "Ride").is_none());
 }
 
 // ---------------------------------------------------------------------------

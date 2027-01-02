@@ -32,6 +32,8 @@ struct State {
     curve: ChartCurve,
     goal: f64,
     most: Option<f64>,
+    /// In the default look, the highest row lit.
+    lit: bool,
 }
 
 /// `n` rows whose values are not each other's.
@@ -54,6 +56,7 @@ const fn first() -> State {
         curve: ChartCurve::Natural,
         goal: 200.0,
         most: None,
+        lit: false,
     }
 }
 
@@ -100,7 +103,12 @@ fn chart_of(label: &'static str, now: Signal<State>, animated: bool) -> impl Int
         Mark::Area => any(chart_area().curve(curve)),
         Mark::PiledArea => any(chart_area().curve(curve).stack("s")),
     });
-    let c = chart()
+    let lit = move || now.with(|s| s.lit);
+    let c = nsh_ui::chart()
+        .variant(move || match lit() {
+            true => ChartVariant::Default,
+            false => ChartVariant::Colored,
+        })
         .data(data)
         .x(names)
         .series(series)
@@ -111,7 +119,8 @@ fn chart_of(label: &'static str, now: Signal<State>, animated: bool) -> impl Int
         .child(chart_axis().placement(Placement::Left))
         .child(chart_axis())
         .child(marks)
-        .child(chart_end_label())
+        // With it the newest values are what is lit.
+        .child(when(move || !lit(), chart_end_label))
         .child(chart_tooltip())
         .child(
             chart_reference_line()
@@ -168,13 +177,23 @@ fn turn(app: &mut Headless, state: Shared, to: impl FnOnce(&mut State)) {
 /// What there is of the chart in the box `id`, as it is drawn now: each view's
 /// place with the transforms on it, how much of it shows, its text and its
 /// drawing.
+#[derive(Debug)]
 pub(super) struct Shown {
-    at: [f32; 2],
-    size: [f32; 2],
-    alpha: f32,
+    pub(super) at: [f32; 2],
+    pub(super) size: [f32; 2],
+    pub(super) alpha: f32,
     clips: bool,
-    text: Option<String>,
-    drawing: Option<Arc<Drawing>>,
+    pub(super) text: Option<String>,
+    pub(super) color: Option<u32>,
+    /// What the view it is in is filled with.
+    pub(super) ground: Option<u32>,
+    pub(super) drawing: Option<Arc<Drawing>>,
+}
+
+impl Shown {
+    pub(super) fn middle(&self) -> [f32; 2] {
+        [0, 1].map(|i| self.at[i] + self.size[i] / 2.0)
+    }
 }
 
 pub(super) fn shown(app: &Headless, seen: &Arc<Mutex<Seen>>, id: &str) -> Vec<Shown> {
@@ -224,6 +243,8 @@ pub(super) fn shown(app: &Headless, seen: &Arc<Mutex<Seen>>, id: &str) -> Vec<Sh
             alpha,
             clips: n.clips,
             text: seen.texts.get(&n.id).cloned(),
+            color: seen.inks.get(&n.id).copied(),
+            ground: seen.grounds.get(&n.parent).copied(),
             drawing: seen.drawings.get(&n.id).cloned(),
         });
     }
@@ -423,27 +444,40 @@ impl Dice {
 page_of!(RandomPageA, RANDOM_A);
 page_of!(RandomPageB, RANDOM_B);
 page_of!(RandomPageC, RANDOM_C);
+page_of!(RandomPageD, RANDOM_D);
+page_of!(RandomPageE, RANDOM_E);
 
 #[test]
 fn a_hundred_changes_in_the_middle_of_each_other_end_right() {
-    changes_in_changes::<RandomPageA>(&RANDOM_A, 0x9e37_79b9_7f4a_7c15);
+    changes_in_changes::<RandomPageA>(&RANDOM_A, false, 0x9e37_79b9_7f4a_7c15);
 }
 
 #[test]
 fn another_hundred_changes_end_right() {
-    changes_in_changes::<RandomPageB>(&RANDOM_B, 0xd1b5_4a32_d192_ed03);
+    changes_in_changes::<RandomPageB>(&RANDOM_B, false, 0xd1b5_4a32_d192_ed03);
 }
 
 #[test]
 fn a_third_hundred_changes_end_right() {
-    changes_in_changes::<RandomPageC>(&RANDOM_C, 0x2545_f491_4f6c_dd1d);
+    changes_in_changes::<RandomPageC>(&RANDOM_C, false, 0x2545_f491_4f6c_dd1d);
+}
+
+#[test]
+fn a_hundred_changes_of_a_lit_chart_end_right() {
+    changes_in_changes::<RandomPageD>(&RANDOM_D, true, 0xdaa6_6d2c_7ddf_743f);
+}
+
+#[test]
+fn another_hundred_changes_of_a_lit_chart_end_right() {
+    changes_in_changes::<RandomPageE>(&RANDOM_E, true, 0x78dd_e6e5_fd29_f054);
 }
 
 /// Changes one after the other, most of them in the middle of the one before:
 /// nothing is left where it does not belong, and no frame is without marks.
-fn changes_in_changes<C: Component<Props = ()>>(state: Shared, seed: u64) {
+fn changes_in_changes<C: Component<Props = ()>>(state: Shared, lit: bool, seed: u64) {
     *state.lock().unwrap() = State {
         rows: rows(9),
+        lit,
         ..first()
     };
     let (mut app, seen) = opened::<C>(1200.0);

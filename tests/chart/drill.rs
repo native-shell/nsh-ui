@@ -49,6 +49,8 @@ struct State {
     emptied: bool,
     /// Times every value of the outermost rows and of what is in them.
     times: f64,
+    /// In the default look, the highest row lit.
+    lit: bool,
 }
 
 const fn first() -> State {
@@ -63,6 +65,7 @@ const fn first() -> State {
         loaded: false,
         emptied: false,
         times: 1.0,
+        lit: false,
     }
 }
 
@@ -139,7 +142,11 @@ fn chart_of(
         Mark::Area => chart_area().into_element(),
         Mark::PiledArea => chart_area().stack("s").into_element(),
     });
-    let c = chart()
+    let c = nsh_ui::chart()
+        .variant(move || match now.with(|s| s.lit) {
+            true => ChartVariant::Default,
+            false => ChartVariant::Colored,
+        })
         .data(move || {
             let times = now.with(|s| s.times);
             rows_of(&inside(&[], false).unwrap(), times)
@@ -842,27 +849,33 @@ fn a_finger_that_goes_along_the_rows_opens_none() {
 page_of!(DicePageA, DICE_A);
 page_of!(DicePageB, DICE_B);
 page_of!(DicePageC, DICE_C);
+page_of!(DicePageD, DICE_D);
 
 #[test]
 fn a_hundred_ways_in_and_out_end_right() {
-    in_and_out::<DicePageA>(&DICE_A, 0x9e37_79b9_7f4a_7c15);
+    in_and_out::<DicePageA>(&DICE_A, false, 0x9e37_79b9_7f4a_7c15);
 }
 
 #[test]
 fn another_hundred_ways_in_and_out_end_right() {
-    in_and_out::<DicePageB>(&DICE_B, 0xd1b5_4a32_d192_ed03);
+    in_and_out::<DicePageB>(&DICE_B, false, 0xd1b5_4a32_d192_ed03);
 }
 
 #[test]
 fn a_third_hundred_ways_in_and_out_end_right() {
-    in_and_out::<DicePageC>(&DICE_C, 0x2545_f491_4f6c_dd1d);
+    in_and_out::<DicePageC>(&DICE_C, false, 0x2545_f491_4f6c_dd1d);
+}
+
+#[test]
+fn a_hundred_ways_in_and_out_of_a_lit_chart_end_right() {
+    in_and_out::<DicePageD>(&DICE_D, true, 0x9e37_79b9_7f4a_7c15);
 }
 
 /// Rows that open and close, other values and other marks, most of it in the
 /// middle of what came before: no frame is without marks, and what is there at
 /// the end is what a chart that does not move shows.
-fn in_and_out<C: Component<Props = ()>>(page: Shared, seed: u64) {
-    let mut run = Run::new::<C>(page, |_| {});
+fn in_and_out<C: Component<Props = ()>>(page: Shared, lit: bool, seed: u64) {
+    let mut run = Run::new::<C>(page, |s| s.lit = lit);
     let mut dice = Dice(seed);
     let mut path: Vec<String> = Vec::new();
     let mut did = Vec::new();

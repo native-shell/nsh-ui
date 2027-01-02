@@ -5,6 +5,7 @@
 //! fill, stroke and background from its view. What stands beside the marks
 //! takes its place from the scene too, so it is with them in every frame.
 
+pub(super) mod glow;
 mod scene;
 pub(super) mod ticks;
 
@@ -20,9 +21,16 @@ use nsh_core::{
 
 use self::scene::{
     A, Face, Goal, H, Line, Look, Mark, Piece, R, Scene, Shape, Spot, W, X, Y, cracks,
+    light::{Beam, Light, Post, Tag},
 };
-pub(super) use self::scene::{At, Notch};
-use super::*;
+pub(super) use self::scene::{
+    At, Notch,
+    light::{CLEAR, Of},
+};
+use super::{
+    highlight::{Aim as LightAim, Lit},
+    *,
+};
 
 /// The room around a mark's canvas for what it draws past the plot.
 const STROKE_ROOM: f32 = 8.0;
@@ -71,6 +79,107 @@ pub(super) struct Morph {
     /// stream scrolls on the platform's animator, and a line that goes back and
     /// forth along the rows' axis has no one height at a place.
     pub(super) lines: Memo<bool>,
+    pub(super) glow: Glow,
+    /// The light, where there is one.
+    beam: Memo<Option<Beam>>,
+}
+
+/// The light of a `ChartHighlight`, for the parts that draw it.
+#[derive(Clone, Copy)]
+pub(super) struct Glow {
+    light: Stored<Light>,
+    /// Another number for each place of the light while the marks are at rest:
+    /// then only what it falls on is drawn again.
+    frame: Signal<u64>,
+    /// What it is to be on, and the row it is on or on its way to: what its tag
+    /// says.
+    pub(super) aim: Memo<Rc<LightAim>>,
+    pub(super) on: Signal<Option<Lit>>,
+    /// The tag's width and height.
+    pub(super) tag: Signal<[f32; 2]>,
+}
+
+impl Glow {
+    fn new(
+        chart: ChartContext,
+        scene: Stored<Scene>,
+        layers: Stored<Rc<[Layer]>>,
+        lines: Memo<bool>,
+    ) -> Self {
+        let under = computed(move || Self::under(chart, scene, layers, lines));
+        Self {
+            light: stored(Light::default()),
+            frame: signal(0),
+            aim: computed(move || Rc::new(highlight::aim(chart, under))),
+            on: signal(None),
+            tag: signal([0.0; 2]),
+        }
+    }
+
+    /// Whether the light is on the series `of`, or on its way there.
+    pub(super) fn lights(&self, of: &Of) -> bool {
+        self.aim.with(|aim| aim.lit.contains(of))
+    }
+
+    /// Whether the light is on the chart's series `key`.
+    pub(super) fn lights_key(&self, key: &str) -> bool {
+        self.aim
+            .with(|aim| aim.lit.iter().any(|(_, lit)| **lit == *key))
+    }
+
+    /// How far the series `of` is lit.
+    fn lit(&self, of: &Of) -> f64 {
+        self.frame.get();
+        self.light.with(|light| light.lit(of))
+    }
+
+    /// The id of the row it is on.
+    fn row(&self) -> Option<u64> {
+        self.on.with(|on| on.as_ref().map(|on| on.id))
+    }
+
+    /// Whether what a bar of the series `of` says in `row` is lit; `None`
+    /// without a highlight.
+    fn says(&self, chart: ChartContext, row: u64, of: &Of) -> Option<bool> {
+        chart.highlight()?;
+        let within = |[from, to]: [f64; 2]| {
+            let row = chart.ids.with(|ids| ids.iter().position(|id| *id == row));
+            let at = row.and_then(|row| row_at(chart, row));
+            at.is_some_and(|at| (from..=to).contains(&at))
+        };
+        let lit = || match chart.brushed() {
+            Some(ends) => within(ends),
+            None => chart.lights_series() || self.row() == Some(row),
+        };
+        Some(self.lights(of) && lit())
+    }
+
+    /// The tag as the light has to know it.
+    fn tag(&self, chart: ChartContext) -> Tag {
+        let gap = f64::from(highlight::ABOVE_BAR);
+        Tag {
+            long: f64::from(self.tag.get()[0]),
+            beside: chart.vertical.get().then_some(gap),
+        }
+    }
+
+    /// Moves on by `dt` seconds with `scene`; whether it still moves.
+    fn step(&self, scene: Stored<Scene>, layers: Stored<Rc<[Layer]>>, dt: f64) -> bool {
+        let find = |of: &Of| layers.with(|all| found(all, of));
+        self.light
+            .with(|light| scene.with(|scene| light.step(scene, &find, dt)))
+    }
+}
+
+/// The light in the plot.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(super) struct Shine {
+    /// The lit mark's point: over a bar that lies across, the middle of its tag.
+    pub(super) at: [f64; 2],
+    /// What its tag is above.
+    pub(super) top: f64,
+    pub(super) point: f64,
+    pub(super) shows: f64,
 }
 
 impl Morph {
@@ -146,6 +255,7 @@ impl Morph {
         let waits = computed(move || {
             chart.names.waits.get() || chart.notches.with(|all| all.iter().any(|n| !n.known.get()))
         });
+        let glow = Glow::new(chart, scene, layers, lines);
         let (frame, count) = (signal(0_u64), stored(0_u64));
         let shown = computed(move || {
             let (aim, frame) = (aim.get(), frame.get());
@@ -194,15 +304,21 @@ impl Morph {
                     loop {
                         let at = next_frame().await;
                         let dt = last.replace(at).map(|l| at.duration_since(l).as_secs_f64());
-                        let moves = scene.with(|s| s.step(dt.unwrap_or(1.0 / 120.0)));
-                        frame.update(|n| *n += 1);
-                        if !moves {
+                        let dt = dt.unwrap_or(1.0 / 120.0);
+                        let (was, moves) = scene.with(|s| (s.moves(), s.step(dt)));
+                        let glows = glow.step(scene, layers, dt);
+                        // The light alone draws no mark again.
+                        let of = if was || moves { frame } else { glow.frame };
+                        of.update(|n| *n += 1);
+                        if !moves && !glows {
                             break;
                         }
                     }
                 } else {
                     scene.with(Scene::finish);
+                    glow.light.with(Light::finish);
                     frame.update(|n| *n += 1);
+                    glow.frame.update(|n| *n += 1);
                 }
                 moving.set(false);
             });
@@ -237,13 +353,53 @@ impl Morph {
                 false => frame.update(|n| *n += 1),
             });
         });
+        let beam = computed(move || {
+            shown.get();
+            glow.frame.get();
+            let find = |of: &Of| layers.with(|all| found(all, of));
+            scene.with(|scene| glow.light.with(|light| light.beam(scene, &find)))
+        });
         let this = Self {
             scene,
             layers,
             shown,
             ids,
             lines,
+            glow,
+            beam,
         };
+        // The light goes with its mark, and to another one.
+        effect(move || {
+            shown.get();
+            if !chart.made() {
+                return;
+            }
+            let (aim, still) = (glow.aim.get(), still.get());
+            let tag = glow.tag(chart);
+            let (went, moves) = glow.light.with(|light| {
+                scene.with(|scene| {
+                    let find = |of: &Of| layers.with(|all| found(all, of));
+                    let post = aim.on.as_ref().map(|on| Post {
+                        row: on.id,
+                        of: on.end.clone(),
+                    });
+                    let went = light.go(scene, &find, post.as_ref(), &aim.lit, tag, still);
+                    (went, light.moves())
+                })
+            });
+            untracked(|| {
+                if went.changed {
+                    glow.frame.update(|n| *n += 1);
+                }
+                // `nsh/base`'s marks are there at once.
+                if (went.there || !lines.get()) && glow.on.with(|was| *was != aim.on) {
+                    glow.on.set(aim.on.clone());
+                }
+                if moves {
+                    moving.set(true);
+                }
+            });
+        });
         // What is at the user's row goes with its marks.
         effect(move || {
             shown.get();
@@ -266,6 +422,13 @@ impl Morph {
         use_context::<Self>()
     }
 
+    /// The stretch of the plot that is lit, the rows of a brush: not where the
+    /// lines are `nsh/base`'s, over which there is no light.
+    pub(super) fn stretch(self, chart: ChartContext) -> Option<[f64; 2]> {
+        let lit = chart.highlight().is_some() && !chart.lights_series() && self.lines.get();
+        chart.brushed().filter(|_| lit)
+    }
+
     /// `f` of the scene, again whenever it changes.
     fn with<R>(self, f: impl FnOnce(&Scene) -> R) -> R {
         self.shown.get();
@@ -280,6 +443,19 @@ impl Morph {
         })
     }
 
+    /// The light in the plot, where there is one.
+    pub(super) fn shine(self, chart: ChartContext) -> Option<Shine> {
+        let beam = self.beam.get()?;
+        let [at, over] =
+            [beam.y, beam.top].map(|y| self.with(|scene| lie(chart, scene).point([beam.x, y])));
+        Some(Shine {
+            at,
+            top: over[1],
+            point: beam.point,
+            shows: beam.shows,
+        })
+    }
+
     /// The scene's series that `mark` draws the chart's series `key` as.
     fn series(self, mark: u64, key: &str) -> Option<usize> {
         self.shown.get();
@@ -291,6 +467,11 @@ impl Morph {
             at.or_else(|| all.iter().position(|l| l.key == key))
         })
     }
+}
+
+/// Where the series `of` is in a scene of `layers`.
+fn found(layers: &[Layer], (mark, key): &Of) -> Option<usize> {
+    layers.iter().position(|l| l.mark == *mark && l.key == *key)
 }
 
 /// Whether the user sees the chart: its app and its view are not hidden, and it
@@ -653,17 +834,30 @@ fn around(morph: Morph) -> f32 {
     })
 }
 
-/// The bars of the scene's series `s`, each filled by itself.
-fn bars(morph: Morph, chart: ChartContext, s: usize, cut: bool, p: Painter) -> Painter {
+/// The bars of the scene's series `s`, each filled by itself as `p` fills, and as
+/// much of it as `shade` says.
+fn bars(
+    morph: Morph,
+    chart: ChartContext,
+    s: usize,
+    cut: bool,
+    p: Painter,
+    shade: impl Fn(&Scene, &Mark) -> f64,
+) -> Painter {
     morph.with(|scene| {
         let lie = lie(chart, scene);
-        let mut p = p.fill_style_from_view(SvgPaint::CurrentColor);
+        let mut p = p;
         let mut alpha = 1.0;
         for mark in scene.marks.iter().filter(|m| m.series == s) {
             let [x, y, w, h, a] = [X, Y, W, H, A].map(|i| mark.body.p[i]);
             if scene.moves() && (w <= 0.05 || h <= 0.02 || a <= 0.01) {
                 continue;
             }
+            let shade = shade(scene, mark);
+            if shade <= 0.0 {
+                continue;
+            }
+            let a = a * shade;
             if a != alpha {
                 alpha = a;
                 p = p.global_alpha(shows(a));
@@ -699,6 +893,12 @@ fn bars(morph: Morph, chart: ChartContext, s: usize, cut: bool, p: Painter) -> P
         }
         p
     })
+}
+
+/// The bars of the scene's series `s` as their view fills them.
+fn own_bars(morph: Morph, chart: ChartContext, s: usize, cut: bool, p: Painter) -> Painter {
+    let p = p.fill_style_from_view(SvgPaint::CurrentColor);
+    bars(morph, chart, s, cut, p, |_, _| 1.0)
 }
 
 /// `alpha` on its spring, which may swing past its ends.
@@ -742,20 +942,20 @@ pub(super) fn turning(
         mark_canvas(
             move || around(morph),
             move |p| match series() {
-                Some(s) => bars(morph, chart, s, false, p),
+                Some(s) => own_bars(morph, chart, s, false, p),
                 None => p,
             },
         )
-        .style_with(move |s| s.fill_color(chart.color(color())))
+        .style_with(move |s| s.fill_color(chart.fill(color())))
     };
     let stroke = move || {
         line_canvas(chart, whole).style_with(move |s| {
-            s.stroke_color(chart.color(color()))
+            s.stroke_color(chart.stroke(color(), false))
                 .stroke_width(chart.t.length(CHART_LINE_WIDTH))
         })
     };
     let fill =
-        move || area_canvas(chart, whole).style_with(move |s| fading(s, chart.color(color())));
+        move || area_canvas(chart, whole).style_with(move |s| chart.under(s, color(), false));
     layer()
         .child(when(move || is.get()[2], fill))
         .child(when(move || is.get()[0], bar))
@@ -811,7 +1011,7 @@ pub(super) fn series_bars(
     layer()
         .app_class(look.bar_class)
         .inline_style(move || {
-            let color = chart.color(item.with(|(_, item)| item.index));
+            let color = chart.fill(item.with(|(_, item)| item.index));
             over(
                 StyleRefinement::default().fill_color(color),
                 look.bar_style.get(),
@@ -828,8 +1028,15 @@ pub(super) fn series_bars(
         .child(mark_canvas(
             move || around(morph),
             move |p| match series() {
-                Some(s) => bars(morph, chart, s, segmented(look), p),
+                Some(s) => own_bars(morph, chart, s, segmented(look), p),
                 None => p,
+            },
+        ))
+        .child(when(
+            move || chart.highlight().is_some(),
+            move || {
+                let of = move || item.with(|(_, item)| (item.mark.id, item.key.clone()));
+                glow::bars(chart, morph, of, move || segmented(look))
             },
         ))
         .child(each(
@@ -865,19 +1072,25 @@ pub(super) fn series_bars(
                     look,
                     move || words.get(),
                     move || Some((row, series()?)),
+                    move || {
+                        let of = item.with(|(_, item)| (item.mark.id, item.key.clone()));
+                        morph.glow.says(chart, row, &of)
+                    },
                 )
             },
         ))
 }
 
 /// The value of a bar: a point without a size at the bar's value end, the text
-/// on the side away from the bar and centered across it.
+/// on the side away from the bar and centered across it. `lit`: with a highlight,
+/// whether the light is on it.
 fn bar_label(
     chart: ChartContext,
     morph: Morph,
     look: BarLook,
     words: impl Fn() -> SharedString + 'static,
     mark: impl Fn() -> Option<(u64, usize)> + 'static,
+    lit: impl Fn() -> Option<bool> + 'static,
 ) -> impl IntoElement {
     // Where the bar will end in the plot, how far it is from there, whether it
     // hangs down, and how much of it shows.
@@ -916,7 +1129,16 @@ fn bar_label(
                 .app_class(look.label_class)
                 .inline_style(move || {
                     let gap = px(LABEL_GAP);
-                    let s = chart.text_look(chart.t.color(FOREGROUND)).tabular_nums();
+                    let lit = lit();
+                    let color = match lit {
+                        Some(false) => MUTED_FOREGROUND,
+                        _ => FOREGROUND,
+                    };
+                    let s = chart.text_look(chart.t.color(color)).tabular_nums();
+                    let s = match lit {
+                        Some(true) => s.font_weight(FontWeight::MEDIUM),
+                        _ => s,
+                    };
                     let s = match (chart.vertical.get(), falls()) {
                         (false, false) => s.pb(gap),
                         (false, true) => s.pt(gap),
@@ -1136,19 +1358,24 @@ fn area_canvas(chart: ChartContext, drawn: Memo<Option<Rc<Drawn>>>) -> CanvasVie
                 return p.begin_path().fill_background_from_view(Bounds::default());
             };
             let p = faded_by(p, drawn.alpha[1]);
-            let ([x, y], pieces) = &drawn.line;
-            let p = trace(p.begin_path().move_to(*x as f32, *y as f32), pieces);
-            let p = match floor {
-                Floor::Flat(floor) => {
-                    let floor = *floor as f32;
-                    p.line_to(drawn.end()[0] as f32, floor)
-                        .line_to(*x as f32, floor)
-                }
-                Floor::Along(([x, y], pieces)) => trace(p.line_to(*x as f32, *y as f32), pieces),
-            };
-            p.close_path().fill_background_from_view(drawn.area())
+            around_area(p, drawn, floor).fill_background_from_view(drawn.area())
         },
     )
+}
+
+/// The path around the area between a line and its `floor`.
+fn around_area(p: Painter, drawn: &Drawn, floor: &Floor) -> Painter {
+    let ([x, y], pieces) = &drawn.line;
+    let p = trace(p.begin_path().move_to(*x as f32, *y as f32), pieces);
+    let p = match floor {
+        Floor::Flat(floor) => {
+            let floor = *floor as f32;
+            p.line_to(drawn.end()[0] as f32, floor)
+                .line_to(*x as f32, floor)
+        }
+        Floor::Along(([x, y], pieces)) => trace(p.line_to(*x as f32, *y as f32), pieces),
+    };
+    p.close_path()
 }
 
 /// The dots on a line's points: whether it has them, and their look.
@@ -1316,14 +1543,24 @@ pub(super) fn line(
         impl Fn() -> Option<DotLook> + Copy + 'static,
     >,
 ) -> View {
-    let canvas = line_canvas(chart, drawn(chart, morph, mark, key));
+    let drawn = drawn(chart, morph, mark, key);
+    let canvas = line_canvas(chart, drawn);
+    let lit = when(
+        move || chart.highlight().is_some(),
+        move || glow::line(chart, morph, drawn, move || (mark, key())),
+    );
     let Dots {
         on,
         class,
         style,
         plain,
     } = dots;
-    layer().child(canvas).child(when(on, move || {
+    let over = when(
+        move || chart.highlight().is_some() && chart.bars.with(|all| !all.is_empty()),
+        move || glow::over_bars(chart, morph, drawn),
+    );
+    let lines = layer().child(canvas).child(lit).child(over);
+    lines.child(when(on, move || {
         // All in one pass over the marks: where each will be, how far it is from
         // there, and how much of it shows. In the order of the rows, so that
         // each dot is over the one before.
@@ -1418,13 +1655,17 @@ fn edge_as_drawn(edge: f32, ratio: f32, browser: bool) -> f32 {
     }
 }
 
+/// `color` in the appearance shown, as a canvas takes it.
+fn shown(color: AdaptiveColor) -> Hsla {
+    if dark() { color.dark } else { color.light }
+}
+
 /// Dots with the look the chart gives them, each over the one before.
 fn dots_canvas(look: Memo<Option<DotLook>>, all: Memo<Rc<[(u64, Spotted)]>>) -> CanvasView {
     mark_canvas(
         move || STROKE_ROOM.max(look.get().map_or(0.0, |look| look.size)),
         move |mut p| {
             let Some(look) = look.get() else { return p };
-            let shown = |color: AdaptiveColor| if dark() { color.dark } else { color.light };
             let (ring, fill) = (shown(look.ring), shown(look.fill));
             let (full, half) = (Radians(std::f32::consts::TAU), look.size / 2.0);
             let edge = edge_as_drawn(look.edge, pixel_ratio(), os() == Os::Web);
@@ -1445,14 +1686,21 @@ fn dots_canvas(look: Memo<Option<DotLook>>, all: Memo<Rc<[(u64, Spotted)]>>) -> 
     )
 }
 
-/// The area under the line `mark` draws the chart's series `key` as.
+/// The area under the line `mark` draws the chart's series `key` as: its fill,
+/// and the light on it. `piled`: it is one of a stack.
 pub(super) fn area(
     chart: ChartContext,
     morph: Morph,
     mark: u64,
-    key: impl Fn() -> SharedString + 'static,
-) -> CanvasView {
-    area_canvas(chart, drawn(chart, morph, mark, key))
+    key: impl Fn() -> SharedString + Copy + 'static,
+    piled: impl Fn() -> bool + Copy + 'static,
+) -> (CanvasView, impl IntoElement) {
+    let drawn = drawn(chart, morph, mark, key);
+    let lit = when(
+        move || chart.highlight().is_some(),
+        move || glow::area(chart, morph, drawn, move || (mark, key()), piled),
+    );
+    (area_canvas(chart, drawn), lit)
 }
 
 #[cfg(test)]

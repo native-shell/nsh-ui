@@ -17,7 +17,7 @@ function App() {
   const show = signal(true);
   return (
     <View style={{ width: 600 }}>
-      <Chart data={rows} x="i" series={series} format={format()} accessibilityLabel="First">
+      <Chart variant="colored" data={rows} x="i" series={series} format={format()} accessibilityLabel="First">
         <ChartGrid />
         <ChartAxis placement="left" />
         <ChartAxis />
@@ -25,7 +25,7 @@ function App() {
         <ChartTooltip />
         <ChartLegend />
       </Chart>
-      <Chart data={rows} x={(d, i) => `Day ${d.i + i}`} series={series} format={format()} accessibilityLabel="Second">
+      <Chart variant="colored" data={rows} x={(d, i) => `Day ${d.i + i}`} series={series} format={format()} accessibilityLabel="Second">
         <ChartLegend />
         <ChartTooltip />
         <Wrapped />

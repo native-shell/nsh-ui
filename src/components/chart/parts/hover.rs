@@ -4,6 +4,8 @@
 //! that glides along the rows: they never part. The platform's animator moves
 //! them; no signal is written per frame.
 
+use std::collections::VecDeque;
+
 use super::*;
 use crate::foundation::motion;
 
@@ -29,11 +31,30 @@ const FAR: f64 = 500.0;
 
 /// To `to` in `ms` from wherever `value` is now; at once in none.
 fn go(value: AnimatedValue, to: f32, ms: f32) {
+    go_by(value, to, ms, Easing::EaseOut);
+}
+
+fn go_by(value: AnimatedValue, to: f32, ms: f32, easing: Easing) {
     if ms > 0.0 {
-        drop(value.timing(to, ms, Easing::EaseOut));
+        drop(value.timing(to, ms, easing));
     } else {
         value.set(to);
     }
+}
+
+/// The opacity of what comes and goes with `on`, and is as it is at first at once.
+pub(super) fn fade(chart: ChartContext, on: Memo<bool>) -> AnimatedValue {
+    let shows = |on: bool| f32::from(u8::from(on));
+    let fade = animated_value(shows(on.get_untracked()));
+    let was = stored(None::<bool>);
+    effect(move || {
+        let on = on.get();
+        if was.replace(Some(on)).is_some_and(|was| was != on) {
+            let ms = motion::duration(chart.t) * if on { COMES } else { GOES };
+            go(fade, shows(on), ms);
+        }
+    });
+    fade
 }
 
 /// `node` where `on` is 0, `other` where it is 1.
@@ -125,6 +146,14 @@ impl Shown {
         }
     }
 
+    /// The places at the ends of what shows.
+    fn ends(&self) -> [f64; 2] {
+        match self.basis.get().zip(self.place.get().ends()) {
+            Some(((from, unit), ends)) => ends.map(|v| (v - from) / unit),
+            None => [0.0, 1.0],
+        }
+    }
+
     /// Where a place shows now, in points from the plot's left or top.
     fn points(&self, place: &impl Animated) -> AnimatedNode {
         place
@@ -162,6 +191,8 @@ impl PartialEq for DotEntry {
 pub(super) struct Hover {
     /// The row they show: the user's, and while they fade out the last one.
     pub(super) row: Memo<Option<usize>>,
+    /// `Picked::passes` of the row the user is on.
+    pub(super) passes: Memo<f32>,
     along: Shown,
     across: Shown,
     /// Along the rows.
@@ -186,6 +217,9 @@ struct Way {
     to: f32,
     since: Instant,
     ms: f32,
+    /// As evenly as a stream's view moves: then what is there stands still, and
+    /// the rows pass under it.
+    even: bool,
     /// How far from the row's place the parts were as it began, and how far the
     /// marks of the row they go to are from theirs now.
     left: f32,
@@ -198,6 +232,9 @@ impl Way {
         let gone = now().duration_since(self.since).as_secs_f32() * 1_000.0;
         if gone >= self.ms {
             return 1.0;
+        }
+        if self.even {
+            return gone / self.ms;
         }
         // `Easing::EaseOut`: a cubic from (0, 0) by (0, 0) and (0.58, 1) to
         // (1, 1).
@@ -235,6 +272,7 @@ impl Hover {
         let shown = signal(None::<Picked>);
         let this = Self {
             row: computed(move || row_now(&shown.get()?)),
+            passes: computed(move || picked.with(|p| p.as_ref().map_or(0.0, |p| p.passes))),
             along,
             across,
             at: animated_value(0.0),
@@ -248,6 +286,7 @@ impl Hover {
                 to: 0.0,
                 since: now(),
                 ms: 0.0,
+                even: false,
                 left: 0.0,
                 along: 0.0,
             }),
@@ -285,14 +324,18 @@ impl Hover {
                 };
                 match was {
                     None => {
-                        this.goes(to, 0.0);
+                        this.goes(to, 0.0, false);
                         this.grow.set(if ms > 0.0 { SMALL } else { 1.0 });
                         go(this.grow, 1.0, ms * COMES);
                         go(this.fade, 1.0, ms * COMES);
                     }
                     Some(_) => {
                         if last.get() != Some(to) {
-                            this.goes(to, ms);
+                            let passes = this.passes.get();
+                            match passes > 0.0 {
+                                true => this.goes(to, passes, true),
+                                false => this.goes(to, ms, false),
+                            }
                         }
                         if going.get() {
                             go(this.fade, 1.0, ms * COMES);
@@ -308,19 +351,24 @@ impl Hover {
         effect(move || {
             let Some(to) = target.get() else { return };
             if last.replace(Some(to)) != Some(to) {
-                this.goes(to, 0.0);
+                this.goes(to, 0.0, false);
             }
         });
         this
     }
 
-    fn goes(&self, to: f32, ms: f32) {
+    fn goes(&self, to: f32, ms: f32, even: bool) {
         let left = self.way.with(|way| {
             [way.from, way.left] = way.stands();
-            (way.to, way.since, way.ms) = (to, now(), ms);
+            (way.to, way.since, way.ms, way.even) = (to, now(), ms, even);
             way.left
         });
-        go(self.at, to, ms);
+        let easing = if even {
+            Easing::Linear
+        } else {
+            Easing::EaseOut
+        };
+        go_by(self.at, to, ms, easing);
         self.left.set(left);
         if left != 0.0 {
             go(self.left, 0.0, ms);
@@ -417,24 +465,133 @@ fn height((xs, ys): &Track, at: f32) -> f32 {
     }
 }
 
+/// A track of how high `line` is at most under a tag `half` as wide to each side
+/// of its middle, which stands inside of `within`. `up`: 1 where more is higher.
+/// One pass: from a point to the next, what is under the tag only moves on.
+fn over_track(line: &Track, half: f32, within: [f32; 2], up: f32) -> Track {
+    let (xs, ys) = line;
+    // Of the points under the tag, those with none as high after them.
+    let mut high = VecDeque::<usize>::new();
+    let mut next = 0;
+    let most = |x: &f32| {
+        let middle = x.min(within[1] - half).max(within[0] + half);
+        let (from, to) = (x.min(middle - half), x.max(middle + half));
+        while let Some(y) = ys.get(next).filter(|_| xs[next] <= to) {
+            while high.back().is_some_and(|i| ys[*i] * up <= y * up) {
+                high.pop_back();
+            }
+            high.push_back(next);
+            next += 1;
+        }
+        while high.front().is_some_and(|i| xs[*i] < from) {
+            high.pop_front();
+        }
+        let ends = [from, to].map(|x| height(line, x) * up);
+        let inside = high.front().map(|i| ys[*i] * up);
+        inside.into_iter().chain(ends).fold(f32::MIN, f32::max) * up
+    };
+    (xs.clone(), xs.iter().map(most).collect())
+}
+
+/// The dots of a line with these `values` by `curve`.
+fn track_of(chart: ChartContext, values: &[f64], curve: ChartCurve) -> Track {
+    let (hover, place) = (chart.hover, chart.row_place.get());
+    let points: Vec<_> = values
+        .iter()
+        .enumerate()
+        .filter(|(_, v)| v.is_finite())
+        .filter_map(|(i, v)| {
+            let x = hover.along.of(row_value(chart, place, i)?);
+            Some([x, hover.across.of(*v)])
+        })
+        .collect();
+    track(&points, curve, chart.lengths()[0])
+}
+
+/// A place on a line that `nsh/base` draws, which moves on the platform's
+/// animator as that line does.
+pub(super) struct Ride {
+    pub(super) x: AnimatedNode,
+    pub(super) y: AnimatedNode,
+    /// The highest the line is under the tag.
+    pub(super) top: AnimatedNode,
+    pub(super) fade: AnimatedValue,
+}
+
+/// The place on the line of `on`'s series in its row, at once at the first one;
+/// what is there is `show`'s, and over it a tag `wide` points wide.
+pub(super) fn ride<E: IntoElement + 'static>(
+    chart: ChartContext,
+    on: impl Fn() -> Option<(usize, morph::Of)> + 'static,
+    wide: impl Fn() -> f32 + 'static,
+    show: impl Fn(Ride) -> E + 'static,
+) -> impl IntoElement {
+    let on = computed(on);
+    let (at, fade) = (animated_value(0.0), animated_value(0.0));
+    let (last, came) = (stored(None::<f32>), stored(false));
+    effect(move || {
+        let to = on.get().and_then(|(row, _)| {
+            let value = row_value(chart, chart.row_place.get(), row)?;
+            Some(chart.hover.along.of(value) as f32)
+        });
+        let ms = motion::duration(chart.t);
+        // At the newest row, and under a pointer that rests, it goes on as evenly
+        // as the view.
+        let even = match chart.hovered.with(Option::is_none) {
+            true => chart.live.with(|l| l.map_or(0.0, |l| l.ms)),
+            false => chart.hover.passes.get(),
+        };
+        let shows = f32::from(u8::from(to.is_some()));
+        if came.replace(to.is_some()) != to.is_some() {
+            go(fade, shows, ms * if to.is_some() { COMES } else { GOES });
+            last.replace(None);
+        }
+        let Some(to) = to else { return };
+        match last.replace(Some(to)) {
+            Some(was) if was == to => {}
+            None => at.set(to),
+            Some(_) if even > 0.0 && ms > 0.0 => go_by(at, to, even, Easing::Linear),
+            Some(_) => go(at, to, ms),
+        }
+    });
+    let line = last_known(move || {
+        let (_, (mark, key)) = on.get()?;
+        let dots = chart.dots.get();
+        let entry = dots
+            .iter()
+            .find(|d| d.line.0 == mark && (d.line.1)() == key)?;
+        let values = (entry.values)();
+        Some(Rc::new(track_of(chart, &values, entry.curve.get())))
+    });
+    let over = computed(move || {
+        let (along, across) = (chart.hover.along, chart.hover.across);
+        let ends = along.ends();
+        let unit = (ends[1] - ends[0]) / chart.lengths()[0].max(1.0);
+        let half = (f64::from(wide()) / 2.0 + morph::CLEAR) * unit;
+        // A stream's places do not turn with its scale.
+        let turned = across.basis.with(Option::is_some) && across.place.get().reverse;
+        let up = if turned { -1.0 } else { 1.0 };
+        let ends = ends.map(|v| v as f32);
+        Rc::new(line.with(|line| over_track(line, half as f32, ends, up)))
+    });
+    dynamic(move || {
+        let bound = |line: &Track| at.interpolate(&line.0, &line.1);
+        let y = line.with(|line| (!line.0.is_empty()).then(|| bound(line)))?;
+        let top = over.with(|over| bound(over));
+        Some(show(Ride {
+            x: chart.hover.along.points(&at),
+            y: chart.hover.across.points(&y),
+            top: chart.hover.across.points(&top),
+            fade,
+        }))
+    })
+}
+
 fn dot(chart: ChartContext, entry: DotEntry) -> impl IntoElement {
     let (hover, values) = (chart.hover, entry.values.clone());
     let along = computed(move || values());
-    let line = computed(move || {
-        let place = chart.row_place.get();
-        let points: Vec<_> = along.with(|values| {
-            values
-                .iter()
-                .enumerate()
-                .filter(|(_, v)| v.is_finite())
-                .filter_map(|(i, v)| {
-                    let x = hover.along.of(row_value(chart, place, i)?);
-                    Some([x, hover.across.of(*v)])
-                })
-                .collect()
-        });
-        Rc::new(track(&points, entry.curve.get(), chart.lengths()[0]))
-    });
+    let line =
+        computed(move || Rc::new(along.with(|values| track_of(chart, values, entry.curve.get()))));
     // None in a row without a value: the line there only joins its neighbors.
     let measured = move || {
         let row = hover.row.get();
@@ -860,4 +1017,31 @@ pub(super) fn value_near(chart: ChartContext, i: usize) -> f32 {
         v.is_finite().then_some(v)
     });
     first.map_or_else(|| chart.lengths()[1] / 2.0, |v| chart.value_at(v)) as f32
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_track_over_a_line_is_as_high_as_what_is_under_the_tag() {
+        let xs: Vec<f32> = (0..200).map(|i| i as f32 * 3.0).collect();
+        let ys: Vec<f32> = (0..200).map(|i| (i * 37 % 61) as f32).collect();
+        let line = (xs.clone(), ys);
+        for (half, up) in [(20.0, 1.0), (20.0, -1.0), (0.0, 1.0), (400.0, 1.0)] {
+            let (_, over) = over_track(&line, half, [0.0, 597.0], up);
+            for (x, over) in xs.iter().zip(over) {
+                let middle = x.min(597.0 - half).max(half);
+                let (from, to) = (x.min(middle - half), x.max(middle + half));
+                let steps = (0..=1_000).map(|i| from + (to - from) * i as f32 / 1_000.0);
+                let most = steps
+                    .map(|x| height(&line, x) * up)
+                    .fold(f32::MIN, f32::max);
+                assert!(
+                    (over * up - most).abs() < 1.5,
+                    "{half} {up} at {x}: {over} {most}"
+                );
+            }
+        }
+    }
 }

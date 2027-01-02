@@ -14,6 +14,7 @@ use std::{
     collections::{HashMap, HashSet},
     fmt,
     hash::{DefaultHasher, Hash, Hasher},
+    ops::Range,
     rc::Rc,
 };
 
@@ -36,18 +37,25 @@ use nsh_core::{
 };
 
 mod drill;
+mod highlight;
 mod hover;
 mod morph;
 
 pub use self::drill::{ChartDrilldown, ChartDrilldownReason};
+pub use self::highlight::{
+    ChartHighlight, ChartHighlightElement, ChartHighlightProps, ChartHighlightScope,
+    chart_highlight,
+};
 use self::{
     drill::{Act, Around, Asked, By, Drill, Inside, Keys, Named, User, keep_names},
+    highlight::HighlightEntry,
     morph::{At, Notch},
 };
 
 use super::{
     CHART_AXIS_FOREGROUND, CHART_AXIS_GAP, CHART_BAR_GAP, CHART_BAR_RADIUS, CHART_DOT_SIZE,
-    CHART_FONT_SIZE, CHART_GRID, CHART_HEIGHT, CHART_LINE_WIDTH,
+    CHART_FONT_SIZE, CHART_GRID, CHART_HEIGHT, CHART_HIGHLIGHT, CHART_HIGHLIGHT_FOREGROUND,
+    CHART_LINE_WIDTH,
 };
 use crate::{
     foundation::{
@@ -95,7 +103,7 @@ const TAG_GAP: f32 = 8.0;
 const TICKS: u32 = 5;
 
 /// A series of a [`Chart`]: a field of its rows. Its place in `series` gives
-/// its color (`chart-1` to `chart-5`).
+/// its shade, or in a `colored` chart its color (`chart-1` to `chart-5`).
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub struct ChartSeries {
@@ -249,6 +257,17 @@ pub enum ChartLineVariant {
     Dashed,
 }
 
+/// How a [`Chart`] is colored.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PropEnum)]
+pub enum ChartVariant {
+    /// The marks in shades of the text's color, and one light on what matters,
+    /// which a [`ChartHighlight`] chooses.
+    #[default]
+    Default,
+    /// Each series in a color of its own, `chart-1` to `chart-5` by its place.
+    Colored,
+}
+
 /// How a [`ChartArea`] is filled.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PropEnum)]
 pub enum ChartAreaVariant {
@@ -361,14 +380,23 @@ fn grouped(fixed: &str) -> String {
     out
 }
 
+/// How many decimals it takes to write `step`, but for a share of it as small as
+/// `but`.
+fn decimals(step: f64, but: f64) -> i32 {
+    let whole = |p: &i32| {
+        let scaled = step * 10f64.powi(*p);
+        (scaled - scaled.round()).abs() <= but * scaled.abs()
+    };
+    (0..300).find(whole).unwrap_or(0)
+}
+
 /// `value` with the decimals `step` needs, its thousands grouped.
 fn plain_text(value: f64, step: f64) -> SharedString {
-    let decimals = (0..6)
-        .find(|&p| {
-            let scaled = step * 10f64.powi(p);
-            (scaled - scaled.round()).abs() < 1e-6 * scaled.abs().max(1.0)
-        })
-        .unwrap_or(6) as usize;
+    // So fine a scale is written as its values are elsewhere.
+    if step < 1e-6 && value != 0.0 && value.abs() < 1e-4 {
+        return exact_text(value, step);
+    }
+    let decimals = decimals(step, 1e-6).min(15) as usize;
     // Past what a number tells apart to the unit, its digits are not it.
     if value.abs() >= 1e15 {
         return format!("{value:e}").replace('-', "\u{2212}").into();
@@ -379,14 +407,11 @@ fn plain_text(value: f64, step: f64) -> SharedString {
     format!("{sign}{}", grouped(&fixed)).into()
 }
 
-/// The multiple `k` of `step`: a division for steps below 1, so 3 steps of 0.1
-/// are 0.3.
+/// The multiple `k` of `step`, as it is written: of whole numbers, and divided
+/// last, so 3 steps of 0.1 are 0.3.
 fn nth(k: f64, step: f64) -> f64 {
-    if step < 1.0 {
-        k / (1.0 / step).round()
-    } else {
-        k * step
-    }
+    let whole = 10f64.powi(decimals(step, 4.0 * f64::EPSILON));
+    k * (step * whole).round() / whole
 }
 
 /// Which way the values of a scale lie, in a plot's points: `nsh/base`'s
@@ -508,6 +533,8 @@ struct MarkEntry {
     stack: Option<Prop<Option<SharedString>>>,
     /// How a line or an area goes between its points.
     curve: Option<Prop<ChartCurve>>,
+    /// How a line is drawn.
+    variant: Option<Prop<ChartLineVariant>>,
     /// A `ChartBar`'s look: one mark draws the bars of all.
     look: Option<BarLook>,
 }
@@ -951,6 +978,7 @@ struct ReferenceEntry {
 struct ChartContext {
     t: Theme,
     animated: Prop<bool>,
+    interactive: Prop<bool>,
     vertical: Memo<bool>,
     /// The levels, of which the last one's rows are shown.
     drill: Drill,
@@ -997,6 +1025,15 @@ struct ChartContext {
     hover: hover::Hover,
     /// The dots at the row, one per line.
     dots: Signal<Vec<hover::DotEntry>>,
+    variant: Prop<ChartVariant>,
+    /// The light of a chart whose app says nothing about it.
+    plain: HighlightEntry,
+    /// The light's color where it is a line.
+    line_light: Memo<AdaptiveColor>,
+    /// The app's own, known once its parts are there (`made`).
+    highlights: Signal<Vec<HighlightEntry>>,
+    /// The row the first of them names.
+    named_row: Memo<Option<usize>>,
     /// The mouse over the plot.
     hand: Signal<Option<hover::Hand>>,
     live: Signal<Option<Live>>,
@@ -1066,7 +1103,7 @@ impl ChartContext {
             size: self.t.length(CHART_DOT_SIZE).0,
             edge: 1.5,
             ring: self.t.color(BACKGROUND),
-            fill: self.color(color),
+            fill: self.solid(color),
         }
     }
 
@@ -1081,9 +1118,14 @@ impl ChartContext {
             .border_color(dot.ring)
     }
 
+    /// A tooltip marks its row in the plot. With a highlight that does.
+    fn marks_row(&self) -> bool {
+        self.tooltips.get() > 0 && self.highlight().is_none()
+    }
+
     /// The dot at the row the user is on, with a tooltip.
     fn hover_dot_look(&self, color: usize) -> StyleRefinement {
-        match self.tooltips.get() > 0 {
+        match self.marks_row() {
             true => self.dot_look(color),
             false => StyleRefinement::default(),
         }
@@ -1192,6 +1234,7 @@ impl ChartContext {
         key: Prop<Option<SharedString>>,
         stack: Option<Prop<Option<SharedString>>>,
         curve: Option<Prop<ChartCurve>>,
+        variant: Option<Prop<ChartLineVariant>>,
         look: Option<BarLook>,
     ) -> u64 {
         let (id, marks) = (self.id(), self.data.marks);
@@ -1201,6 +1244,7 @@ impl ChartContext {
             key,
             stack,
             curve,
+            variant,
             look,
         };
         enter(marks, entry);
@@ -1454,8 +1498,10 @@ impl Texts {
 
 /// What `texts` gives, or while it gives none, what it gave last: a new value's
 /// text comes a JS turn after it.
-fn last_known(text: impl Fn() -> Option<SharedString> + 'static) -> Memo<SharedString> {
-    let last = stored(SharedString::default());
+fn last_known<T: Clone + Default + PartialEq + 'static>(
+    text: impl Fn() -> Option<T> + 'static,
+) -> Memo<T> {
+    let last = stored(T::default());
     computed(move || {
         if let Some(text) = text() {
             last.replace(text);
@@ -1479,8 +1525,12 @@ pub struct ChartProps {
     /// with a number (default: the field `x`).
     #[prop(default = RowText::key("x"))]
     pub x: Prop<RowText>,
-    /// The series, each a field of the rows; its place gives its color.
+    /// The series, each a field of the rows; its place gives its shade, or its color.
     pub series: Prop<Vec<ChartSeries>>,
+    /// `default`: the marks in shades of the text's color, and one light on what
+    /// matters. `colored`: each series in a color of its own.
+    #[prop(default)]
+    pub variant: Prop<ChartVariant>,
     /// Which way the rows go: `horizontal` (default), from left to right with
     /// the bars standing up, or `vertical`, from top to bottom with the bars
     /// lying across: for bars only.
@@ -1641,8 +1691,13 @@ fn follow_stream(props: &ChartProps, held: Signal<Option<Rows>>, live: Signal<Op
 struct Picked {
     row: usize,
     x: Option<f64>,
+    /// How many rows before it have the same x.
+    after: usize,
     /// The rows open then.
     open: Rc<[Around]>,
+    /// The rows of a stream pass under the pointer to this one, in so many
+    /// milliseconds; 0: the user went there.
+    passes: f32,
 }
 
 impl Picked {
@@ -1652,10 +1707,16 @@ impl Picked {
             return Some(self.row);
         };
         positions.with(|xs| {
-            let row = xs.partition_point(|v| *v < x);
-            (x >= oldest && xs.get(row) == Some(&x)).then_some(row)
+            let same = same_x(xs, x);
+            let row = (same.start + self.after).min(same.end.checked_sub(1)?);
+            (x >= oldest && same.contains(&row)).then_some(row)
         })
     }
+}
+
+/// The rows of a stream at `x`: a few readings may have the same time.
+fn same_x(xs: &[f64], x: f64) -> Range<usize> {
+    xs.partition_point(|v| *v < x)..xs.partition_point(|v| *v <= x)
 }
 
 /// Series over rows: lines, areas and bars with their axes, a tooltip, a
@@ -1890,6 +1951,16 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
         });
         wanted && !thin.get()
     });
+    // The values whose texts the scale leaves room for: the light's tag is past
+    // the end of a bar that lies across.
+    let ends = computed(move || {
+        let tagged = vertical.get() && props.variant.get() == ChartVariant::Default;
+        let makes_room = labeled.get() || tagged && has_bars.get();
+        match makes_room && vertical.get() && own_domain.with(Option::is_none) {
+            true => spread.get(),
+            false => None,
+        }
+    });
     let domain = computed(move || -> [f64; 2] {
         if let Some(own) = own_domain.get() {
             return own;
@@ -1900,13 +1971,17 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
             (true, 0.0) => (0.0, 1.0),
             (true, v) => (v - v.abs() * 0.1, v + v.abs() * 0.1),
         };
-        if labeled.get() {
+        if labeled.get() || ends.with(Option::is_some) {
             // Room for the labels at the ends of the longest bars.
+            let (weight, sides) = match labeled.get() {
+                true => (400, 2.0 * LABEL_GAP),
+                false => (600, highlight::BESIDE_BAR),
+            };
             let step = tick_step(lo, hi, count.get());
             let width = |v: f64| {
                 let text = texts.exact(v, step).unwrap_or_default();
                 measure_text(
-                    &format!("400 {}px system-ui", t.length(CHART_FONT_SIZE).0),
+                    &format!("{weight} {}px system-ui", t.length(CHART_FONT_SIZE).0),
                     &text,
                 )
                 .0
@@ -1921,7 +1996,7 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
                 l if l > 0.0 => l,
                 _ => f64::from(t.length(CHART_HEIGHT).0) * 0.85,
             };
-            let share = (f64::from(need + 2.0 * LABEL_GAP) / length).min(0.4);
+            let share = (f64::from(need + sides) / length).min(0.4);
             let more = (hi - lo) * share / (1.0 - share);
             hi += if hi > 0.0 { more } else { 0.0 };
             lo -= if lo < 0.0 { more } else { 0.0 };
@@ -2088,14 +2163,21 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
         })
     };
     // The row the user is on is `index` now, of whichever rows are shown.
-    let land = move |index: Option<usize>| {
-        picked.set(index.map(|row| Picked {
-            row,
-            x: untracked(|| {
+    let lands = move |index: Option<usize>, passes: f32| {
+        picked.set(index.map(|row| {
+            let x = untracked(|| {
                 live.with(Option::is_some)
                     .then(|| positions.with(|xs| xs.get(row).copied()))?
-            }),
-            open: drill.open.get_untracked(),
+            });
+            Picked {
+                row,
+                x,
+                after: x.map_or(0, |x| {
+                    untracked(|| positions.with(|xs| row - same_x(xs, x).start))
+                }),
+                open: drill.open.get_untracked(),
+                passes,
+            }
         }));
         // A held chart's rows are not the app's any more: its row there.
         let index = match (index, untracked(|| held.get())) {
@@ -2109,6 +2191,7 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
         };
         cx.emit(ChartEvent::HoverChange(index.map(|i| i as u32)));
     };
+    let land = move |index: Option<usize>| lands(index, 0.0);
     let to_row = move |index: Option<usize>| {
         if hovered.get_untracked() != index {
             land(index);
@@ -2142,9 +2225,11 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
             }
         },
     );
+    let highlights = signal(Vec::<HighlightEntry>::new());
     let ctx = ChartContext {
         t,
         animated: props.animated,
+        interactive: props.interactive,
         drill,
         hovered,
         inside,
@@ -2177,6 +2262,11 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
         plot: plot_size,
         hover: shown_hover,
         dots,
+        variant: props.variant,
+        plain: HighlightEntry::plain(),
+        line_light: computed(move || highlight::line_light(t)),
+        highlights,
+        named_row: computed(move || highlight::named_row(highlights, names)),
         hand: signal(None),
         live,
         bleed,
@@ -2234,6 +2324,7 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
         }
         room[0] = room[0].max(half);
         room[2] = room[2].max(half);
+        room[0] = room[0].max(beside.top + ctx.light_room());
         room[0] += legend_room(true);
         room[2] += legend_room(false);
         room.map(|r| px(r.ceil()))
@@ -2264,12 +2355,22 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
     });
     // So does its `format`: the chart shows then too, rather than move when the
     // room its texts need is known.
-    let seen = move || {
+    // A part that comes later does not hide it again: its own texts alone are to
+    // come. All the first ones are there once the plot has its size.
+    texts.ask(ctx.id(), move || ends.get().into_iter().flatten().collect());
+    let came = stored(false);
+    let seen = computed(move || {
+        let wide = |v: f64| texts.exact(v, 1.0).is_some();
         let known = led.get()
             && axes.with(|all| all.iter().all(|a| a.ready.get()))
-            && tags.with(|all| all.iter().all(|t| t.width.with(Option::is_some)));
-        if known { 1.0 } else { 0.0 }
-    };
+            && tags.with(|all| all.iter().all(|t| t.width.with(Option::is_some)))
+            && ends.get().is_none_or(|ends| ends.into_iter().all(wide));
+        if known && ctx.made() {
+            came.replace(true);
+        }
+        known || came.get()
+    });
+    let seen = move || if seen.get() { 1.0 } else { 0.0 };
 
     let motion = move || {
         // A stream's view moves evenly for as long as the next row takes.
@@ -2278,7 +2379,7 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
             ..PlotMotion::default()
         })
     };
-    let has_tooltip = move || ctx.tooltips.get() > 0;
+    let has_tooltip = move || ctx.marks_row();
     let cross = move || {
         let s = StyleRefinement::default();
         let look = match row_place.get().scale {
@@ -2315,6 +2416,22 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
             all.min_by(|a, b| (xs[*a] - x).abs().total_cmp(&(xs[*b] - x).abs()))
         })
     };
+    // A drag holds the row, and the tooltip with it.
+    let drags = stored(false);
+    // A stream passes under a mouse that rests: another row is there then.
+    effect(move || {
+        let (now, _) = (live.get(), positions.get());
+        untracked(|| {
+            let mouse = ctx.hand.get().filter(|h| !h.finger && !drags.get());
+            let (Some(now), Some(mouse), Some(_)) = (now, mouse, picked.get()) else {
+                return;
+            };
+            let row = nearest(mouse.at);
+            if row.is_some() && row != hovered.get() {
+                lands(row, now.ms);
+            }
+        });
+    });
     let plot_ref = element_ref();
     let act = move |what: Act| {
         // The tooltip goes beside the row, not where the mouse was.
@@ -2398,13 +2515,23 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
                 }
                 _ => index,
             };
+            // The oldest rows of a stream are past the view's edge: the keys go
+            // through those that show.
+            let oldest = live.with_untracked(|l| l.map(|l| l.domain[0]));
+            let index = match (index, oldest) {
+                (Some(i), Some(oldest)) => {
+                    let first = positions.with_untracked(|xs| xs.partition_point(|v| *v < oldest));
+                    Some(i.max(first))
+                }
+                _ => index,
+            };
             to_row(index);
         })
         .on_mouse_move(move |e: &MouseEvent| {
             user.over.replace(Some(e.position));
             user.by.replace(By::Mouse);
-            // A drag holds the row, and the tooltip with it.
-            if e.pressed_button.is_some() || !props.interactive.get_untracked() {
+            drags.replace(e.pressed_button.is_some());
+            if drags.get() || !props.interactive.get_untracked() {
                 return;
             }
             hand_at(Some(hover::Hand {
@@ -2440,6 +2567,7 @@ pub fn Chart(props: ChartProps, cx: Scope<ChartEvent>) -> impl IntoElement {
         .child(hover::cross(ctx, true, props.cross_line_class, cross))
         .child(drill::press(ctx, user, act, row_under, plot_ref))
         .child(props.children)
+        .child(highlight::plain(ctx))
         .child(hover::cross(ctx, false, props.cross_line_class, cross))
         .child(hover::dots(ctx));
 
@@ -2735,7 +2863,8 @@ const OUTSIDE: f32 = 0.35;
 const MARK_ROOM: f32 = 8.0;
 
 /// A mark's box over the plot, whose drawing fades outside the chart's brush:
-/// a mask, so that whatever is behind the chart is as it was.
+/// a mask, so that whatever is behind the chart is as it was. Where the rows in
+/// it are lit, those outside are not.
 fn dimmed(chart: ChartContext, marks: impl IntoElement) -> View {
     // A mask ends at its view's box, and the labels and the dots may pass
     // the plot's: the box goes around the room beside it too.
@@ -2748,8 +2877,9 @@ fn dimmed(chart: ChartContext, marks: impl IntoElement) -> View {
             s.top(top).right(right).bottom(bottom).left(left)
         })
         .mask_linear(deg(90.0), move || {
-            let brush = chart.brushes.with(|all| all.first().copied());
-            let Some(ends) = brush.and_then(|b| b.ends.get()) else {
+            let morph = morph::Morph::of();
+            let lit = morph.is_some_and(|morph| morph.stretch(chart).is_some());
+            let Some(ends) = chart.brushed().filter(|_| !lit) else {
                 return Vec::new();
             };
             let [from, to] = ends.map(|x| px(x as f32 + around()[3]));
@@ -3007,8 +3137,13 @@ pub fn ChartAxis(props: ChartAxisProps, _cx: Scope<NoEvent>) -> impl IntoElement
     // Beside the plot, the labels are laid out "inside" and moved out: laid
     // out outside, `nsh/base` keeps half a label's height inside the plot,
     // a scale of its own that nothing else can line up with (NSH gaps).
-    let style = move || {
-        let s = chart.text_look(t.color(CHART_AXIS_FOREGROUND));
+    let look = move |lit: bool| {
+        let color = if lit {
+            FOREGROUND
+        } else {
+            CHART_AXIS_FOREGROUND
+        };
+        let s = chart.text_look(t.color(color));
         let s = if of_values.get() { s.tabular_nums() } else { s };
         let s = match props.placement.get() {
             Placement::Bottom => s.pt(gap()),
@@ -3025,6 +3160,7 @@ pub fn ChartAxis(props: ChartAxisProps, _cx: Scope<NoEvent>) -> impl IntoElement
         };
         over(s, props.label_style.get())
     };
+    let style = move || look(false);
     let still = move || {
         let mut axis = base::plot_axis()
             .placement(move || match props.placement.get() {
@@ -3069,7 +3205,7 @@ pub fn ChartAxis(props: ChartAxisProps, _cx: Scope<NoEvent>) -> impl IntoElement
     layer().pointer_events(PointerEvents::None).child(
         when(move || chart.live.with(Option::is_some), live).otherwise(move || {
             let (placement, class) = (props.placement, props.label_class);
-            morph::ticks::labels(chart, morph, id, placement, class, style)
+            morph::ticks::labels(chart, morph, id, placement, class, look)
         }),
     )
 }
@@ -3243,7 +3379,8 @@ pub fn ChartLine(props: ChartLineProps, _cx: Scope<NoEvent>) -> impl IntoElement
         return view();
     };
     let curve = Some(props.curve);
-    let mark = chart.add_mark(MarkKind::Line, props.series_key, None, curve, None);
+    let variant = Some(props.variant);
+    let mark = chart.add_mark(MarkKind::Line, props.series_key, None, curve, variant, None);
     let upright = chart.upright("ChartLine");
     dimmed(
         chart,
@@ -3258,7 +3395,7 @@ pub fn ChartLine(props: ChartLineProps, _cx: Scope<NoEvent>) -> impl IntoElement
                 let key = move || item.get().0;
                 let style = move || {
                     let width = chart.t.length(CHART_LINE_WIDTH);
-                    let look = chart.line_look(chart.color(color()), width);
+                    let look = chart.line_look(chart.stroke(color(), false), width);
                     let own = match props.variant.get() {
                         ChartLineVariant::Dashed => over(look, dashes()),
                         ChartLineVariant::Default => look.into(),
@@ -3345,7 +3482,7 @@ pub fn ChartArea(props: ChartAreaProps, _cx: Scope<NoEvent>) -> impl IntoElement
         return view();
     };
     let (stack, curve) = (Some(props.stack), Some(props.curve));
-    let mark = chart.add_mark(MarkKind::Area, props.series_key, stack, curve, None);
+    let mark = chart.add_mark(MarkKind::Area, props.series_key, stack, curve, None, None);
     let upright = chart.upright("ChartArea");
     dimmed(
         chart,
@@ -3381,21 +3518,27 @@ pub fn ChartArea(props: ChartAreaProps, _cx: Scope<NoEvent>) -> impl IntoElement
                     }
                 });
                 let key = move || item.get().0;
+                let piled = move || props.stack.with(Option::is_some);
                 let background_style = move || {
-                    let (s, color) = (StyleRefinement::default(), chart.color(color()));
-                    let look = match props.variant.get() {
-                        ChartAreaVariant::Default => fading(s, color),
+                    let s = StyleRefinement::default();
+                    let look = match (props.variant.get(), chart.highlight()) {
+                        (ChartAreaVariant::Default, _) => chart.under(s, color(), piled()),
                         // More on a dark page, where 40 % is dull.
-                        ChartAreaVariant::Solid => s.bg(faded(color, 0.4, 0.55)),
+                        (ChartAreaVariant::Solid, None) => {
+                            s.bg(faded(chart.color(color()), 0.4, 0.55))
+                        }
+                        (ChartAreaVariant::Solid, Some(_)) => s.bg(chart.fill(color())),
                     };
                     over(look, props.background_style.get())
                 };
                 let area = when(
                     move || morph.lines.get(),
                     move || {
-                        morph::area(chart, morph, mark, key)
+                        let (area, lit) = morph::area(chart, morph, mark, key, piled);
+                        let area = area
                             .app_class(props.background_class)
-                            .inline_style(background_style)
+                            .inline_style(background_style);
+                        layer().child(area).child(lit)
                     },
                 )
                 .otherwise(move || {
@@ -3409,7 +3552,7 @@ pub fn ChartArea(props: ChartAreaProps, _cx: Scope<NoEvent>) -> impl IntoElement
                 });
                 let style = move || {
                     let width = chart.t.length(CHART_LINE_WIDTH);
-                    let look = chart.line_look(chart.color(color()), width);
+                    let look = chart.line_look(chart.stroke(color(), piled()), width);
                     over(look, props.line_style.get())
                 };
                 let dot = move || is_lone(chart, &key());
@@ -3528,6 +3671,7 @@ pub fn ChartBar(props: ChartBarProps, _cx: Scope<NoEvent>) -> impl IntoElement {
         MarkKind::Bar,
         props.series_key,
         Some(props.stack),
+        None,
         None,
         Some(look),
     );
@@ -3761,7 +3905,8 @@ fn bar_labels(chart: ChartContext) -> Rc<Labels> {
                     && kept
                         .iter()
                         .rev()
-                        .take(back * slots)
+                        // A stack has one at each end.
+                        .take(back * slots * 2)
                         .all(|k| apart(&label, k))
                     && boxes.iter().all(clear)
                 {
@@ -3955,9 +4100,10 @@ fn swatch(
     class: Prop<Option<SharedString>>,
     style: Prop<Style>,
 ) -> impl IntoElement {
+    let morph = morph::Morph::of();
     view().app_class(class).inline_style(move || {
         let look = StyleRefinement::default().size(px(8.0)).flex_none();
-        let look = look.rounded(px(2.0)).bg(chart.color(item.get().1));
+        let look = look.rounded(px(2.0)).bg(chart.sign(morph, item.get().1));
         over(look, style.get())
     })
 }
@@ -4244,8 +4390,16 @@ pub fn ChartEndLabel(props: ChartEndLabelProps, _cx: Scope<NoEvent>) -> impl Int
                         tag.set(tag_to + (off + own(true, tag_to - to)) as f32);
                     }
                 });
-                let color = move || chart.color(item.get().1);
-                let tinted = computed(move || tag_colors(t, color()));
+                // The newest value is what is lit there.
+                let lit = move || chart.lights_ends() && morph.glow.lights_key(&item.get().0);
+                let color = move || match lit() {
+                    true => chart.line_light.get(),
+                    false => chart.solid(item.get().1),
+                };
+                let tinted = computed(move || match lit() {
+                    true => [CHART_HIGHLIGHT, CHART_HIGHLIGHT_FOREGROUND].map(|c| t.color(c)),
+                    false => tag_colors(t, color()),
+                });
                 let content = last_known(move || text_of(&item.get().0));
                 // No dot where the point is off the app's scale.
                 let on = move || {
@@ -4720,6 +4874,16 @@ pub fn ChartBrush(props: ChartBrushProps, cx: Scope<ChartBrushEvent>) -> impl In
                         )),
                 )
         };
+    // How tall the grip is. A finger that lands on it is the slider's, whichever
+    // way it goes on (NSH gaps), so it is around the handle alone: along the
+    // rest of the line a finger still scrolls the page.
+    let tall = move || {
+        let all = chart.lengths()[1] as f32;
+        match pointer() {
+            true => all,
+            false => all.min(t.length(TOUCH_TARGET).0 * 1.5),
+        }
+    };
     // What both sliders below have: the look of end `which` (`None`: each
     // thumb its own), from `left` on as long as from the first row to the last.
     let dressed = move |slider: nsh_base::SliderElement, which: Option<usize>| {
@@ -4735,11 +4899,18 @@ pub fn ChartBrush(props: ChartBrushProps, cx: Scope<ChartBrushEvent>) -> impl In
                     .style_with(move |s| s.translate_x(px(drift.get()[which])))
                     .items_center()
                     .justify_center()
-                    .child(layer().child(each(
-                        move || (0..broken[which].with(Vec::len)).collect::<Vec<_>>(),
-                        |i| *i,
-                        move |i, _| line(broken[which], i.get_untracked()),
-                    )))
+                    .child(
+                        layer()
+                            .style_with(move |s| {
+                                let past = px((tall() - chart.lengths()[1] as f32) / 2.0);
+                                s.top(past).bottom(past)
+                            })
+                            .child(each(
+                                move || (0..broken[which].with(Vec::len)).collect::<Vec<_>>(),
+                                |i| *i,
+                                move |i, _| line(broken[which], i.get_untracked()),
+                            )),
+                    )
                     .child(
                         view()
                             .app_class(move || Some(thumb_ring(t).then(props.thumb_class.get())))
@@ -4777,7 +4948,7 @@ pub fn ChartBrush(props: ChartBrushProps, cx: Scope<ChartBrushEvent>) -> impl In
             Style::from(
                 StyleRefinement::default()
                     .w(grip(t))
-                    .h_full()
+                    .h(px(tall()))
                     .cursor(Cursor::ColResize),
             )
         });

@@ -98,17 +98,19 @@ pub(in super::super) fn edge(chart: ChartContext, morph: Morph, placement: Place
 
 /// The labels of part `of` along the edge at `placement`, laid out as those of
 /// `nsh/base`'s `PlotAxis`: beside the plot each on its tick, under or over it
-/// centered there and within the plot's ends.
+/// centered there and within the plot's ends. `style` is told whether the light
+/// is on the label's row.
 pub(in super::super) fn labels(
     chart: ChartContext,
     morph: Morph,
     of: u64,
     placement: Prop<Placement>,
     class: Prop<Option<SharedString>>,
-    style: impl Fn() -> Style + Copy + 'static,
+    style: impl Fn(bool) -> Style + Copy + 'static,
 ) -> impl IntoElement {
     let on_x = move || along_x(placement.get());
-    let all = computed(move || stands(chart, morph, of, on_x() == chart.vertical.get()));
+    let of_values = move || on_x() == chart.vertical.get();
+    let all = computed(move || stands(chart, morph, of, of_values()));
     each(
         move || all.with(|all| all.iter().map(|s| s.key).collect::<Vec<_>>()),
         |key| *key,
@@ -116,6 +118,8 @@ pub(in super::super) fn labels(
             let key = key.get_untracked();
             let is = last_seen(move || all.with(|all| all.iter().find(|s| s.key == key).cloned()));
             let to = computed(move || is.with(|s| s.as_ref().map(|s| s.to)));
+            // A row's name has its id.
+            let lit = computed(move || morph.glow.row() == Some(key) && !of_values());
             let long = move || {
                 let size = chart.plot.get();
                 if on_x() { size.width.0 } else { size.height.0 }
@@ -186,7 +190,7 @@ pub(in super::super) fn labels(
                                 .child(
                                     text(move || is.get().map(|s| s.text).unwrap_or_default())
                                         .app_class(class)
-                                        .inline_style(style),
+                                        .inline_style(move || style(lit.get())),
                                 ),
                         ),
                 )

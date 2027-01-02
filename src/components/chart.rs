@@ -10,7 +10,7 @@ pub use parts::*;
 use crate::{
     theme::{
         seeds::SPACING,
-        semantic::{BORDER, MUTED_FOREGROUND},
+        semantic::{BORDER, MUTED_FOREGROUND, PRIMARY, PRIMARY_FOREGROUND},
     },
     tokens,
 };
@@ -35,4 +35,11 @@ tokens! {
     CHART_BAR_GAP: Length = "chart-bar-gap" => |t| t.px(2.0),
     /// The size of a point's dot.
     CHART_DOT_SIZE: Length = "chart-dot-size" => |t| t.px(8.0),
+    /// The one color of a chart: what is lit has it, and the other marks shades
+    /// of it.
+    CHART_HIGHLIGHT: Color = "chart-highlight" => |t| t.color(PRIMARY),
+    /// The words on its tag, and a line where it is over a lit bar.
+    CHART_HIGHLIGHT_FOREGROUND: Color = "chart-highlight-foreground" => |t| {
+        t.color(PRIMARY_FOREGROUND)
+    },
 }

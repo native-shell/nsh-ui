@@ -38,6 +38,7 @@ function App() {
   return (
     <View style={{ width: 600 }}>
       <Chart
+        variant="colored"
         data={months}
         x={(row) => `${months.some((m) => m.id === row.id && m.v === row.v) ? "Month" : "Day"} ${row.at}`}
         rowKey="id"

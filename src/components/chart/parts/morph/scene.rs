@@ -12,6 +12,7 @@ use std::{
     rc::Rc,
 };
 
+pub(super) mod light;
 #[cfg(test)]
 mod tests;
 
@@ -1848,12 +1849,7 @@ impl Scene {
             self.swap(old, new, bends);
         }
         let ids = |g: &Goal| g.spots.iter().map(|s| s.id).collect::<Vec<_>>();
-        let known: HashMap<(u64, usize), usize> = self
-            .marks
-            .iter()
-            .enumerate()
-            .map(|(i, m)| ((m.row, m.series), i))
-            .collect();
+        let known = self.known();
         // The same rows in the same places with other values change together;
         // so do the points of a line, which is one thing.
         let same = |old: &Goal| old.shapes == new.shapes && old.under == new.under;
@@ -1907,7 +1903,7 @@ impl Scene {
                 have.insert((spot.id, series));
                 let [x, _, w, _, r] = rect;
                 let there = known.get(&(spot.id, series)).copied();
-                let mark = self.take_at(there, (spot.id, series), place, || {
+                let mark = self.take(there, (spot.id, series), place, || {
                     match made.get(&(spot.id, series)) {
                         Some(from) => Body::at(*from, 0.0),
                         None => Body::at([x, zero, w, 0.0, r], 1.0),
@@ -1978,7 +1974,8 @@ impl Scene {
             .map(|m| m.row)
             .collect();
         let order = |goal: &Goal, other: &Goal| {
-            let stay = |s: &&Spot| here.contains(&s.id) && other.spot(s.id).is_some();
+            let other: HashSet<u64> = other.spots.iter().map(|s| s.id).collect();
+            let stay = |s: &&Spot| here.contains(&s.id) && other.contains(&s.id);
             let mut all: Vec<_> = goal.spots.iter().filter(stay).collect();
             all.sort_by(|a, b| a.center.total_cmp(&b.center));
             all.iter().map(|s| s.id).collect::<Vec<_>>()
@@ -2006,21 +2003,14 @@ impl Scene {
         }
     }
 
-    /// Mark `series` of `row`, as it is or made, and here to stay.
-    fn take(
-        &mut self,
-        row: u64,
-        series: usize,
-        order: f64,
-        made: impl FnOnce() -> Body,
-    ) -> &mut Mark {
-        let is = |m: &Mark| m.row == row && m.series == series;
-        let at = self.marks.iter().position(is);
-        self.take_at(at, (row, series), order, made)
+    /// Where among all each mark is, by its row and series.
+    fn known(&self) -> HashMap<(u64, usize), usize> {
+        let all = self.marks.iter().enumerate();
+        all.map(|(i, m)| ((m.row, m.series), i)).collect()
     }
 
-    /// [`Self::take`] of the mark at `at` among all, if it is there.
-    fn take_at(
+    /// Mark `series` of `row`, at `at` among all or made, and here to stay.
+    fn take(
         &mut self,
         at: Option<usize>,
         (row, series): (u64, usize),
@@ -2153,12 +2143,14 @@ impl Scene {
             .retain(|m| m.row != id || !(sums || curved(m.series)));
 
         let zero = new.zero();
+        let known = self.known();
         for kid in &new.spots {
             let place = new.place(kid);
             for (s, rect) in kid.has() {
-                let there = self.mark(kid.id, s).is_some();
+                let at = known.get(&(kid.id, s)).copied();
+                let there = at.is_some();
                 let from = born.get(&(kid.id, s)).copied();
-                let mark = self.take(kid.id, s, place, || match from {
+                let mark = self.take(at, (kid.id, s), place, || match from {
                     Some((from, ..)) => Body::at(from, 1.0),
                     None => Body::at([rect[0], zero, rect[2], 0.0, rect[4]], 1.0),
                 });
@@ -2240,26 +2232,31 @@ impl Scene {
                 shut.clear();
                 self.folds.clear();
             }
+            let stay: HashSet<u64> = new.spots.iter().map(|s| s.id).collect();
             for m in &mut self.marks {
-                if new.spot(m.row).is_none() && !curved(m.series) {
+                if !stay.contains(&m.row) && !curved(m.series) {
                     m.sink(new.zero());
                 }
             }
+            let known = self.known();
             for (series, rect) in it.has().filter(|(s, _)| !curved(*s)) {
                 let from = [rect[0], new.zero(), rect[2], 0.0, rect[4]];
-                let mark = self.take(id, series, new.place(it), || Body::at(from, 1.0));
+                let at = known.get(&(id, series)).copied();
+                let mark = self.take(at, (id, series), new.place(it), || Body::at(from, 1.0));
                 let rect = mark.goes(rect, new.falls(it, series));
                 mark.body.halt().go(rect, Some(now + 90.0));
             }
         }
         // The rows around a row two levels up are not here: they come to the
         // pile from the sides.
+        let known = self.known();
         for (fold, next) in shut.iter().zip(shut.iter().skip(1)) {
             for kid in fold.kids.iter().filter(|k| k.id != next.parent) {
                 for (series, mut from) in kid.has().filter(|(s, _)| sums || curved(*s)) {
                     from[0] = aside(from[0], it.center, outer * 0.55);
                     let order = new.place(it);
-                    self.take(kid.id, series, order, || Body::at(from, 0.0))
+                    let at = known.get(&(kid.id, series)).copied();
+                    self.take(at, (kid.id, series), order, || Body::at(from, 0.0))
                         .folds = true;
                 }
             }
@@ -2269,32 +2266,34 @@ impl Scene {
         let ends = self.ends(new);
         let width = old.width();
         for fold in &self.folds {
-            for kid in &fold.kids {
-                let o = (kid.center - it.center).abs() / width;
-                for m in self.marks.iter_mut().filter(|m| m.row == kid.id) {
-                    let Some(rect) = ends.rects.get(&(m.row, m.series)) else {
-                        continue;
-                    };
-                    (m.folds, m.gone) = (true, false);
-                    let (off, lifts) = (m.body.off([X, W]), m.body.off([Y, H]));
-                    m.body.halt();
-                    if curved(m.series) {
-                        m.body.aim(to(*rect, Some(1.0)));
-                        continue;
-                    }
-                    let [x, y, w, h, r] = rect.map(Some);
-                    let thin = Some((rect[3] / 2.0).min(1.5));
-                    let first = if off || lifts { 0.0 } else { o * 60.0 };
-                    let then = match off {
-                        true => first,
-                        false => LAG * 0.8 + (1.0 - o) * 110.0,
-                    };
-                    m.body
-                        .go([None, y, None, h, thin, Some(1.0)], Some(now + first))
-                        .go([x, None, w, None, r, None], Some(now + then));
+            let places: HashMap<u64, f64> = fold.kids.iter().map(|k| (k.id, k.center)).collect();
+            for m in &mut self.marks {
+                let (Some(center), Some(rect)) =
+                    (places.get(&m.row), ends.rects.get(&(m.row, m.series)))
+                else {
+                    continue;
+                };
+                let o = (center - it.center).abs() / width;
+                (m.folds, m.gone) = (true, false);
+                let (off, lifts) = (m.body.off([X, W]), m.body.off([Y, H]));
+                m.body.halt();
+                if curved(m.series) {
+                    m.body.aim(to(*rect, Some(1.0)));
+                    continue;
                 }
+                let [x, y, w, h, r] = rect.map(Some);
+                let thin = Some((rect[3] / 2.0).min(1.5));
+                let first = if off || lifts { 0.0 } else { o * 60.0 };
+                let then = match off {
+                    true => first,
+                    false => LAG * 0.8 + (1.0 - o) * 110.0,
+                };
+                m.body
+                    .go([None, y, None, h, thin, Some(1.0)], Some(now + first))
+                    .go([x, None, w, None, r, None], Some(now + then));
             }
         }
+        let known = self.known();
         for spot in new.spots.iter().filter(|s| s.id != id) {
             let far = (spot.center - it.center).abs() / new.band;
             let place = new.place(spot);
@@ -2308,7 +2307,8 @@ impl Scene {
                     aside(rect[0], it.center, outer * 0.55)
                 };
                 let alpha = if curved { 1.0 } else { 0.0 };
-                let mark = self.take(spot.id, series, place, || Body::at(from, alpha));
+                let at = known.get(&(spot.id, series)).copied();
+                let mark = self.take(at, (spot.id, series), place, || Body::at(from, alpha));
                 let wait = if mark.body.off([X, W]) {
                     0.0
                 } else {

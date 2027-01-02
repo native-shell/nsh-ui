@@ -19,14 +19,17 @@ const LITERALS: &[&str] = &[
 ];
 
 /// Whether `line` has one of them, and not as the end of a longer name: the
-/// method `mix_oklab(` takes colors, it holds none.
+/// method `mix_oklab(` takes colors, it holds none. Nor does a function that
+/// returns one, `-> Hsla {`.
 fn named_literal(line: &str) -> bool {
     LITERALS.iter().any(|l| {
         line.match_indices(l).any(|(i, _)| {
-            !line[..i]
-                .chars()
-                .next_back()
-                .is_some_and(|c| c.is_alphanumeric() || c == '_')
+            let before = &line[..i];
+            !before.ends_with("-> ")
+                && !before
+                    .chars()
+                    .next_back()
+                    .is_some_and(|c| c.is_alphanumeric() || c == '_')
         })
     })
 }
@@ -79,6 +82,7 @@ fn the_check_sees_literals() {
     assert!(named_literal("bg-[oklab(0.5 0 0)]"));
     assert!(named_literal("Hsla { h: 0.0 }"));
     assert!(!named_literal("a.mix_oklab(b, 0.5)"));
+    assert!(!named_literal("fn shown(color: AdaptiveColor) -> Hsla {"));
     assert!(!hex_literal("#[component]"));
     assert!(!hex_literal("issue #12345"));
 }
