@@ -4,7 +4,7 @@
 // that copies it. It is on the theme, as the scene over it is: its ground
 // and its highlighting are made from the theme's own colors (`code-colors.ts`).
 
-import { cleanup, Clipboard, computed, reduceMotion, Scroll, signal, View, type ViewRef } from "nsh";
+import { cleanup, Clipboard, computed, reduceMotion, Scroll, type Signal, signal, View, type ViewRef } from "nsh";
 import { Button } from "nsh-ui";
 import { colorOf, scheme } from "../theme";
 import { Code } from "./code";
@@ -36,21 +36,35 @@ export const codeColors = computed(() => {
 /** An example's source, a whole module in each language, as `samples/` has it. */
 export type Source = Record<Language, string>;
 
-/** `source` in the chosen language. `radius`: the frame's corner inside its edge, at the bottom. */
-export function ExampleCode(props: { source: Source; radius: number }) {
-  const open = signal(false);
+/** Copies `text`, and says so for a moment. */
+export function CopyButton(props: { text: string; ref?: Signal<ViewRef | undefined> }) {
   const copied = signal(false);
-  let box: ViewRef | undefined;
-  const copyButton = signal<ViewRef>();
   let timer: number | undefined;
   cleanup(() => clearTimeout(timer));
-
   const copy = async () => {
-    const result = await Clipboard.writeText(text());
+    const result = await Clipboard.writeText(props.text);
     clearTimeout(timer);
     copied.set(result !== "failed");
     timer = setTimeout(() => copied.set(false), 1600);
   };
+  return (
+    <Button
+      ref={props.ref}
+      size="sm"
+      variant="ghost"
+      iconOnly
+      icon={copied() ? "check" : "copy"}
+      accessibilityLabel={copied() ? "Copied" : "Copy the code"}
+      onPress={copy}
+    />
+  );
+}
+
+/** `source` in the chosen language. `radius`: the frame's corner inside its edge, at the bottom. */
+export function ExampleCode(props: { source: Source; radius: number }) {
+  const open = signal(false);
+  let box: ViewRef | undefined;
+  const copyButton = signal<ViewRef>();
   const ground = () => codeColors().bg;
   // A line more than shows, for the fade to end on.
   const text = () => props.source[language()];
@@ -68,15 +82,7 @@ export function ExampleCode(props: { source: Source; radius: number }) {
       <If when={open()}>
         <View class="flex-row items-center justify-between border-b border-border" style={{ height: BAR, paddingLeft: 12, paddingRight: 10 }}>
           <LanguageSwitch />
-          <Button
-            ref={copyButton}
-            size="sm"
-            variant="ghost"
-            iconOnly
-            icon={copied() ? "check" : "copy"}
-            accessibilityLabel={copied() ? "Copied" : "Copy the code"}
-            onPress={copy}
-          />
+          <CopyButton ref={copyButton} text={text()} />
         </View>
       </If>
       <View

@@ -220,6 +220,35 @@ pub enum Label {
     /// tabs that do not fit.
     #[prop(rename = "more-tabs")]
     MoreTabs,
+    /// "Range start": what screen readers call the first end of a chart's
+    /// brush.
+    #[prop(rename = "range-start")]
+    RangeStart,
+    /// "Range end": what screen readers call the last end of a chart's
+    /// brush.
+    #[prop(rename = "range-end")]
+    RangeEnd,
+    /// "Reference line": what screen readers call a chart's reference line
+    /// that the user moves and that has no label.
+    #[prop(rename = "reference-line")]
+    ReferenceLine,
+    /// "can be opened": what screen readers say after the values of a chart's
+    /// row that has rows inside it.
+    #[prop(rename = "chart-can-open")]
+    ChartCanOpen,
+    /// "Open": a screen reader's action on such a row.
+    #[prop(rename = "chart-open")]
+    ChartOpen,
+    /// "Back": a screen reader's action that goes from the rows inside a
+    /// chart's row back to those around it.
+    #[prop(rename = "chart-back")]
+    ChartBack,
+    /// "{path}, {count} rows": what screen readers say when a chart shows the
+    /// rows inside another row; `{path}` is replaced by the open rows' names
+    /// (the chart's own name where none is open), `{count}` by how many rows
+    /// there are.
+    #[prop(rename = "chart-level")]
+    ChartLevel,
 }
 
 impl Label {
@@ -291,6 +320,13 @@ impl Label {
         Label::StepOf,
         Label::StepOfCompleted,
         Label::MoreTabs,
+        Label::RangeStart,
+        Label::RangeEnd,
+        Label::ReferenceLine,
+        Label::ChartCanOpen,
+        Label::ChartOpen,
+        Label::ChartBack,
+        Label::ChartLevel,
     ];
 
     /// Its key, which a translator is given (`"loading"`).
@@ -362,6 +398,13 @@ impl Label {
             Label::StepOf => "step-of",
             Label::StepOfCompleted => "step-of-completed",
             Label::MoreTabs => "more-tabs",
+            Label::RangeStart => "range-start",
+            Label::RangeEnd => "range-end",
+            Label::ReferenceLine => "reference-line",
+            Label::ChartCanOpen => "chart-can-open",
+            Label::ChartOpen => "chart-open",
+            Label::ChartBack => "chart-back",
+            Label::ChartLevel => "chart-level",
         }
     }
 
@@ -434,6 +477,13 @@ impl Label {
             Label::StepOf => "Step {step} of {count}",
             Label::StepOfCompleted => "Step {step} of {count}, completed",
             Label::MoreTabs => "More",
+            Label::RangeStart => "Range start",
+            Label::RangeEnd => "Range end",
+            Label::ReferenceLine => "Reference line",
+            Label::ChartCanOpen => "can be opened",
+            Label::ChartOpen => "Open",
+            Label::ChartBack => "Back",
+            Label::ChartLevel => "{path}, {count} rows",
         }
     }
 

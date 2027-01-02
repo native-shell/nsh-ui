@@ -14,6 +14,7 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'ignore',
   // The gallery's files share the site's root; Astro's go under `_site/`.
-  build: { assets: '_site', inlineStylesheets: 'always' },
+  // A page is `<name>.html`, as the gallery's are, which the host serves at `/<name>`.
+  build: { assets: '_site', format: 'file', inlineStylesheets: 'always' },
   vite: { plugins: [tailwindcss()] },
 });

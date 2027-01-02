@@ -1,5 +1,6 @@
-// The home page's live demos, one per address, for the website to embed
-// (`embed/hero`, `embed/tokens`, `embed/sample`): the demo's components
+// The website's live demos, one per address, for its pages to embed (the home
+// page's `embed/hero`, `embed/tokens` and `embed/sample`, the Charts page's
+// `embed/charts`): the demo's components
 // alone, edge to edge, on nothing (the website draws the stage and the panels
 // behind the frame, and the page's styles are made transparent when the site
 // is put together), with no header, sidebar or page around them. The website (Astro) shows
@@ -12,25 +13,29 @@
 // - the page says when the frame is in `view` (the hero's loop plays only
 //   then; the first one comes as the page shows the demo over its poster), when a `key` was pressed (the hero's loop stops for good, as on
 //   the gallery), the token demo's `tokens` as its sliders move, and the
-//   `pointer` over the hero's stage (its cards lean from it).
+//   `pointer` over the hero's stage (its cards lean from it);
+// - the charts' frame lies over a whole section of its page: it asks for the
+//   `places` its charts go in, and the page answers with them, then again
+//   whenever they move (`ui/charts-demo.tsx`).
 
 import { signal, UrlScheme, View, windowSize } from "nsh";
 import { channel } from "./sync";
+import { ChartsDemo, type Place } from "./ui/charts-demo";
 import { HeroDemo } from "./ui/hero-demo";
 import { InviteCard } from "./ui/sample";
 import { keyboardUsed } from "./ui/screen";
 import { EvenScope, knobs, WorkspaceCard } from "./ui/token-demo";
 
-export type EmbedName = "hero" | "tokens" | "sample";
+export type EmbedName = "hero" | "tokens" | "sample" | "charts";
 
-export const embedNames: EmbedName[] = ["hero", "tokens", "sample"];
+export const embedNames: EmbedName[] = ["hero", "tokens", "sample", "charts"];
 
 /** The embed an address names (`…/embed/hero?page=…`), with the page's id, or null. */
-export function embedOf(url: string | null): { name: EmbedName; page: string } | null {
+export function embedOf(url: string | null): { name: EmbedName; page: string; preset: string } | null {
   const m = url && /\/embed\/([a-z]+)(?:\.html)?\/?(?:\?([^#]*))?/.exec(url);
   if (!m || !embedNames.includes(m[1] as EmbedName)) return null;
-  const page = /(?:^|&)page=([^&]*)/.exec(m[2] ?? "")?.[1] ?? "";
-  return { name: m[1] as EmbedName, page: decodeURIComponent(page) };
+  const option = (name: string) => decodeURIComponent(new RegExp(`(?:^|&)${name}=([^&]*)`).exec(m[2] ?? "")?.[1] ?? "");
+  return { name: m[1] as EmbedName, page: option("page"), preset: option("preset") };
 }
 
 /**
@@ -57,6 +62,7 @@ export function Embed(props: { name: EmbedName; page: string }) {
   const inView = signal(false);
   const pointer = signal<{ x: number; y: number } | null>(null);
   const tokens = signal<Record<string, string>>(startTokens());
+  const places = signal<Place[]>([]);
   const send = (m: Record<string, unknown>) => channel?.postMessage({ ...m, page: props.page, demo: props.name });
 
   channel?.addEventListener("message", (e) => {
@@ -67,13 +73,16 @@ export function Embed(props: { name: EmbedName; page: string }) {
       visible?: boolean;
       values?: Record<string, string>;
       at?: { x: number; y: number } | null;
+      places?: Place[];
     };
     if (!m || m.page !== props.page) return;
     if (m.t === "key") keyboardUsed.set(true);
     if (m.t === "view" && m.demo === props.name) inView.set(!!m.visible);
     if (m.t === "pointer" && m.demo === props.name) pointer.set(m.at ?? null);
     if (m.t === "tokens" && props.name === "tokens" && m.values) tokens.set({ ...tokens(), ...m.values });
+    if (m.t === "places" && m.demo === props.name && m.places) places.set(m.places);
   });
+  if (props.name === "charts") send({ t: "places" });
 
   // The height drawn, and `ready` after the first one is on screen.
   let ready = false;
@@ -87,6 +96,9 @@ export function Embed(props: { name: EmbedName; page: string }) {
   };
 
   const width = () => windowSize().width;
+  if (props.name === "charts") {
+    return <ChartsDemo places={places()} live={inView()} onDrawn={() => send({ t: "ready" })} />;
+  }
   return (
     <View onKeyDown={() => keyboardUsed.set(true)}>
       <View onLayout={(e) => measured(e.bounds.size.height)}>

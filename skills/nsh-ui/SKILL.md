@@ -32,6 +32,13 @@ below).
   (0.9.0: `311180756a0d971617620b5c64c86b2e53e7554e`). Its components are Rust: the app's web build compiles them into
   its `nsh.wasm`, which needs Rust's `wasm32-unknown-unknown` target and LLVM's `clang` and `llvm-ar`, and a host
   whose web side loads only an app's JavaScript cannot run it on the web.
+- **Charts are a Cargo feature, off by default.** They are newer than `0.3.0`: before the
+  first `Chart`, turn them on from the default branch, `nsh add github:native-shell/nsh-ui --rev main --features chart`,
+  or once a later release is out, `nsh add nsh-ui --features chart`; also in an app that has the library already.
+  `nsh.json` then lists `"features": ["chart"]` in the library's entry, and a Rust crate says `features = ["chart"]` in
+  its dependency. The error "`nsh-ui` has no
+  export `Chart`" (in Rust, no `chart` in `nsh_ui`) means the feature is off, not that the component is missing. The other
+  components need no feature.
 
 ## The library is the app's `ui` layer
 

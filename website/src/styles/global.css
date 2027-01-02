@@ -73,7 +73,9 @@ html.light .on-dark .menu .logo--dark { display: none; }
 .nav-link { height: 32px; display: flex; align-items: center; margin-left: 10px; padding: 0 10px; border-radius: 8px; font-size: 13.5px; font-weight: 520; color: var(--s-muted); transition: background-color .15s, color .15s; }
 /* The links after the first, and where the row has room for them, as the gallery's header does. */
 .nav-link + .nav-link { margin-left: 4px; }
-@media (max-width: 799px) { .nav-link--studio { display: none; } }
+@media (max-width: 859px) { .nav-link--studio { display: none; } }
+@media (max-width: 719px) { .nav-link--charts:not([aria-current]) { display: none; } }
+.nav-link[aria-current] { color: var(--s-ink); }
 .nav-link:hover { background: var(--s-hover); color: var(--s-ink); }
 /* The smallest phones keep the logo without "NSH", as the gallery's header does. */
 @media (max-width: 379px) { .brand__family { display: none; } }

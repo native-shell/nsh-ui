@@ -9,24 +9,27 @@ import { followPage, framed, frameDrawn, goFromFrame, hostPreview, restoreViewpo
 import { handNavigation, launchParams, navigate, route, startRouter } from "./router";
 import { restoreTheme, shareTheme } from "./sync";
 import { type Appearance, appearance, choosePreset, colorPresets, densityPreset, followTheme, openLook } from "./theme";
+import { followChartColors } from "./ui/chart-scope";
 import { Shell } from "./ui/shell";
 
 // On the web: the theme chosen earlier on the site, then the address, which
 // names the page and may choose the theme shown (links to a look,
-// screenshots). An address under `embed/` is one of the home page's demos,
+// screenshots). An address under `embed/` is one of the website's demos,
 // which the website embeds (`embed.tsx`).
 const embed = embedOf(launchAddress());
 restoreTheme();
 if (!embed) startRouter(pages.map((p) => p.id), launchAddress());
 restoreViewport();
 // An address may name a preset the library no longer has: the theme stays as it was.
-if (colorPresets.some((p) => p.id === launchParams.preset)) choosePreset(launchParams.preset);
+const preset = embed ? embed.preset : launchParams.preset;
+if (colorPresets.some((p) => p.id === preset)) choosePreset(preset);
 // A look made in the theme studio (`?look=a3Hv`).
 if (launchParams.look) openLook(launchParams.look);
 if (launchParams.density) densityPreset.set(launchParams.density);
 if (launchParams.appearance) appearance.set(launchParams.appearance as Appearance);
 
 function App() {
+  followChartColors();
   followTheme();
   shareTheme(embed?.page);
   if (framed()) {

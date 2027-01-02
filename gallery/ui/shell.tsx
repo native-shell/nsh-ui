@@ -4,7 +4,7 @@
 // (with the way back to Native Shell) and the link to the components, then
 // the theme, the appearance and GitHub.
 
-import { computed, keymap, openUrl, platform, safeArea, Scroll, signal, Text, View, type JSX, windowSize } from "nsh";
+import { computed, keymap, openUrl, platform, safeArea, Scroll, signal, Text, untracked, View, type JSX, type ViewRef, windowSize } from "nsh";
 import { TitleBar, Sheet } from "nsh/base";
 import { Head } from "nsh/web";
 import {
@@ -20,9 +20,9 @@ import {
   Tooltip,
 } from "nsh-ui";
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, ChevronsUpDown } from "nsh-icon-lucide";
-import { catalog, componentPages, type PageEntry, pageById } from "../catalog";
+import { catalog, componentPages, type PageEntry, pageById, titleOf } from "../catalog";
 import { framed, previewing, reportSection, startSections } from "../preview";
-import { navigate, route, solo } from "../router";
+import { navigate, openCharts, route, solo } from "../router";
 import { appearance, type Appearance, chooseAppearance, colorPreset, cssColor, numberOf } from "../theme";
 import { Brand, Logo, PRODUCT, StageBadge } from "./brand";
 import { GalleryToaster } from "./toaster";
@@ -38,6 +38,8 @@ import { focusRing, ink, Segmented } from "./site-ui";
 export { REPOSITORY };
 
 const macos = platform.os === "macos";
+/** The site around the gallery, with the pages it has none of (Charts), is on the web alone. */
+const website = platform.os === "web";
 
 /** The pages drawn edge to edge on the site's ground, without the sidebar: the home page and the theme studio. */
 const fullBleed = (id: string) => id === "home" || id === "customize";
@@ -135,7 +137,7 @@ function BrandMenu() {
 }
 
 /** A page the header links, as nsh.dev's links its sections; lit there. Phones reach the pages from the menu button. */
-function NavLink(props: { label: string; id: string; current: boolean; first?: boolean }) {
+function NavLink(props: { label: string; current: boolean; first?: boolean; onPress: () => void }) {
   return (
     <View
       class={`h-8 flex-row items-center ${focusRing}`}
@@ -150,7 +152,7 @@ function NavLink(props: { label: string; id: string; current: boolean; first?: b
       hoverStyle={{ backgroundColor: site().hover }}
       role="link"
       accessibilityLabel={props.label}
-      onPress={() => navigate(props.id)}
+      onPress={props.onPress}
     >
       <Text style={{ fontFamily: SYSTEM, color: props.current ? site().ink : site().muted, fontSize: 13.5, fontWeight: props.current ? "600" : "520" }}>
         {props.label}
@@ -159,13 +161,21 @@ function NavLink(props: { label: string; id: string; current: boolean; first?: b
   );
 }
 
-/** "Components", lit on each component's page too, and "Theme Studio" where the row has room for it. */
+/** "Components", lit on each component's page too, then "Charts" and "Theme Studio" where the row has room for them. */
 function NavLinks() {
   return (
     <>
-      <NavLink label="Components" id="components" first current={route() === "components" || componentPages.some((p) => p.id === route())} />
-      <If when={windowSize().width >= 800}>
-        <NavLink label="Theme Studio" id="customize" current={route() === "customize"} />
+      <NavLink
+        label="Components"
+        first
+        current={route() === "components" || [...componentPages, ...charts.pages].some((p) => p.id === route())}
+        onPress={() => navigate("components")}
+      />
+      <If when={website && windowSize().width >= 720}>
+        <NavLink label="Charts" current={false} onPress={openCharts} />
+      </If>
+      <If when={windowSize().width >= (website ? 860 : 800)}>
+        <NavLink label="Theme Studio" current={route() === "customize"} onPress={() => navigate("customize")} />
       </If>
     </>
   );
@@ -329,11 +339,17 @@ function Header(props: { onMenu: () => void }) {
 /** How far the filter's shortcut key is from the field's edge: centered in its height, as far from its end. */
 const keyInset = () => (numberOf("control-height-sm") - numberOf("kbd-height")) / 2;
 
-/** The sidebar's groups: the overview, the components by kind (as the home page lists them), the foundation. */
+const [overview, , charts, foundation] = catalog;
+
+/**
+ * The sidebar's groups: the overview, the components by kind (as the home page lists them), the charts, the foundation.
+ * The Chart component is the charts' overview, not one of its kind here.
+ */
 const navGroups: { title: string; pages: PageEntry[] }[] = [
-  catalog[0],
-  ...kinds.map((k) => ({ title: k, pages: componentPages.filter((p) => pageKind(p.id) === k) })),
-  catalog[2],
+  overview,
+  ...kinds.map((k) => ({ title: k, pages: componentPages.filter((p) => p.id !== "chart" && pageKind(p.id) === k) })),
+  { title: charts.title, pages: [{ ...pageById("chart"), label: "Overview", title: "Chart Overview" }, ...charts.pages] },
+  foundation,
 ];
 
 /** Every page in the sidebar's order: the pager's. */
@@ -345,6 +361,10 @@ function NavItem(props: { page: PageEntry; onPress: () => void }) {
   const s = () => site();
   return (
     <View
+      // An address may open a page whose entry is further down than the list shows.
+      ref={(r: ViewRef) => {
+        if (untracked(current)) r.reveal({ vertical: "nearest", animated: false });
+      }}
       class={`h-[30px] flex-row items-center gap-2 ${focusRing}`}
       style={{
         paddingHorizontal: 10,
@@ -355,7 +375,7 @@ function NavItem(props: { page: PageEntry; onPress: () => void }) {
       }}
       hoverStyle={current() ? undefined : { backgroundColor: s().hover }}
       role="button"
-      accessibilityLabel={props.page.label}
+      accessibilityLabel={titleOf(props.page)}
       accessibilityState={{ selected: current() }}
       onPress={props.onPress}
     >
@@ -377,7 +397,7 @@ function Sidebar(props: { onSelect?: () => void; class?: string; sheet?: boolean
   const query = signal("");
   const field = signal<InputRef>();
   keymap.bind("mod+k", () => field()?.focus(), { when: "always" });
-  const matches = (p: PageEntry) => p.label.toLowerCase().includes(query().trim().toLowerCase());
+  const matches = (p: PageEntry) => titleOf(p).toLowerCase().includes(query().trim().toLowerCase());
   const groups = () =>
     navGroups.map((g) => ({ title: g.title, pages: g.pages.filter(matches) })).filter((g) => g.pages.length > 0);
   const select = (id: string) => {
@@ -440,6 +460,18 @@ function Sidebar(props: { onSelect?: () => void; class?: string; sheet?: boolean
         <If when={groups().length === 0}>
           <Text style={{ paddingHorizontal: 10, color: s().muted, fontSize: 13 }}>No pages match.</Text>
         </If>
+        <If when={narrow() && website}>
+          <View
+            class={`h-[30px] flex-row items-center ${focusRing}`}
+            style={{ paddingHorizontal: 10, borderRadius: 8, cursor: "pointer" }}
+            hoverStyle={{ backgroundColor: s().hover }}
+            role="link"
+            accessibilityLabel="Charts"
+            onPress={openCharts}
+          >
+            <Text style={{ fontFamily: SYSTEM, color: s().muted, fontSize: 13.5 }}>Charts</Text>
+          </View>
+        </If>
         <If when={narrow()}>
           <View
             class={`h-[30px] flex-row items-center gap-2 ${focusRing}`}
@@ -467,7 +499,7 @@ function PagerLink(props: { page: PageEntry; next?: boolean }) {
       style={{ paddingHorizontal: 16, paddingVertical: 14, borderRadius: 12, borderWidth: 1, borderColor: s().border, cursor: "pointer" }}
       hoverStyle={{ backgroundColor: s().hover }}
       role="link"
-      accessibilityLabel={`${props.next ? "Next" : "Previous"}: ${props.page.label}`}
+      accessibilityLabel={`${props.next ? "Next" : "Previous"}: ${titleOf(props.page)}`}
       onPress={() => navigate(props.page.id)}
     >
       <Text style={{ fontFamily: SYSTEM, color: s().faint, fontSize: 12, fontWeight: "500" }}>{props.next ? "Next" : "Previous"}</Text>
@@ -475,7 +507,7 @@ function PagerLink(props: { page: PageEntry; next?: boolean }) {
         <If when={!props.next}>
           <SiteGlyph icon={ArrowLeft} size={14} class={ink(s().muted)} />
         </If>
-        <Text style={{ fontFamily: SYSTEM, color: s().ink, fontSize: 14.5, fontWeight: "550", letterSpacing: -0.1 }}>{props.page.label}</Text>
+        <Text style={{ fontFamily: SYSTEM, color: s().ink, fontSize: 14.5, fontWeight: "550", letterSpacing: -0.1 }}>{titleOf(props.page)}</Text>
         <If when={props.next}>
           <SiteGlyph icon={ArrowRight} size={14} class={ink(s().muted)} />
         </If>
@@ -505,7 +537,7 @@ function PagerLine(props: { id: string }) {
       <View
         class={`gap-0.5 rounded-md ${next ? "items-end" : "items-start"} ${focusRing}`}
         role="link"
-        accessibilityLabel={`${next ? "Next" : "Previous"}: ${page.label}`}
+        accessibilityLabel={`${next ? "Next" : "Previous"}: ${titleOf(page)}`}
         style={{ cursor: "pointer" }}
         hoverStyle={{ opacity: 0.7 }}
         onPress={() => navigate(page.id)}
@@ -515,7 +547,7 @@ function PagerLine(props: { id: string }) {
           <If when={!next}>
             <SiteGlyph icon={ArrowLeft} size={13} class={ink(site().muted)} />
           </If>
-          <Text style={{ color: site().ink, fontSize: 13.5, fontWeight: "550" }}>{page.label}</Text>
+          <Text style={{ color: site().ink, fontSize: 13.5, fontWeight: "550" }}>{titleOf(page)}</Text>
           <If when={next}>
             <SiteGlyph icon={ArrowRight} size={13} class={ink(site().muted)} />
           </If>
@@ -614,7 +646,7 @@ function Content() {
  * as the address and each entry of the browser's history keeps its page's
  * title.
  */
-const titleOf = (id: string) => (id === "home" ? PRODUCT : `${pageById(id).label} · ${PRODUCT}`);
+const tabTitle = (id: string) => (id === "home" ? PRODUCT : `${titleOf(pageById(id))} · ${PRODUCT}`);
 
 export function Shell(): JSX.Element {
   const menu = signal(false);
@@ -622,7 +654,7 @@ export function Shell(): JSX.Element {
   const onPhone = computed(() => previewing() && !fullBleed(route()));
   return (
     <View class="flex-1" style={{ backgroundColor: framed() ? phoneGround() : site().ground }} onKeyDown={() => keyboardUsed.set(true)}>
-      <Head title={titleOf(route())} />
+      <Head title={tabTitle(route())} />
       <If when={!solo()}>
         <Header onMenu={() => menu.set(true)} />
       </If>

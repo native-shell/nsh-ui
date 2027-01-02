@@ -1,12 +1,20 @@
 ---
 // The site's header, as the gallery's draws it: the brand, "NSH / UI"
 // (the mark and "NSH" lead to nsh.dev; "UI" opens the family's
-// menu) and the links to the components' overview and Theme Studio, then the theme, the appearance and
+// menu) and the links to the components' overview, Charts and Theme Studio, then the theme, the appearance and
 // GitHub. Its menus are HTML popovers (`popover`), placed under their buttons
 // by `site.ts`.
 import { BASE, NSH_SITE, REPOSITORY, SITE_TITLE as PRODUCT, STAGE, href } from '../lib/site';
 import { github, icon } from '../lib/icons';
 import { densities, tiles } from '../lib/theme-css';
+
+export interface Props {
+  /** The page opens with the dark hero, which the header lies over (`client.ts`). */
+  overHero?: boolean;
+  /** The page this is, among the header's links. */
+  current?: 'charts';
+}
+const { overHero = false, current } = Astro.props;
 
 const logo = (size: number) => `
   <img class="logo logo--light" src="${BASE}brand/nsh-logo-light.svg" width="${size}" height="${size}" alt="" />
@@ -18,7 +26,7 @@ const appearances = [
 ];
 ---
 
-<header class="site-header on-dark">
+<header class:list={['site-header', overHero && 'on-dark']}>
   <div class="site-header__row">
     <div class="site-header__start">
       <a class="brand" href={NSH_SITE} aria-label="NSH, nsh.dev">
@@ -43,6 +51,7 @@ const appearances = [
       </div>
       <span class="stage-badge wide-only">{STAGE}</span>
       <a class="nav-link wide-only" href={href('components')}>Components</a>
+      <a class="nav-link nav-link--charts wide-only" href={href('charts')} aria-current={current === 'charts' ? 'page' : undefined}>Charts</a>
       <a class="nav-link nav-link--studio wide-only" href={href('customize')}>Theme Studio</a>
     </div>
 

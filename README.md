@@ -39,6 +39,18 @@ nsh's crates by release (`nsh-core = "0.12"`), not by Git revision: the workspac
 library's from crates.io, and a Git `nsh-core` beside them links two copies. A TSX app whose own Rust does not use the
 library needs no `nsh-ui` line in its `Cargo.toml`.
 
+**Charts are optional.** `Chart` and its parts are the library's one Cargo feature, `chart`, off by default, so that an
+app without charts does not carry them:
+
+```sh
+nsh add github:native-shell/nsh-ui --rev main --features chart
+```
+
+They are newer than `0.3.0`, so until the next release they come from the default branch, as above; from that release
+on, `nsh add nsh-ui --features chart` takes them. Either lists `"features": ["chart"]` in the library's entry of
+`nsh.json`, also for an app that has the library already; a Rust crate says `features = ["chart"]` in its dependency.
+Without it, a build stops at the import: "`nsh-ui` has no export `Chart`" ([docs/components/chart.md](docs/components/chart.md)).
+
 It requires NSH 0.12.0 or a later 0.12.x; for an older NSH, take the release line or the commit of its row in
 [NSH versions](#nsh-versions). Within a release line (`0.3.x`) the public API only grows, but for a few recorded
 changes, each with its migration ([docs/api-design.md](docs/api-design.md), "Exceptions").

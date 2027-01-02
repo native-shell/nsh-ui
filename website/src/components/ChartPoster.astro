@@ -1,0 +1,26 @@
+---
+// What stands in a chart's place until the live one is drawn over it, and without JavaScript: its silhouette, faint.
+export interface Props {
+  shape: 'months' | 'live' | 'range' | 'columns' | 'rows' | 'stack' | 'line';
+}
+const { shape } = Astro.props;
+const bump = (x: number, at: number, width: number) => Math.exp(-(((x - at) / width) ** 2));
+const outline = (f: (u: number) => number) => Array.from({ length: 61 }, (_, i) => `${((i * 100) / 60).toFixed(1)} ${(100 - f(i / 60)).toFixed(1)}`).join('L');
+const under = (f: (u: number) => number) => `M${outline(f)}V100H0Z`;
+const steps = [45, 58, 32, 52, 74, 85, 39, 55, 65, 28, 57, 79, 91, 50];
+const months = [63, 61, 51, 42, 62, 75, 67, 49, 62, 85, 100, 79];
+const pages = [100, 75, 46, 35, 26, 12];
+const shapes: Record<Props['shape'], string[]> = {
+  months: months.map((v, i) => `M${(i * 100) / 12 + 2} 100V${100 - v * 0.72}h5V100Z`),
+  live: [under((u) => 34 + 7 * Math.sin(u * 13) + 5 * Math.sin(u * 31))],
+  range: [under((u) => 18 + 30 * u + 26 * bump(u, 0.27, 0.08) + 44 * bump(u, 0.72, 0.1))],
+  columns: steps.map((v, i) => `M${(i * 100) / 14 + 1} 100V${100 - v}h5.1V100Z`),
+  rows: pages.map((v, i) => `M12 ${(i * 100) / 6 + 3}h${v * 0.8}v10h-${v * 0.8}Z`),
+  stack: [under((u) => 48 + 34 * u + 4 * Math.sin(u * 11)), under((u) => 32 + 20 * u + 3 * Math.sin(u * 9))],
+  line: [under((u) => 24 + 50 * bump(u, 0.55, 0.26))],
+};
+---
+
+<svg class="demo__poster chart-poster" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+  {shapes[shape].map((d) => <path d={d} />)}
+</svg>

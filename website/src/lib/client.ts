@@ -1,4 +1,4 @@
-// The home page in the browser: the theme (kept in `localStorage` and shared
+// The website's pages in the browser: the theme (kept in `localStorage` and shared
 // with the gallery's pages and demos on a `BroadcastChannel`, both ways, as
 // `gallery/sync.ts` does), the header's menus, the demos (their iframes,
 // posters, sizes, visibility and the keyboard rule), the token sliders, the
@@ -34,24 +34,31 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 // ---------------------------------------------------------------- the theme
 
-function load(): Theme {
-  let s: Partial<Theme> = {};
+function saved(): Partial<Theme> & { named?: boolean } {
   try {
-    s = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
-  } catch {}
+    return JSON.parse(localStorage.getItem(KEY) || '{}') || {};
+  } catch {
+    return {};
+  }
+}
+
+function load(): Theme {
+  const s = saved();
   return {
-    // Checked against the presets there are, before first paint (`Base.astro`).
+    // Whose it is (`data-preset-from`) and that there is one of the name was settled before first paint (`Base.astro`).
     preset: root.dataset.preset || 'neutral',
     density: s.density || 'default',
-    choices: s.choices || {},
+    choices: root.dataset.presetFrom === 'visitor' ? s.choices || {} : {},
     appearance: s.appearance === 'light' || s.appearance === 'dark' ? s.appearance : 'system',
     edits: { theme: {}, light: {}, dark: {}, ...(s.edits || {}) },
   };
 }
 
 let theme = load();
-/** The preset the visitor chose: the hero's loop shows others in passing (`passing`), which are not saved. */
-let chosen = theme.preset;
+/** What the visitor chose, which is what is saved: the page's own preset, the address's (`?preset=blue`) and those the
+ * home page's loop shows in passing are not theirs. `named` says they chose at all (`gallery/sync.ts`). */
+let chosen = { preset: saved().preset || 'neutral', choices: saved().choices || {}, named: root.dataset.presetFrom === 'visitor' || !!saved().named };
+const isChosen = () => chosen.named && theme.preset === chosen.preset;
 /** The variables set on <html> for a theme that is no preset, to clear when it changes. */
 let edited: string[] = [];
 /** What works those out (`theme-css.ts`, with the presets' files): fetched when a theme first needs it. */
@@ -101,13 +108,16 @@ function paint() {
 /** A change made here: painted, saved and announced. */
 function choose(change: Partial<Theme>) {
   theme = { ...theme, ...change };
-  if (change.preset) chosen = change.preset;
+  if (change.preset) chosen = { preset: change.preset, choices: change.choices ?? {}, named: true };
   paint();
   try {
-    localStorage.setItem(KEY, JSON.stringify({ ...theme, preset: chosen }));
+    localStorage.setItem(KEY, JSON.stringify({ ...theme, preset: chosen.preset, choices: chosen.choices, ...(chosen.named && { named: true }) }));
   } catch {}
-  // A preset only passing (the loop's) stays a passing one for this page's demos.
-  channel?.postMessage(theme.preset === chosen ? { t: 'theme', ...theme } : { t: 'theme', ...theme, passing: true, page: pageId });
+  if (isChosen()) return void channel?.postMessage({ t: 'theme', ...theme, named: true });
+  // A preset that is not the visitor's stays with this page's demos; light or dark and the density are theirs everywhere.
+  channel?.postMessage({ t: 'theme', ...theme, passing: true, page: pageId });
+  const { appearance, density } = change;
+  if (appearance || density) channel?.postMessage({ t: 'theme', ...(appearance && { appearance }), ...(density && { density }) });
 }
 
 const systemDark = matchMedia('(prefers-color-scheme: dark)');
@@ -171,15 +181,17 @@ interface Demo {
   height: number;
   visible: boolean;
   waiting?: boolean;
+  /** The preset it was opened in. */
+  preset?: string;
 }
 const demos = new Map<string, Demo>();
 
 const send = (m: Record<string, unknown>) => channel?.postMessage({ ...m, page: pageId });
 
-/** Whether the first demo (the hero's, `data-eager`) is drawn: the others wait for it, so it has the network to itself. */
-let firstDrawn = !document.querySelector('[data-demo][data-eager]');
+/** Whether the page's opening is over: the first demo (the hero's, `data-eager`) is drawn, or the Charts page's drawing has assembled (`chart-hero.ts`). The other demos wait for it, so it has the network and the main thread to itself. */
+let firstDrawn = !document.querySelector('[data-demo][data-eager], [data-chart-hero]');
 const afterFirst: (() => void)[] = [];
-function releaseFirst() {
+export function releaseFirst() {
   if (firstDrawn) return;
   firstDrawn = true;
   afterFirst.splice(0).forEach((f) => f());
@@ -198,7 +210,10 @@ function startDemo(d: Demo) {
   frame.className = 'demo__frame';
   frame.title = d.el.dataset.label ?? d.name;
   frame.setAttribute('allowtransparency', 'true');
-  frame.src = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}embed/${d.name}?page=${pageId}`;
+  // The demo reads the saved theme itself; a preset that is not in it goes with the address.
+  const preset = isChosen() || theme.preset === 'neutral' ? '' : `&preset=${theme.preset}`;
+  frame.src = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}embed/${d.name}?page=${pageId}${preset}`;
+  d.preset = theme.preset;
   d.el.append(frame);
   d.frame = frame;
 }
@@ -213,7 +228,18 @@ function showDemo(d: Demo) {
   // The demo learns what the page knows already.
   send({ t: 'view', demo: d.name, visible: d.visible });
   if (keyUsed) send({ t: 'key' });
+  if (d.preset !== theme.preset) send({ t: 'theme', ...theme, passing: true });
   if (d.name === 'tokens') send({ t: 'tokens', values: tokenValues() });
+}
+
+/** Where the page has room for the charts of a demo that lies over a whole section (`[data-place]`), from its corner. */
+function sendPlaces(d: Demo) {
+  const from = d.el.getBoundingClientRect();
+  const places = [...d.el.querySelectorAll<HTMLElement>('[data-place]')].map((el) => {
+    const r = el.getBoundingClientRect();
+    return { id: el.dataset.place, x: r.left - from.left, y: r.top - from.top, width: r.width, height: r.height };
+  });
+  send({ t: 'places', demo: d.name, places });
 }
 
 function watchDemos() {
@@ -221,6 +247,7 @@ function watchDemos() {
     const d: Demo = { el, name: el.dataset.demo!, ready: false, height: 0, visible: true };
     demos.set(d.name, d);
     if (el.dataset.eager) startDemo(d);
+    if (el.querySelector('[data-place]')) new ResizeObserver(() => sendPlaces(d)).observe(el);
   });
   // Others start as they near the view; every one says when it is in view (the hero plays only then).
   const near = new IntersectionObserver(
@@ -251,8 +278,14 @@ function watchDemos() {
       // announcing it again; another page's loop is not followed.
       const { t: _, page: __, passing, ...rest } = m as Record<string, unknown>;
       if (passing && m.page !== pageId) return;
-      theme = { ...theme, ...(rest as Partial<Theme>) };
-      if (!passing && theme.preset) chosen = theme.preset;
+      const { named, ...change } = rest as Partial<Theme> & { named?: boolean };
+      // Another page's appearance alone: the preset it names is the one everything starts with.
+      if (!passing && !named && !chosen.named) {
+        delete change.preset;
+        delete change.choices;
+      }
+      theme = { ...theme, ...change };
+      if (!passing && change.preset) chosen = { preset: change.preset, choices: change.choices ?? {}, named: chosen.named || !!named };
       paint();
       return;
     }
@@ -263,6 +296,7 @@ function watchDemos() {
       d.height = m.height;
       if (d.ready) d.el.style.height = `${m.height}px`;
     }
+    if (m.t === 'places') sendPlaces(d);
     if (m.t === 'ready') entered(d.el).then(() => showDemo(d));
   });
 }

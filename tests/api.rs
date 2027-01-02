@@ -199,6 +199,29 @@ fn every_component_has_a_spec() {
     );
 }
 
+/// The charts of the index are what the `chart` feature registers: all of
+/// them with it, none without, so this file checks them only with it.
+#[test]
+fn the_charts_are_a_feature() {
+    let index = index();
+    let documented: Vec<&String> = index.keys().filter(|n| n.starts_with("Chart")).collect();
+    let mut registered: Vec<String> = specs().iter().map(|c| c.export.clone()).collect();
+    registered.retain(|n| n.starts_with("Chart"));
+    registered.sort();
+    assert!(!documented.is_empty());
+    if cfg!(feature = "chart") {
+        assert_eq!(registered.iter().collect::<Vec<_>>(), documented);
+    } else {
+        assert!(registered.is_empty(), "{registered:?}");
+    }
+}
+
+/// Says in a run without the feature what it leaves out.
+#[cfg(not(feature = "chart"))]
+#[test]
+#[ignore = "the charts are not checked: run with `--features chart`"]
+fn the_charts_are_checked() {}
+
 /// S2: every prop, event and ref method is named in its spec. A component
 /// whose props and events are another's (`AlertDialogAction` takes
 /// `Button`'s) is covered by that one's spec too.
@@ -613,6 +636,11 @@ fn tokens_are_named_for_their_component() {
         if let Some(module) = c.name.rsplit("::").nth(1) {
             owners.push(module.replace('_', "-"));
         }
+    }
+    // The charts' tokens are declared without their feature too.
+    if cfg!(not(feature = "chart")) {
+        assert!(index().contains_key("Chart"));
+        owners.push("chart".into());
     }
     owners.extend(["input", "popover", "menu", "scrollbar"].map(String::from));
     let tiers: Vec<&str> = nsh_ui::theme::seeds::TOKENS

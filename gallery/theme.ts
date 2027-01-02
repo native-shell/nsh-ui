@@ -168,9 +168,13 @@ let frame: number | undefined;
 /** The color `name` on screen, in the shown appearance. */
 export const screenColor = (name: string, s: Scheme = scheme()): Lab | null => colorIn(onScreen(), s, name);
 
+/** Colors the page shown draws with in place of the theme's (`ui/chart-scope.tsx`): on screen alone, never part of the look. */
+export const pageColors = signal<ThemeFile["cssVars"]>({});
+
 function show(theme: ThemeFile) {
   onScreen.set(theme);
-  setTheme(Object.keys(theme.cssVars).length === 0 ? null : withFonts(theme));
+  const drawn = Object.keys(untracked(pageColors)).length === 0 ? theme : merge([theme, { cssVars: untracked(pageColors) }]);
+  setTheme(Object.keys(drawn.cssVars).length === 0 ? null : withFonts(drawn));
 }
 
 /** How many of the demos that turn (the theme studio's preview, the home page's hero) are on screen. */
@@ -244,6 +248,7 @@ function morph(to: ThemeFile, pace: Pace) {
 export function followTheme() {
   effect(() => {
     const theme = currentTheme();
+    pageColors();
     const pace = morphNext;
     morphNext = null;
     // Any change ends the morph that runs: the next starts from where it was, everything else shows at once.

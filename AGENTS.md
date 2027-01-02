@@ -45,7 +45,7 @@ screenshots, index row.
    document restates them. Within a release line (`0.3.x`) the API only grows: its "Versions" section lists what
    counts as breaking. Never rename or remove a released name to satisfy a rule; a breaking change is a maintainer's
    decision, recorded with its migration in that document's "Exceptions".
-3. **Run `cargo test --test api`.** It checks names, payloads, controlled pairs, parts, shared types, Rust exports,
+3. **Run `cargo test --features chart --test api`.** It checks names, payloads, controlled pairs, parts, shared types, Rust exports,
    token names, and that every prop, event and method is documented and in its spec. Do not add an exception to
    its lists without saying so in the pull request.
 4. **List the API changes in the pull request description**: every added or changed prop, event, method, part,
@@ -92,9 +92,12 @@ unrelated cleanup.
 
 ## Checks
 
-- `cargo fmt --check` and `cargo clippy --all-targets --locked -- -D warnings`, as CI runs them.
-- `cargo test --test api`, `cargo test --test tokens`, `cargo test --test skill`, and the tests of the components a
-  change touches (`cargo test --test <component>`). CI runs `cargo test --locked`, every test file.
+- **With `--features chart`**, everything Cargo below: `Chart` is the library's optional part, off by default, and
+  without the feature its code, tests, specs' checks and samples are left out (the runs name two ignored tests then).
+- `cargo fmt --check` and `cargo clippy --all-targets --locked --features chart -- -D warnings`, as CI runs them; for a
+  change that touches the feature, also `cargo build --locked` and the same Clippy without it.
+- `cargo test --features chart --test api`, `--test tokens`, `--test skill`, and the tests of the components a change
+  touches (`--test <component>`). CI runs `cargo test --locked --features chart`, every test file.
   `NSH_UI_WRITE=1 cargo test --test tokens` regenerates the token tables and `themes/default.json`.
 - The agent skill's references (`skills/nsh-ui/references/`) are generated from the specs, the component
   index and `docs/tokens.md`: a change to them is followed by `NSH_UI_WRITE=1 cargo test --test skill`.

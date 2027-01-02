@@ -1,0 +1,43 @@
+---
+// The Charts page: a chart in its parts beside its code, then live examples and how to add them to an app.
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ChartHero from '../components/ChartHero.astro';
+import ChartExamples from '../components/ChartExamples.astro';
+import { icon } from '../lib/icons';
+import { CHART_INSTALL, SITE_TITLE, href } from '../lib/site';
+import '../styles/charts.css';
+---
+
+<Base preset="nsh" title={`Charts · ${SITE_TITLE}`} description="Charts for NSH apps, put together from parts: live lines, ranges, goals, stacks and forecasts, in your theme's colors and drawn natively on every platform.">
+  <Header current="charts" />
+  <main class="charts">
+    <ChartHero />
+    <ChartExamples />
+    <section class="chart-end column">
+      <div>
+        <h2>Add them to your app</h2>
+        <p>For the colors this page opens in, save the <a href={href('r/nsh.json')}>NSH theme</a> as <code>theme.json</code> and name it <code>"theme"</code> in the app's <code>nsh.json</code>.</p>
+      </div>
+      <div class="chart-end__actions">
+        <div class="install">
+          <span class="install__prompt">$</span>
+          <code class="install__text">{CHART_INSTALL}</code>
+          <button class="install__copy" data-copy={CHART_INSTALL} aria-label="Copy the command">
+            <span class="when-idle"><Fragment set:html={icon('copy', 14)} /></span>
+            <span class="when-done"><Fragment set:html={icon('check', 14)} /></span>
+          </button>
+        </div>
+        <a class="skill__link" href={href('chart')}>More examples, each with its code<Fragment set:html={icon('arrowRight', 14)} /></a>
+      </div>
+    </section>
+  </main>
+  <Footer />
+  <script>
+    import { releaseFirst, start } from '../lib/client';
+    import { startChartHero } from '../lib/chart-hero';
+    start();
+    startChartHero(releaseFirst);
+  </script>
+</Base>

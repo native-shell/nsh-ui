@@ -11,6 +11,12 @@ import { ButtonPage } from "./pages/button";
 import { ButtonGroupPage } from "./pages/button-group";
 import { CalendarPage } from "./pages/calendar";
 import { CardPage } from "./pages/card";
+import { ChartPage } from "./pages/chart";
+import { AreaSmall, ChartAreaPage } from "./pages/chart-area";
+import { BarSmall, ChartBarPage } from "./pages/chart-bar";
+import { ChartInteractionPage, InteractionSmall } from "./pages/chart-interaction";
+import { ChartLinePage, LineSmall } from "./pages/chart-line";
+import { ChartLivePage, LiveSmall } from "./pages/chart-live";
 import { CheckboxPage } from "./pages/checkbox";
 import { ColorsPage } from "./pages/colors";
 import { ComboboxPage } from "./pages/combobox";
@@ -69,15 +75,71 @@ import { TypographyPage } from "./pages/typography";
 export interface PageEntry {
   id: string;
   label: string;
+  /** What it is called away from its group in the sidebar: "Bar" of the charts is "Bar Chart" in the tab and the pager. */
+  title?: string;
+  /** Its sentence, for the page and for what a link to it shows. */
+  line?: string;
   page: () => JSX.Element;
   /** The page takes the window's width (the home page, the theme editor, the components' overview). */
   wide?: boolean;
+}
+
+/** The page of one type of chart: one file with its examples (`ui/chart-type-page.tsx`), and this entry. */
+export interface ChartEntry extends PageEntry {
+  title: string;
+  line: string;
+  /** It in small, for its card on the charts' overview. */
+  small: () => JSX.Element;
 }
 
 export interface PageGroup {
   title: string;
   pages: PageEntry[];
 }
+
+// `website/scripts/gallery-heads.ts` reads these as text, in this order.
+export const chartPages: ChartEntry[] = [
+  {
+    id: "chart-line",
+    label: "Line",
+    title: "Line Chart",
+    line: "How values change, one line or several.",
+    page: ChartLinePage,
+    small: LineSmall,
+  },
+  {
+    id: "chart-area",
+    label: "Area",
+    title: "Area Chart",
+    line: "A line over its fill, alone or stacked.",
+    page: ChartAreaPage,
+    small: AreaSmall,
+  },
+  {
+    id: "chart-bar",
+    label: "Bar",
+    title: "Bar Chart",
+    line: "Amounts side by side, stacked or across.",
+    page: ChartBarPage,
+    small: BarSmall,
+  },
+  {
+    id: "chart-live",
+    label: "Live",
+    title: "Live Chart",
+    line: "A stream that scrolls as rows arrive.",
+    page: ChartLivePage,
+    small: LiveSmall,
+  },
+  {
+    id: "chart-interaction",
+    label: "Interaction",
+    title: "Chart Interaction",
+    line: "Rows that open, ranges, goals, periods and tooltips.",
+    page: ChartInteractionPage,
+    small: InteractionSmall,
+  },
+];
 
 export const catalog: PageGroup[] = [
   {
@@ -102,6 +164,7 @@ export const catalog: PageGroup[] = [
       { id: "button-group", label: "Button Group", page: ButtonGroupPage },
       { id: "calendar", label: "Calendar", page: CalendarPage },
       { id: "card", label: "Card", page: CardPage },
+      { id: "chart", label: "Chart", page: ChartPage, wide: true },
       { id: "checkbox", label: "Checkbox", page: CheckboxPage },
       { id: "combobox", label: "Combobox", page: ComboboxPage },
       { id: "command", label: "Command", page: CommandPage },
@@ -150,6 +213,7 @@ export const catalog: PageGroup[] = [
       { id: "tree", label: "Tree", page: TreePage },
     ],
   },
+  { title: "Charts", pages: chartPages.map((p) => ({ ...p, wide: true })) },
   {
     title: "Foundation",
     pages: [
@@ -164,3 +228,4 @@ export const catalog: PageGroup[] = [
 export const pages = catalog.flatMap((g) => g.pages);
 export const pageById = (id: string) => pages.find((p) => p.id === id) ?? pages[0];
 export const componentPages = catalog[1].pages;
+export const titleOf = (p: PageEntry) => p.title ?? p.label;

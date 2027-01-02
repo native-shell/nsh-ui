@@ -123,6 +123,15 @@ fn the_badge_token_table_is_current() {
 }
 
 #[test]
+fn the_chart_token_table_is_current() {
+    check_block(
+        &root().join("docs/components/chart.md"),
+        "chart",
+        &token_table(nsh_ui::components::chart::TOKENS),
+    );
+}
+
+#[test]
 fn the_checkbox_token_table_is_current() {
     check_block(
         &root().join("docs/components/checkbox.md"),

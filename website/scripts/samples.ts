@@ -1,6 +1,7 @@
 // Writes the code the gallery shows under its examples (`gallery/samples/<page>.ts`) from the pages
 // themselves, so it cannot differ from what runs above it. An example is a `Demo` with
-// `code={samples.<name>}`; its code is a module of its own: the `Demo`'s children (or the function they are, where
+// `code={samples.<name>}`, or an entry `{ code: samples.<name>, chart: <Component> }` of a page's list of examples
+// (`ui/examples.tsx`), which is that component of the page's; its code is a module of its own: the `Demo`'s children (or the function they are, where
 // they are one of the page's), what they use of the function around them and of the page, and the imports, laid out
 // by Prettier.
 //
@@ -8,6 +9,9 @@
 // `Glyph` as `nsh-icon`'s `Icon`, and what differs on a phone or a narrow window (`narrow`, `framed`, `edge`, `pad`)
 // as its wide form. An example that uses anything else of the gallery (an import from `../`) fails here: write it
 // with the library alone.
+//
+// It also writes the charts' API as the gallery shows it (`gallery/api/chart.ts`), from the tables of
+// `docs/components/chart.md`.
 //
 // Run from `website/`: `bun scripts/samples.ts`; with `--check` it writes nothing and fails when a file is out of
 // date (`scripts/build-site.sh` runs that). Once the gallery has been built or run, whose NSH writes the types
@@ -167,6 +171,8 @@ function write(node: ts.Node): string {
     const tag = tagOf(node);
     if (tag === 'Demo') return scene(node);
     if (tag === 'Row') return view(node, ROW);
+    // The height a chart has here.
+    if (tag === 'ChartScope') return lines(childrenOf(node), indentOf(node)).trimStart();
     if (tag === 'If') {
       const when = attribute(node, 'when')?.initializer;
       const test = when && ts.isJsxExpression(when) ? when.expression : undefined;
@@ -323,7 +329,7 @@ function samplesOf(page: string): Map<string, string> {
 
   for (const [name, i] of known) imports.set(name, i);
 
-  const add = (demo: Element, name: string) => {
+  const add = (demo: ts.Node, name: string, component?: string) => {
     const fail = (why: string): never => {
       throw new Error(`${where(demo)}: samples.${name}: ${why}`);
     };
@@ -334,16 +340,19 @@ function samplesOf(page: string): Map<string, string> {
     let around: ts.Node = demo;
     while (around.parent !== file) around = around.parent;
     const owner = around as ts.FunctionDeclaration;
-    if (!ts.isFunctionDeclaration(owner)) fail('it is in no function of the page');
+    if (!ts.isFunctionDeclaration(owner) && isElement(demo)) fail('it is in no function of the page');
 
     // An example that is one of the page's own functions is that function.
-    const only = childrenOf(demo);
-    const itself = only.length === 1 && isElement(only[0]) && opening(only[0]).attributes.properties.length === 0 ? declared.get(tagOf(only[0])) : undefined;
+    const only = isElement(demo) ? childrenOf(demo) : [];
+    component ??= only.length === 1 && isElement(only[0]) && opening(only[0]).attributes.properties.length === 0 ? tagOf(only[0]) : undefined;
+    const itself = component === undefined ? undefined : declared.get(component);
     let root: ts.Statement = owner;
     let main: string;
     if (itself && ts.isFunctionDeclaration(itself) && itself.parameters.length === 0) {
       root = itself;
       main = write(itself).replace(/^function \w+/, `function ${title}`);
+    } else if (!isElement(demo)) {
+      return fail(`\`${component}\` is no component of the page's without props`);
     } else {
       const body = `  return (\n    ${shift(scene(demo), 4 - indentOf(demo))}\n  );\n`;
       // What the example uses of the function it is in, and what that uses.
@@ -410,6 +419,15 @@ function samplesOf(page: string): Map<string, string> {
         failed.push((e as Error).message);
       }
     }
+    if (ts.isObjectLiteralExpression(n)) {
+      const value = (key: string) => n.properties.find((p): p is ts.PropertyAssignment => ts.isPropertyAssignment(p) && p.name.getText() === key)?.initializer;
+      const [code, chart] = [value('code'), value('chart')];
+      try {
+        if (code && chart && ts.isPropertyAccessExpression(code) && code.expression.getText() === 'samples') add(n, code.name.text, chart.getText());
+      } catch (e) {
+        failed.push((e as Error).message);
+      }
+    }
     n.forEachChild(visit);
   };
   visit(file);
@@ -428,6 +446,34 @@ function rustOf(page: string): Map<string, string> {
     found.set(name, body.replace(/^ {4}/gm, ''));
   }
   return found;
+}
+
+/** The charts' parts from the API tables of their spec: each with what it is, its props and its events. */
+function chartApi(): string {
+  const spec = 'docs/components/chart.md';
+  const api = readFileSync(join(gallery, '..', spec), 'utf8').split(/^## /m).find((s) => s.startsWith('API\n'));
+  if (!api) throw new Error(`${spec}: no API section`);
+  const cells = (line: string) => line.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim().replaceAll('\\|', '|'));
+  /** Of `TSX / Rust`, the TSX one. */
+  const ours = (type: string) => type.split(/ \/ (?=(?:[^`]*`[^`]*`)*[^`]*$)/)[0];
+  type Part = { name: string; line: string; props: object[]; events: object[] };
+  const parts: Part[] = [];
+  for (const block of api.split('\n\n')) {
+    const heading = /^`(\w+)`, ([\s\S]+):$/.exec(block);
+    if (heading) parts.push({ name: heading[1], line: heading[2].replace(/\s+/g, ' '), props: [], events: [] });
+    if (!block.startsWith('|')) continue;
+    const part = parts.at(-1);
+    const [head, , ...rows] = block.trimEnd().split('\n').map(cells);
+    if (!part) throw new Error(`${spec}: a table before the first part`);
+    if (head[0] === 'TSX') {
+      for (const [name, , type, value, description] of rows) part.props.push({ name, type: ours(type), default: value, description });
+    } else if (head[0] === 'Event') {
+      for (const [name, payload, when] of rows) part.events.push({ name, payload, when });
+    } else if (head[0] !== 'Part') throw new Error(`${spec}: a table of \`${head[0]}\` in the API`);
+  }
+  const bare = parts.filter((p) => p.props.length === 0).map((p) => p.name);
+  if (parts.length === 0 || bare.length) throw new Error(`${spec}: no props for ${bare.join(', ') || 'any part'}`);
+  return `// Generated from the API tables of \`${spec}\` by \`website/scripts/samples.ts\`.\n\nexport default ${JSON.stringify(parts, null, 2)};\n`;
 }
 
 const literal = (s: string) => `\`${s.replace(/[\\`]|\$\{/g, '\\$&')}\``;
@@ -458,6 +504,8 @@ if (failed.length > 0) {
 
 const stale: string[] = [];
 mkdirSync(out, { recursive: true });
+mkdirSync(join(gallery, 'api'), { recursive: true });
+files.set('../api/chart.ts', chartApi());
 for (const [name, text] of files) {
   const path = join(out, name);
   if (existsSync(path) && readFileSync(path, 'utf8') === text) continue;

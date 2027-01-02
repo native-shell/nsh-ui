@@ -12,7 +12,7 @@ use std::{
 };
 
 use nsh_core::{
-    MountItem, NodeId, Size as Viewport, ViewKind,
+    MountItem, NodeId, Size as Viewport, ViewKind, ViewStyle,
     element::{Component, NoEvent, Root, Scope},
     platform::Os,
     prelude::*,
@@ -177,14 +177,19 @@ impl Running {
     /// place, then what it was given.
     fn picture(&self) -> Vec<String> {
         let given = self.given.lock().unwrap();
+        let plain = unnumbered(&format!("{:?}", ViewStyle::default()));
         let mut depths: HashMap<NodeId, usize> = HashMap::new();
         let mut out = Vec::new();
         for node in self.app.screen().layout_nodes() {
             let depth = depths.get(&node.parent).copied().unwrap_or(0);
             // TSX wraps what a slot prop is given in a bare view, which Rust has
             // no need of: it draws nothing, and what it holds is compared.
+            // One back at the default style (a chart waiting for the texts of
+            // the app's JS function is hidden until then) draws nothing too.
             let bare = node.kind == ViewKind::View
-                && given.get(&node.id).is_none_or(HashMap::is_empty);
+                && given.get(&node.id).is_none_or(|g| {
+                    g.iter().all(|(what, v)| *what == "style" && *v == plain)
+                });
             if bare {
                 depths.insert(node.id, depth);
                 continue;

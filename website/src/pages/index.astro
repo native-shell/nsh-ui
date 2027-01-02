@@ -6,6 +6,7 @@
 // the demos paint at once and read without JavaScript.
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
 import DemoFrame from '../components/DemoFrame.astro';
 import Deck from '../components/Deck.astro';
 import Posters from '../components/Posters.astro';
@@ -13,7 +14,7 @@ import Wall from '../components/Wall.astro';
 import { codeHtml } from '../lib/code';
 import { components } from '../lib/components';
 import { github, icon } from '../lib/icons';
-import { BASE, INSTALL, MCP_INSTALL, NSH_SITE, REPOSITORY, SKILL_INSTALL, STAGE, href } from '../lib/site';
+import { INSTALL, MCP_INSTALL, SKILL_INSTALL, href } from '../lib/site';
 import { LANGUAGES } from '../../../gallery/ui/code-tokens';
 import { INVITE_FILE, INVITE_SOURCE } from '../../../gallery/ui/sample-source';
 
@@ -30,7 +31,7 @@ const start = Object.fromEntries(knobs.map((k) => [k.name, k.start]));
 ---
 
 <Base>
-  <Header />
+  <Header overHero />
   <main>
     <section class="hero on-dark">
       <canvas class="hero__light" aria-hidden="true"></canvas>
@@ -152,29 +153,7 @@ const start = Object.fromEntries(knobs.map((k) => [k.name, k.start]));
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="column site-footer__row">
-      <div class="site-footer__about">
-        <div class="site-footer__brand">
-          <img class="logo logo--light" src={`${BASE}brand/nsh-logo-light.svg`} width="20" height="20" alt="" />
-          <img class="logo logo--dark" src={`${BASE}brand/nsh-logo-dark.svg`} width="20" height="20" alt="" />
-          <span>NSH UI</span>
-        </div>
-        <p>Components and design tokens for NSH apps.</p>
-        <p>{STAGE}: components, tokens and looks may still change.</p>
-        <p>Code licensed under Apache-2.0. Developed by Longbridge.</p>
-      </div>
-      <nav class="site-footer__links" aria-label="Site">
-        <a href={href('components')}>Components</a>
-        <a href={href('customize')}>Theme Studio</a>
-        <a href={href('colors')}>Colors</a>
-        <a href={href('skill')}>Agent skill</a>
-        <a href={REPOSITORY} rel="noopener">Source code</a>
-        <a href={`${REPOSITORY}/issues`} rel="noopener">Report an issue</a>
-        <a href={NSH_SITE} rel="noopener">Native Shell</a>
-      </nav>
-    </div>
-  </footer>
+  <Footer />
 
   <script>
     import { start } from '../lib/client';
