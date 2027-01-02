@@ -19,9 +19,7 @@ mod single {
         overlay::Placement,
         prelude::*,
     };
-    use nsh_ui::{
-        ChartSeries, chart, chart_area, chart_axis, chart_grid, chart_tooltip,
-    };
+    use nsh_ui::{ChartSeries, chart, chart_area, chart_axis, chart_grid};
 
     /// 30 days: a slow rise with a dip on weekends.
     fn days() -> Rows {
@@ -45,7 +43,6 @@ mod single {
             .child(chart_axis().placement(Placement::Left))
             .child(chart_axis())
             .child(chart_area())
-            .child(chart_tooltip())
     }
 }
 
@@ -107,7 +104,7 @@ mod besideNumber {
         element::{RowText, Rows},
         prelude::*,
     };
-    use nsh_ui::{ChartSeries, chart, chart_area, chart_tooltip};
+    use nsh_ui::{ChartSeries, chart, chart_area};
 
     const ORDERS: [f64; 10] =
         [31.0, 38.0, 35.0, 46.0, 42.0, 55.0, 61.0, 57.0, 68.0, 74.0];
@@ -145,8 +142,7 @@ mod besideNumber {
                     .x(RowText::from_fn(|i| format!("May {}", i + 1).into()))
                     .series(vec![ChartSeries::new("orders", "Orders")])
                     .accessibility_label("Orders by day")
-                    .child(chart_area())
-                    .child(chart_tooltip()),
+                    .child(chart_area()),
             )
     }
 }
@@ -260,7 +256,6 @@ mod signed {
     };
     use nsh_ui::{
         ChartFormat, ChartSeries, chart, chart_area, chart_axis, chart_grid,
-        chart_tooltip,
     };
 
     fn change() -> Rows {
@@ -295,7 +290,6 @@ mod signed {
             .child(chart_axis().placement(Placement::Left).ticks(4))
             .child(chart_axis())
             .child(chart_area())
-            .child(chart_tooltip())
     }
 }
 
@@ -371,7 +365,7 @@ mod band {
     };
     use nsh_ui::{
         ChartAreaVariant, ChartFormat, ChartSeries, chart, chart_area, chart_axis,
-        chart_grid, chart_line, chart_tooltip,
+        chart_grid, chart_highlight, chart_line, chart_tooltip,
     };
 
     const MONTHS: [&str; 12] = [
@@ -414,7 +408,7 @@ mod band {
             .series(vec![
                 ChartSeries::new("mean", "Mean"),
                 ChartSeries::new("low", "Low"),
-                ChartSeries::new("between", "Low to high"),
+                ChartSeries::new("between", "Range"),
             ])
             .format(ChartFormat::from_fn(|v| format!("{v}°").into()))
             .on_hover_change(move |index: &Option<u32>| {
@@ -439,11 +433,12 @@ mod band {
                     .series_key("between")
                     .stack("band")
                     .variant(ChartAreaVariant::Solid)
-                    .background_class("bg-chart-1/20")
+                    .background_class("bg-chart-highlight/15")
                     .line_class("stroke-transparent")
                     .hover_dot_class("hidden"),
             )
             .child(chart_line().series_key("mean"))
+            .child(chart_highlight().series_key("mean"))
             .child(
                 chart_tooltip()
                     .child(
@@ -470,7 +465,6 @@ mod steps {
     };
     use nsh_ui::{
         ChartCurve, ChartSeries, chart, chart_area, chart_axis, chart_grid,
-        chart_tooltip,
     };
 
     fn stock() -> Rows {
@@ -497,7 +491,6 @@ mod steps {
             .child(chart_axis().placement(Placement::Left).ticks(4))
             .child(chart_axis().ticks(4))
             .child(chart_area().curve(ChartCurve::StepAfter))
-            .child(chart_tooltip())
     }
 }
 
@@ -508,8 +501,9 @@ mod shares {
         prelude::*,
     };
     use nsh_ui::{
-        ChartAreaVariant, ChartFormat, ChartScale, ChartSeries, chart, chart_area,
-        chart_axis, chart_legend, chart_tooltip,
+        ChartAreaVariant, ChartFormat, ChartHighlightScope, ChartScale,
+        ChartSeries, chart, chart_area, chart_axis, chart_highlight, chart_legend,
+        chart_tooltip,
     };
 
     /// The readers of each year: in print, on a tablet and on a phone.
@@ -560,6 +554,11 @@ mod shares {
             .child(chart_axis().placement(Placement::Left).ticks(3))
             .child(chart_axis())
             .child(chart_area().variant(ChartAreaVariant::Solid).stack("all"))
+            .child(
+                chart_highlight()
+                    .scope(ChartHighlightScope::Series)
+                    .series_key("phone"),
+            )
             .child(chart_tooltip())
             .child(chart_legend())
     }

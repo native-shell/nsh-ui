@@ -1,7 +1,7 @@
 // The bar chart's page: its examples.
 
 import { signal, Text, View } from "nsh";
-import { Chart, ChartAxis, ChartBar, ChartGrid, ChartLegend, ChartLine, ChartTooltip } from "nsh-ui";
+import { Chart, ChartAxis, ChartBar, ChartGrid, ChartHighlight, ChartLegend, ChartLine, ChartTooltip } from "nsh-ui";
 import samples from "../samples/chart-bar";
 import { ChartTypePage } from "../ui/chart-type-page";
 import type { Example } from "../ui/examples";
@@ -53,7 +53,6 @@ function Single() {
       <ChartGrid ticks={4} />
       <ChartAxis />
       <ChartBar />
-      <ChartTooltip />
     </Chart>
   );
 }
@@ -135,7 +134,6 @@ function Segmented() {
     >
       <ChartAxis />
       <ChartBar variant="segmented" />
-      <ChartTooltip />
     </Chart>
   );
 }
@@ -184,7 +182,6 @@ function Values() {
     >
       <ChartAxis />
       <ChartBar label />
-      <ChartTooltip />
     </Chart>
   );
 }
@@ -208,7 +205,6 @@ function Across() {
     >
       <ChartAxis placement="left" />
       <ChartBar label />
-      <ChartTooltip />
     </Chart>
   );
 }
@@ -286,54 +282,32 @@ function WithLine() {
     >
       <ChartGrid ticks={4} />
       <ChartAxis />
-      <ChartBar seriesKey="orders" barClass="fill-chart-1/45" />
+      <ChartBar seriesKey="orders" />
       <ChartLine seriesKey="average" />
+      <ChartHighlight seriesKey="orders" />
       <ChartTooltip />
       <ChartLegend />
     </Chart>
   );
 }
 
-const releases = [
-  { version: "2.0", downloads: 3100 },
-  { version: "2.1", downloads: 3800 },
-  { version: "2.2", downloads: 3400 },
-  { version: "2.3", downloads: 4600 },
-  { version: "3.0", downloads: 7900 },
-  { version: "3.1", downloads: 5200 },
-  { version: "3.2", downloads: 4900 },
-];
-const most = Math.max(...releases.map((r) => r.downloads));
-// A row is in one series or the other, so that each has its own color.
-const ranked = releases.map((r) => ({
-  version: r.version,
-  best: r.downloads === most ? r.downloads : null,
-  others: r.downloads === most ? null : r.downloads,
-}));
-
-function StandingOut() {
-  const at = signal(0);
+function Colored() {
   return (
     <Chart
-      data={ranked}
-      x="version"
+      variant="colored"
+      data={quarters}
+      x="quarter"
       series={[
-        { key: "best", label: "Most downloads" },
-        { key: "others", label: "Downloads" },
+        { key: "returning", label: "Returning" },
+        { key: "first", label: "First visit" },
       ]}
-      accessibilityLabel="Downloads by version"
-      onHoverChange={({ index }) => index !== null && at.set(index)}
-      crossLineClass="bg-chart-1/10"
+      accessibilityLabel="Readers by quarter"
     >
+      <ChartGrid ticks={4} />
       <ChartAxis />
-      <ChartBar seriesKey="best" stack="all" label barClass="fill-chart-1" />
-      <ChartBar seriesKey="others" stack="all" barClass="fill-chart-1/30" />
-      <ChartTooltip>
-        <Text class="text-xs text-muted-foreground">{`Version ${releases[at()].version}`}</Text>
-        <Text class="text-xs font-medium tabular-nums text-popover-foreground">
-          {`${releases[at()].downloads.toLocaleString("en-US")} downloads`}
-        </Text>
-      </ChartTooltip>
+      <ChartBar />
+      <ChartTooltip />
+      <ChartLegend />
     </Chart>
   );
 }
@@ -354,7 +328,6 @@ function OwnTooltip() {
       series={[{ key: "visitors", label: "Visitors" }]}
       accessibilityLabel="Visitors by hour"
       onHoverChange={({ index }) => index !== null && at.set(index)}
-      crossLineClass="bg-chart-1/10"
     >
       <ChartGrid ticks={4} />
       <ChartAxis ticks={4} />
@@ -382,11 +355,11 @@ const examples: Example[] = [
   { name: "days", title: "90 days", code: samples.days, chart: Days },
   { name: "totals", title: "With totals", code: samples.totals, chart: Totals },
   { name: "with-line", title: "With a line", code: samples.withLine, chart: WithLine },
-  { name: "standing-out", title: "One standing out", code: samples.standingOut, chart: StandingOut },
   { name: "signed", title: "Above and below zero", code: samples.signed, chart: Signed },
   { name: "across-stacked", title: "Across, stacked", code: samples.acrossStacked, chart: AcrossStacked },
   { name: "values", title: "Values above", code: samples.values, chart: Values },
   { name: "own-tooltip", title: "Own tooltip", code: samples.ownTooltip, chart: OwnTooltip },
+  { name: "colored", title: "A color each", code: samples.colored, chart: Colored },
 ];
 
 export function ChartBarPage() {

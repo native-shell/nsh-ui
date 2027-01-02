@@ -1,7 +1,7 @@
 // The live chart's page: its examples, each a stream of its own.
 
 import { cleanup, signal, Text, View } from "nsh";
-import { Button, Chart, ChartArea, ChartAxis, ChartEndLabel, ChartGrid, ChartLegend, ChartLine, ChartTooltip } from "nsh-ui";
+import { Button, Chart, ChartArea, ChartAxis, ChartEndLabel, ChartGrid, ChartHighlight, ChartLegend, ChartLine, ChartTooltip } from "nsh-ui";
 import samples from "../samples/chart-live";
 import { ChartTypePage } from "../ui/chart-type-page";
 import type { Example } from "../ui/examples";
@@ -44,7 +44,6 @@ function Pausable() {
         <ChartAxis format={(v) => `${v.toFixed(0)}s`} />
         <ChartArea />
         <ChartEndLabel />
-        <ChartTooltip />
       </Chart>
     </View>
   );
@@ -78,7 +77,7 @@ function Two() {
   );
 }
 
-function Number() {
+function UnderNumber() {
   const rows = stream(500, 46, (t) => ({
     t,
     requests: Math.round(420 + 90 * Math.sin(t / 7) + 60 * Math.sin(t / 2.9) + ((t * 31) % 40)),
@@ -98,6 +97,8 @@ function Number() {
         accessibilityLabel="Requests a second"
       >
         <ChartArea />
+        {/* The number above says it while the user is on no row. */}
+        <ChartHighlight tagClass="hidden" />
       </Chart>
     </View>
   );
@@ -147,11 +148,10 @@ function OwnScale() {
       format={(v) => `${v.toLocaleString("en-US")} m`}
       accessibilityLabel="Altitude"
     >
-      <ChartGrid />
-      <ChartAxis placement="right" />
+      <ChartGrid ticks={4} />
+      <ChartAxis placement="right" ticks={4} />
       <ChartAxis format={(v) => `${v}s`} ticks={4} />
       <ChartLine />
-      <ChartTooltip />
     </Chart>
   );
 }
@@ -177,7 +177,6 @@ function HeldWhilePointedAt() {
       <ChartAxis placement="left" ticks={3} />
       <ChartLine curve="linear" />
       <ChartEndLabel />
-      <ChartTooltip nameClass="hidden" />
     </Chart>
   );
 }
@@ -185,12 +184,12 @@ function HeldWhilePointedAt() {
 function NoRows() {
   return (
     <View class="w-full">
-      <Chart data={[]} x="t" series={[{ key: "load", label: "Load" }]} accessibilityLabel="Load, no data yet">
+      <Chart data={[]} x="t" series={[{ key: "load", label: "Load" }]} accessibilityLabel="Load">
         <ChartGrid />
         <ChartArea />
       </Chart>
       <View class="absolute inset-0 items-center justify-center">
-        <Text class="text-sm text-muted-foreground">No data yet</Text>
+        <Text class="bg-background px-3 text-sm text-muted-foreground">No data yet</Text>
       </View>
     </View>
   );
@@ -199,7 +198,7 @@ function NoRows() {
 const examples: Example[] = [
   { name: "live", title: "Live, and paused", code: samples.live, chart: Pausable, beside: 48 },
   { name: "two", title: "Two streams", code: samples.two, chart: Two },
-  { name: "number", title: "Under its number", code: samples.number, chart: Number, beside: 44 },
+  { name: "number", title: "Under its number", code: samples.number, chart: UnderNumber, beside: 44 },
   { name: "stacked", title: "Stacked", code: samples.stacked, chart: Stacked },
   { name: "own-scale", title: "A scale that follows", code: samples.ownScale, chart: OwnScale },
   { name: "held", title: "Held while pointed at", code: samples.held, chart: HeldWhilePointedAt },

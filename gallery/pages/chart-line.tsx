@@ -1,6 +1,8 @@
 // The line chart's page: its examples.
 
-import { Chart, ChartAxis, ChartEndLabel, ChartGrid, ChartLegend, ChartLine, ChartReferenceLine, ChartTooltip } from "nsh-ui";
+import {
+  Chart, ChartAxis, ChartEndLabel, ChartGrid, ChartHighlight, ChartLegend, ChartLine, ChartReferenceLine, ChartTooltip,
+} from "nsh-ui";
 import samples from "../samples/chart-line";
 import { ChartTypePage } from "../ui/chart-type-page";
 import type { Example } from "../ui/examples";
@@ -82,7 +84,6 @@ function Dots() {
       <ChartGrid ticks={4} />
       <ChartAxis />
       <ChartLine curve="linear" dot />
-      <ChartTooltip />
     </Chart>
   );
 }
@@ -102,7 +103,6 @@ function Steps() {
       <ChartAxis placement="left" ticks={4} />
       <ChartAxis />
       <ChartLine curve="stepAfter" />
-      <ChartTooltip />
     </Chart>
   );
 }
@@ -134,15 +134,9 @@ function StandingOut() {
     >
       <ChartGrid ticks={4} />
       <ChartAxis />
-      {["theming", "layout", "motion", "icons"].map((key) => (
-        <ChartLine
-          seriesKey={key}
-          lineClass="stroke-muted-foreground/35"
-          hoverDotClass="bg-muted-foreground"
-        />
-      ))}
-      <ChartLine seriesKey="start" />
-      <ChartTooltip swatchClass="hidden" />
+      <ChartLine />
+      <ChartHighlight scope="series" seriesKey="start" />
+      <ChartLegend />
     </Chart>
   );
 }
@@ -169,7 +163,6 @@ function Year() {
       <ChartGrid ticks={4} />
       <ChartAxis tickValues={[0, 90, 181, 273]} />
       <ChartLine curve="linear" lineClass="stroke-[1.25px]" />
-      <ChartTooltip />
     </Chart>
   );
 }
@@ -218,7 +211,6 @@ function FirstOnTop() {
       <ChartAxis placement="left" tickValues={[1, 4, 7, 10]} />
       <ChartAxis />
       <ChartLine curve="linear" dot />
-      <ChartTooltip />
     </Chart>
   );
 }
@@ -250,7 +242,6 @@ function Uneven() {
       <ChartAxis placement="left" ticks={4} />
       <ChartAxis tickValues={[0, 60, 120, 180, 240]} format={(v) => `${v / 60} h`} />
       <ChartLine curve="linear" dot />
-      <ChartTooltip />
     </Chart>
   );
 }
@@ -273,7 +264,6 @@ function Limit() {
       <ChartAxis ticks={4} />
       <ChartLine />
       <ChartReferenceLine value={400} label="Limit" />
-      <ChartTooltip />
     </Chart>
   );
 }

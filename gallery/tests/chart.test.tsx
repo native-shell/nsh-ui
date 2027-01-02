@@ -87,6 +87,22 @@ describe("The examples", () => {
     expect(words.x - 8).toBeGreaterThan(plot.x + plot.width);
   }, TIMEOUT);
 
+  test("the light is on the row that is asked for, and goes to the pointer's row and back", async () => {
+    const title = `role:button[A row to light${OPENS}]`;
+    const app = await openChart("Chart Interaction", title);
+    await app.press(title);
+    await app.waitFor(`${LARGE}text:10.2k`);
+    await app.press(`${LARGE}text:Lowest`);
+    await app.waitFor(`${LARGE}text:5.3k`);
+    expect(app.shows(`${LARGE}text:10.2k`)).toBe(false);
+    await app.hover(`${LARGE}label:Steps, one day lit`);
+    // The sixth or the seventh of the twelve days.
+    await app.waitUntil(() => app.shows(`${LARGE}text:10.2k`) || app.shows(`${LARGE}text:9.7k`));
+    expect(app.shows(`${LARGE}text:5.3k`)).toBe(false);
+    await app.hover("role:button[Next example]");
+    await app.waitFor(`${LARGE}text:5.3k`);
+  }, TIMEOUT);
+
   test("the pointer shows a row's values", async () => {
     const app = await openChart("Chart Overview", "label:Visits by device");
     expect(app.shows("text:58")).toBe(false);

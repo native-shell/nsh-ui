@@ -1,7 +1,7 @@
 // The area chart's page: its examples.
 
 import { signal, Text, View } from "nsh";
-import { Chart, ChartArea, ChartAxis, ChartGrid, ChartLegend, ChartLine, ChartTooltip } from "nsh-ui";
+import { Chart, ChartArea, ChartAxis, ChartGrid, ChartHighlight, ChartLegend, ChartLine, ChartTooltip } from "nsh-ui";
 import samples from "../samples/chart-area";
 import { ChartTypePage } from "../ui/chart-type-page";
 import type { Example } from "../ui/examples";
@@ -24,7 +24,6 @@ function Single() {
       <ChartAxis placement="left" />
       <ChartAxis />
       <ChartArea />
-      <ChartTooltip />
     </Chart>
   );
 }
@@ -146,6 +145,7 @@ function Shares() {
       <ChartAxis placement="left" ticks={3} />
       <ChartAxis />
       <ChartArea variant="solid" stack="all" />
+      <ChartHighlight scope="series" seriesKey="phone" />
       <ChartTooltip />
       <ChartLegend />
     </Chart>
@@ -169,7 +169,6 @@ function Steps() {
       <ChartAxis placement="left" ticks={4} />
       <ChartAxis ticks={4} />
       <ChartArea curve="stepAfter" />
-      <ChartTooltip />
     </Chart>
   );
 }
@@ -192,7 +191,6 @@ function Signed() {
       <ChartAxis placement="left" ticks={4} />
       <ChartAxis />
       <ChartArea />
-      <ChartTooltip />
     </Chart>
   );
 }
@@ -224,7 +222,7 @@ function Plan() {
   );
 }
 
-// The coldest and the warmest hour of each month, and the mean between them.
+// The mean low and high of a day in each month, and the mean between them.
 const mean = [4, 5, 9, 13, 18, 22, 25, 24, 20, 14, 9, 5];
 const swing = [5, 6, 8, 9, 10, 9, 8, 8, 8, 7, 6, 5];
 const climate = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ").map((month, i) => ({
@@ -244,7 +242,7 @@ function Band() {
       series={[
         { key: "mean", label: "Mean" },
         { key: "low", label: "Low" },
-        { key: "between", label: "Low to high" },
+        { key: "between", label: "Range" },
       ]}
       format={(v) => `${v}°`}
       onHoverChange={({ index }) => index !== null && at.set(index)}
@@ -264,11 +262,12 @@ function Band() {
         seriesKey="between"
         stack="band"
         variant="solid"
-        backgroundClass="bg-chart-1/20"
+        backgroundClass="bg-chart-highlight/15"
         lineClass="stroke-transparent"
         hoverDotClass="hidden"
       />
       <ChartLine seriesKey="mean" />
+      <ChartHighlight seriesKey="mean" />
       <ChartTooltip>
         <Text class="text-xs text-muted-foreground">{row().month}</Text>
         <Text class="text-xs font-medium tabular-nums text-popover-foreground">
@@ -297,7 +296,6 @@ function BesideNumber() {
         accessibilityLabel="Orders by day"
       >
         <ChartArea />
-        <ChartTooltip />
       </Chart>
     </View>
   );

@@ -18,7 +18,7 @@ mod live {
     use nsh_ui::{
         ButtonVariant, ChartFormat, ChartScale, ChartSeries, ChartTickFormat,
         PressEvent, Size, button, chart, chart_area, chart_axis, chart_end_label,
-        chart_grid, chart_tooltip,
+        chart_grid,
     };
 
     /// The load of each second: `46` rows from `first` on.
@@ -88,8 +88,7 @@ mod live {
                         format!("{v:.0}s").into()
                     })))
                     .child(chart_area())
-                    .child(chart_end_label())
-                    .child(chart_tooltip()),
+                    .child(chart_end_label()),
             )
     }
 }
@@ -155,7 +154,7 @@ mod number {
 
     use nsh_base::theme;
     use nsh_core::{element::Rows, prelude::*};
-    use nsh_ui::{ChartSeries, chart, chart_area};
+    use nsh_ui::{ChartSeries, chart, chart_area, chart_highlight};
 
     const ROWS: u32 = 46;
 
@@ -215,7 +214,9 @@ mod number {
                     .live(true)
                     .window(40.0)
                     .accessibility_label("Requests a second")
-                    .child(chart_area()),
+                    .child(chart_area())
+                    // The number above says it while the user is on no row.
+                    .child(chart_highlight().tag_class("hidden")),
             )
     }
 }
@@ -291,7 +292,7 @@ mod ownScale {
     use nsh_core::{element::Rows, overlay::Placement, prelude::*};
     use nsh_ui::{
         ChartFormat, ChartSeries, ChartTickFormat, chart, chart_axis, chart_grid,
-        chart_line, chart_tooltip,
+        chart_line,
     };
 
     /// The altitude at each second: `34` rows from `first` on.
@@ -334,15 +335,14 @@ mod ownScale {
             .window(30.0)
             .format(ChartFormat::from_fn(|v| meters(v).into()))
             .accessibility_label("Altitude")
-            .child(chart_grid())
-            .child(chart_axis().placement(Placement::Right))
+            .child(chart_grid().ticks(4))
+            .child(chart_axis().placement(Placement::Right).ticks(4))
             .child(
                 chart_axis()
                     .format(ChartTickFormat::from_fn(|v, _| format!("{v}s").into()))
                     .ticks(4),
             )
             .child(chart_line())
-            .child(chart_tooltip())
     }
 }
 
@@ -352,7 +352,7 @@ mod held {
     use nsh_core::{element::Rows, overlay::Placement, prelude::*};
     use nsh_ui::{
         ChartCurve, ChartScale, ChartSeries, chart, chart_axis, chart_end_label,
-        chart_grid, chart_line, chart_tooltip,
+        chart_grid, chart_line,
     };
 
     /// The level of each half second: `46` rows from `first` on.
@@ -395,7 +395,6 @@ mod held {
             .child(chart_axis().placement(Placement::Left).ticks(3))
             .child(chart_line().curve(ChartCurve::Linear))
             .child(chart_end_label())
-            .child(chart_tooltip().name_class("hidden"))
     }
 }
 
@@ -413,7 +412,7 @@ mod noRows {
                     .data(Rows::default())
                     .x("t")
                     .series(vec![ChartSeries::new("load", "Load")])
-                    .accessibility_label("Load, no data yet")
+                    .accessibility_label("Load")
                     .child(chart_grid())
                     .child(chart_area()),
             )
@@ -425,6 +424,8 @@ mod noRows {
                     .justify_center()
                     .child(
                         text("No data yet")
+                            .px_3()
+                            .bg(move || theme().background)
                             .text_sm()
                             .text_color(move || theme().muted_foreground),
                     ),

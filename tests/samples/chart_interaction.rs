@@ -9,7 +9,8 @@ samples! {
     order: ChartInteractionOrder,
     readAbove: ChartInteractionReadAbove,
     series: ChartInteractionSeries,
-    ownTooltip: ChartInteractionOwnTooltip,
+    highlight: ChartInteractionHighlight,
+    highlightSeries: ChartInteractionHighlightSeries,
 }
 
 mod openRow {
@@ -20,7 +21,7 @@ mod openRow {
     };
     use nsh_ui::{
         ButtonVariant, ChartDrilldown, ChartEvent, ChartSeries, IconName, Size,
-        button, chart, chart_axis, chart_bar, chart_grid, chart_tooltip,
+        button, chart, chart_axis, chart_bar, chart_grid,
     };
 
     const MONTHS: [(&str, u32); 12] = [
@@ -156,8 +157,7 @@ mod openRow {
                     .child(chart_grid().ticks(4))
                     .child(chart_axis().placement(Placement::Left).ticks(4))
                     .child(chart_axis())
-                    .child(chart_bar())
-                    .child(chart_tooltip()),
+                    .child(chart_bar()),
             )
     }
 }
@@ -171,7 +171,7 @@ mod zoom {
     };
     use nsh_ui::{
         ChartBrushValue, ChartSeries, chart, chart_area, chart_axis, chart_brush,
-        chart_grid, chart_tooltip,
+        chart_grid,
     };
 
     const MONTHS: [(&str, usize); 6] = [
@@ -224,10 +224,9 @@ mod zoom {
                     .x(names)
                     .series(vec![ChartSeries::new("visits", "Visits")])
                     .accessibility_label("Visits in the chosen days")
-                    .child(chart_grid())
-                    .child(chart_axis())
-                    .child(chart_area())
-                    .child(chart_tooltip()),
+                    .child(chart_grid().ticks(4))
+                    .child(chart_axis().ticks(4))
+                    .child(chart_area()),
             )
             .child(
                 chart()
@@ -255,7 +254,7 @@ mod range {
     };
     use nsh_ui::{
         ChartBrushValue, ChartFormat, ChartSeries, chart, chart_area, chart_axis,
-        chart_brush, chart_grid, chart_tooltip,
+        chart_brush, chart_grid,
     };
 
     const STEPS: [f64; 12] = [
@@ -301,11 +300,10 @@ mod range {
                     .x(RowText::from_fn(|i| format!("Jun {}", i + 1).into()))
                     .series(vec![ChartSeries::new("steps", "Steps")])
                     .format(ChartFormat::from_fn(|v| thousands(v).into()))
-                    .accessibility_label("Steps, with a range")
+                    .accessibility_label("Steps by day")
                     .child(chart_grid().ticks(4))
                     .child(chart_axis())
                     .child(chart_area())
-                    .child(chart_tooltip())
                     .child(
                         chart_brush().value(move || Some(range.get())).on_change(
                             move |value: &ChartBrushValue| range.set(*value),
@@ -363,7 +361,7 @@ mod goal {
                     .x(RowText::from_fn(|i| format!("Jun {}", i + 1).into()))
                     .series(vec![ChartSeries::new("steps", "Steps")])
                     .format(ChartFormat::from_fn(|v| thousands(v).into()))
-                    .accessibility_label("Steps, with a goal")
+                    .accessibility_label("Steps by day")
                     .child(chart_grid().ticks(4))
                     .child(chart_axis())
                     .child(chart_bar())
@@ -387,8 +385,8 @@ mod period {
         prelude::*,
     };
     use nsh_ui::{
-        ChartSeries, Size, chart, chart_area, chart_axis, chart_grid,
-        chart_tooltip, toggle_group, toggle_group_item,
+        ChartSeries, Size, chart, chart_area, chart_axis, chart_grid, toggle_group,
+        toggle_group_item,
     };
 
     const PERIODS: [(&str, &str, u32); 3] = [
@@ -469,8 +467,7 @@ mod period {
                     .accessibility_label("Visits in the period")
                     .child(chart_grid().ticks(4))
                     .child(chart_axis().ticks(3))
-                    .child(chart_area())
-                    .child(chart_tooltip()),
+                    .child(chart_area()),
             )
     }
 }
@@ -482,7 +479,7 @@ mod order {
     };
     use nsh_ui::{
         ChartFormat, ChartSeries, Size, chart, chart_axis, chart_bar, chart_grid,
-        chart_line, chart_tooltip, toggle_group, toggle_group_item,
+        chart_line, toggle_group, toggle_group_item,
     };
 
     const STEPS: [f64; 12] = [
@@ -550,7 +547,7 @@ mod order {
                     .row_key(Some("day".into()))
                     .series(vec![ChartSeries::new("steps", "Steps")])
                     .format(ChartFormat::from_fn(|v| thousands(v).into()))
-                    .accessibility_label("Steps of each day")
+                    .accessibility_label("Steps by day")
                     .child(chart_grid().ticks(4))
                     .child(chart_axis())
                     .child(dynamic(move || {
@@ -559,8 +556,7 @@ mod order {
                         } else {
                             chart_bar().into_element()
                         }
-                    }))
-                    .child(chart_tooltip()),
+                    })),
             )
     }
 }
@@ -571,7 +567,7 @@ mod readAbove {
         element::{RowText, Rows},
         prelude::*,
     };
-    use nsh_ui::{ChartSeries, chart, chart_bar, chart_tooltip};
+    use nsh_ui::{ChartSeries, chart, chart_bar, chart_highlight};
 
     const ORDERS: [f64; 12] = [
         31.0, 38.0, 35.0, 46.0, 42.0, 55.0, 61.0, 57.0, 68.0, 74.0, 66.0, 79.0,
@@ -614,7 +610,7 @@ mod readAbove {
                     .on_hover_change(move |index: &Option<u32>| at.set(*index))
                     .accessibility_label("Orders by day")
                     .child(chart_bar())
-                    .child(chart_tooltip().app_class("hidden")),
+                    .child(chart_highlight().tag_class("hidden")),
             )
     }
 }
@@ -684,78 +680,142 @@ mod series {
                 chart()
                     .data(devices())
                     .x(RowText::from_fn(|i| MONTHS[i].into()))
-                    .series(
+                    .series(move || {
+                        let shown = shown.get();
                         KINDS
-                            .map(|(key, label)| ChartSeries::new(key, label))
-                            .to_vec(),
-                    )
+                            .iter()
+                            .filter(|(key, _)| shown.iter().any(|s| s == key))
+                            .map(|(key, label)| ChartSeries::new(*key, *label))
+                            .collect::<Vec<_>>()
+                    })
                     .accessibility_label("Visits by device")
                     .child(chart_grid().ticks(4))
                     .child(chart_axis())
-                    .child(each(
-                        move || shown.get(),
-                        |key| key.clone(),
-                        |key, _| chart_line().series_key(key.get()),
-                    ))
+                    .child(chart_line())
                     .child(chart_tooltip())
                     .child(chart_legend()),
             )
     }
 }
 
-mod ownTooltip {
-    use nsh_base::theme;
+mod highlight {
     use nsh_core::{
         element::{RowText, Rows},
         prelude::*,
     };
     use nsh_ui::{
-        ChartSeries, ChartTooltipPlacement, chart, chart_axis, chart_grid,
-        chart_legend, chart_line, chart_tooltip,
+        ChartFormat, ChartSeries, Size, chart, chart_axis, chart_bar,
+        chart_highlight, toggle_group, toggle_group_item,
+    };
+
+    const STEPS: [f64; 12] = [
+        6200.0, 9400.0, 7100.0, 8800.0, 5300.0, 10200.0, 9700.0, 6900.0, 8100.0,
+        7600.0, 9900.0, 8400.0,
+    ];
+
+    fn thousands(v: f64) -> String {
+        if v.abs() >= 1000.0 {
+            format!("{:.1}k", v / 1000.0)
+        } else {
+            format!("{v:.0}")
+        }
+    }
+
+    #[component]
+    pub fn ChartInteractionHighlight() -> impl IntoElement {
+        let answer = signal(SharedString::from("highest"));
+        // Without a name it is the highest.
+        let row = move || {
+            let day = match &*answer.get() {
+                "lowest" => {
+                    STEPS
+                        .iter()
+                        .enumerate()
+                        .min_by(|a, b| a.1.total_cmp(b.1))?
+                        .0
+                }
+                "latest" => STEPS.len() - 1,
+                _ => return None,
+            };
+            Some(SharedString::from(format!("Jun {}", day + 1)))
+        };
+        view()
+            .w_full()
+            .gap_3()
+            .child(
+                toggle_group()
+                    .size(Size::Sm)
+                    .spacing(2.0)
+                    .role(AccessibilityRole::Radiogroup)
+                    .value(move || Some(vec![answer.get()]))
+                    .on_change(move |value: &Vec<SharedString>| {
+                        if let Some(value) = value.first() {
+                            answer.set(value.clone());
+                        }
+                    })
+                    .accessibility_label("Lit day")
+                    .app_class("self-start")
+                    .child(toggle_group_item().value("highest").child("Highest"))
+                    .child(toggle_group_item().value("lowest").child("Lowest"))
+                    .child(toggle_group_item().value("latest").child("Latest")),
+            )
+            .child(
+                chart()
+                    .data(Rows::from_columns(
+                        STEPS.len(),
+                        [("steps".into(), STEPS.to_vec())],
+                    ))
+                    .x(RowText::from_fn(|i| format!("Jun {}", i + 1).into()))
+                    .series(vec![ChartSeries::new("steps", "Steps")])
+                    .format(ChartFormat::from_fn(|v| thousands(v).into()))
+                    .accessibility_label("Steps by day")
+                    .child(chart_axis())
+                    .child(chart_bar())
+                    .child(chart_highlight().row(row)),
+            )
+    }
+}
+
+mod highlightSeries {
+    use nsh_core::{
+        element::{RowText, Rows},
+        prelude::*,
+    };
+    use nsh_ui::{
+        ChartHighlightScope, ChartSeries, chart, chart_area, chart_axis,
+        chart_highlight, chart_legend,
     };
 
     const MONTHS: [&str; 7] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"];
 
     const DESKTOP: [f64; 7] = [186.0, 305.0, 237.0, 173.0, 209.0, 264.0, 290.0];
     const MOBILE: [f64; 7] = [80.0, 200.0, 120.0, 190.0, 130.0, 140.0, 165.0];
+    const TABLET: [f64; 7] = [42.0, 61.0, 74.0, 58.0, 90.0, 82.0, 77.0];
 
     #[component]
-    pub fn ChartInteractionOwnTooltip() -> impl IntoElement {
-        let at = signal(0);
-        let said = move || {
-            let i = at.get();
-            format!("{} visits in {}", DESKTOP[i] + MOBILE[i], MONTHS[i])
-        };
+    pub fn ChartInteractionHighlightSeries() -> impl IntoElement {
         chart()
             .data(Rows::from_columns(
                 7,
                 [
                     ("desktop".into(), DESKTOP.to_vec()),
                     ("mobile".into(), MOBILE.to_vec()),
+                    ("tablet".into(), TABLET.to_vec()),
                 ],
             ))
             .x(RowText::from_fn(|i| MONTHS[i].into()))
             .series(vec![
                 ChartSeries::new("desktop", "Desktop"),
                 ChartSeries::new("mobile", "Mobile"),
+                ChartSeries::new("tablet", "Tablet"),
             ])
-            .on_hover_change(move |index: &Option<u32>| {
-                if let Some(i) = index {
-                    at.set(*i as usize);
-                }
-            })
-            .accessibility_label("Visits, summed in the tooltip")
-            .child(chart_grid().ticks(4))
+            .accessibility_label("Visits by device")
             .child(chart_axis())
-            .child(chart_line().dot(true))
+            .child(chart_area().stack("all"))
             .child(
-                chart_tooltip()
-                    .placement(ChartTooltipPlacement::Pointer)
-                    .child(
-                        text(said)
-                            .text_xs()
-                            .text_color(move || theme().popover_foreground),
-                    ),
+                chart_highlight()
+                    .scope(ChartHighlightScope::Series)
+                    .series_key("mobile"),
             )
             .child(chart_legend())
     }

@@ -104,7 +104,7 @@ pub fn ChartBarGrouped() -> impl IntoElement {
   },
 
   single: {
-    tsx: `import { Chart, ChartAxis, ChartBar, ChartGrid, ChartTooltip } from "nsh-ui";
+    tsx: `import { Chart, ChartAxis, ChartBar, ChartGrid } from "nsh-ui";
 
 const week = [
   { day: "Mon", signups: 42 },
@@ -127,7 +127,6 @@ export function ChartBarSingle() {
       <ChartGrid ticks={4} />
       <ChartAxis />
       <ChartBar />
-      <ChartTooltip />
     </Chart>
   );
 }`,
@@ -135,9 +134,7 @@ export function ChartBarSingle() {
     element::{RowText, Rows},
     prelude::*,
 };
-use nsh_ui::{
-    ChartSeries, chart, chart_axis, chart_bar, chart_grid, chart_tooltip,
-};
+use nsh_ui::{ChartSeries, chart, chart_axis, chart_bar, chart_grid};
 
 const DAYS: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -161,7 +158,6 @@ pub fn ChartBarSingle() -> impl IntoElement {
         .child(chart_grid().ticks(4))
         .child(chart_axis())
         .child(chart_bar())
-        .child(chart_tooltip())
 }`,
   },
 
@@ -248,7 +244,7 @@ pub fn ChartBarStacked() -> impl IntoElement {
   },
 
   segmented: {
-    tsx: `import { Chart, ChartAxis, ChartBar, ChartTooltip } from "nsh-ui";
+    tsx: `import { Chart, ChartAxis, ChartBar } from "nsh-ui";
 
 const walked = [
   { day: "Mon", steps: 6200 },
@@ -270,7 +266,6 @@ export function ChartBarSegmented() {
     >
       <ChartAxis />
       <ChartBar variant="segmented" />
-      <ChartTooltip />
     </Chart>
   );
 }`,
@@ -278,9 +273,7 @@ export function ChartBarSegmented() {
     element::{RowText, Rows},
     prelude::*,
 };
-use nsh_ui::{
-    ChartBarVariant, ChartSeries, chart, chart_axis, chart_bar, chart_tooltip,
-};
+use nsh_ui::{ChartBarVariant, ChartSeries, chart, chart_axis, chart_bar};
 
 const DAYS: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -303,12 +296,11 @@ pub fn ChartBarSegmented() -> impl IntoElement {
         .accessibility_label("Steps by day")
         .child(chart_axis())
         .child(chart_bar().variant(ChartBarVariant::Segmented))
-        .child(chart_tooltip())
 }`,
   },
 
   across: {
-    tsx: `import { Chart, ChartAxis, ChartBar, ChartTooltip } from "nsh-ui";
+    tsx: `import { Chart, ChartAxis, ChartBar } from "nsh-ui";
 
 const pages = [
   { page: "Getting started", reads: 8420 },
@@ -329,7 +321,6 @@ export function ChartBarAcross() {
     >
       <ChartAxis placement="left" />
       <ChartBar label />
-      <ChartTooltip />
     </Chart>
   );
 }`,
@@ -339,7 +330,7 @@ export function ChartBarAcross() {
     overlay::Placement,
     prelude::*,
 };
-use nsh_ui::{ChartSeries, chart, chart_axis, chart_bar, chart_tooltip};
+use nsh_ui::{ChartSeries, chart, chart_axis, chart_bar};
 
 const PAGES: [&str; 5] = [
     "Getting started",
@@ -366,7 +357,6 @@ pub fn ChartBarAcross() -> impl IntoElement {
         .accessibility_label("Most read pages")
         .child(chart_axis().placement(Placement::Left))
         .child(chart_bar().label(true))
-        .child(chart_tooltip())
 }`,
   },
 
@@ -523,6 +513,7 @@ pub fn ChartBarTotals() -> impl IntoElement {
   ChartAxis,
   ChartBar,
   ChartGrid,
+  ChartHighlight,
   ChartLegend,
   ChartLine,
   ChartTooltip,
@@ -552,8 +543,9 @@ export function ChartBarWithLine() {
     >
       <ChartGrid ticks={4} />
       <ChartAxis />
-      <ChartBar seriesKey="orders" barClass="fill-chart-1/45" />
+      <ChartBar seriesKey="orders" />
       <ChartLine seriesKey="average" />
+      <ChartHighlight seriesKey="orders" />
       <ChartTooltip />
       <ChartLegend />
     </Chart>
@@ -564,8 +556,8 @@ export function ChartBarWithLine() {
     prelude::*,
 };
 use nsh_ui::{
-    ChartSeries, chart, chart_axis, chart_bar, chart_grid, chart_legend,
-    chart_line, chart_tooltip,
+    ChartSeries, chart, chart_axis, chart_bar, chart_grid, chart_highlight,
+    chart_legend, chart_line, chart_tooltip,
 };
 
 const SOLD: [f64; 10] =
@@ -597,154 +589,11 @@ pub fn ChartBarWithLine() -> impl IntoElement {
         .accessibility_label("Orders and their average")
         .child(chart_grid().ticks(4))
         .child(chart_axis())
-        .child(
-            chart_bar()
-                .series_key("orders")
-                .bar_class("fill-chart-1/45"),
-        )
+        .child(chart_bar().series_key("orders"))
         .child(chart_line().series_key("average"))
+        .child(chart_highlight().series_key("orders"))
         .child(chart_tooltip())
         .child(chart_legend())
-}`,
-  },
-
-  standingOut: {
-    tsx: `import { signal, Text } from "nsh";
-import { Chart, ChartAxis, ChartBar, ChartTooltip } from "nsh-ui";
-
-const releases = [
-  { version: "2.0", downloads: 3100 },
-  { version: "2.1", downloads: 3800 },
-  { version: "2.2", downloads: 3400 },
-  { version: "2.3", downloads: 4600 },
-  { version: "3.0", downloads: 7900 },
-  { version: "3.1", downloads: 5200 },
-  { version: "3.2", downloads: 4900 },
-];
-
-const most = Math.max(...releases.map((r) => r.downloads));
-
-const ranked = releases.map((r) => ({
-  version: r.version,
-  best: r.downloads === most ? r.downloads : null,
-  others: r.downloads === most ? null : r.downloads,
-}));
-
-export function ChartBarStandingOut() {
-  const at = signal(0);
-  return (
-    <Chart
-      data={ranked}
-      x="version"
-      series={[
-        { key: "best", label: "Most downloads" },
-        { key: "others", label: "Downloads" },
-      ]}
-      accessibilityLabel="Downloads by version"
-      onHoverChange={({ index }) => index !== null && at.set(index)}
-      crossLineClass="bg-chart-1/10"
-    >
-      <ChartAxis />
-      <ChartBar seriesKey="best" stack="all" label barClass="fill-chart-1" />
-      <ChartBar seriesKey="others" stack="all" barClass="fill-chart-1/30" />
-      <ChartTooltip>
-        <Text class="text-xs text-muted-foreground">{\`Version \${releases[at()].version}\`}</Text>
-        <Text class="text-xs font-medium tabular-nums text-popover-foreground">
-          {\`\${releases[at()].downloads.toLocaleString("en-US")} downloads\`}
-        </Text>
-      </ChartTooltip>
-    </Chart>
-  );
-}`,
-    rust: `use nsh_base::theme;
-use nsh_core::{
-    element::{RowText, Rows},
-    prelude::*,
-};
-use nsh_ui::{ChartSeries, chart, chart_axis, chart_bar, chart_tooltip};
-
-const RELEASES: [(&str, u32); 7] = [
-    ("2.0", 3100),
-    ("2.1", 3800),
-    ("2.2", 3400),
-    ("2.3", 4600),
-    ("3.0", 7900),
-    ("3.1", 5200),
-    ("3.2", 4900),
-];
-
-/// A row is in one series or the other, so that each has its own color.
-fn ranked() -> Rows {
-    let most = RELEASES.iter().map(|r| r.1).max();
-    let of = |best: bool| {
-        RELEASES
-            .iter()
-            .map(|r| {
-                if (Some(r.1) == most) == best {
-                    f64::from(r.1)
-                } else {
-                    f64::NAN
-                }
-            })
-            .collect()
-    };
-    Rows::from_columns(
-        RELEASES.len(),
-        [("best".into(), of(true)), ("others".into(), of(false))],
-    )
-}
-
-#[component]
-pub fn ChartBarStandingOut() -> impl IntoElement {
-    let at = signal(0);
-    let version = move || format!("Version {}", RELEASES[at.get()].0);
-    let downloads = move || {
-        let n = RELEASES[at.get()].1;
-        format!("{},{:03} downloads", n / 1000, n % 1000)
-    };
-    chart()
-        .data(ranked())
-        .x(RowText::from_fn(|i| RELEASES[i].0.into()))
-        .series(vec![
-            ChartSeries::new("best", "Most downloads"),
-            ChartSeries::new("others", "Downloads"),
-        ])
-        .accessibility_label("Downloads by version")
-        .on_hover_change(move |index: &Option<u32>| {
-            if let Some(i) = index {
-                at.set(*i as usize);
-            }
-        })
-        .cross_line_class("bg-chart-1/10")
-        .child(chart_axis())
-        .child(
-            chart_bar()
-                .series_key("best")
-                .stack("all")
-                .label(true)
-                .bar_class("fill-chart-1"),
-        )
-        .child(
-            chart_bar()
-                .series_key("others")
-                .stack("all")
-                .bar_class("fill-chart-1/30"),
-        )
-        .child(
-            chart_tooltip()
-                .child(
-                    text(version)
-                        .text_xs()
-                        .text_color(move || theme().muted_foreground),
-                )
-                .child(
-                    text(downloads)
-                        .text_xs()
-                        .font_weight(FontWeight::MEDIUM)
-                        .tabular_nums()
-                        .text_color(move || theme().popover_foreground),
-                ),
-        )
 }`,
   },
 
@@ -915,7 +764,7 @@ pub fn ChartBarAcrossStacked() -> impl IntoElement {
   },
 
   values: {
-    tsx: `import { Chart, ChartAxis, ChartBar, ChartTooltip } from "nsh-ui";
+    tsx: `import { Chart, ChartAxis, ChartBar } from "nsh-ui";
 
 const loading = [
   { page: "Home", seconds: 0.8 },
@@ -936,7 +785,6 @@ export function ChartBarValues() {
     >
       <ChartAxis />
       <ChartBar label />
-      <ChartTooltip />
     </Chart>
   );
 }`,
@@ -944,9 +792,7 @@ export function ChartBarValues() {
     element::{RowText, Rows},
     prelude::*,
 };
-use nsh_ui::{
-    ChartFormat, ChartSeries, chart, chart_axis, chart_bar, chart_tooltip,
-};
+use nsh_ui::{ChartFormat, ChartSeries, chart, chart_axis, chart_bar};
 
 const PAGES: [&str; 5] = ["Home", "Search", "Cart", "Account", "Help"];
 
@@ -964,7 +810,6 @@ pub fn ChartBarValues() -> impl IntoElement {
         .accessibility_label("How long pages take to load")
         .child(chart_axis())
         .child(chart_bar().label(true))
-        .child(chart_tooltip())
 }`,
   },
 
@@ -991,7 +836,6 @@ export function ChartBarOwnTooltip() {
       series={[{ key: "visitors", label: "Visitors" }]}
       accessibilityLabel="Visitors by hour"
       onHoverChange={({ index }) => index !== null && at.set(index)}
-      crossLineClass="bg-chart-1/10"
     >
       <ChartGrid ticks={4} />
       <ChartAxis ticks={4} />
@@ -1045,7 +889,6 @@ pub fn ChartBarOwnTooltip() -> impl IntoElement {
                 at.set(*i as usize);
             }
         })
-        .cross_line_class("bg-chart-1/10")
         .child(chart_grid().ticks(4))
         .child(chart_axis().ticks(4))
         .child(chart_bar())
@@ -1067,6 +910,81 @@ pub fn ChartBarOwnTooltip() -> impl IntoElement {
                     ),
             ),
         )
+}`,
+  },
+
+  colored: {
+    tsx: `import {
+  Chart,
+  ChartAxis,
+  ChartBar,
+  ChartGrid,
+  ChartLegend,
+  ChartTooltip,
+} from "nsh-ui";
+
+const quarters = [
+  { quarter: "Q1", returning: 410, first: 230 },
+  { quarter: "Q2", returning: 520, first: 180 },
+  { quarter: "Q3", returning: 480, first: 390 },
+  { quarter: "Q4", returning: 690, first: 310 },
+];
+
+export function ChartBarColored() {
+  return (
+    <Chart
+      variant="colored"
+      data={quarters}
+      x="quarter"
+      series={[
+        { key: "returning", label: "Returning" },
+        { key: "first", label: "First visit" },
+      ]}
+      accessibilityLabel="Readers by quarter"
+    >
+      <ChartGrid ticks={4} />
+      <ChartAxis />
+      <ChartBar />
+      <ChartTooltip />
+      <ChartLegend />
+    </Chart>
+  );
+}`,
+    rust: `use nsh_core::{
+    element::{RowText, Rows},
+    prelude::*,
+};
+use nsh_ui::{
+    ChartSeries, ChartVariant, chart, chart_axis, chart_bar, chart_grid,
+    chart_legend, chart_tooltip,
+};
+
+fn quarters() -> Rows {
+    Rows::from_columns(
+        4,
+        [
+            ("returning".into(), vec![410.0, 520.0, 480.0, 690.0]),
+            ("first".into(), vec![230.0, 180.0, 390.0, 310.0]),
+        ],
+    )
+}
+
+#[component]
+pub fn ChartBarColored() -> impl IntoElement {
+    chart()
+        .variant(ChartVariant::Colored)
+        .data(quarters())
+        .x(RowText::from_fn(|i| format!("Q{}", i + 1).into()))
+        .series(vec![
+            ChartSeries::new("returning", "Returning"),
+            ChartSeries::new("first", "First visit"),
+        ])
+        .accessibility_label("Readers by quarter")
+        .child(chart_grid().ticks(4))
+        .child(chart_axis())
+        .child(chart_bar())
+        .child(chart_tooltip())
+        .child(chart_legend())
 }`,
   },
 };

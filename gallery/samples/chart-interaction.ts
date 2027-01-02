@@ -3,14 +3,7 @@
 export default {
   openRow: {
     tsx: `import { signal, Text, View } from "nsh";
-import {
-  Button,
-  Chart,
-  ChartAxis,
-  ChartBar,
-  ChartGrid,
-  ChartTooltip,
-} from "nsh-ui";
+import { Button, Chart, ChartAxis, ChartBar, ChartGrid } from "nsh-ui";
 
 const year = Array.from({ length: 365 }, (_, i) => {
   const date = new Date(Date.UTC(2026, 0, 1 + i));
@@ -73,7 +66,6 @@ export function ChartInteractionOpenRow() {
         <ChartAxis placement="left" ticks={4} />
         <ChartAxis />
         <ChartBar />
-        <ChartTooltip />
       </Chart>
     </View>
   );
@@ -85,7 +77,7 @@ use nsh_core::{
 };
 use nsh_ui::{
     ButtonVariant, ChartDrilldown, ChartEvent, ChartSeries, IconName, Size,
-    button, chart, chart_axis, chart_bar, chart_grid, chart_tooltip,
+    button, chart, chart_axis, chart_bar, chart_grid,
 };
 
 const MONTHS: [(&str, u32); 12] = [
@@ -221,22 +213,14 @@ pub fn ChartInteractionOpenRow() -> impl IntoElement {
                 .child(chart_grid().ticks(4))
                 .child(chart_axis().placement(Placement::Left).ticks(4))
                 .child(chart_axis())
-                .child(chart_bar())
-                .child(chart_tooltip()),
+                .child(chart_bar()),
         )
 }`,
   },
 
   zoom: {
     tsx: `import { signal, View } from "nsh";
-import {
-  Chart,
-  ChartArea,
-  ChartAxis,
-  ChartBrush,
-  ChartGrid,
-  ChartTooltip,
-} from "nsh-ui";
+import { Chart, ChartArea, ChartAxis, ChartBrush, ChartGrid } from "nsh-ui";
 
 const days = Array.from({ length: 182 }, (_, i) => ({
   day: new Date(Date.UTC(2026, 0, 1 + i)).toLocaleDateString("en-US", {
@@ -264,10 +248,9 @@ export function ChartInteractionZoom() {
         series={series}
         accessibilityLabel="Visits in the chosen days"
       >
-        <ChartGrid />
-        <ChartAxis />
+        <ChartGrid ticks={4} />
+        <ChartAxis ticks={4} />
         <ChartArea />
-        <ChartTooltip />
       </Chart>
       <Chart
         data={days}
@@ -294,7 +277,7 @@ use nsh_core::{
 };
 use nsh_ui::{
     ChartBrushValue, ChartSeries, chart, chart_area, chart_axis, chart_brush,
-    chart_grid, chart_tooltip,
+    chart_grid,
 };
 
 const MONTHS: [(&str, usize); 6] = [
@@ -347,10 +330,9 @@ pub fn ChartInteractionZoom() -> impl IntoElement {
                 .x(names)
                 .series(vec![ChartSeries::new("visits", "Visits")])
                 .accessibility_label("Visits in the chosen days")
-                .child(chart_grid())
-                .child(chart_axis())
-                .child(chart_area())
-                .child(chart_tooltip()),
+                .child(chart_grid().ticks(4))
+                .child(chart_axis().ticks(4))
+                .child(chart_area()),
         )
         .child(
             chart()
@@ -372,14 +354,7 @@ pub fn ChartInteractionZoom() -> impl IntoElement {
 
   range: {
     tsx: `import { signal, Text, View } from "nsh";
-import {
-  Chart,
-  ChartArea,
-  ChartAxis,
-  ChartBrush,
-  ChartGrid,
-  ChartTooltip,
-} from "nsh-ui";
+import { Chart, ChartArea, ChartAxis, ChartBrush, ChartGrid } from "nsh-ui";
 
 const walked = [
   6200, 9400, 7100, 8800, 5300, 10200, 9700, 6900, 8100, 7600, 9900, 8400,
@@ -404,12 +379,11 @@ export function ChartInteractionRange() {
         x="day"
         series={[{ key: "steps", label: "Steps" }]}
         format={thousands}
-        accessibilityLabel="Steps, with a range"
+        accessibilityLabel="Steps by day"
       >
         <ChartGrid ticks={4} />
         <ChartAxis />
         <ChartArea />
-        <ChartTooltip />
         <ChartBrush
           value={range()}
           onChange={({ value }) => range.set(value)}
@@ -425,7 +399,7 @@ use nsh_core::{
 };
 use nsh_ui::{
     ChartBrushValue, ChartFormat, ChartSeries, chart, chart_area, chart_axis,
-    chart_brush, chart_grid, chart_tooltip,
+    chart_brush, chart_grid,
 };
 
 const STEPS: [f64; 12] = [
@@ -471,11 +445,10 @@ pub fn ChartInteractionRange() -> impl IntoElement {
                 .x(RowText::from_fn(|i| format!("Jun {}", i + 1).into()))
                 .series(vec![ChartSeries::new("steps", "Steps")])
                 .format(ChartFormat::from_fn(|v| thousands(v).into()))
-                .accessibility_label("Steps, with a range")
+                .accessibility_label("Steps by day")
                 .child(chart_grid().ticks(4))
                 .child(chart_axis())
                 .child(chart_area())
-                .child(chart_tooltip())
                 .child(
                     chart_brush().value(move || Some(range.get())).on_change(
                         move |value: &ChartBrushValue| range.set(*value),
@@ -515,7 +488,7 @@ export function ChartInteractionGoal() {
         x="day"
         series={[{ key: "steps", label: "Steps" }]}
         format={thousands}
-        accessibilityLabel="Steps, with a goal"
+        accessibilityLabel="Steps by day"
       >
         <ChartGrid ticks={4} />
         <ChartAxis />
@@ -578,7 +551,7 @@ pub fn ChartInteractionGoal() -> impl IntoElement {
                 .x(RowText::from_fn(|i| format!("Jun {}", i + 1).into()))
                 .series(vec![ChartSeries::new("steps", "Steps")])
                 .format(ChartFormat::from_fn(|v| thousands(v).into()))
-                .accessibility_label("Steps, with a goal")
+                .accessibility_label("Steps by day")
                 .child(chart_grid().ticks(4))
                 .child(chart_axis())
                 .child(chart_bar())
@@ -601,7 +574,6 @@ import {
   ChartArea,
   ChartAxis,
   ChartGrid,
-  ChartTooltip,
   ToggleGroup,
   ToggleGroupItem,
 } from "nsh-ui";
@@ -638,7 +610,7 @@ export function ChartInteractionPeriod() {
         spacing={2}
         role="radiogroup"
         value={[period()]}
-        onChange={({ value }) => value[0] && period.set(value[0])}
+        onChange={({ value }) => period.set(value[0])}
         accessibilityLabel="Period"
         class="self-start"
       >
@@ -655,7 +627,6 @@ export function ChartInteractionPeriod() {
         <ChartGrid ticks={4} />
         <ChartAxis ticks={3} />
         <ChartArea />
-        <ChartTooltip />
       </Chart>
     </View>
   );
@@ -667,8 +638,8 @@ use nsh_core::{
     prelude::*,
 };
 use nsh_ui::{
-    ChartSeries, Size, chart, chart_area, chart_axis, chart_grid,
-    chart_tooltip, toggle_group, toggle_group_item,
+    ChartSeries, Size, chart, chart_area, chart_axis, chart_grid, toggle_group,
+    toggle_group_item,
 };
 
 const PERIODS: [(&str, &str, u32); 3] = [
@@ -749,8 +720,7 @@ pub fn ChartInteractionPeriod() -> impl IntoElement {
                 .accessibility_label("Visits in the period")
                 .child(chart_grid().ticks(4))
                 .child(chart_axis().ticks(3))
-                .child(chart_area())
-                .child(chart_tooltip()),
+                .child(chart_area()),
         )
 }`,
   },
@@ -763,7 +733,6 @@ import {
   ChartBar,
   ChartGrid,
   ChartLine,
-  ChartTooltip,
   ToggleGroup,
   ToggleGroupItem,
 } from "nsh-ui";
@@ -788,7 +757,7 @@ export function ChartInteractionOrder() {
         spacing={2}
         role="radiogroup"
         value={[look()]}
-        onChange={({ value }) => value[0] && look.set(value[0])}
+        onChange={({ value }) => look.set(value[0])}
         accessibilityLabel="Look"
         class="self-start"
       >
@@ -802,12 +771,11 @@ export function ChartInteractionOrder() {
         rowKey="day"
         series={[{ key: "steps", label: "Steps" }]}
         format={thousands}
-        accessibilityLabel="Steps of each day"
+        accessibilityLabel="Steps by day"
       >
         <ChartGrid ticks={4} />
         <ChartAxis />
         {look() === "line" ? <ChartLine dot /> : <ChartBar />}
-        <ChartTooltip />
       </Chart>
     </View>
   );
@@ -818,7 +786,7 @@ export function ChartInteractionOrder() {
 };
 use nsh_ui::{
     ChartFormat, ChartSeries, Size, chart, chart_axis, chart_bar, chart_grid,
-    chart_line, chart_tooltip, toggle_group, toggle_group_item,
+    chart_line, toggle_group, toggle_group_item,
 };
 
 const STEPS: [f64; 12] = [
@@ -886,7 +854,7 @@ pub fn ChartInteractionOrder() -> impl IntoElement {
                 .row_key(Some("day".into()))
                 .series(vec![ChartSeries::new("steps", "Steps")])
                 .format(ChartFormat::from_fn(|v| thousands(v).into()))
-                .accessibility_label("Steps of each day")
+                .accessibility_label("Steps by day")
                 .child(chart_grid().ticks(4))
                 .child(chart_axis())
                 .child(dynamic(move || {
@@ -895,15 +863,14 @@ pub fn ChartInteractionOrder() -> impl IntoElement {
                     } else {
                         chart_bar().into_element()
                     }
-                }))
-                .child(chart_tooltip()),
+                })),
         )
 }`,
   },
 
   readAbove: {
     tsx: `import { signal, Text, View } from "nsh";
-import { Chart, ChartBar, ChartTooltip } from "nsh-ui";
+import { Chart, ChartBar, ChartHighlight } from "nsh-ui";
 
 const orders = [31, 38, 35, 46, 42, 55, 61, 57, 68, 74, 66, 79].map((n, i) => ({
   day: \`May \${i + 1}\`,
@@ -927,7 +894,7 @@ export function ChartInteractionReadAbove() {
         accessibilityLabel="Orders by day"
       >
         <ChartBar />
-        <ChartTooltip class="hidden" />
+        <ChartHighlight tagClass="hidden" />
       </Chart>
     </View>
   );
@@ -937,7 +904,7 @@ use nsh_core::{
     element::{RowText, Rows},
     prelude::*,
 };
-use nsh_ui::{ChartSeries, chart, chart_bar, chart_tooltip};
+use nsh_ui::{ChartSeries, chart, chart_bar, chart_highlight};
 
 const ORDERS: [f64; 12] = [
     31.0, 38.0, 35.0, 46.0, 42.0, 55.0, 61.0, 57.0, 68.0, 74.0, 66.0, 79.0,
@@ -980,7 +947,7 @@ pub fn ChartInteractionReadAbove() -> impl IntoElement {
                 .on_hover_change(move |index: &Option<u32>| at.set(*index))
                 .accessibility_label("Orders by day")
                 .child(chart_bar())
-                .child(chart_tooltip().app_class("hidden")),
+                .child(chart_highlight().tag_class("hidden")),
         )
 }`,
   },
@@ -1034,12 +1001,12 @@ export function ChartInteractionSeries() {
       <Chart
         data={devices}
         x="month"
-        series={kinds}
+        series={kinds.filter((k) => shown().includes(k.key))}
         accessibilityLabel="Visits by device"
       >
         <ChartGrid ticks={4} />
         <ChartAxis />
-        <Each of={shown()}>{(key) => <ChartLine seriesKey={key()} />}</Each>
+        <ChartLine />
         <ChartTooltip />
         <ChartLegend />
       </Chart>
@@ -1110,34 +1077,169 @@ pub fn ChartInteractionSeries() -> impl IntoElement {
             chart()
                 .data(devices())
                 .x(RowText::from_fn(|i| MONTHS[i].into()))
-                .series(
+                .series(move || {
+                    let shown = shown.get();
                     KINDS
-                        .map(|(key, label)| ChartSeries::new(key, label))
-                        .to_vec(),
-                )
+                        .iter()
+                        .filter(|(key, _)| shown.iter().any(|s| s == key))
+                        .map(|(key, label)| ChartSeries::new(*key, *label))
+                        .collect::<Vec<_>>()
+                })
                 .accessibility_label("Visits by device")
                 .child(chart_grid().ticks(4))
                 .child(chart_axis())
-                .child(each(
-                    move || shown.get(),
-                    |key| key.clone(),
-                    |key, _| chart_line().series_key(key.get()),
-                ))
+                .child(chart_line())
                 .child(chart_tooltip())
                 .child(chart_legend()),
         )
 }`,
   },
 
-  ownTooltip: {
-    tsx: `import { signal, Text } from "nsh";
+  highlight: {
+    tsx: `import { signal, View } from "nsh";
 import {
   Chart,
   ChartAxis,
-  ChartGrid,
+  ChartBar,
+  ChartHighlight,
+  ToggleGroup,
+  ToggleGroupItem,
+} from "nsh-ui";
+
+const walked = [
+  6200, 9400, 7100, 8800, 5300, 10200, 9700, 6900, 8100, 7600, 9900, 8400,
+];
+
+const steps = walked.map((steps, i) => ({ day: \`Jun \${i + 1}\`, steps }));
+
+const thousands = (v: number) =>
+  Math.abs(v) >= 1000 ? \`\${(v / 1000).toFixed(1)}k\` : \`\${Math.round(v)}\`;
+
+const lowest = steps.reduce((least, row) =>
+  row.steps < least.steps ? row : least,
+);
+
+const answers = {
+  highest: null,
+  lowest: lowest.day,
+  latest: steps[steps.length - 1].day,
+};
+
+export function ChartInteractionHighlight() {
+  const answer = signal<keyof typeof answers>("highest");
+  return (
+    <View class="w-full gap-3">
+      <ToggleGroup
+        size="sm"
+        spacing={2}
+        role="radiogroup"
+        value={[answer()]}
+        onChange={({ value }) => answer.set(value[0] as keyof typeof answers)}
+        accessibilityLabel="Lit day"
+        class="self-start"
+      >
+        <ToggleGroupItem value="highest">Highest</ToggleGroupItem>
+        <ToggleGroupItem value="lowest">Lowest</ToggleGroupItem>
+        <ToggleGroupItem value="latest">Latest</ToggleGroupItem>
+      </ToggleGroup>
+      <Chart
+        data={steps}
+        x="day"
+        series={[{ key: "steps", label: "Steps" }]}
+        format={thousands}
+        accessibilityLabel="Steps by day"
+      >
+        <ChartAxis />
+        <ChartBar />
+        <ChartHighlight row={answers[answer()]} />
+      </Chart>
+    </View>
+  );
+}`,
+    rust: `use nsh_core::{
+    element::{RowText, Rows},
+    prelude::*,
+};
+use nsh_ui::{
+    ChartFormat, ChartSeries, Size, chart, chart_axis, chart_bar,
+    chart_highlight, toggle_group, toggle_group_item,
+};
+
+const STEPS: [f64; 12] = [
+    6200.0, 9400.0, 7100.0, 8800.0, 5300.0, 10200.0, 9700.0, 6900.0, 8100.0,
+    7600.0, 9900.0, 8400.0,
+];
+
+fn thousands(v: f64) -> String {
+    if v.abs() >= 1000.0 {
+        format!("{:.1}k", v / 1000.0)
+    } else {
+        format!("{v:.0}")
+    }
+}
+
+#[component]
+pub fn ChartInteractionHighlight() -> impl IntoElement {
+    let answer = signal(SharedString::from("highest"));
+    // Without a name it is the highest.
+    let row = move || {
+        let day = match &*answer.get() {
+            "lowest" => {
+                STEPS
+                    .iter()
+                    .enumerate()
+                    .min_by(|a, b| a.1.total_cmp(b.1))?
+                    .0
+            }
+            "latest" => STEPS.len() - 1,
+            _ => return None,
+        };
+        Some(SharedString::from(format!("Jun {}", day + 1)))
+    };
+    view()
+        .w_full()
+        .gap_3()
+        .child(
+            toggle_group()
+                .size(Size::Sm)
+                .spacing(2.0)
+                .role(AccessibilityRole::Radiogroup)
+                .value(move || Some(vec![answer.get()]))
+                .on_change(move |value: &Vec<SharedString>| {
+                    if let Some(value) = value.first() {
+                        answer.set(value.clone());
+                    }
+                })
+                .accessibility_label("Lit day")
+                .app_class("self-start")
+                .child(toggle_group_item().value("highest").child("Highest"))
+                .child(toggle_group_item().value("lowest").child("Lowest"))
+                .child(toggle_group_item().value("latest").child("Latest")),
+        )
+        .child(
+            chart()
+                .data(Rows::from_columns(
+                    STEPS.len(),
+                    [("steps".into(), STEPS.to_vec())],
+                ))
+                .x(RowText::from_fn(|i| format!("Jun {}", i + 1).into()))
+                .series(vec![ChartSeries::new("steps", "Steps")])
+                .format(ChartFormat::from_fn(|v| thousands(v).into()))
+                .accessibility_label("Steps by day")
+                .child(chart_axis())
+                .child(chart_bar())
+                .child(chart_highlight().row(row)),
+        )
+}`,
+  },
+
+  highlightSeries: {
+    tsx: `import {
+  Chart,
+  ChartArea,
+  ChartAxis,
+  ChartHighlight,
   ChartLegend,
-  ChartLine,
-  ChartTooltip,
 } from "nsh-ui";
 
 const devices = [
@@ -1156,81 +1258,60 @@ const kinds = [
   { key: "tablet", label: "Tablet" },
 ];
 
-export function ChartInteractionOwnTooltip() {
-  const at = signal(0);
-  const row = () => devices[at()];
+export function ChartInteractionHighlightSeries() {
   return (
     <Chart
       data={devices}
       x="month"
-      series={kinds.slice(0, 2)}
-      onHoverChange={({ index }) => index !== null && at.set(index)}
-      accessibilityLabel="Visits, summed in the tooltip"
+      series={kinds}
+      accessibilityLabel="Visits by device"
     >
-      <ChartGrid ticks={4} />
       <ChartAxis />
-      <ChartLine dot />
-      <ChartTooltip placement="pointer">
-        <Text class="text-xs text-popover-foreground">
-          {\`\${row().desktop + row().mobile} visits in \${row().month}\`}
-        </Text>
-      </ChartTooltip>
+      <ChartArea stack="all" />
+      <ChartHighlight scope="series" seriesKey="mobile" />
       <ChartLegend />
     </Chart>
   );
 }`,
-    rust: `use nsh_base::theme;
-use nsh_core::{
+    rust: `use nsh_core::{
     element::{RowText, Rows},
     prelude::*,
 };
 use nsh_ui::{
-    ChartSeries, ChartTooltipPlacement, chart, chart_axis, chart_grid,
-    chart_legend, chart_line, chart_tooltip,
+    ChartHighlightScope, ChartSeries, chart, chart_area, chart_axis,
+    chart_highlight, chart_legend,
 };
 
 const MONTHS: [&str; 7] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"];
 
 const DESKTOP: [f64; 7] = [186.0, 305.0, 237.0, 173.0, 209.0, 264.0, 290.0];
 const MOBILE: [f64; 7] = [80.0, 200.0, 120.0, 190.0, 130.0, 140.0, 165.0];
+const TABLET: [f64; 7] = [42.0, 61.0, 74.0, 58.0, 90.0, 82.0, 77.0];
 
 #[component]
-pub fn ChartInteractionOwnTooltip() -> impl IntoElement {
-    let at = signal(0);
-    let said = move || {
-        let i = at.get();
-        format!("{} visits in {}", DESKTOP[i] + MOBILE[i], MONTHS[i])
-    };
+pub fn ChartInteractionHighlightSeries() -> impl IntoElement {
     chart()
         .data(Rows::from_columns(
             7,
             [
                 ("desktop".into(), DESKTOP.to_vec()),
                 ("mobile".into(), MOBILE.to_vec()),
+                ("tablet".into(), TABLET.to_vec()),
             ],
         ))
         .x(RowText::from_fn(|i| MONTHS[i].into()))
         .series(vec![
             ChartSeries::new("desktop", "Desktop"),
             ChartSeries::new("mobile", "Mobile"),
+            ChartSeries::new("tablet", "Tablet"),
         ])
-        .on_hover_change(move |index: &Option<u32>| {
-            if let Some(i) = index {
-                at.set(*i as usize);
-            }
-        })
-        .accessibility_label("Visits, summed in the tooltip")
-        .child(chart_grid().ticks(4))
+        .accessibility_label("Visits by device")
         .child(chart_axis())
-        .child(chart_line().dot(true))
+        .child(chart_area().stack("all"))
         .child(
-            chart_tooltip()
-                .placement(ChartTooltipPlacement::Pointer)
-                .child(
-                    text(said)
-                        .text_xs()
-                        .text_color(move || theme().popover_foreground),
-                ),
+            chart_highlight()
+                .scope(ChartHighlightScope::Series)
+                .series_key("mobile"),
         )
         .child(chart_legend())
 }`,

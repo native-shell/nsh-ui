@@ -9,11 +9,11 @@ samples! {
     days: ChartBarDays,
     totals: ChartBarTotals,
     withLine: ChartBarWithLine,
-    standingOut: ChartBarStandingOut,
     signed: ChartBarSigned,
     acrossStacked: ChartBarAcrossStacked,
     values: ChartBarValues,
     ownTooltip: ChartBarOwnTooltip,
+    colored: ChartBarColored,
 }
 
 mod grouped {
@@ -78,9 +78,7 @@ mod single {
         element::{RowText, Rows},
         prelude::*,
     };
-    use nsh_ui::{
-        ChartSeries, chart, chart_axis, chart_bar, chart_grid, chart_tooltip,
-    };
+    use nsh_ui::{ChartSeries, chart, chart_axis, chart_bar, chart_grid};
 
     const DAYS: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -104,7 +102,6 @@ mod single {
             .child(chart_grid().ticks(4))
             .child(chart_axis())
             .child(chart_bar())
-            .child(chart_tooltip())
     }
 }
 
@@ -156,9 +153,7 @@ mod segmented {
         element::{RowText, Rows},
         prelude::*,
     };
-    use nsh_ui::{
-        ChartBarVariant, ChartSeries, chart, chart_axis, chart_bar, chart_tooltip,
-    };
+    use nsh_ui::{ChartBarVariant, ChartSeries, chart, chart_axis, chart_bar};
 
     const DAYS: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -181,7 +176,6 @@ mod segmented {
             .accessibility_label("Steps by day")
             .child(chart_axis())
             .child(chart_bar().variant(ChartBarVariant::Segmented))
-            .child(chart_tooltip())
     }
 }
 
@@ -192,7 +186,7 @@ mod across {
         overlay::Placement,
         prelude::*,
     };
-    use nsh_ui::{ChartSeries, chart, chart_axis, chart_bar, chart_tooltip};
+    use nsh_ui::{ChartSeries, chart, chart_axis, chart_bar};
 
     const PAGES: [&str; 5] = [
         "Getting started",
@@ -219,7 +213,6 @@ mod across {
             .accessibility_label("Most read pages")
             .child(chart_axis().placement(Placement::Left))
             .child(chart_bar().label(true))
-            .child(chart_tooltip())
     }
 }
 
@@ -316,8 +309,8 @@ mod withLine {
         prelude::*,
     };
     use nsh_ui::{
-        ChartSeries, chart, chart_axis, chart_bar, chart_grid, chart_legend,
-        chart_line, chart_tooltip,
+        ChartSeries, chart, chart_axis, chart_bar, chart_grid, chart_highlight,
+        chart_legend, chart_line, chart_tooltip,
     };
 
     const SOLD: [f64; 10] =
@@ -349,107 +342,11 @@ mod withLine {
             .accessibility_label("Orders and their average")
             .child(chart_grid().ticks(4))
             .child(chart_axis())
-            .child(
-                chart_bar()
-                    .series_key("orders")
-                    .bar_class("fill-chart-1/45"),
-            )
+            .child(chart_bar().series_key("orders"))
             .child(chart_line().series_key("average"))
+            .child(chart_highlight().series_key("orders"))
             .child(chart_tooltip())
             .child(chart_legend())
-    }
-}
-
-mod standingOut {
-    use nsh_base::theme;
-    use nsh_core::{
-        element::{RowText, Rows},
-        prelude::*,
-    };
-    use nsh_ui::{ChartSeries, chart, chart_axis, chart_bar, chart_tooltip};
-
-    const RELEASES: [(&str, u32); 7] = [
-        ("2.0", 3100),
-        ("2.1", 3800),
-        ("2.2", 3400),
-        ("2.3", 4600),
-        ("3.0", 7900),
-        ("3.1", 5200),
-        ("3.2", 4900),
-    ];
-
-    /// A row is in one series or the other, so that each has its own color.
-    fn ranked() -> Rows {
-        let most = RELEASES.iter().map(|r| r.1).max();
-        let of = |best: bool| {
-            RELEASES
-                .iter()
-                .map(|r| {
-                    if (Some(r.1) == most) == best {
-                        f64::from(r.1)
-                    } else {
-                        f64::NAN
-                    }
-                })
-                .collect()
-        };
-        Rows::from_columns(
-            RELEASES.len(),
-            [("best".into(), of(true)), ("others".into(), of(false))],
-        )
-    }
-
-    #[component]
-    pub fn ChartBarStandingOut() -> impl IntoElement {
-        let at = signal(0);
-        let version = move || format!("Version {}", RELEASES[at.get()].0);
-        let downloads = move || {
-            let n = RELEASES[at.get()].1;
-            format!("{},{:03} downloads", n / 1000, n % 1000)
-        };
-        chart()
-            .data(ranked())
-            .x(RowText::from_fn(|i| RELEASES[i].0.into()))
-            .series(vec![
-                ChartSeries::new("best", "Most downloads"),
-                ChartSeries::new("others", "Downloads"),
-            ])
-            .accessibility_label("Downloads by version")
-            .on_hover_change(move |index: &Option<u32>| {
-                if let Some(i) = index {
-                    at.set(*i as usize);
-                }
-            })
-            .cross_line_class("bg-chart-1/10")
-            .child(chart_axis())
-            .child(
-                chart_bar()
-                    .series_key("best")
-                    .stack("all")
-                    .label(true)
-                    .bar_class("fill-chart-1"),
-            )
-            .child(
-                chart_bar()
-                    .series_key("others")
-                    .stack("all")
-                    .bar_class("fill-chart-1/30"),
-            )
-            .child(
-                chart_tooltip()
-                    .child(
-                        text(version)
-                            .text_xs()
-                            .text_color(move || theme().muted_foreground),
-                    )
-                    .child(
-                        text(downloads)
-                            .text_xs()
-                            .font_weight(FontWeight::MEDIUM)
-                            .tabular_nums()
-                            .text_color(move || theme().popover_foreground),
-                    ),
-            )
     }
 }
 
@@ -554,9 +451,7 @@ mod values {
         element::{RowText, Rows},
         prelude::*,
     };
-    use nsh_ui::{
-        ChartFormat, ChartSeries, chart, chart_axis, chart_bar, chart_tooltip,
-    };
+    use nsh_ui::{ChartFormat, ChartSeries, chart, chart_axis, chart_bar};
 
     const PAGES: [&str; 5] = ["Home", "Search", "Cart", "Account", "Help"];
 
@@ -574,7 +469,6 @@ mod values {
             .accessibility_label("How long pages take to load")
             .child(chart_axis())
             .child(chart_bar().label(true))
-            .child(chart_tooltip())
     }
 }
 
@@ -615,7 +509,6 @@ mod ownTooltip {
                     at.set(*i as usize);
                 }
             })
-            .cross_line_class("bg-chart-1/10")
             .child(chart_grid().ticks(4))
             .child(chart_axis().ticks(4))
             .child(chart_bar())
@@ -637,5 +530,44 @@ mod ownTooltip {
                         ),
                 ),
             )
+    }
+}
+
+mod colored {
+    use nsh_core::{
+        element::{RowText, Rows},
+        prelude::*,
+    };
+    use nsh_ui::{
+        ChartSeries, ChartVariant, chart, chart_axis, chart_bar, chart_grid,
+        chart_legend, chart_tooltip,
+    };
+
+    fn quarters() -> Rows {
+        Rows::from_columns(
+            4,
+            [
+                ("returning".into(), vec![410.0, 520.0, 480.0, 690.0]),
+                ("first".into(), vec![230.0, 180.0, 390.0, 310.0]),
+            ],
+        )
+    }
+
+    #[component]
+    pub fn ChartBarColored() -> impl IntoElement {
+        chart()
+            .variant(ChartVariant::Colored)
+            .data(quarters())
+            .x(RowText::from_fn(|i| format!("Q{}", i + 1).into()))
+            .series(vec![
+                ChartSeries::new("returning", "Returning"),
+                ChartSeries::new("first", "First visit"),
+            ])
+            .accessibility_label("Readers by quarter")
+            .child(chart_grid().ticks(4))
+            .child(chart_axis())
+            .child(chart_bar())
+            .child(chart_tooltip())
+            .child(chart_legend())
     }
 }

@@ -1,5 +1,5 @@
 import { signal, Text, View } from "nsh";
-import { Button, Chart, ChartAxis, ChartBar, ChartGrid, ChartTooltip } from "nsh-ui";
+import { Button, Chart, ChartAxis, ChartBar } from "nsh-ui";
 
 /** The orders of each day of 2026, with the month and the week it is in. */
 const days = Array.from({ length: 365 }, (_, i) => {
@@ -55,11 +55,8 @@ export function OrderYear() {
         accessibilityLabel="Orders in 2026"
         class="h-96"
       >
-        <ChartGrid ticks={4} />
-        <ChartAxis placement="left" ticks={4} />
         <ChartAxis />
         <ChartBar />
-        <ChartTooltip />
       </Chart>
     </View>
   );

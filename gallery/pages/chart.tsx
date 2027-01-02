@@ -6,9 +6,8 @@ import { Chart, ChartArea, ChartAxis, ChartGrid, ChartLegend, ChartTooltip } fro
 import { type ChartEntry, chartPages } from "../catalog";
 import { navigate } from "../router";
 import samples from "../samples/chart";
-import { cssColor } from "../theme";
 import { ChartParts } from "../ui/chart-parts";
-import { ChartScope, palette, SERIES } from "../ui/chart-scope";
+import { ChartScope, LIGHT, palette, SERIES } from "../ui/chart-scope";
 import { Code } from "../ui/code";
 import { CopyButton } from "../ui/example-code";
 import { cardFrame, CardGrid, cardLift, cardRing } from "../ui/examples";
@@ -65,7 +64,7 @@ function TypeCard(props: { entry: ChartEntry; near: () => boolean }) {
 }
 
 const mode = (name: "light" | "dark") =>
-  `    "${name}": {\n${SERIES.map((s) => `      "${s}": "${palette[name][s]}"`).join(",\n")}\n    }`;
+  `    "${name}": {\n${[...LIGHT, ...SERIES].map((s) => `      "${s}": "${palette[name][s]}"`).join(",\n")}\n    }`;
 const THEME = `{\n  "cssVars": {\n${mode("light")},\n${mode("dark")}\n  }\n}`;
 
 /** The palette in one appearance, on a ground of it. */
@@ -75,8 +74,8 @@ function Swatches(props: { of: "light" | "dark" }) {
     <View class="flex-1 justify-center gap-3" style={{ backgroundColor: dark ? "#0a0a0a" : "#ffffff", padding: narrow() ? 16 : 24 }}>
       <Text style={{ color: dark ? "#a1a1a1" : "#737373", fontSize: 13 }}>{dark ? "Dark" : "Light"}</Text>
       <View class={`flex-row ${narrow() ? "gap-2" : "gap-3"}`}>
-        {SERIES.map((name) => (
-          <View class="flex-1 gap-2">
+        {[LIGHT[0], ...SERIES].map((name) => (
+          <View class="flex-1 gap-2" style={{ marginRight: name === LIGHT[0] ? (narrow() ? 8 : 16) : 0 }}>
             <View class="h-12 rounded-lg" style={{ backgroundColor: palette[props.of][name] }} />
             <Text class="font-mono" style={{ color: dark ? "#a1a1a1" : "#737373", fontSize: narrow() ? 10 : 11.5 }}>
               {palette[props.of][name]}
@@ -149,7 +148,7 @@ export function ChartPage() {
 
         <Section
           title="Colors"
-          description="Series take chart-1 to chart-5 from your theme, in order. The default theme's are grays; until you pick a theme, these pages show the ones below."
+          description={`A chart is drawn in shades of one color, chart-highlight, and in full where the answer is. It is your theme's primary until you name another. With variant="colored" the series take chart-1 to chart-5, in order. Until you pick a theme, these pages show the ones below.`}
           desktop
         >
           <Colors />

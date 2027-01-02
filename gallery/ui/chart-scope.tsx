@@ -1,6 +1,6 @@
 // What stands around a chart on the charts' own pages: its height, and until a visitor has chosen a theme the colors
-// here. The library's own charts are grays, which show how a chart is drawn and little of what it is for. A theme that
-// was chosen wins, the default one included, and so does a color that was edited.
+// here. The library's own charts are black and its shades, which show how a chart is drawn and little of what it is
+// for. A theme that was chosen wins, the default one included, and so does a color that was edited.
 
 import { effect, type JSX, untracked } from "nsh";
 import { ThemeScope } from "nsh-ui";
@@ -11,14 +11,27 @@ import { isEdited, pageColors } from "../theme";
 
 export const SERIES = ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5"];
 
-/** One lead, and four that read beside it as lines and as fills, in the order a chart takes them. */
+/** The one light of a chart, and the words in it. */
+export const LIGHT = ["chart-highlight", "chart-highlight-foreground"];
+
+/** The light, then the series: one lead, and four that read beside it as lines and as fills, in the order a chart takes them. */
 export const palette: Record<"light" | "dark", Record<string, string>> = {
-  light: { "chart-1": "#3b7df6", "chart-2": "#0fa391", "chart-3": "#7c6cf2", "chart-4": "#9cc3fd", "chart-5": "#f2aa3e" },
-  dark: { "chart-1": "#4f8dff", "chart-2": "#23c0ac", "chart-3": "#8f81f8", "chart-4": "#2c56a3", "chart-5": "#f5b454" },
+  light: {
+    "chart-highlight": "#2f6fed", "chart-highlight-foreground": "#ffffff",
+    "chart-1": "#3b7df6", "chart-2": "#0fa391", "chart-3": "#7c6cf2", "chart-4": "#9cc3fd", "chart-5": "#f2aa3e",
+  },
+  dark: {
+    "chart-highlight": "#2f6fed", "chart-highlight-foreground": "#ffffff",
+    "chart-1": "#4f8dff", "chart-2": "#23c0ac", "chart-3": "#8f81f8", "chart-4": "#2c56a3", "chart-5": "#f5b454",
+  },
 };
 
-/** The series the palette stands in for. */
-const lent = () => (isThemed() ? [] : SERIES.filter((name) => !isEdited(name)));
+/** What the palette stands in for. The light is the primary where the theme names none: one that was edited is it too. */
+const lent = () => {
+  if (isThemed()) return [];
+  const light = isEdited("primary") ? [] : LIGHT;
+  return [...light, ...SERIES].filter((name) => !isEdited(name));
+};
 
 /**
  * Puts the palette under the charts' pages. In the app's theme rather than a `ThemeScope`, which reaches the library's

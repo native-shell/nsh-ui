@@ -10,7 +10,6 @@ import {
   ChartAxis,
   ChartEndLabel,
   ChartGrid,
-  ChartTooltip,
 } from "nsh-ui";
 
 function stream<T>(ms: number, keep: number, row: (t: number) => T) {
@@ -58,7 +57,6 @@ export function ChartLiveLive() {
         <ChartAxis format={(v) => \`\${v.toFixed(0)}s\`} />
         <ChartArea />
         <ChartEndLabel />
-        <ChartTooltip />
       </Chart>
     </View>
   );
@@ -70,7 +68,7 @@ use nsh_core::{element::Rows, overlay::Placement, prelude::*};
 use nsh_ui::{
     ButtonVariant, ChartFormat, ChartScale, ChartSeries, ChartTickFormat,
     PressEvent, Size, button, chart, chart_area, chart_axis, chart_end_label,
-    chart_grid, chart_tooltip,
+    chart_grid,
 };
 
 /// The load of each second: \`46\` rows from \`first\` on.
@@ -140,8 +138,7 @@ pub fn ChartLiveLive() -> impl IntoElement {
                     format!("{v:.0}s").into()
                 })))
                 .child(chart_area())
-                .child(chart_end_label())
-                .child(chart_tooltip()),
+                .child(chart_end_label()),
         )
 }`,
   },
@@ -252,7 +249,7 @@ pub fn ChartLiveTwo() -> impl IntoElement {
 
   number: {
     tsx: `import { cleanup, signal, Text, View } from "nsh";
-import { Chart, ChartArea } from "nsh-ui";
+import { Chart, ChartArea, ChartHighlight } from "nsh-ui";
 
 function stream<T>(ms: number, keep: number, row: (t: number) => T) {
   const rows = signal(Array.from({ length: keep }, (_, t) => row(t)));
@@ -287,6 +284,8 @@ export function ChartLiveNumber() {
         accessibilityLabel="Requests a second"
       >
         <ChartArea />
+        {/* The number above says it while the user is on no row. */}
+        <ChartHighlight tagClass="hidden" />
       </Chart>
     </View>
   );
@@ -295,7 +294,7 @@ export function ChartLiveNumber() {
 
 use nsh_base::theme;
 use nsh_core::{element::Rows, prelude::*};
-use nsh_ui::{ChartSeries, chart, chart_area};
+use nsh_ui::{ChartSeries, chart, chart_area, chart_highlight};
 
 const ROWS: u32 = 46;
 
@@ -355,7 +354,9 @@ pub fn ChartLiveNumber() -> impl IntoElement {
                 .live(true)
                 .window(40.0)
                 .accessibility_label("Requests a second")
-                .child(chart_area()),
+                .child(chart_area())
+                // The number above says it while the user is on no row.
+                .child(chart_highlight().tag_class("hidden")),
         )
 }`,
   },
@@ -469,7 +470,7 @@ pub fn ChartLiveStacked() -> impl IntoElement {
 
   ownScale: {
     tsx: `import { cleanup, signal } from "nsh";
-import { Chart, ChartAxis, ChartGrid, ChartLine, ChartTooltip } from "nsh-ui";
+import { Chart, ChartAxis, ChartGrid, ChartLine } from "nsh-ui";
 
 function stream<T>(ms: number, keep: number, row: (t: number) => T) {
   const rows = signal(Array.from({ length: keep }, (_, t) => row(t)));
@@ -499,11 +500,10 @@ export function ChartLiveOwnScale() {
       format={(v) => \`\${v.toLocaleString("en-US")} m\`}
       accessibilityLabel="Altitude"
     >
-      <ChartGrid />
-      <ChartAxis placement="right" />
+      <ChartGrid ticks={4} />
+      <ChartAxis placement="right" ticks={4} />
       <ChartAxis format={(v) => \`\${v}s\`} ticks={4} />
       <ChartLine />
-      <ChartTooltip />
     </Chart>
   );
 }`,
@@ -512,7 +512,7 @@ export function ChartLiveOwnScale() {
 use nsh_core::{element::Rows, overlay::Placement, prelude::*};
 use nsh_ui::{
     ChartFormat, ChartSeries, ChartTickFormat, chart, chart_axis, chart_grid,
-    chart_line, chart_tooltip,
+    chart_line,
 };
 
 /// The altitude at each second: \`34\` rows from \`first\` on.
@@ -555,28 +555,20 @@ pub fn ChartLiveOwnScale() -> impl IntoElement {
         .window(30.0)
         .format(ChartFormat::from_fn(|v| meters(v).into()))
         .accessibility_label("Altitude")
-        .child(chart_grid())
-        .child(chart_axis().placement(Placement::Right))
+        .child(chart_grid().ticks(4))
+        .child(chart_axis().placement(Placement::Right).ticks(4))
         .child(
             chart_axis()
                 .format(ChartTickFormat::from_fn(|v, _| format!("{v}s").into()))
                 .ticks(4),
         )
         .child(chart_line())
-        .child(chart_tooltip())
 }`,
   },
 
   held: {
     tsx: `import { cleanup, signal } from "nsh";
-import {
-  Chart,
-  ChartAxis,
-  ChartEndLabel,
-  ChartGrid,
-  ChartLine,
-  ChartTooltip,
-} from "nsh-ui";
+import { Chart, ChartAxis, ChartEndLabel, ChartGrid, ChartLine } from "nsh-ui";
 
 function stream<T>(ms: number, keep: number, row: (t: number) => T) {
   const rows = signal(Array.from({ length: keep }, (_, t) => row(t)));
@@ -612,7 +604,6 @@ export function ChartLiveHeld() {
       <ChartAxis placement="left" ticks={3} />
       <ChartLine curve="linear" />
       <ChartEndLabel />
-      <ChartTooltip nameClass="hidden" />
     </Chart>
   );
 }`,
@@ -621,7 +612,7 @@ export function ChartLiveHeld() {
 use nsh_core::{element::Rows, overlay::Placement, prelude::*};
 use nsh_ui::{
     ChartCurve, ChartScale, ChartSeries, chart, chart_axis, chart_end_label,
-    chart_grid, chart_line, chart_tooltip,
+    chart_grid, chart_line,
 };
 
 /// The level of each half second: \`46\` rows from \`first\` on.
@@ -664,7 +655,6 @@ pub fn ChartLiveHeld() -> impl IntoElement {
         .child(chart_axis().placement(Placement::Left).ticks(3))
         .child(chart_line().curve(ChartCurve::Linear))
         .child(chart_end_label())
-        .child(chart_tooltip().name_class("hidden"))
 }`,
   },
 
@@ -679,13 +669,15 @@ export function ChartLiveNoRows() {
         data={[]}
         x="t"
         series={[{ key: "load", label: "Load" }]}
-        accessibilityLabel="Load, no data yet"
+        accessibilityLabel="Load"
       >
         <ChartGrid />
         <ChartArea />
       </Chart>
       <View class="absolute inset-0 items-center justify-center">
-        <Text class="text-sm text-muted-foreground">No data yet</Text>
+        <Text class="bg-background px-3 text-sm text-muted-foreground">
+          No data yet
+        </Text>
       </View>
     </View>
   );
@@ -703,7 +695,7 @@ pub fn ChartLiveNoRows() -> impl IntoElement {
                 .data(Rows::default())
                 .x("t")
                 .series(vec![ChartSeries::new("load", "Load")])
-                .accessibility_label("Load, no data yet")
+                .accessibility_label("Load")
                 .child(chart_grid())
                 .child(chart_area()),
         )
@@ -715,6 +707,8 @@ pub fn ChartLiveNoRows() -> impl IntoElement {
                 .justify_center()
                 .child(
                     text("No data yet")
+                        .px_3()
+                        .bg(move || theme().background)
                         .text_sm()
                         .text_color(move || theme().muted_foreground),
                 ),

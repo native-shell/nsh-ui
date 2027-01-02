@@ -2,8 +2,8 @@
 
 import { signal, Text, View } from "nsh";
 import {
-  Button, Chart, ChartArea, ChartAxis, ChartBar, ChartBrush, ChartGrid, ChartLegend, ChartLine, ChartReferenceLine,
-  ChartTooltip, ToggleGroup, ToggleGroupItem,
+  Button, Chart, ChartArea, ChartAxis, ChartBar, ChartBrush, ChartGrid, ChartHighlight, ChartLegend, ChartLine,
+  ChartReferenceLine, ChartTooltip, ToggleGroup, ToggleGroupItem,
 } from "nsh-ui";
 import samples from "../samples/chart-interaction";
 import { ChartTypePage } from "../ui/chart-type-page";
@@ -66,7 +66,6 @@ function OpenRow() {
         <ChartAxis placement="left" ticks={4} />
         <ChartAxis />
         <ChartBar />
-        <ChartTooltip />
       </Chart>
     </View>
   );
@@ -89,10 +88,9 @@ function Zoom() {
         series={series}
         accessibilityLabel="Visits in the chosen days"
       >
-        <ChartGrid />
-        <ChartAxis />
+        <ChartGrid ticks={4} />
+        <ChartAxis ticks={4} />
         <ChartArea />
-        <ChartTooltip />
       </Chart>
       <Chart
         data={days}
@@ -127,12 +125,11 @@ function Range() {
         x="day"
         series={[{ key: "steps", label: "Steps" }]}
         format={thousands}
-        accessibilityLabel="Steps, with a range"
+        accessibilityLabel="Steps by day"
       >
         <ChartGrid ticks={4} />
         <ChartAxis />
         <ChartArea />
-        <ChartTooltip />
         <ChartBrush value={range()} onChange={({ value }) => range.set(value)} />
       </Chart>
     </View>
@@ -150,7 +147,7 @@ function Goal() {
         x="day"
         series={[{ key: "steps", label: "Steps" }]}
         format={thousands}
-        accessibilityLabel="Steps, with a goal"
+        accessibilityLabel="Steps by day"
       >
         <ChartGrid ticks={4} />
         <ChartAxis />
@@ -171,7 +168,7 @@ function Order() {
         spacing={2}
         role="radiogroup"
         value={[look()]}
-        onChange={({ value }) => value[0] && look.set(value[0])}
+        onChange={({ value }) => look.set(value[0])}
         accessibilityLabel="Look"
         class="self-start"
       >
@@ -185,12 +182,11 @@ function Order() {
         rowKey="day"
         series={[{ key: "steps", label: "Steps" }]}
         format={thousands}
-        accessibilityLabel="Steps of each day"
+        accessibilityLabel="Steps by day"
       >
         <ChartGrid ticks={4} />
         <ChartAxis />
         {look() === "line" ? <ChartLine dot /> : <ChartBar />}
-        <ChartTooltip />
       </Chart>
     </View>
   );
@@ -212,7 +208,7 @@ function Period() {
         spacing={2}
         role="radiogroup"
         value={[period()]}
-        onChange={({ value }) => value[0] && period.set(value[0])}
+        onChange={({ value }) => period.set(value[0])}
         accessibilityLabel="Period"
         class="self-start"
       >
@@ -224,7 +220,6 @@ function Period() {
         <ChartGrid ticks={4} />
         <ChartAxis ticks={3} />
         <ChartArea />
-        <ChartTooltip />
       </Chart>
     </View>
   );
@@ -262,10 +257,15 @@ function ChosenSeries() {
           <ToggleGroupItem value={k.key}>{k.label}</ToggleGroupItem>
         ))}
       </ToggleGroup>
-      <Chart data={devices} x="month" series={kinds} accessibilityLabel="Visits by device">
+      <Chart
+        data={devices}
+        x="month"
+        series={kinds.filter((k) => shown().includes(k.key))}
+        accessibilityLabel="Visits by device"
+      >
         <ChartGrid ticks={4} />
         <ChartAxis />
-        <Each of={shown()}>{(key) => <ChartLine seriesKey={key()} />}</Each>
+        <ChartLine />
         <ChartTooltip />
         <ChartLegend />
       </Chart>
@@ -292,31 +292,54 @@ function ReadAbove() {
         accessibilityLabel="Orders by day"
       >
         <ChartBar />
-        <ChartTooltip class="hidden" />
+        <ChartHighlight tagClass="hidden" />
       </Chart>
     </View>
   );
 }
 
-function OwnTooltip() {
-  const at = signal(0);
-  const row = () => devices[at()];
+const lowest = steps.reduce((least, row) => (row.steps < least.steps ? row : least));
+// Without a name it is the highest.
+const answers = { highest: null, lowest: lowest.day, latest: steps[steps.length - 1].day };
+
+function Highlight() {
+  const answer = signal<keyof typeof answers>("highest");
   return (
-    <Chart
-      data={devices}
-      x="month"
-      series={kinds.slice(0, 2)}
-      onHoverChange={({ index }) => index !== null && at.set(index)}
-      accessibilityLabel="Visits, summed in the tooltip"
-    >
-      <ChartGrid ticks={4} />
+    <View class="w-full gap-3">
+      <ToggleGroup
+        size="sm"
+        spacing={2}
+        role="radiogroup"
+        value={[answer()]}
+        onChange={({ value }) => answer.set(value[0] as keyof typeof answers)}
+        accessibilityLabel="Lit day"
+        class="self-start"
+      >
+        <ToggleGroupItem value="highest">Highest</ToggleGroupItem>
+        <ToggleGroupItem value="lowest">Lowest</ToggleGroupItem>
+        <ToggleGroupItem value="latest">Latest</ToggleGroupItem>
+      </ToggleGroup>
+      <Chart
+        data={steps}
+        x="day"
+        series={[{ key: "steps", label: "Steps" }]}
+        format={thousands}
+        accessibilityLabel="Steps by day"
+      >
+        <ChartAxis />
+        <ChartBar />
+        <ChartHighlight row={answers[answer()]} />
+      </Chart>
+    </View>
+  );
+}
+
+function HighlightSeries() {
+  return (
+    <Chart data={devices} x="month" series={kinds} accessibilityLabel="Visits by device">
       <ChartAxis />
-      <ChartLine dot />
-      <ChartTooltip placement="pointer">
-        <Text class="text-xs text-popover-foreground">
-          {`${row().desktop + row().mobile} visits in ${row().month}`}
-        </Text>
-      </ChartTooltip>
+      <ChartArea stack="all" />
+      <ChartHighlight scope="series" seriesKey="mobile" />
       <ChartLegend />
     </Chart>
   );
@@ -331,7 +354,8 @@ const examples: Example[] = [
   { name: "order", title: "Another order, another mark", code: samples.order, chart: Order, beside: 48 },
   { name: "read-above", title: "Read above", code: samples.readAbove, chart: ReadAbove, beside: 44 },
   { name: "series", title: "Series to choose", code: samples.series, chart: ChosenSeries, beside: 48 },
-  { name: "own-tooltip", title: "Own tooltip", code: samples.ownTooltip, chart: OwnTooltip },
+  { name: "highlight", title: "A row to light", code: samples.highlight, chart: Highlight, beside: 48 },
+  { name: "highlight-series", title: "A series to light", code: samples.highlightSeries, chart: HighlightSeries },
 ];
 
 export function ChartInteractionPage() {

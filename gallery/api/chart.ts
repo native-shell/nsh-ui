@@ -21,7 +21,13 @@ export default [
         "name": "`series`",
         "type": "`ChartSeries[]`",
         "default": "required",
-        "description": "`{ key, label }`: a field of the rows, and what the legend and the tooltip call it. Its place gives its color"
+        "description": "`{ key, label }`: a field of the rows, and what the legend and the tooltip call it. Its place gives its shade, or its color"
+      },
+      {
+        "name": "`variant`",
+        "type": "`ChartVariant`",
+        "default": "`\"default\"`",
+        "description": "`\"default\"`: the marks in shades of `chart-highlight`, and its full color on what matters (\"Highlight\"). `\"colored\"`: each series in a color of its own, without a light"
       },
       {
         "name": "`layout`",
@@ -332,7 +338,7 @@ export default [
   },
   {
     "name": "ChartTooltip",
-    "line": "the row's name and values; its root is the box",
+    "line": "the row's name and values beside the pointer",
     "props": [
       {
         "name": "`placement`",
@@ -422,6 +428,61 @@ export default [
       },
       {
         "name": "`labelClass` / `labelStyle`",
+        "type": "",
+        "default": "—",
+        "description": "The value in it"
+      }
+    ],
+    "events": []
+  },
+  {
+    "name": "ChartHighlight",
+    "line": "which row or series is lit, and how it looks",
+    "props": [
+      {
+        "name": "`row`",
+        "type": "`string | null`",
+        "default": "the row with the highest value; the newest where a `ChartEndLabel` says it, or while `live`",
+        "description": "The row that is lit while the user is on none, by its key: what `rowKey` says, or its text by `x`, as in `drilldownPath`. A key that none of the rows shown has counts as left out, so a level opened by `drilldown` lights its own highest"
+      },
+      {
+        "name": "`scope`",
+        "type": "`ChartHighlightScope`",
+        "default": "`\"row\"`",
+        "description": "`\"row\"`: the light is on one row. `\"series\"`: it runs along one series, and the others stay as they are"
+      },
+      {
+        "name": "`seriesKey`",
+        "type": "`string | null`",
+        "default": "every series; with `scope=\"series\"` the first",
+        "description": "The series the light falls on. With `scope=\"series\"`, the one that is lit while the pointer is on no other"
+      },
+      {
+        "name": "`lineClass` / `lineStyle`",
+        "type": "",
+        "default": "—",
+        "description": "The line from a point down to the plot's end: `bg-*`"
+      },
+      {
+        "name": "`dotClass` / `dotStyle`",
+        "type": "",
+        "default": "—",
+        "description": "The dot on the point"
+      },
+      {
+        "name": "`tagClass` / `tagStyle`",
+        "type": "",
+        "default": "—",
+        "description": "The tag at the lit mark"
+      },
+      {
+        "name": "`nameClass` / `nameStyle`",
+        "type": "",
+        "default": "—",
+        "description": "The row's name in it, over lines and areas"
+      },
+      {
+        "name": "`valueClass` / `valueStyle`",
         "type": "",
         "default": "—",
         "description": "The value in it"

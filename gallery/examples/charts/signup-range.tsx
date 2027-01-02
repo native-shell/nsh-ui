@@ -2,20 +2,19 @@ import { signal, Text, View } from "nsh";
 import { Chart, ChartArea, ChartAxis, ChartBrush, ChartTooltip } from "nsh-ui";
 
 const peak = (day: number, at: number, width: number) => Math.exp(-(((day - at) / width) ** 2));
-const signups = Array.from({ length: 183 }, (_, i) => {
-  const day = i * 2;
+const signups = Array.from({ length: 365 }, (_, day) => {
   const date = new Date(Date.UTC(2026, 0, 1 + day));
   return {
     day: date.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }),
-    signups: Math.round(420 + day * 1.7 + 520 * peak(day, 100, 28) + 900 * peak(day, 262, 38) + 40 * Math.sin(i * 0.9)),
+    signups: Math.round(420 + day * 1.7 + 520 * peak(day, 100, 28) + 900 * peak(day, 262, 38) + 40 * Math.sin(day * 0.45)),
   };
 });
 
 // The row in the middle of each month, for its label.
-const months = Array.from({ length: 12 }, (_, m) => Math.round((Date.UTC(2026, m, 15) - Date.UTC(2026, 0, 1)) / 864e5 / 2));
+const months = Array.from({ length: 12 }, (_, m) => Math.round((Date.UTC(2026, m, 15) - Date.UTC(2026, 0, 1)) / 864e5));
 
 export function SignupRange() {
-  const range = signal<[number, number]>([82, 131]);
+  const range = signal<[number, number]>([164, 262]);
   const first = () => signups[range()[0]];
   const last = () => signups[range()[1]];
   const change = () => Math.round((last().signups / first().signups - 1) * 100);

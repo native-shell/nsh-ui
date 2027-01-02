@@ -211,7 +211,7 @@ pub fn ChartLineForecast() -> impl IntoElement {
   },
 
   dots: {
-    tsx: `import { Chart, ChartAxis, ChartGrid, ChartLine, ChartTooltip } from "nsh-ui";
+    tsx: `import { Chart, ChartAxis, ChartGrid, ChartLine } from "nsh-ui";
 
 const sessions = [6.2, 7.1, 6.6, 8.4, 7.9, 9.3, 8.8, 10.1].map(
   (minutes, i) => ({
@@ -232,7 +232,6 @@ export function ChartLineDots() {
       <ChartGrid ticks={4} />
       <ChartAxis />
       <ChartLine curve="linear" dot />
-      <ChartTooltip />
     </Chart>
   );
 }`,
@@ -242,7 +241,7 @@ export function ChartLineDots() {
 };
 use nsh_ui::{
     ChartCurve, ChartFormat, ChartSeries, chart, chart_axis, chart_grid,
-    chart_line, chart_tooltip,
+    chart_line,
 };
 
 fn sessions() -> Rows {
@@ -266,12 +265,11 @@ pub fn ChartLineDots() -> impl IntoElement {
         .child(chart_grid().ticks(4))
         .child(chart_axis())
         .child(chart_line().curve(ChartCurve::Linear).dot(true))
-        .child(chart_tooltip())
 }`,
   },
 
   steps: {
-    tsx: `import { Chart, ChartAxis, ChartGrid, ChartLine, ChartTooltip } from "nsh-ui";
+    tsx: `import { Chart, ChartAxis, ChartGrid, ChartLine } from "nsh-ui";
 
 const months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 
@@ -291,7 +289,6 @@ export function ChartLineSteps() {
       <ChartAxis placement="left" ticks={4} />
       <ChartAxis />
       <ChartLine curve="stepAfter" />
-      <ChartTooltip />
     </Chart>
   );
 }`,
@@ -302,7 +299,6 @@ export function ChartLineSteps() {
 };
 use nsh_ui::{
     ChartCurve, ChartSeries, chart, chart_axis, chart_grid, chart_line,
-    chart_tooltip,
 };
 
 const MONTHS: [&str; 12] = [
@@ -334,12 +330,18 @@ pub fn ChartLineSteps() -> impl IntoElement {
         .child(chart_axis().placement(Placement::Left).ticks(4))
         .child(chart_axis())
         .child(chart_line().curve(ChartCurve::StepAfter))
-        .child(chart_tooltip())
 }`,
   },
 
   standingOut: {
-    tsx: `import { Chart, ChartAxis, ChartGrid, ChartLine, ChartTooltip } from "nsh-ui";
+    tsx: `import {
+  Chart,
+  ChartAxis,
+  ChartGrid,
+  ChartHighlight,
+  ChartLegend,
+  ChartLine,
+} from "nsh-ui";
 
 const guides = [
   {
@@ -424,15 +426,9 @@ export function ChartLineStandingOut() {
     >
       <ChartGrid ticks={4} />
       <ChartAxis />
-      {["theming", "layout", "motion", "icons"].map((key) => (
-        <ChartLine
-          seriesKey={key}
-          lineClass="stroke-muted-foreground/35"
-          hoverDotClass="bg-muted-foreground"
-        />
-      ))}
-      <ChartLine seriesKey="start" />
-      <ChartTooltip swatchClass="hidden" />
+      <ChartLine />
+      <ChartHighlight scope="series" seriesKey="start" />
+      <ChartLegend />
     </Chart>
   );
 }`,
@@ -441,7 +437,8 @@ export function ChartLineStandingOut() {
     prelude::*,
 };
 use nsh_ui::{
-    ChartSeries, chart, chart_axis, chart_grid, chart_line, chart_tooltip,
+    ChartHighlightScope, ChartSeries, chart, chart_axis, chart_grid,
+    chart_highlight, chart_legend, chart_line,
 };
 
 fn guides() -> Rows {
@@ -487,19 +484,18 @@ pub fn ChartLineStandingOut() -> impl IntoElement {
         .accessibility_label("Readers by guide")
         .child(chart_grid().ticks(4))
         .child(chart_axis())
-        .children(["theming", "layout", "motion", "icons"].map(|key| {
-            chart_line()
-                .series_key(key)
-                .line_class("stroke-muted-foreground/35")
-                .hover_dot_class("bg-muted-foreground")
-        }))
-        .child(chart_line().series_key("start"))
-        .child(chart_tooltip().swatch_class("hidden"))
+        .child(chart_line())
+        .child(
+            chart_highlight()
+                .scope(ChartHighlightScope::Series)
+                .series_key("start"),
+        )
+        .child(chart_legend())
 }`,
   },
 
   year: {
-    tsx: `import { Chart, ChartAxis, ChartGrid, ChartLine, ChartTooltip } from "nsh-ui";
+    tsx: `import { Chart, ChartAxis, ChartGrid, ChartLine } from "nsh-ui";
 
 const year = Array.from({ length: 365 }, (_, i) => {
   const date = new Date(Date.UTC(2026, 0, 1 + i));
@@ -531,7 +527,6 @@ export function ChartLineYear() {
       <ChartGrid ticks={4} />
       <ChartAxis tickValues={[0, 90, 181, 273]} />
       <ChartLine curve="linear" lineClass="stroke-[1.25px]" />
-      <ChartTooltip />
     </Chart>
   );
 }`,
@@ -541,7 +536,6 @@ export function ChartLineYear() {
 };
 use nsh_ui::{
     ChartCurve, ChartSeries, chart, chart_axis, chart_grid, chart_line,
-    chart_tooltip,
 };
 
 const MONTHS: [(&str, usize); 12] = [
@@ -598,7 +592,6 @@ pub fn ChartLineYear() -> impl IntoElement {
                 .curve(ChartCurve::Linear)
                 .line_class("stroke-[1.25px]"),
         )
-        .child(chart_tooltip())
 }`,
   },
 
@@ -697,7 +690,7 @@ pub fn ChartLineNewest() -> impl IntoElement {
   },
 
   firstOnTop: {
-    tsx: `import { Chart, ChartAxis, ChartGrid, ChartLine, ChartTooltip } from "nsh-ui";
+    tsx: `import { Chart, ChartAxis, ChartGrid, ChartLine } from "nsh-ui";
 
 const months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 
@@ -719,7 +712,6 @@ export function ChartLineFirstOnTop() {
       <ChartAxis placement="left" tickValues={[1, 4, 7, 10]} />
       <ChartAxis />
       <ChartLine curve="linear" dot />
-      <ChartTooltip />
     </Chart>
   );
 }`,
@@ -730,7 +722,7 @@ export function ChartLineFirstOnTop() {
 };
 use nsh_ui::{
     ChartCurve, ChartFormat, ChartScale, ChartSeries, chart, chart_axis,
-    chart_grid, chart_line, chart_tooltip,
+    chart_grid, chart_line,
 };
 
 const MONTHS: [&str; 12] = [
@@ -768,7 +760,6 @@ pub fn ChartLineFirstOnTop() -> impl IntoElement {
         )
         .child(chart_axis())
         .child(chart_line().curve(ChartCurve::Linear).dot(true))
-        .child(chart_tooltip())
 }`,
   },
 
@@ -779,7 +770,6 @@ pub fn ChartLineFirstOnTop() -> impl IntoElement {
   ChartGrid,
   ChartLine,
   ChartReferenceLine,
-  ChartTooltip,
 } from "nsh-ui";
 
 const answers = [
@@ -802,7 +792,6 @@ export function ChartLineLimit() {
       <ChartAxis ticks={4} />
       <ChartLine />
       <ChartReferenceLine value={400} label="Limit" />
-      <ChartTooltip />
     </Chart>
   );
 }`,
@@ -812,7 +801,7 @@ export function ChartLineLimit() {
 };
 use nsh_ui::{
     ChartFormat, ChartSeries, chart, chart_axis, chart_grid, chart_line,
-    chart_reference_line, chart_tooltip,
+    chart_reference_line,
 };
 
 fn answers() -> Rows {
@@ -840,12 +829,11 @@ pub fn ChartLineLimit() -> impl IntoElement {
         .child(chart_axis().ticks(4))
         .child(chart_line())
         .child(chart_reference_line().value(400.0).label("Limit"))
-        .child(chart_tooltip())
 }`,
   },
 
   uneven: {
-    tsx: `import { Chart, ChartAxis, ChartGrid, ChartLine, ChartTooltip } from "nsh-ui";
+    tsx: `import { Chart, ChartAxis, ChartGrid, ChartLine } from "nsh-ui";
 
 const battery = [
   { minute: 0, level: 96 },
@@ -876,14 +864,13 @@ export function ChartLineUneven() {
         format={(v) => \`\${v / 60} h\`}
       />
       <ChartLine curve="linear" dot />
-      <ChartTooltip />
     </Chart>
   );
 }`,
     rust: `use nsh_core::{element::Rows, overlay::Placement, prelude::*};
 use nsh_ui::{
     ChartCurve, ChartFormat, ChartScale, ChartSeries, ChartTickFormat, chart,
-    chart_axis, chart_grid, chart_line, chart_tooltip,
+    chart_axis, chart_grid, chart_line,
 };
 
 /// Read when somebody looked, not at even times.
@@ -925,7 +912,6 @@ pub fn ChartLineUneven() -> impl IntoElement {
                 })),
         )
         .child(chart_line().curve(ChartCurve::Linear).dot(true))
-        .child(chart_tooltip())
 }`,
   },
 };

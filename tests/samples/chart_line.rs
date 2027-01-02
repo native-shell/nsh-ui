@@ -138,7 +138,7 @@ mod dots {
     };
     use nsh_ui::{
         ChartCurve, ChartFormat, ChartSeries, chart, chart_axis, chart_grid,
-        chart_line, chart_tooltip,
+        chart_line,
     };
 
     fn sessions() -> Rows {
@@ -162,7 +162,6 @@ mod dots {
             .child(chart_grid().ticks(4))
             .child(chart_axis())
             .child(chart_line().curve(ChartCurve::Linear).dot(true))
-            .child(chart_tooltip())
     }
 }
 
@@ -174,7 +173,6 @@ mod steps {
     };
     use nsh_ui::{
         ChartCurve, ChartSeries, chart, chart_axis, chart_grid, chart_line,
-        chart_tooltip,
     };
 
     const MONTHS: [&str; 12] = [
@@ -206,7 +204,6 @@ mod steps {
             .child(chart_axis().placement(Placement::Left).ticks(4))
             .child(chart_axis())
             .child(chart_line().curve(ChartCurve::StepAfter))
-            .child(chart_tooltip())
     }
 }
 
@@ -216,7 +213,8 @@ mod standingOut {
         prelude::*,
     };
     use nsh_ui::{
-        ChartSeries, chart, chart_axis, chart_grid, chart_line, chart_tooltip,
+        ChartHighlightScope, ChartSeries, chart, chart_axis, chart_grid,
+        chart_highlight, chart_legend, chart_line,
     };
 
     fn guides() -> Rows {
@@ -262,14 +260,13 @@ mod standingOut {
             .accessibility_label("Readers by guide")
             .child(chart_grid().ticks(4))
             .child(chart_axis())
-            .children(["theming", "layout", "motion", "icons"].map(|key| {
-                chart_line()
-                    .series_key(key)
-                    .line_class("stroke-muted-foreground/35")
-                    .hover_dot_class("bg-muted-foreground")
-            }))
-            .child(chart_line().series_key("start"))
-            .child(chart_tooltip().swatch_class("hidden"))
+            .child(chart_line())
+            .child(
+                chart_highlight()
+                    .scope(ChartHighlightScope::Series)
+                    .series_key("start"),
+            )
+            .child(chart_legend())
     }
 }
 
@@ -280,7 +277,6 @@ mod year {
     };
     use nsh_ui::{
         ChartCurve, ChartSeries, chart, chart_axis, chart_grid, chart_line,
-        chart_tooltip,
     };
 
     const MONTHS: [(&str, usize); 12] = [
@@ -337,7 +333,6 @@ mod year {
                     .curve(ChartCurve::Linear)
                     .line_class("stroke-[1.25px]"),
             )
-            .child(chart_tooltip())
     }
 }
 
@@ -405,7 +400,7 @@ mod firstOnTop {
     };
     use nsh_ui::{
         ChartCurve, ChartFormat, ChartScale, ChartSeries, chart, chart_axis,
-        chart_grid, chart_line, chart_tooltip,
+        chart_grid, chart_line,
     };
 
     const MONTHS: [&str; 12] = [
@@ -443,7 +438,6 @@ mod firstOnTop {
             )
             .child(chart_axis())
             .child(chart_line().curve(ChartCurve::Linear).dot(true))
-            .child(chart_tooltip())
     }
 }
 
@@ -454,7 +448,7 @@ mod limit {
     };
     use nsh_ui::{
         ChartFormat, ChartSeries, chart, chart_axis, chart_grid, chart_line,
-        chart_reference_line, chart_tooltip,
+        chart_reference_line,
     };
 
     fn answers() -> Rows {
@@ -482,7 +476,6 @@ mod limit {
             .child(chart_axis().ticks(4))
             .child(chart_line())
             .child(chart_reference_line().value(400.0).label("Limit"))
-            .child(chart_tooltip())
     }
 }
 
@@ -490,7 +483,7 @@ mod uneven {
     use nsh_core::{element::Rows, overlay::Placement, prelude::*};
     use nsh_ui::{
         ChartCurve, ChartFormat, ChartScale, ChartSeries, ChartTickFormat, chart,
-        chart_axis, chart_grid, chart_line, chart_tooltip,
+        chart_axis, chart_grid, chart_line,
     };
 
     /// Read when somebody looked, not at even times.
@@ -532,6 +525,5 @@ mod uneven {
                     })),
             )
             .child(chart_line().curve(ChartCurve::Linear).dot(true))
-            .child(chart_tooltip())
     }
 }

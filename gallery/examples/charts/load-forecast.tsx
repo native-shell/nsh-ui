@@ -1,4 +1,4 @@
-import { Chart, ChartAxis, ChartGrid, ChartLegend, ChartLine, ChartTooltip } from "nsh-ui";
+import { Chart, ChartAxis, ChartGrid, ChartLegend, ChartLine } from "nsh-ui";
 
 const measured = [22, 18, 16, 21, 38, 57, 64, 61, 58];
 const forecast = [24, 19, 17, 24, 41, 54, 60, 63, 56, 49, 42, 30, 25];
@@ -27,7 +27,6 @@ export function LoadForecast() {
       <ChartAxis ticks={5} />
       <ChartLine seriesKey="measured" dot />
       <ChartLine seriesKey="forecast" variant="dashed" />
-      <ChartTooltip />
       <ChartLegend />
     </Chart>
   );

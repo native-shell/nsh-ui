@@ -211,7 +211,6 @@ export function ExampleDialog(props: { examples: Example[] }) {
     >
       <Dialog
         open={open()}
-        autoFocus={false}
         pressPosition={pressed()}
         onOpen={addressExample}
         onOpenChange={(e) => {
@@ -227,6 +226,7 @@ export function ExampleDialog(props: { examples: Example[] }) {
         }}
       >
         <DialogContent
+          class="bg-background"
           style={{
             maxWidth: phone() ? undefined : 1040,
             height: phone() ? windowSize().height - topInset() - 12 : Math.min(windowSize().height - 64, 880),

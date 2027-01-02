@@ -20,6 +20,7 @@ export function StepGoal() {
         <Text class="text-sm text-muted-foreground">reached it</Text>
       </View>
       <Chart
+        variant="colored"
         data={rows()}
         x="day"
         series={[
@@ -29,23 +30,23 @@ export function StepGoal() {
         yScale={{ type: "linear", domain: [0, 16000] }}
         accessibilityLabel="Steps in two weeks"
         onHoverChange={({ index }) => index !== null && at.set(index)}
-        crossLineClass="bg-chart-1/10"
+        crossLineClass="bg-primary/10"
         class="h-80"
       >
         <ChartAxis />
-        <ChartBar seriesKey="reached" stack="day" variant="segmented" />
-        <ChartBar seriesKey="short" stack="day" variant="segmented" barClass="fill-chart-1/25" />
+        <ChartBar seriesKey="reached" stack="day" variant="segmented" barClass="fill-primary" />
+        <ChartBar seriesKey="short" stack="day" variant="segmented" barClass="fill-primary/35" />
         <ChartTooltip>
           <Text class="text-xs font-medium text-popover-foreground">{days[at() % 7]}</Text>
           <View class="flex-row items-center gap-2">
-            <View class="size-2 rounded-xs bg-chart-1" />
+            <View class={`size-2 rounded-xs ${steps[at()] >= goal() ? "bg-primary" : "bg-primary/35"}`} />
             <Text class="flex-1 text-xs text-muted-foreground">Steps</Text>
             <Text class="text-xs font-medium tabular-nums text-popover-foreground">
               {steps[at()].toLocaleString("en-US")}
             </Text>
           </View>
         </ChartTooltip>
-        <ChartReferenceLine draggable value={goal()} step={100} onChange={({ value }) => goal.set(value)} />
+        <ChartReferenceLine draggable value={goal()} step={100} label="Goal" onChange={({ value }) => goal.set(value)} />
       </Chart>
     </View>
   );

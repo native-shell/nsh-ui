@@ -1,4 +1,4 @@
-import { Chart, ChartArea, ChartAxis, ChartGrid, ChartLegend, ChartTooltip } from "nsh-ui";
+import { Chart, ChartArea, ChartAxis, ChartGrid, ChartHighlight, ChartLegend } from "nsh-ui";
 
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const desktop = [1860, 2050, 2370, 2230, 2490, 2640, 2410, 2380, 2890, 3120, 3340, 3010];
@@ -23,7 +23,7 @@ export function VisitsByDevice() {
       <ChartAxis placement="left" />
       <ChartAxis />
       <ChartArea stack="all" variant="solid" />
-      <ChartTooltip />
+      <ChartHighlight scope="series" seriesKey="mobile" />
       <ChartLegend />
     </Chart>
   );

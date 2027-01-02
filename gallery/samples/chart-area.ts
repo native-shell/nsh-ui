@@ -2,7 +2,7 @@
 
 export default {
   single: {
-    tsx: `import { Chart, ChartArea, ChartAxis, ChartGrid, ChartTooltip } from "nsh-ui";
+    tsx: `import { Chart, ChartArea, ChartAxis, ChartGrid } from "nsh-ui";
 
 const days = Array.from({ length: 30 }, (_, i) => ({
   day: \`Jun \${i + 1}\`,
@@ -27,7 +27,6 @@ export function ChartAreaSingle() {
       <ChartAxis placement="left" />
       <ChartAxis />
       <ChartArea />
-      <ChartTooltip />
     </Chart>
   );
 }`,
@@ -36,9 +35,7 @@ export function ChartAreaSingle() {
     overlay::Placement,
     prelude::*,
 };
-use nsh_ui::{
-    ChartSeries, chart, chart_area, chart_axis, chart_grid, chart_tooltip,
-};
+use nsh_ui::{ChartSeries, chart, chart_area, chart_axis, chart_grid};
 
 /// 30 days: a slow rise with a dip on weekends.
 fn days() -> Rows {
@@ -62,7 +59,6 @@ pub fn ChartAreaSingle() -> impl IntoElement {
         .child(chart_axis().placement(Placement::Left))
         .child(chart_axis())
         .child(chart_area())
-        .child(chart_tooltip())
 }`,
   },
 
@@ -160,7 +156,7 @@ pub fn ChartAreaStacked() -> impl IntoElement {
 
   besideNumber: {
     tsx: `import { Text, View } from "nsh";
-import { Chart, ChartArea, ChartTooltip } from "nsh-ui";
+import { Chart, ChartArea } from "nsh-ui";
 
 const sales = [31, 38, 35, 46, 42, 55, 61, 57, 68, 74].map((orders, i) => ({
   day: \`May \${i + 1}\`,
@@ -183,7 +179,6 @@ export function ChartAreaBesideNumber() {
         accessibilityLabel="Orders by day"
       >
         <ChartArea />
-        <ChartTooltip />
       </Chart>
     </View>
   );
@@ -193,7 +188,7 @@ use nsh_core::{
     element::{RowText, Rows},
     prelude::*,
 };
-use nsh_ui::{ChartSeries, chart, chart_area, chart_tooltip};
+use nsh_ui::{ChartSeries, chart, chart_area};
 
 const ORDERS: [f64; 10] =
     [31.0, 38.0, 35.0, 46.0, 42.0, 55.0, 61.0, 57.0, 68.0, 74.0];
@@ -231,8 +226,7 @@ pub fn ChartAreaBesideNumber() -> impl IntoElement {
                 .x(RowText::from_fn(|i| format!("May {}", i + 1).into()))
                 .series(vec![ChartSeries::new("orders", "Orders")])
                 .accessibility_label("Orders by day")
-                .child(chart_area())
-                .child(chart_tooltip()),
+                .child(chart_area()),
         )
 }`,
   },
@@ -415,7 +409,7 @@ pub fn ChartAreaSolid() -> impl IntoElement {
   },
 
   signed: {
-    tsx: `import { Chart, ChartArea, ChartAxis, ChartGrid, ChartTooltip } from "nsh-ui";
+    tsx: `import { Chart, ChartArea, ChartAxis, ChartGrid } from "nsh-ui";
 
 const change = [6, 14, 19, 11, -4, -16, -22, -13, 3, 17, 28, 24].map(
   (members, i) => ({
@@ -437,7 +431,6 @@ export function ChartAreaSigned() {
       <ChartAxis placement="left" ticks={4} />
       <ChartAxis />
       <ChartArea />
-      <ChartTooltip />
     </Chart>
   );
 }`,
@@ -448,7 +441,6 @@ export function ChartAreaSigned() {
 };
 use nsh_ui::{
     ChartFormat, ChartSeries, chart, chart_area, chart_axis, chart_grid,
-    chart_tooltip,
 };
 
 fn change() -> Rows {
@@ -483,7 +475,6 @@ pub fn ChartAreaSigned() -> impl IntoElement {
         .child(chart_axis().placement(Placement::Left).ticks(4))
         .child(chart_axis())
         .child(chart_area())
-        .child(chart_tooltip())
 }`,
   },
 
@@ -596,6 +587,7 @@ import {
   ChartArea,
   ChartAxis,
   ChartGrid,
+  ChartHighlight,
   ChartLine,
   ChartTooltip,
 } from "nsh-ui";
@@ -623,7 +615,7 @@ export function ChartAreaBand() {
       series={[
         { key: "mean", label: "Mean" },
         { key: "low", label: "Low" },
-        { key: "between", label: "Low to high" },
+        { key: "between", label: "Range" },
       ]}
       format={(v) => \`\${v}°\`}
       onHoverChange={({ index }) => index !== null && at.set(index)}
@@ -643,11 +635,12 @@ export function ChartAreaBand() {
         seriesKey="between"
         stack="band"
         variant="solid"
-        backgroundClass="bg-chart-1/20"
+        backgroundClass="bg-chart-highlight/15"
         lineClass="stroke-transparent"
         hoverDotClass="hidden"
       />
       <ChartLine seriesKey="mean" />
+      <ChartHighlight seriesKey="mean" />
       <ChartTooltip>
         <Text class="text-xs text-muted-foreground">{row().month}</Text>
         <Text class="text-xs font-medium tabular-nums text-popover-foreground">
@@ -664,7 +657,7 @@ use nsh_core::{
 };
 use nsh_ui::{
     ChartAreaVariant, ChartFormat, ChartSeries, chart, chart_area, chart_axis,
-    chart_grid, chart_line, chart_tooltip,
+    chart_grid, chart_highlight, chart_line, chart_tooltip,
 };
 
 const MONTHS: [&str; 12] = [
@@ -707,7 +700,7 @@ pub fn ChartAreaBand() -> impl IntoElement {
         .series(vec![
             ChartSeries::new("mean", "Mean"),
             ChartSeries::new("low", "Low"),
-            ChartSeries::new("between", "Low to high"),
+            ChartSeries::new("between", "Range"),
         ])
         .format(ChartFormat::from_fn(|v| format!("{v}°").into()))
         .on_hover_change(move |index: &Option<u32>| {
@@ -732,11 +725,12 @@ pub fn ChartAreaBand() -> impl IntoElement {
                 .series_key("between")
                 .stack("band")
                 .variant(ChartAreaVariant::Solid)
-                .background_class("bg-chart-1/20")
+                .background_class("bg-chart-highlight/15")
                 .line_class("stroke-transparent")
                 .hover_dot_class("hidden"),
         )
         .child(chart_line().series_key("mean"))
+        .child(chart_highlight().series_key("mean"))
         .child(
             chart_tooltip()
                 .child(
@@ -756,7 +750,7 @@ pub fn ChartAreaBand() -> impl IntoElement {
   },
 
   steps: {
-    tsx: `import { Chart, ChartArea, ChartAxis, ChartGrid, ChartTooltip } from "nsh-ui";
+    tsx: `import { Chart, ChartArea, ChartAxis, ChartGrid } from "nsh-ui";
 
 const stock = [90, 74, 58, 41, 23, 95, 82, 66, 44, 30, 12, 100, 87, 87].map(
   (left, i) => ({
@@ -777,7 +771,6 @@ export function ChartAreaSteps() {
       <ChartAxis placement="left" ticks={4} />
       <ChartAxis ticks={4} />
       <ChartArea curve="stepAfter" />
-      <ChartTooltip />
     </Chart>
   );
 }`,
@@ -788,7 +781,6 @@ export function ChartAreaSteps() {
 };
 use nsh_ui::{
     ChartCurve, ChartSeries, chart, chart_area, chart_axis, chart_grid,
-    chart_tooltip,
 };
 
 fn stock() -> Rows {
@@ -815,12 +807,18 @@ pub fn ChartAreaSteps() -> impl IntoElement {
         .child(chart_axis().placement(Placement::Left).ticks(4))
         .child(chart_axis().ticks(4))
         .child(chart_area().curve(ChartCurve::StepAfter))
-        .child(chart_tooltip())
 }`,
   },
 
   shares: {
-    tsx: `import { Chart, ChartArea, ChartAxis, ChartLegend, ChartTooltip } from "nsh-ui";
+    tsx: `import {
+  Chart,
+  ChartArea,
+  ChartAxis,
+  ChartHighlight,
+  ChartLegend,
+  ChartTooltip,
+} from "nsh-ui";
 
 const shares = [
   [62, 30, 8],
@@ -857,6 +855,7 @@ export function ChartAreaShares() {
       <ChartAxis placement="left" ticks={3} />
       <ChartAxis />
       <ChartArea variant="solid" stack="all" />
+      <ChartHighlight scope="series" seriesKey="phone" />
       <ChartTooltip />
       <ChartLegend />
     </Chart>
@@ -868,8 +867,9 @@ export function ChartAreaShares() {
     prelude::*,
 };
 use nsh_ui::{
-    ChartAreaVariant, ChartFormat, ChartScale, ChartSeries, chart, chart_area,
-    chart_axis, chart_legend, chart_tooltip,
+    ChartAreaVariant, ChartFormat, ChartHighlightScope, ChartScale,
+    ChartSeries, chart, chart_area, chart_axis, chart_highlight, chart_legend,
+    chart_tooltip,
 };
 
 /// The readers of each year: in print, on a tablet and on a phone.
@@ -920,6 +920,11 @@ pub fn ChartAreaShares() -> impl IntoElement {
         .child(chart_axis().placement(Placement::Left).ticks(3))
         .child(chart_axis())
         .child(chart_area().variant(ChartAreaVariant::Solid).stack("all"))
+        .child(
+            chart_highlight()
+                .scope(ChartHighlightScope::Series)
+                .series_key("phone"),
+        )
         .child(chart_tooltip())
         .child(chart_legend())
 }`,
