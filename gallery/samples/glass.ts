@@ -2,52 +2,112 @@
 
 export default {
   overview: {
-    tsx: `import { Text, View } from "nsh";
-import { Button, Glass } from "nsh-ui";
+    tsx: `import { signal, Text, View } from "nsh";
+import { Glass, Slider, Switch } from "nsh-ui";
 
 export function GlassOverview() {
+  const alerts = signal(true);
+  const offline = signal(false);
   return (
-    <View class="h-[220px] w-full items-center justify-end">
-      <Glass class="w-full sm:max-w-[400px] flex-row items-center justify-between rounded-full py-1.5 pl-5 pr-1.5">
-        <Text class="text-sm">Write a message</Text>
-        <Button
-          class="rounded-full"
-          iconOnly
-          icon="arrow-right"
-          accessibilityLabel="Send"
-        />
+    <View class="h-[320px] w-full justify-between sm:h-[300px] sm:flex-row sm:items-end">
+      <View>
+        <Text class="text-4xl font-bold text-white">Lagoon Bay</Text>
+        <Text class="text-base font-medium text-white">
+          Friday at nine, four hours by sea
+        </Text>
+      </View>
+      <Glass class="w-full gap-5 rounded-3xl p-5 sm:w-[300px]">
+        <View class="flex-row items-center justify-between">
+          <Text class="text-sm font-medium">Weather alerts</Text>
+          <Switch
+            checked={alerts()}
+            onChange={(e) => alerts.set(e.checked)}
+            accessibilityLabel="Weather alerts"
+          />
+        </View>
+        <View class="flex-row items-center justify-between">
+          <Text class="text-sm font-medium">Offline map</Text>
+          <Switch
+            checked={offline()}
+            onChange={(e) => offline.set(e.checked)}
+            accessibilityLabel="Offline map"
+          />
+        </View>
+        <Slider defaultValue={60} accessibilityLabel="Zoom" />
       </Glass>
     </View>
   );
 }`,
     rust: `use nsh_core::prelude::*;
-use nsh_ui::{IconName, button, glass};
+use nsh_ui::{glass, slider, switch};
 
 #[component]
 pub fn GlassOverview() -> impl IntoElement {
+    let alerts = signal(true);
+    let offline = signal(false);
     view()
-        .h(px(220.0))
+        .h(px(300.0))
         .w_full()
-        .items_center()
-        .justify_end()
+        .flex_row()
+        .items_end()
+        .justify_between()
+        .child(
+            view()
+                .child(
+                    text("Lagoon Bay")
+                        .text_4xl()
+                        .font_weight(FontWeight::BOLD)
+                        .text_color(rgb(0xffffff)),
+                )
+                .child(
+                    text("Friday at nine, four hours by sea")
+                        .text_base()
+                        .font_weight(FontWeight::MEDIUM)
+                        .text_color(rgb(0xffffff)),
+                ),
+        )
         .child(
             glass()
-                .w_full()
-                .max_w(px(400.0))
-                .flex_row()
-                .items_center()
-                .justify_between()
-                .rounded_full()
-                .py(px(6.0))
-                .pl(px(20.0))
-                .pr(px(6.0))
-                .child(text("Write a message").text_sm())
+                .w(px(300.0))
+                .gap_5()
+                .rounded_3xl()
+                .p_5()
                 .child(
-                    button()
-                        .rounded_full()
-                        .icon_only(true)
-                        .icon(IconName::ArrowRight)
-                        .accessibility_label("Send"),
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .justify_between()
+                        .child(
+                            text("Weather alerts")
+                                .text_sm()
+                                .font_weight(FontWeight::MEDIUM),
+                        )
+                        .child(
+                            switch()
+                                .checked(alerts)
+                                .on_change(move |on: &bool| alerts.set(*on))
+                                .accessibility_label("Weather alerts"),
+                        ),
+                )
+                .child(
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .justify_between()
+                        .child(
+                            text("Offline map")
+                                .text_sm()
+                                .font_weight(FontWeight::MEDIUM),
+                        )
+                        .child(
+                            switch()
+                                .checked(offline)
+                                .on_change(move |on: &bool| offline.set(*on))
+                                .accessibility_label("Offline map"),
+                        ),
+                )
+                .child(
+                    slider().default_value(60.0).accessibility_label("Zoom"),
                 ),
         )
 }`,

@@ -189,9 +189,11 @@ export function Demo(props: {
   /**
    * The scene's ground: plain (the default), or the phone's stage's, tinted with faint dots (`Ground`). Only for a lone
    * floating element (a tooltip, a popover, one control): anything with rows or edges of its own stays on the plain one.
-   * A landscape (`dawn` …) is for what is glass, which shows on nothing plain.
+   * A landscape (`coast`, `valley`) is for what is glass, which shows on nothing plain.
    */
   texture?: "dots" | Landscape;
+  /** The side of the landscape this scene shows, where two scenes side by side share one. */
+  half?: "left" | "right";
   /**
    * Told whether the scene's top is in the window (below the header), as the page scrolls: a scene holding a layer
    * open shows it only then, so the layer never stays at the window's edge or over the header.
@@ -225,7 +227,7 @@ export function Demo(props: {
           <Ground />
         </If>
         <If when={landscape()}>
-          <Scenery name={landscape()!} />
+          <Scenery name={landscape()!} half={props.half} />
         </If>
         {props.children}
       </View>
@@ -268,7 +270,7 @@ export function Demo(props: {
           <Ground radius={inner} bottom={foot() ? 0 : inner} />
         </If>
         <If when={landscape()}>
-          <Scenery name={landscape()!} radius={inner} bottom={foot() ? 0 : inner} />
+          <Scenery name={landscape()!} half={props.half} radius={inner} bottom={foot() ? 0 : inner} />
         </If>
         {props.children}
       </View>
