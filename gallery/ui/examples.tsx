@@ -101,7 +101,7 @@ export const cardRing = () => ({ boxShadow: `inset 0 0 0 2px ${cssColor("ring").
 /** Where the mouse was pressed to open an example, which its dialog grows from. */
 const pressed = signal<Point | null>(null);
 /** Whether a card opened it, rather than the address. */
-let fromCard = false;
+const fromCard = signal(false);
 
 /** The titles' rows by their example, for the focus to go to one that was opened from the address. */
 const openers = new Map<string, ViewRef>();
@@ -114,7 +114,7 @@ export function ExampleCard(props: { example: Example; height: number; near: () 
   const e = props.example;
   const open = (at: Point | null) => {
     pressed.set(at);
-    fromCard = true;
+    fromCard.set(true);
     showExample(e.name);
   };
   /** Where the mouse rested before its button went down; none for one that came with its button down. */
@@ -211,6 +211,8 @@ export function ExampleDialog(props: { examples: Example[] }) {
     >
       <Dialog
         open={open()}
+        // An address opens the page with no control focused, as any page.
+        autoFocus={fromCard()}
         pressPosition={pressed()}
         onOpen={addressExample}
         onOpenChange={(e) => {
@@ -218,8 +220,8 @@ export function ExampleDialog(props: { examples: Example[] }) {
         }}
         onClose={() => {
           // The focus goes back to the card by itself; from the address there was none.
-          const opener = fromCard ? undefined : openers.get(props.examples[last].name);
-          fromCard = false;
+          const opener = fromCard() ? undefined : openers.get(props.examples[last].name);
+          fromCard.set(false);
           pressed.set(null);
           opener?.reveal({ vertical: "center" });
           opener?.focus();

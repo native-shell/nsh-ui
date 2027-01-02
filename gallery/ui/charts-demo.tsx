@@ -4,6 +4,7 @@
 // `examples/charts/`.
 
 import { type JSX, View } from "nsh";
+import { ThemeScope } from "nsh-ui";
 import { LiveRequests } from "../examples/charts/live-requests";
 import { LoadForecast } from "../examples/charts/load-forecast";
 import { OrderYear } from "../examples/charts/order-year";
@@ -11,6 +12,8 @@ import { SignupRange } from "../examples/charts/signup-range";
 import { StepGoal } from "../examples/charts/step-goal";
 import { TopPages } from "../examples/charts/top-pages";
 import { VisitsByDevice } from "../examples/charts/visits-by-device";
+import { scheme } from "../theme";
+import { sites } from "./site-colors";
 
 /** Where the page has room for chart `id`, in the frame's own coordinates. */
 export interface Place {
@@ -40,18 +43,21 @@ export function ChartsDemo(props: { places: Place[]; live: boolean; onDrawn: () 
     setTimeout(props.onDrawn, 100);
   };
   return (
-    <View class="absolute inset-0">
-      <Each of={props.places} key={(p) => p.id}>
-        {(place) => (
-          <View
-            class="absolute"
-            style={{ left: place().x, top: place().y, width: place().width, height: place().height }}
-            onLayout={(e) => laidOut(e.bounds.size.height)}
-          >
-            {charts[place().id]?.({ get live() { return props.live; } })}
-          </View>
-        )}
-      </Each>
-    </View>
+    // The charts stand on the page, whose ground is not the theme's.
+    <ThemeScope tokens={{ background: sites[scheme()].ground }}>
+      <View class="absolute inset-0">
+        <Each of={props.places} key={(p) => p.id}>
+          {(place) => (
+            <View
+              class="absolute"
+              style={{ left: place().x, top: place().y, width: place().width, height: place().height }}
+              onLayout={(e) => laidOut(e.bounds.size.height)}
+            >
+              {charts[place().id]?.({ get live() { return props.live; } })}
+            </View>
+          )}
+        </Each>
+      </View>
+    </ThemeScope>
   );
 }
