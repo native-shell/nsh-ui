@@ -8,7 +8,7 @@
 
 import {
   KINDS, type Kind, MARKS, PARTS, type PartId, REST, SERIES, type Scale, TOTAL, WEEKS, chartFile, count, layers, scaleOf, tooltip,
-  tooltipAt, weekAt, weekDots, weekLine, weekName, weekPlaces,
+  tooltipAt, weekAt, weekLight, weekName, weekPlaces, weekWords,
 } from './chart-drawing';
 
 /** How long the tooltip, its line and its dots take from week to week, in ms: the component's own. */
@@ -89,8 +89,7 @@ export function startChartHero(onOpen: () => void) {
     const at = week < 0 ? REST : week;
     paint('grid', drawn.grid);
     paint('axis', drawn.axis);
-    paint('mark', drawn.mark + weekDots(scale, at));
-    paint('tip', weekLine(scale, at));
+    paint('mark', drawn.mark + weekLight(scale, at));
     placed = null;
     if (enter && !still) {
       plot.classList.remove('is-entering');
@@ -106,7 +105,7 @@ export function startChartHero(onOpen: () => void) {
     svg.innerHTML = content;
   }
 
-  /** The place among the weeks the line and the dots are at, and the tooltip's corner. */
+  /** The place among the weeks the light is at, its line and its dot, and the tooltip's corner. */
   type Placed = [at: number, x: number, y: number];
   let placed: Placed | null = null;
   let target: Placed | null = null;
@@ -130,8 +129,11 @@ export function startChartHero(onOpen: () => void) {
   function place(to: Placed) {
     placed = to;
     const { line, dots } = weekPlaces(scale, to[0]);
-    plot.querySelectorAll('.hero-week').forEach((mark) => mark.setAttribute('transform', `translate(${line})`));
-    plot.querySelectorAll('.hero-week circle').forEach((dot, k) => dot.setAttribute('cy', `${dots[k % dots.length]}`));
+    const top = Math.min(...dots);
+    plot.querySelector('.hero-week')?.setAttribute('transform', `translate(${line})`);
+    plot.querySelectorAll('.hero-week circle').forEach((dot) => dot.setAttribute('cy', `${top}`));
+    plot.querySelector('[data-stem]')?.setAttribute('y1', `${top}`);
+    plot.querySelectorAll<SVGElement>('[data-light]').forEach((light) => light.setAttribute('gradientTransform', `translate(${line},${light.dataset.light === 'xy' ? top : 0})`));
     tip.style.transform = `translate(${to[1]}px,${to[2]}px)`;
   }
 
@@ -139,13 +141,14 @@ export function startChartHero(onOpen: () => void) {
   function readWeek(i: number) {
     week = i;
     const at = i < 0 ? REST : i;
-    const shown = !off.has('mark') && !off.has('tip');
-    plot.classList.toggle('is-unread', !shown);
+    plot.classList.toggle('is-unread', off.has('mark'));
     tip.innerHTML = tooltip(at);
     glide([at, ...tooltipAt(scale, at, tip.offsetWidth, tip.offsetHeight)]);
-    plot.querySelectorAll<HTMLElement>('.hero-bar').forEach((bar) => (bar.style.opacity = i < 0 || +bar.dataset.week! === i ? '' : '.35'));
+    plot.querySelectorAll<HTMLElement>('.hero-bar').forEach((bar) => bar.classList.toggle('is-lit', +bar.dataset.week! === at));
     value.textContent = count(i < 0 ? TOTAL : SERIES[0].values[i]);
     when.textContent = i < 0 ? 'Visitors this year' : `Visitors, week of ${weekName(i)}`;
+    plot.setAttribute('aria-valuenow', String(at + 1));
+    plot.setAttribute('aria-valuetext', weekWords(at));
   }
   const readAt = (e: PointerEvent) => readWeek(weekAt(scale, e.clientX - plot.getBoundingClientRect().left));
 
@@ -515,11 +518,18 @@ export function startChartHero(onOpen: () => void) {
     setApart(true);
   });
   plot.addEventListener('keydown', (e) => {
-    const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-    if (by) {
+    const last = WEEKS - 1;
+    const at = week < 0 ? REST : week;
+    const to = {
+      ArrowLeft: Math.max(0, at - 1),
+      ArrowRight: Math.min(last, at + 1),
+      Home: 0,
+      End: last,
+    }[e.key];
+    if (to !== undefined) {
       e.preventDefault();
       setApart(false);
-      readWeek(week < 0 ? (by > 0 ? 0 : WEEKS - 1) : Math.min(WEEKS - 1, Math.max(0, week + by)));
+      readWeek(to);
     }
     if (e.key === 'Escape') readWeek(-1);
   });

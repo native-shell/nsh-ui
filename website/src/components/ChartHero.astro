@@ -2,7 +2,7 @@
 // The Charts page's opening: a chart in five glass layers beside its own code. Pressing a part's line comments it out,
 // and its layer leaves; the mark's name opens a list of the others; a layer can be pulled off by hand. It is whole as it
 // is built, code and layers; `chart-hero.ts` brings it to life.
-import { HEAD, KINDS, MARKS, PARTS, REST, SERIES, TOTAL, count, layers, scaleOf, swatch, tooltip, tooltipAt, weekDots, weekLine } from '../lib/chart-drawing';
+import { HEAD, KINDS, MARKS, PARTS, REST, SERIES, TOTAL, WEEKS, count, layers, scaleOf, swatch, tooltip, tooltipAt, weekLight, weekWords } from '../lib/chart-drawing';
 import { icon } from '../lib/icons';
 import { href } from '../lib/site';
 
@@ -30,16 +30,17 @@ const svg = (content: string) => `<svg viewBox="0 0 ${WIDTH} ${HEIGHT}" aria-hid
         <p data-when>Visitors this year</p>
         <strong data-value>{count(TOTAL)}</strong>
       </div>
-      <div class="hero-plot is-apart" data-plot tabindex="0" role="img" aria-label="Visitors by week, this year and last year. Use the left and right arrow keys to read values.">
+      <div class="hero-plot is-apart" data-plot tabindex="0" role="slider" aria-label="Visitors by week, this year and last year" aria-valuemin="1" aria-valuemax={WEEKS} aria-valuenow={REST + 1} aria-valuetext={weekWords(REST)}>
         <div class="hero-scene">
           {PARTS.map(({ id, name }, z) => (
             <div class:list={['hero-layer', id === 'legend' && 'hero-layer--legend']} data-layer={id} data-name={name('area')} style={`--z:${z}`}>
               {id === 'legend' ? (
                 <div class="hero-legend">{SERIES.map((s) => <span><Fragment set:html={swatch(s.color)} />{s.label}</span>)}</div>
+              ) : id === 'tip' ? (
+                <div class="hero-tooltip" style={`transform:translate(${tipX}px,${tipY}px)`} set:html={tooltip(REST)} />
               ) : (
-                <Fragment set:html={svg(id === 'tip' ? weekLine(scale, REST) : id === 'mark' ? drawn.mark + weekDots(scale, REST) : drawn[id])} />
+                <Fragment set:html={svg(id === 'mark' ? drawn.mark + weekLight(scale, REST) : drawn[id])} />
               )}
-              {id === 'tip' && <div class="hero-tooltip" style={`transform:translate(${tipX}px,${tipY}px)`} set:html={tooltip(REST)} />}
             </div>
           ))}
           {PARTS.map(({ id }, z) => (

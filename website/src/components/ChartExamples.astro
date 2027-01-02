@@ -12,19 +12,19 @@ interface Example {
 const rows: Example[][] = [
   [{ id: 'open', title: 'Open a bar', line: 'Press a month: it breaks into its weeks, and a week into its days.', shape: 'months' }],
   [{ id: 'live', title: 'Live', line: 'Requests per second, as they arrive.', shape: 'live' }],
-  [{ id: 'range', title: 'Select a range', line: 'Drag across the year, or pull either edge.', shape: 'range' }],
+  [{ id: 'range', title: 'Select a range', line: 'Drag the range along the year, or pull either end.', shape: 'range' }],
   [
     { id: 'goal', title: 'Goal', line: 'Steps in two weeks. Drag the goal up or down.', shape: 'columns' },
-    { id: 'pages', title: 'Ranking', line: 'The most read pages. Change the period and they trade places.', shape: 'rows' },
+    { id: 'pages', title: 'Ranking', line: 'The most read page is lit. Change the period and the pages trade places.', shape: 'rows' },
   ],
   [
-    { id: 'devices', title: 'Stacked', line: 'Visits by device, each on top of the last.', shape: 'stack' },
+    { id: 'devices', title: 'Stacked', line: 'Visits by device. Point at one and it lights up.', shape: 'stack' },
     { id: 'forecast', title: 'Measured and expected', line: 'Server load so far, over its forecast.', shape: 'line' },
   ],
 ];
 ---
 
-<section class="demo chart-examples" data-demo="charts" data-label="Seven live charts, built with NSH UI's Chart" aria-label="Examples">
+<section class="demo chart-examples" data-demo="charts" data-label="Seven charts, built with NSH UI's Chart" aria-label="Examples">
   {rows.map((row) => (
     <div class:list={['chart-row', row.length > 1 && 'chart-row--two', row[0].id === 'live' && 'chart-row--wide']}>
       {row.map(({ id, title, line, shape }) => (

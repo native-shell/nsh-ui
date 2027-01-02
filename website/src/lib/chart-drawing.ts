@@ -27,8 +27,8 @@ export const chartCode = (kind: Kind, on: (id: PartId) => boolean) =>
 // ---------------------------------------------------------------- the rows
 
 export const WEEKS = 52;
-/** The week the tooltip rests on. */
-export const REST = 40;
+/** The week the light rests on, and the tooltip: the highest, as in the component. */
+export const REST = 41;
 
 const bump = (x: number, middle: number, width: number) => Math.exp(-((x - middle) ** 2) / (2 * width * width));
 /** Evenly spread numbers from 0 to 1, the same in every build. */
@@ -43,8 +43,8 @@ const row = (i: number) => {
 };
 const rows = Array.from({ length: WEEKS }, (_, i) => row(i));
 export const SERIES = [
-  { label: 'This year', values: rows.map((r) => Math.round(r.thisYear)), color: 'var(--first)', fill: 'var(--first-fill)' },
-  { label: 'Last year', values: rows.map((r) => Math.round(r.lastYear)), color: 'var(--second)', fill: 'var(--second-fill)' },
+  { label: 'This year', values: rows.map((r) => Math.round(r.thisYear)), color: 'var(--first)', fill: 'var(--first-fill)', lit: 1 },
+  { label: 'Last year', values: rows.map((r) => Math.round(r.lastYear)), color: 'var(--second)', fill: 'var(--second-fill)', lit: 0.7 },
 ];
 export const TOTAL = SERIES[0].values.reduce((a, b) => a + b, 0);
 
@@ -67,7 +67,7 @@ export function chartFile(kind: Kind, on: (id: PartId) => boolean): string {
   const axis = on('axis')
     ? `// A label in the middle of each month.\nconst months = {\n  tickValues: [${MONTHS.join(', ')}],\n  format: (row: number) => visitors[row].week.slice(0, 3),\n};\n`
     : '';
-  return `// The colors are your theme's chart-1 and chart-2. The site opens in this one: https://ui.nsh.dev/r/nsh.json
+  return `// Its one color is your theme's primary, or its chart-highlight. The site opens in this theme: https://ui.nsh.dev/r/nsh.json
 import { ${names.join(', ')} } from "nsh-ui";
 
 const thisYear = ${numbers(SERIES[0].values)};
@@ -152,6 +152,19 @@ function curve(points: [number, number][]): string {
 const gradient = (id: string, color: string, from: number, to: number) =>
   `<linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${color}" stop-opacity="${from}"/><stop offset="1" stop-color="${color}" stop-opacity="${to}"/></linearGradient>`;
 
+/** How far the light reaches: along a line, and into an area. */
+const ALONG = 190;
+const INTO = 260;
+/** The light at week `i`, around 0: `chart-hero.ts` moves it (`data-light`) with the week. */
+function light(scale: Scale): string {
+  const { line, dots } = weekPlaces(scale, REST);
+  const stop = (off: number, alpha: number) => `<stop offset="${off}" stop-color="var(--light)" stop-opacity="${alpha}"/>`;
+  const along = [0, 0.04, 0.14, 0.33, 0.57, 0.79, 0.94, 1, 0.94, 0.79, 0.57, 0.33, 0.14, 0.04, 0].map((alpha, i, all) => stop(n(i / (all.length - 1)), alpha)).join('');
+  const into = [[0, 0.62], [0.25, 0.4], [0.5, 0.17], [0.75, 0.05], [1, 0]].map(([off, alpha]) => stop(off, alpha)).join('');
+  return `<linearGradient id="hero-along" data-light="x" gradientUnits="userSpaceOnUse" x1="${-ALONG}" x2="${ALONG}" y1="0" y2="0" gradientTransform="translate(${line})">${along}</linearGradient>
+  <radialGradient id="hero-into" data-light="xy" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${INTO}" gradientTransform="translate(${line},${Math.min(...dots)})">${into}</radialGradient>`;
+}
+
 /** The first area's texture: hairlines that fade toward the bottom. */
 const texture = (fill: string, { width, height }: Scale) =>
   `<defs><pattern id="hero-lines" width="5" height="10" patternUnits="userSpaceOnUse"><rect width="1" height="10" fill="#fff"/></pattern>
@@ -165,25 +178,26 @@ function marks(kind: Kind, scale: Scale): string {
   if (kind === 'bar') {
     const slot = (scale.width - 2 * SIDE) / WEEKS;
     const width = Math.max(1, slot * 0.34);
-    const bars = SERIES.map(({ values }, s) =>
+    const bars = SERIES.map(({ values, fill, lit }, s) =>
       values
         .map((v, i) => {
           const left = scale.x(i) + (s ? 0.5 : -0.5 - width);
           const r = Math.min(3, width / 2.6);
-          return `<path class="hero-bar" data-week="${i}" style="--w:${i}" d="M${n(left)},${n(floor)}V${n(scale.y(v) + r)}q0,${-r} ${r},${-r}h${n(width - 2 * r)}q${r},0 ${r},${r}V${n(floor)}Z" fill="url(#hero-bar-${s})"/>`;
+          return `<path class="hero-bar${i === REST ? ' is-lit' : ''}" data-week="${i}" style="--w:${i};--ink:${fill};--part:${lit * 100}%" d="M${n(left)},${n(floor)}V${n(scale.y(v) + r)}q0,${-r} ${r},${-r}h${n(width - 2 * r)}q${r},0 ${r},${r}V${n(floor)}Z"/>`;
         })
         .join(''),
     ).join('');
-    return `<defs>${SERIES.map((s, i) => gradient(`hero-bar-${i}`, s.fill, 1, 0.35)).join('')}</defs>${bars}`;
+    return bars;
   }
   const drawn = SERIES.map(({ values, color }, s) => {
     const line = curve(values.map((v, i) => [scale.x(i), scale.y(v)]));
     const fill = `${line}V${n(floor)}H${n(scale.x(0))}Z`;
     const area = kind === 'area' ? `<path d="${fill}" fill="url(#hero-area-${s})"/>${s ? '' : texture(fill, scale)}` : '';
-    const glow = s ? '' : `<path class="hero-line hero-line--glow" d="${line}" stroke="${color}"/>`;
-    return `${area}${glow}<path class="hero-line" d="${line}" stroke="${color}"/>`;
+    const into = kind === 'area' && !s ? `<path d="${fill}" fill="url(#hero-into)"/>` : '';
+    const glow = s ? '' : `<path class="hero-line hero-line--glow" d="${line}" stroke="url(#hero-along)"/>`;
+    return `${area}${into}${glow}<path class="hero-line" d="${line}" stroke="${color}"/><path class="hero-line" d="${line}" stroke="url(#hero-along)"/>`;
   });
-  return `<defs>${gradient('hero-area-0', SERIES[0].fill, 0.42, 0)}${gradient('hero-area-1', SERIES[1].fill, 0.32, 0)}</defs><g class="hero-wipe">${drawn.reverse().join('')}</g>`;
+  return `<defs>${gradient('hero-area-0', SERIES[0].fill, 0.35, 0)}${gradient('hero-area-1', SERIES[1].fill, 0.5, 0)}${light(scale)}</defs><g class="hero-wipe">${drawn.reverse().join('')}</g>`;
 }
 
 /** Each layer's drawing (the legend's is text). */
@@ -191,7 +205,8 @@ export function layers(kind: Kind, scale: Scale): { grid: string; axis: string; 
   let grid = '';
   for (let v = 0; v <= MAX; v += STEP) grid += `<line x1="${SIDE}" x2="${scale.width - SIDE}" y1="${n(scale.y(v))}" y2="${n(scale.y(v))}" stroke="var(--grid)"/>`;
   let axis = '';
-  for (const i of MONTHS) {
+  // On the narrowest phones twelve names run into each other.
+  for (const i of MONTHS.filter((_, m) => scale.width >= 320 || m % 2 === 0)) {
     axis += `<text x="${n(scale.x(i))}" y="${scale.height - 4}" text-anchor="middle">${weekName(i).slice(0, 3)}</text>`;
   }
   return { grid, axis, mark: marks(kind, scale) };
@@ -213,26 +228,21 @@ export function weekPlaces(scale: Scale, at: number) {
   return { line: n(scale.x(at)), dots };
 }
 
-/** The week's place on a layer: the line, and the dots. */
-function weekOn(scale: Scale, i: number, draw: (dots: string) => string): string {
+/** What the light has at week `i`: the line down, and the dot on the highest mark. It is the marks' own, as in the
+ * component, where it stays without a tooltip; bars are lit themselves. */
+export function weekLight(scale: Scale, i: number): string {
   if (scale.band) return '';
   const { line, dots } = weekPlaces(scale, i);
-  const circles = SERIES.map((s, k) => `<circle cy="${dots[k]}" r="4.5" fill="${s.color}" stroke="var(--surface)" stroke-width="2"/>`);
-  return `<g class="hero-week" transform="translate(${line})">${draw(circles.join(''))}</g>`;
+  const top = Math.min(...dots);
+  const floor = n(scale.y(0));
+  return `<defs><linearGradient id="hero-stem" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${TOP}" y2="${floor}"><stop stop-color="var(--accent)" stop-opacity=".8"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+  <g class="hero-week" transform="translate(${line})"><line data-stem y1="${top}" y2="${floor}" stroke="url(#hero-stem)"/><circle cy="${top}" r="10" fill="var(--accent)" fill-opacity=".22"/><circle cy="${top}" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.5"/></g>`;
 }
 
-/** The dots at week `i`: the mark's own, on its layer, so that they are on its curves also while the layers stand apart. */
-export const weekDots = (scale: Scale, i: number) => weekOn(scale, i, (dots) => `<g class="hero-dots">${dots}</g>`);
-
-/** The tooltip's line at week `i`. Put together it is over the marks, and must not cross their dots: it has them again, which show only then. */
-export const weekLine = (scale: Scale, i: number) =>
-  weekOn(
-    scale,
-    i,
-    (dots) => `<line y1="${TOP}" y2="${n(scale.y(0))}" stroke="var(--rule)" stroke-dasharray="3 3"/><g class="hero-dots-over">${dots}</g>`,
-  );
-
 export const swatch = (color: string) => `<i class="hero-swatch" style="background:${color}"></i>`;
+
+/** Week `i` in words, for who hears the chart. */
+export const weekWords = (i: number) => `Week of ${weekName(i)}, ${SERIES.map((s) => `${s.label.toLowerCase()} ${count(s.values[i])}`).join(', ')}`;
 
 /** The tooltip's words at week `i`. */
 export const tooltip = (i: number) =>

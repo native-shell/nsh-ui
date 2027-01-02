@@ -113,8 +113,11 @@ function choose(change: Partial<Theme>) {
   try {
     localStorage.setItem(KEY, JSON.stringify({ ...theme, preset: chosen.preset, choices: chosen.choices, ...(chosen.named && { named: true }) }));
   } catch {}
-  // A preset that is not the visitor's stays with this page's demos.
-  channel?.postMessage(isChosen() ? { t: 'theme', ...theme, named: true } : { t: 'theme', ...theme, passing: true, page: pageId });
+  if (isChosen()) return void channel?.postMessage({ t: 'theme', ...theme, named: true });
+  // A preset that is not the visitor's stays with this page's demos; light or dark and the density are theirs everywhere.
+  channel?.postMessage({ t: 'theme', ...theme, passing: true, page: pageId });
+  const { appearance, density } = change;
+  if (appearance || density) channel?.postMessage({ t: 'theme', ...(appearance && { appearance }), ...(density && { density }) });
 }
 
 const systemDark = matchMedia('(prefers-color-scheme: dark)');
