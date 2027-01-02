@@ -205,8 +205,8 @@ export function layers(kind: Kind, scale: Scale): { grid: string; axis: string; 
   let grid = '';
   for (let v = 0; v <= MAX; v += STEP) grid += `<line x1="${SIDE}" x2="${scale.width - SIDE}" y1="${n(scale.y(v))}" y2="${n(scale.y(v))}" stroke="var(--grid)"/>`;
   let axis = '';
-  // On the narrowest phones twelve names run into each other.
-  for (const i of MONTHS.filter((_, m) => scale.width >= 320 || m % 2 === 0)) {
+  // On a narrow phone twelve names run into each other.
+  for (const i of MONTHS.filter((_, m) => scale.width >= 340 || m % 2 === 0)) {
     axis += `<text x="${n(scale.x(i))}" y="${scale.height - 4}" text-anchor="middle">${weekName(i).slice(0, 3)}</text>`;
   }
   return { grid, axis, mark: marks(kind, scale) };

@@ -85,7 +85,7 @@ function libraryVars(scheme: 'light' | 'dark', file: ThemeFile | null, names = C
   }
   if (names === COLORS) {
     const light = resolve(file, scheme, 'chart-highlight');
-    const { line, fills } = chartColors(light, resolve(file, scheme, 'background'), scheme);
+    const { line, fills } = chartColors(light, sites[scheme].ground, scheme);
     out['--ui-chart-highlight'] = light;
     out['--ui-chart-highlight-line'] = line;
     fills.forEach((fill, i) => (out[`--ui-chart-fill-${i + 1}`] = fill));
