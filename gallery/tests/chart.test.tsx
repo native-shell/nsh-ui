@@ -67,12 +67,13 @@ describe("The examples", () => {
 
   test("a range and a goal are dragged, and moved by the keys", async () => {
     const app = await openChart("Chart Interaction", "text:Jun 4 to Jun 9: 49.0k steps");
-    const plot = box(app, "label:Steps, with a range");
+    // The range's chart is the page's first of these, and the goal's the second.
+    const plot = box(app, "label:Steps by day >> nth=0");
     // The page's first range zooms the chart over it.
     await app.drag("label:Range end >> nth=1", { x: (plot.width / 11) * 2, y: 0 });
     await app.waitFor("text:Jun 4 to Jun 11: 66.5k steps");
     await app.keyboard.press("left");
-    const goal = box(app, "label:Steps, with a goal");
+    const goal = box(app, "label:Steps by day >> nth=1");
     await app.waitFor("text:7 of 12 days reached 8.0k steps");
     // The scale ends at 12k.
     await app.drag("label:Goal", { x: 0, y: -goal.height / 6 });
@@ -81,7 +82,7 @@ describe("The examples", () => {
 
   test("a goal's tag stands beside the bars", async () => {
     const app = await openChart("Chart Interaction", "text:Goal 8.0k");
-    const plot = box(app, "label:Steps, with a goal");
+    const plot = box(app, "label:Steps by day >> nth=1");
     const words = box(app, "text:Goal 8.0k");
     // The tag is 8 points wider than its words on each side.
     expect(words.x - 8).toBeGreaterThan(plot.x + plot.width);
@@ -95,7 +96,7 @@ describe("The examples", () => {
     await app.press(`${LARGE}text:Lowest`);
     await app.waitFor(`${LARGE}text:5.3k`);
     expect(app.shows(`${LARGE}text:10.2k`)).toBe(false);
-    await app.hover(`${LARGE}label:Steps, one day lit`);
+    await app.hover(`${LARGE}label:Steps by day`);
     // The sixth or the seventh of the twelve days.
     await app.waitUntil(() => app.shows(`${LARGE}text:10.2k`) || app.shows(`${LARGE}text:9.7k`));
     expect(app.shows(`${LARGE}text:5.3k`)).toBe(false);
